@@ -1,0 +1,13 @@
+{
+  "name": "web",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/web/src",
+  "projectType": "application",
+  "tags": ["scope:web"],
+  "targets": {
+    "lint": { "command": "eslint apps/web" },
+    "typecheck": { "command": "tsc -p apps/web/tsconfig.json --noEmit" },
+    "test": { "command": "vitest run --root apps/web --passWithNoTests" },
+    "build": { "command": "tsc -p apps/web/tsconfig.build.json" }
+  }
+}

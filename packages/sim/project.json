@@ -1,0 +1,13 @@
+{
+  "name": "sim",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/sim/src",
+  "projectType": "library",
+  "tags": ["scope:sim"],
+  "targets": {
+    "lint": { "command": "eslint packages/sim" },
+    "typecheck": { "command": "tsc -p packages/sim/tsconfig.json --noEmit" },
+    "test": { "command": "vitest run --root packages/sim --passWithNoTests" },
+    "build": { "command": "tsc -p packages/sim/tsconfig.build.json" }
+  }
+}

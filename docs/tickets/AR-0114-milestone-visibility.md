@@ -1,0 +1,43 @@
+# AR-0114 — Milestone visibility
+
+| Field | Value |
+|-------|-------|
+| Type | feat |
+| Epic | E11 Milestones |
+| Status | Backlog |
+| Size | S |
+| Depends on | [AR-0112](AR-0112-milestone-engine.md), [AR-0019](AR-0019-commander-views.md) |
+| Canon | [0066](../lore/decisions/0066-milestones.md) (49g), [0059](../lore/decisions/0059-combat.md) |
+| Branch | `feat-ar-0114-milestone-visibility` |
+| PR | |
+
+## Context
+
+A Commander's milestone is visible to anyone who has detected them, and "much weaker" in combat means 3 or more milestones below the attacker.
+
+## Requirements
+
+1. A view part exposing another Commander's milestone only if the viewer has detected them (detection provider from E24; none detected until then).
+2. A helper `isMuchWeaker(attacker, defender)` with the gap in tuning (Q90, default 3).
+3. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+
+## Acceptance criteria
+
+- [ ] Undetected Commanders' milestones never appear in a view.
+- [ ] The helper matches the gap.
+
+## Test plan
+
+**Automated:**
+- Sim tests.
+
+**Manual:**
+- None; covered by tests.
+
+## Out of scope
+
+- Detection (E24), combat use (E18).
+
+## Notes
+
+This is a view rule: test it against the projection, not just the helper.

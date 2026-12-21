@@ -1,0 +1,13 @@
+{
+  "name": "api",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/api/src",
+  "projectType": "application",
+  "tags": ["scope:api"],
+  "targets": {
+    "lint": { "command": "eslint apps/api" },
+    "typecheck": { "command": "tsc -p apps/api/tsconfig.json --noEmit" },
+    "test": { "command": "vitest run --root apps/api --passWithNoTests" },
+    "build": { "command": "tsc -p apps/api/tsconfig.build.json" }
+  }
+}

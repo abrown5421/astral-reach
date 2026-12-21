@@ -1,0 +1,46 @@
+# AR-0049 — Design tokens and base styles
+
+| Field | Value |
+|-------|-------|
+| Type | feat |
+| Epic | E05 Web client shell |
+| Status | Backlog |
+| Size | S |
+| Depends on | [AR-0048](AR-0048-web-app-setup.md) |
+| Canon | [0092](../lore/decisions/0092-web-client-conventions.md) |
+| Branch | `feat-ar-0049-design-tokens-and-base-styles` |
+| PR | |
+
+## Context
+
+The calm, dark ship's-console look (0092) starts with shared tokens every component uses.
+
+## Requirements
+
+1. CSS variables for color (background layers, text, borders, and meaning colors: danger, warning, success, A.R.I., favor tiers), spacing, type scale, radii, shadows and motion durations.
+2. A global stylesheet: base typography (system font stack), dark theme, visible focus rings, and a reduced-motion rule that removes non-essential animation.
+3. CSS Modules for component styles, using only tokens (no raw colors in components; a lint rule or review checklist enforces it).
+4. A token reference page in the dev build showing colors with their contrast ratios.
+5. Meets the accessibility baseline in [0092](../lore/decisions/0092-web-client-conventions.md): keyboard use with visible focus, WCAG AA contrast, reduced motion respected, no meaning by color alone.
+
+## Acceptance criteria
+
+- [ ] Text and key UI colors meet WCAG AA on their backgrounds (checked by a small test over the token pairs).
+- [ ] Focus is visible everywhere.
+- [ ] Reduced motion disables animations.
+
+## Test plan
+
+**Automated:**
+- A contrast test over declared token pairs.
+
+**Manual:**
+- Browser: run the web app locally against the local API and check the screens described.
+
+## Out of scope
+
+- A light theme (not planned).
+
+## Notes
+
+Meaning colors are always paired with an icon or label (no color-only meaning).

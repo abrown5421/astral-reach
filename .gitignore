@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+.nx/
+*.log
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+.DS_Store
+Thumbs.db
+
+# Machine-specific settings (personal gh config, local Claude settings)
+.vscode/
+.claude/settings.local.json

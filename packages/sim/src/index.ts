@@ -1,0 +1,5 @@
+// packages/sim: game rules, procedural generation, timer resolution, command handling and Zod schemas.
+// Pure and deterministic: imports only Zod and its own code, never reads the clock (CLAUDE.md architecture rule 1).
+
+/** The workspace package name, used by apps to confirm they import the sim. */
+export const SIM_PACKAGE = '@astral-reach/sim';

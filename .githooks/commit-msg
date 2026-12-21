@@ -1,0 +1,3 @@
+#!/bin/sh
+# Rejects commit subjects that break docs/procedures/version-control.md. Never bypass with --no-verify.
+exec node tools/check-commit-msg.mjs "$1"

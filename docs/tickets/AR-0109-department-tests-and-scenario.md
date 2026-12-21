@@ -1,0 +1,45 @@
+# AR-0109 — Department tests and scenario
+
+| Field | Value |
+|-------|-------|
+| Type | test |
+| Epic | E10 Departments |
+| Status | Backlog |
+| Size | M |
+| Depends on | [AR-0103](AR-0103-queues-and-cancelling.md), [AR-0104](AR-0104-duration-formula.md), [AR-0105](AR-0105-crew-and-transfers.md), [AR-0106](AR-0106-department-heads.md), [AR-0107](AR-0107-department-levels.md) |
+| Canon | [0055](../lore/decisions/0055-department-mechanics.md), [0097](../lore/decisions/0097-department-details.md), [0062](../lore/decisions/0062-no-win-audit-floors.md), [CLAUDE.md](../../CLAUDE.md) testing rules |
+| Branch | `test-ar-0109-department-tests-and-scenario` |
+| PR | |
+
+## Context
+
+Departments run while players are offline. Their edge cases need focused tests and a scenario for browser walks.
+
+## Requirements
+
+1. Catch-up: full queues in every department running through 3 days offline give the same result in one advance and many small ones.
+2. Zero crew: a department with no crew still completes tasks at minimum speed.
+3. A head dying while offline installs a Deputy and waits for the choice.
+4. Cancel refunds inputs in full.
+5. A `busy-vessel` scenario: all nine departments with tasks running and queued, one head vacancy.
+
+## Acceptance criteria
+
+- [ ] All listed tests pass.
+- [ ] The scenario loads in the library check.
+
+## Test plan
+
+**Automated:**
+- The tests and scenario.
+
+**Manual:**
+- Load `busy-vessel` and walk through the panel.
+
+## Out of scope
+
+- Later systems' tasks.
+
+## Notes
+
+Use the catch-up harness from AR-0011.

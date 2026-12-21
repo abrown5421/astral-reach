@@ -1,0 +1,3 @@
+#!/bin/sh
+# Rejects pushes to main and branch names that break docs/procedures/version-control.md.
+exec node tools/check-push.mjs
