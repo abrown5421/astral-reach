@@ -11,6 +11,8 @@ const SIM_TIMERS =
   'The sim has no real timers: use the lazy timer engine (scheduleTimer/advanceTo).';
 const SIM_HOST = 'The sim runs anywhere: no Node or browser APIs.';
 const SIM_IMPORTS = 'packages/sim imports only zod and its own files (relative paths).';
+const API_CLOCK =
+  'Read the time through serverNow() (apps/api/src/clock.ts) so the dev clock applies (AR-0014).';
 
 export default tseslint.config(
   {
@@ -22,6 +24,7 @@ export default tseslint.config(
       'docs/**',
       // Deliberately breaks the sim purity rules; linted only by its own test (AR-0012).
       'packages/sim/lint/purity.fixture.ts',
+      'apps/api/lint/clock.fixture.ts',
     ],
   },
   js.configs.recommended,
@@ -114,6 +117,28 @@ export default tseslint.config(
     },
   },
   {
+    // The API reads the clock only through serverNow() in apps/api/src/clock.ts (AR-0014), so the
+    // dev clock offset reaches every request and production stays on real time. Tests are exempt.
+    files: ['apps/api/**/*.ts'],
+    ignores: ['apps/api/src/clock.ts', 'apps/api/**/*.test.ts'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        { object: 'Date', property: 'now', message: API_CLOCK },
+        { object: 'performance', property: 'now', message: API_CLOCK },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        { selector: "NewExpression[callee.name='Date'][arguments.length=0]", message: API_CLOCK },
+        { selector: "CallExpression[callee.name='Date']", message: API_CLOCK },
+        {
+          selector: "MemberExpression[object.property.name='Date'][property.name='now']",
+          message: API_CLOCK,
+        },
+      ],
+    },
+  },
+  {
     // The time-scale ratio and calendar numbers live only in time/constants.ts (CLAUDE.md
     // architecture rule 10, AR-0003). Fixtures hold arbitrary generated numbers and are exempt.
     files: ['packages/sim/**/*.ts'],
@@ -129,7 +154,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['tools/**/*.mjs', 'packages/sim/lint/**/*.mjs'],
+    files: ['tools/**/*.mjs', 'packages/sim/lint/**/*.mjs', 'apps/api/lint/**/*.mjs'],
     languageOptions: {
       globals: { process: 'readonly', console: 'readonly', URL: 'readonly' },
     },

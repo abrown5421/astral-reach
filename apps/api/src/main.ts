@@ -4,6 +4,7 @@
 // Locally, settings come from the repo's `.env` (`npm run api`); on Render, from its environment.
 
 import { createApp } from './app.js';
+import { createServerClock } from './clock.js';
 import { createDatabaseConnection } from './database.js';
 import { listen, shutdown } from './server.js';
 import { loadSettings, SettingsError, type Settings } from './settings.js';
@@ -23,7 +24,9 @@ function readSettings(): Settings {
 async function main(): Promise<void> {
   const settings = readSettings();
   const database = createDatabaseConnection(settings.mongodbUri);
-  const app = createApp({ settings, ping: database.ping });
+  // The dev clock offset source arrives with E04; until then the clock is real time everywhere.
+  const serverNow = createServerClock({ appEnv: settings.appEnv });
+  const app = createApp({ settings, ping: database.ping, serverNow });
   const server = await listen(app, settings.port);
   console.log(`API listening on port ${settings.port} (APP_ENV=${settings.appEnv}).`);
 
