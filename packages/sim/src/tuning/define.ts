@@ -17,11 +17,17 @@ export const TuningUnitSchema = z.enum([
 ]);
 export type TuningUnit = z.infer<typeof TuningUnitSchema>;
 
-/** Where a value comes from: an open numbers question, or the decision that settled it. */
+/**
+ * Where a value comes from: an open numbers question, the decision that settled it, or (for
+ * engine settings that aren't game design, like safety limits) the ticket that set it.
+ */
 export const TuningSourceSchema = z.union([
   z.strictObject({ question: z.string().regex(/^Q\d+$/, 'A question tag looks like "Q117".') }),
   z.strictObject({
     settled: z.string().regex(/^\d{4}$/, 'A settled marker is a decision number like "0104".'),
+  }),
+  z.strictObject({
+    engine: z.string().regex(/^AR-\d{4}$/, 'An engine setting names its ticket, like "AR-0010".'),
   }),
 ]);
 export type TuningSource = z.infer<typeof TuningSourceSchema>;

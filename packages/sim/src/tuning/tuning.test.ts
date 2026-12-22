@@ -37,7 +37,7 @@ describe('the registry', () => {
 
   it('tags every entry with a question or a settled decision', () => {
     for (const { path, entry: e } of listTuning(tuning)) {
-      const tagged = 'question' in e.source || 'settled' in e.source;
+      const tagged = 'question' in e.source || 'settled' in e.source || 'engine' in e.source;
       expect(tagged, path).toBe(true);
       expect(e.description.length, path).toBeGreaterThan(0);
     }

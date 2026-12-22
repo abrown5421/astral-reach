@@ -9,6 +9,7 @@
 import { z } from 'zod';
 import { ChangeIndexSchema } from '../changes/schema.js';
 import { SeedSchema, seedToHex } from '../seed/index.js';
+import { TimerSchema } from '../timers/schema.js';
 import type { Seed } from '../rng/index.js';
 import { versionedSchema, type GeneratorVersion } from '../storage/index.js';
 import { RealTimestampSchema } from '../time/index.js';
@@ -28,9 +29,6 @@ export const CommanderStateSchema = z.object({
 });
 export type CommanderState = z.infer<typeof CommanderStateSchema>;
 
-/** A pending timer. Placeholder: AR-0010 defines the timer record. */
-export const PendingTimerPlaceholderSchema = z.record(z.string(), z.unknown());
-
 /** Version 1 of the galaxy document. */
 export const GalaxyStateV1Schema = versionedSchema(1, {
   /** Derived from the seed: `galaxy-<32 hex digits>`. */
@@ -48,8 +46,8 @@ export const GalaxyStateV1Schema = versionedSchema(1, {
   commanders: z.record(CommanderIdSchema, CommanderStateSchema),
   /** Player-caused changes to generated content, indexed by entity path, each in sequence order (AR-0008). */
   changes: ChangeIndexSchema,
-  /** Pending timers (AR-0010). */
-  timers: z.array(PendingTimerPlaceholderSchema),
+  /** Pending timers, kept in resolution order: end time, then sequence (AR-0010). */
+  timers: z.array(TimerSchema),
 });
 
 /** The current galaxy state schema. */

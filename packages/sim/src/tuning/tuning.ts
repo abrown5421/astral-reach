@@ -5,9 +5,20 @@
 // change generation belong to the generator version (AR-0006).
 
 import { gameYears, GameDurationSchema } from '../time/index.js';
+import { z } from 'zod';
 import { defineTuning, entry } from './define.js';
 
 export const tuning = defineTuning({
+  engine: {
+    maxTimerResolutionsPerAdvance: entry({
+      schema: z.number().int().min(1),
+      value: 10_000,
+      unit: 'count',
+      description:
+        'Safety limit: the most timers one advanceTo call may resolve before returning a typed error instead of looping forever.',
+      source: { engine: 'AR-0010' },
+    }),
+  },
   lifecycle: {
     neglectGracePeriod: entry({
       schema: GameDurationSchema,
