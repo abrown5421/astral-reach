@@ -6,7 +6,7 @@
 | Epic | E13 Exploring and surveying |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0019](AR-0019-commander-views.md), [AR-0071](AR-0071-planetary-systems.md) |
+| Depends on | [AR-0019](done/AR-0019-commander-views.md), [AR-0071](AR-0071-planetary-systems.md) |
 | Canon | [0100](../lore/decisions/0100-surveying-details.md) (S1), [0054](../lore/decisions/0054-exploring-a-system.md) (8a, 8e), [CLAUDE.md](../../CLAUDE.md) architecture rule 6 |
 | Branch | `feat-ar-0132-knowledge-model` |
 | PR | |

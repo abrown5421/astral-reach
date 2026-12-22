@@ -6,7 +6,7 @@
 | Epic | E11 Milestones |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0112](AR-0112-milestone-engine.md), [AR-0019](AR-0019-commander-views.md) |
+| Depends on | [AR-0112](AR-0112-milestone-engine.md), [AR-0019](done/AR-0019-commander-views.md) |
 | Canon | [0066](../lore/decisions/0066-milestones.md) (49g), [0059](../lore/decisions/0059-combat.md) |
 | Branch | `feat-ar-0114-milestone-visibility` |
 | PR | |

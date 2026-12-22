@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E02 API and persistence |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0008](done/AR-0008-change-overlay.md), [AR-0009](done/AR-0009-command-framework.md) |
-| Canon | [0005](../lore/decisions/0005-shared-galaxy-pve.md), [0059](../lore/decisions/0059-combat.md) (fog of war), [CLAUDE.md](../../CLAUDE.md) architecture rules 1–3, shared-galaxy rule 2 |
+| Depends on | [AR-0008](AR-0008-change-overlay.md), [AR-0009](AR-0009-command-framework.md) |
+| Canon | [0005](../../lore/decisions/0005-shared-galaxy-pve.md), [0059](../../lore/decisions/0059-combat.md) (fog of war), [CLAUDE.md](../../../CLAUDE.md) architecture rules 1–3, shared-galaxy rule 2 |
 | Branch | `feat-ar-0019-commander-views` |
 | PR | |
 
@@ -26,9 +26,9 @@ Raw galaxy state holds every Commander's private information. The API must only 
 
 ## Acceptance criteria
 
-- [ ] A view contains only registered parts.
-- [ ] One Commander's view never contains another Commander's private data in tests with two Commanders.
-- [ ] Event filtering works the same way.
+- [x] A view contains only registered parts.
+- [x] One Commander's view never contains another Commander's private data in tests with two Commanders.
+- [x] Event filtering works the same way.
 
 ## Test plan
 
