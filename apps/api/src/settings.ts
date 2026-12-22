@@ -1,0 +1,79 @@
+// API settings (AR-0013): read from environment variables and validated with Zod at startup.
+// Invalid or missing settings stop the process with a message that names each bad setting but
+// never prints a value, since some (MONGODB_URI) hold secrets.
+
+import { z } from 'zod';
+
+export const AppEnvSchema = z.enum(['local', 'test', 'staging', 'production']);
+export type AppEnv = z.infer<typeof AppEnvSchema>;
+
+/** An origin like `http://localhost:5173`: scheme, host and optional port, with no path. */
+const OriginSchema = z
+  .string()
+  .trim()
+  .refine((value) => {
+    try {
+      const url = new URL(value);
+      return (url.protocol === 'http:' || url.protocol === 'https:') && url.origin === value;
+    } catch {
+      return false;
+    }
+  }, 'Must be an origin such as https://example.com, with no path or trailing slash.');
+
+export const SettingsSchema = z.object({
+  APP_ENV: AppEnvSchema,
+  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  MONGODB_URI: z
+    .string()
+    .trim()
+    .regex(
+      /^mongodb(\+srv)?:\/\/\S+$/,
+      'Must be a mongodb:// or mongodb+srv:// connection string.',
+    ),
+  WEB_ORIGIN: OriginSchema,
+});
+
+/** Settings after validation, with names the rest of the API uses. */
+export interface Settings {
+  readonly appEnv: AppEnv;
+  readonly port: number;
+  readonly mongodbUri: string;
+  readonly webOrigin: string;
+}
+
+/** Thrown when settings are invalid. `problems` lists each bad setting by name, without values. */
+export class SettingsError extends Error {
+  readonly problems: readonly string[];
+
+  constructor(problems: readonly string[]) {
+    super(`Invalid API settings:\n${problems.map((problem) => `  - ${problem}`).join('\n')}`);
+    this.name = 'SettingsError';
+    this.problems = problems;
+  }
+}
+
+type Environment = Readonly<Record<string, string | undefined>>;
+
+/** Validates settings from an environment (usually `process.env`). Throws `SettingsError`. */
+export function loadSettings(env: Environment): Settings {
+  // Treat empty strings as missing, so `PORT=` falls back to its default and `APP_ENV=` is reported.
+  const present = Object.fromEntries(
+    Object.keys(SettingsSchema.shape).map((key) => [key, env[key] === '' ? undefined : env[key]]),
+  );
+  const result = SettingsSchema.safeParse(present);
+  if (!result.success) {
+    const problems = result.error.issues.map((issue) => {
+      const name = issue.path.join('.') || '(settings)';
+      const missing = issue.path.length === 1 && present[name] === undefined;
+      return missing ? `${name} is required.` : `${name}: ${issue.message}`;
+    });
+    throw new SettingsError(problems);
+  }
+  const { APP_ENV, PORT, MONGODB_URI, WEB_ORIGIN } = result.data;
+  return Object.freeze({
+    appEnv: APP_ENV,
+    port: PORT,
+    mongodbUri: MONGODB_URI,
+    webOrigin: WEB_ORIGIN,
+  });
+}

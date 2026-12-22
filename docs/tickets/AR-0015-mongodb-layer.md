@@ -38,7 +38,7 @@ MongoDB holds all stored state. Every read is validated by Zod, with no Mongoose
 - API tests (AR-0016) for read validation, write validation and index creation.
 
 **Manual:**
-- Start the API locally against a local MongoDB and confirm `/ready` is 200.
+- Start the API locally against the Atlas development cluster ([0107](../lore/decisions/0107-development-database-on-atlas.md)) and confirm `/ready` is 200.
 
 ## Out of scope
 

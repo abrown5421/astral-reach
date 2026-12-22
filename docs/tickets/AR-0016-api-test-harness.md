@@ -20,7 +20,7 @@ API tests run against a test database. They must be easy to write for every late
 1. Vitest setup for `apps/api` that starts the app on a random port with `APP_ENV=test` and a fresh, uniquely named test database per test file, dropped afterward.
 2. Helpers for calling the API with built-in `fetch` and checking responses against their Zod schemas.
 3. A controllable test clock through the AR-0014 hook.
-4. Local runs use a local MongoDB (installed or in Docker); CI uses a MongoDB service container. Document both in `apps/api`'s README.
+4. Local runs use the Atlas development cluster through `MONGODB_URI` ([0107](../lore/decisions/0107-development-database-on-atlas.md)); CI uses a MongoDB service container. Document both in `apps/api`'s README.
 5. Wire the target into Nx so CI runs it with `nx affected`.
 6. No new dev dependencies (no `supertest`, no in-memory MongoDB package).
 

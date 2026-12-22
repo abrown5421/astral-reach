@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E02 API and persistence |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | none |
 | Canon | [0006](../lore/decisions/0006-tech-stack.md), [0031](../lore/decisions/0031-hosting.md), [0075](../lore/decisions/0075-nx-monorepo.md), [CLAUDE.md](../../CLAUDE.md) architecture rule 4 |

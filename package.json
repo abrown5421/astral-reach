@@ -17,6 +17,7 @@
     "typecheck": "nx run-many -t typecheck",
     "test": "nx run-many -t test",
     "build": "nx run-many -t build",
+    "api": "nx run api:serve",
     "affected": "nx affected -t lint typecheck test build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

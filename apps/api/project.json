@@ -5,9 +5,23 @@
   "projectType": "application",
   "tags": ["scope:api"],
   "targets": {
-    "lint": { "command": "eslint apps/api" },
-    "typecheck": { "command": "tsc -p apps/api/tsconfig.json --noEmit" },
-    "test": { "command": "vitest run --root apps/api --passWithNoTests" },
-    "build": { "command": "tsc -p apps/api/tsconfig.build.json" }
+    "lint": {
+      "command": "eslint apps/api"
+    },
+    "typecheck": {
+      "command": "tsc -p apps/api/tsconfig.json --noEmit"
+    },
+    "test": {
+      "command": "vitest run --root apps/api --passWithNoTests",
+      "dependsOn": ["^build"]
+    },
+    "build": {
+      "command": "tsc -p apps/api/tsconfig.build.json"
+    },
+    "serve": {
+      "command": "node --env-file-if-exists=.env apps/api/dist/main.js",
+      "dependsOn": ["build"],
+      "continuous": true
+    }
   }
 }
