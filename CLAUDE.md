@@ -97,7 +97,8 @@ Version control and ticketing follow [docs/procedures/](docs/procedures/README.m
   - PR title: `<type>: ar-NNNN-<slug>`;
   - stacked PRs add `part-N` after the ticket number.
 - **The loop** ([development-loop](docs/procedures/development-loop.md)): the developer assigns a ticket → branch from an updated main → set the ticket In progress → implement with tests → report how to test (Postman or browser) → the developer approves → set Done, push, open the PR with the template → CI and review → the developer squash merges → pull main to confirm.
-- **Never** push, open a PR or merge outside the loop; never push or force-push main after the initial commit; never use `--no-verify`; update branches by rebasing, not merging.
+- **Merge track** ([0106](docs/lore/decisions/0106-self-merge-until-walkable.md)): tickets with nothing to walk in Postman or the browser skip the developer's test and merge. Claude completes the ticket, opens the PR, assigns the developer, squash merges once every check is green, and pulls main. Tickets with Postman or browser steps follow the full loop.
+- **Never** push, open a PR or merge outside the loop or the merge track; never push or force-push main after the initial commit; never use `--no-verify`; update branches by rebasing, not merging.
 - **Stacked PRs** ([pull-requests](docs/procedures/pull-requests.md#stacked-prs)): part 1 targets main, each part targets the one before; approve each on its own diff, then collapse top-down.
 - **Phases:** finish the lore → write all tickets and scaffold Nx with hooks and CI → `chore: initial-commit` straight to main → the loop. Until the initial commit, don't `git init`.
 
