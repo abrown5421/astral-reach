@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0008](AR-0008-change-overlay.md) — Change overlay (E01)
 
 ### In review
 *(none)*
@@ -90,7 +90,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0008](AR-0008-change-overlay.md) — Change overlay (E01)
 - [AR-0009](AR-0009-command-framework.md) — Command framework (E01)
 - [AR-0010](AR-0010-timer-engine.md) — Timer engine (E01)
 - [AR-0011](AR-0011-catch-up-tests.md) — Catch-up tests (E01)
