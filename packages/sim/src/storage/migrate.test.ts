@@ -79,7 +79,7 @@ describe('the base schema', () => {
     ).toBe(true);
     expect(
       StoredDocumentBaseSchema.safeParse({ schemaVersion: 1, generatorVersion: 'g-2026' }).success,
-    ).toBe(true);
+    ).toBe(false);
     expect(
       StoredDocumentBaseSchema.safeParse({ schemaVersion: 0, generatorVersion: 1 }).success,
     ).toBe(false);
@@ -121,8 +121,8 @@ describe('migrating the sample type', () => {
   });
 
   it('keeps the generator version', () => {
-    const result = migrate(sample, { ...v1, generatorVersion: 'gen-7' });
-    expect(result.ok && result.value.generatorVersion).toBe('gen-7');
+    const result = migrate(sample, { ...v1, generatorVersion: 7 });
+    expect(result.ok && result.value.generatorVersion).toBe(7);
   });
 
   it('does not change its input and gives the same output every time', () => {
