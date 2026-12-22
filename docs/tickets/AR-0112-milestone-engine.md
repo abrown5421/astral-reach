@@ -6,7 +6,7 @@
 | Epic | E11 Milestones |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0110](AR-0110-milestone-definitions.md), [AR-0111](AR-0111-civilization-measures.md), [AR-0010](AR-0010-timer-engine.md) |
+| Depends on | [AR-0110](AR-0110-milestone-definitions.md), [AR-0111](AR-0111-civilization-measures.md), [AR-0010](done/AR-0010-timer-engine.md) |
 | Canon | [0066](../lore/decisions/0066-milestones.md) (49b, 49c), [0098](../lore/decisions/0098-milestone-numbers-and-the-translocator.md), [milestones](../lore/mechanics/milestones.md) |
 | Branch | `feat-ar-0112-milestone-engine` |
 | PR | |

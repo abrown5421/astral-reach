@@ -90,7 +90,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0010](AR-0010-timer-engine.md) — Timer engine (E01)
 - [AR-0011](AR-0011-catch-up-tests.md) — Catch-up tests (E01)
 - [AR-0012](AR-0012-sim-purity-guard.md) — Sim purity guard (E01)
 - [AR-0013](AR-0013-api-skeleton-and-config.md) — API skeleton and config (E02)
@@ -450,6 +449,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0010](done/AR-0010-timer-engine.md) — Timer engine (E01)
 - [AR-0009](done/AR-0009-command-framework.md) — Command framework (E01)
 - [AR-0008](done/AR-0008-change-overlay.md) — Change overlay (E01)
 - [AR-0007](done/AR-0007-galaxy-state-model.md) — Galaxy state model (E01)

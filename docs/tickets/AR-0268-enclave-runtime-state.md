@@ -6,7 +6,7 @@
 | Epic | E27 Enclaves and uplift |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0087](AR-0087-seeded-history.md), [AR-0010](AR-0010-timer-engine.md) |
+| Depends on | [AR-0087](AR-0087-seeded-history.md), [AR-0010](done/AR-0010-timer-engine.md) |
 | Canon | [0030](../lore/decisions/0030-living-npc-factions.md), [0032](../lore/decisions/0032-life-layers-and-enclaves.md), [0095](../lore/decisions/0095-life-generation.md) |
 | Branch | `feat-ar-0268-enclave-runtime-state` |
 | PR | |

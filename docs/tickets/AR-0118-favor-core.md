@@ -6,7 +6,7 @@
 | Epic | E12 Favor and factions |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0092](AR-0092-commander-and-starting-state.md), [AR-0010](AR-0010-timer-engine.md) |
+| Depends on | [AR-0092](AR-0092-commander-and-starting-state.md), [AR-0010](done/AR-0010-timer-engine.md) |
 | Canon | [0029](../lore/decisions/0029-favor-system.md), [0033](../lore/decisions/0033-favor-holders-and-internal-factions.md), [0099](../lore/decisions/0099-favor-numbers.md) (F4, F5), [0062](../lore/decisions/0062-no-win-audit-floors.md), [factions and favor](../lore/mechanics/factions-and-favor.md) |
 | Branch | `feat-ar-0118-favor-core` |
 | PR | |

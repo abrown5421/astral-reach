@@ -6,7 +6,7 @@
 | Epic | E18 Combat |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0010](AR-0010-timer-engine.md) |
+| Depends on | [AR-0010](done/AR-0010-timer-engine.md) |
 | Canon | [0059](../lore/decisions/0059-combat.md), [0089](../lore/decisions/0089-forces-and-battle-log.md), [0050](../lore/decisions/0050-losing-the-vessel.md) |
 | Branch | `feat-ar-0181-forces-model` |
 | PR | |

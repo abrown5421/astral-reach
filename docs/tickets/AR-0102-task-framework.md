@@ -6,7 +6,7 @@
 | Epic | E10 Departments |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0101](AR-0101-departments-and-starting-part.md), [AR-0010](AR-0010-timer-engine.md) |
+| Depends on | [AR-0101](AR-0101-departments-and-starting-part.md), [AR-0010](done/AR-0010-timer-engine.md) |
 | Canon | [0055](../lore/decisions/0055-department-mechanics.md) (46a, 46g), [0067](../lore/decisions/0067-hands-on-play.md), [departments](../lore/mechanics/departments.md) |
 | Branch | `feat-ar-0102-task-framework` |
 | PR | |

@@ -6,7 +6,7 @@
 | Epic | E01 Sim foundations |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0010](AR-0010-timer-engine.md) |
+| Depends on | [AR-0010](done/AR-0010-timer-engine.md) |
 | Canon | [0002](../lore/decisions/0002-time-model.md), [0061](../lore/decisions/0061-no-unwinnable-states.md), [CLAUDE.md](../../CLAUDE.md) testing rules |
 | Branch | `test-ar-0011-catch-up-tests` |
 | PR | |
