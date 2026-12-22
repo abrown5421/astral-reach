@@ -17,7 +17,7 @@ Every API ticket is tested by hand with Postman before approval, and the Definit
 
 ## Requirements
 
-1. A Postman collection in the repo (`tools/postman/`) as exported JSON, organized by area: health, auth, galaxy view and commands, dev tools. [AR-0014](AR-0014-server-clock.md) started it (Health folder and local environment), and each API ticket since has added its requests; this ticket completes it.
+1. A Postman collection in the repo (`tools/postman/`) as exported JSON, organized by area: health, auth, galaxy view and commands, dev tools. [AR-0014](done/AR-0014-server-clock.md) started it (Health folder and local environment), and each API ticket since has added its requests; this ticket completes it.
 2. Environments for `local` and the Render address, with no secrets committed (tokens are set by scripts at run time).
 3. A pre-request or sign-in script that signs in (or uses "sign in as" locally) and stores the access token for the session; a refresh request for when it expires.
 4. Requests for every route from E02–E04, each with an example body.
