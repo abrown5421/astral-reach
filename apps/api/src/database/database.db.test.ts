@@ -1,0 +1,105 @@
+// Against a real MongoDB (AR-0015): local runs use the Atlas development cluster; CI skips these
+// until AR-0016 adds a MongoDB service container. See testing/mongo.ts.
+
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { z } from 'zod';
+import { assertTestDatabase, testMongoUri, uniqueTestDatabaseName } from '../testing/mongo.js';
+import { defineCollection, DocumentValidationError } from './collection.js';
+import { openDatabase, type Database } from './connection.js';
+
+const uri = testMongoUri();
+
+const Note = defineCollection({
+  name: 'notes',
+  schema: z.strictObject({ noteId: z.string(), body: z.string(), likes: z.number().int() }),
+  indexes: [
+    { name: 'noteId_unique', key: { noteId: 1 }, unique: true },
+    { name: 'likes_desc', key: { likes: -1 } },
+  ],
+});
+
+describe.skipIf(uri === undefined)('database (real MongoDB)', { timeout: 30_000 }, () => {
+  const name = uniqueTestDatabaseName();
+  const logged: unknown[] = [];
+  let database: Database;
+
+  beforeAll(async () => {
+    database = openDatabase({
+      uri: uri ?? '',
+      appEnv: 'test',
+      databaseName: name,
+      log: (message, error) => logged.push({ message, error }),
+    });
+    await database.ensureIndexes([Note]);
+  }, 60_000);
+
+  afterAll(async () => {
+    assertTestDatabase(name);
+    await database.db.dropDatabase();
+    await database.close();
+  }, 60_000);
+
+  it('uses the throwaway database, and pings', async () => {
+    expect(database.db.databaseName).toBe(name);
+    await database.ping();
+  });
+
+  it('creates declared indexes, and running it again is harmless', async () => {
+    await database.ensureIndexes([Note]);
+    await database.ensureIndexes([Note]);
+    const indexes = await database.db.collection('notes').indexes();
+    const byName = Object.fromEntries(indexes.map((index) => [index.name, index]));
+    expect(Object.keys(byName).sort()).toEqual(['_id_', 'likes_desc', 'noteId_unique']);
+    expect(byName.noteId_unique?.unique).toBe(true);
+    expect(byName.likes_desc?.key).toEqual({ likes: -1 });
+  });
+
+  it('writes and reads typed documents, without _id', async () => {
+    const notes = database.collection(Note);
+    await notes.insertOne({ noteId: 'n1', body: 'first', likes: 1 });
+    await notes.insertOne({ noteId: 'n2', body: 'second', likes: 5 });
+    expect(await notes.findOne({ noteId: 'n1' })).toEqual({
+      noteId: 'n1',
+      body: 'first',
+      likes: 1,
+    });
+    expect(await notes.find({}, { sort: { likes: -1 }, limit: 1 })).toEqual([
+      { noteId: 'n2', body: 'second', likes: 5 },
+    ]);
+    expect(
+      await notes.replaceOne({ noteId: 'n1' }, { noteId: 'n1', body: 'edited', likes: 2 }),
+    ).toEqual({ matched: true, upserted: false });
+    expect((await notes.findOne({ noteId: 'n1' }))?.body).toBe('edited');
+    expect(await notes.replaceOne({ noteId: 'zz' }, { noteId: 'zz', body: 'x', likes: 0 })).toEqual(
+      { matched: false, upserted: false },
+    );
+    expect(await notes.findOne({ noteId: 'zz' })).toBeNull();
+  });
+
+  it('enforces unique indexes', async () => {
+    const notes = database.collection(Note);
+    await notes.insertOne({ noteId: 'u1', body: 'a', likes: 0 });
+    await expect(notes.insertOne({ noteId: 'u1', body: 'b', likes: 0 })).rejects.toThrow(/E11000/);
+  });
+
+  it('refuses invalid writes, and nothing is stored', async () => {
+    const notes = database.collection(Note);
+    await expect(notes.insertOne({ noteId: 'bad', body: 'x', likes: 0.5 })).rejects.toThrow(
+      DocumentValidationError,
+    );
+    expect(await database.db.collection('notes').countDocuments({ noteId: 'bad' })).toBe(0);
+  });
+
+  it('turns invalid stored data into a typed, logged error', async () => {
+    await database.db.collection('notes').insertOne({ noteId: 'corrupt', body: 7, likes: 0 });
+    const before = logged.length;
+    const error = await database
+      .collection(Note)
+      .findOne({ noteId: 'corrupt' })
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(DocumentValidationError);
+    expect((error as DocumentValidationError).code).toBe('INVALID_STORED_DOCUMENT');
+    expect((error as DocumentValidationError).issues[0]).toMatch(/^body: /);
+    expect(logged.length).toBe(before + 1);
+  });
+});
