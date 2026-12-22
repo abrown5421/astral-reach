@@ -18,6 +18,14 @@ export const tuning = defineTuning({
         'Safety limit: the most timers one advanceTo call may resolve before returning a typed error instead of looping forever.',
       source: { engine: 'AR-0010' },
     }),
+    maxRequestBodyBytes: entry({
+      schema: z.number().int().min(1024),
+      value: 100 * 1024,
+      unit: 'bytes',
+      description:
+        'The largest JSON request body the API accepts; larger bodies get 413. Commands are small, so 100 KiB leaves wide room.',
+      source: { engine: 'AR-0013' },
+    }),
   },
   lifecycle: {
     neglectGracePeriod: entry({

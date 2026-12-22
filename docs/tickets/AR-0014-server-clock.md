@@ -6,7 +6,7 @@
 | Epic | E02 API and persistence |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0013](AR-0013-api-skeleton-and-config.md) |
+| Depends on | [AR-0013](done/AR-0013-api-skeleton-and-config.md) |
 | Canon | [0002](../lore/decisions/0002-time-model.md), [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) architecture rules 1 and 7, shared-galaxy rule 1 |
 | Branch | `feat-ar-0014-server-clock` |
 | PR | |

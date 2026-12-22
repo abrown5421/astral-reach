@@ -14,6 +14,7 @@ export const TuningUnitSchema = z.enum([
   'gameDuration',
   'realDuration',
   'distance',
+  'bytes',
 ]);
 export type TuningUnit = z.infer<typeof TuningUnitSchema>;
 

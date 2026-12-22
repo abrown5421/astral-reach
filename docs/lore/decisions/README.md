@@ -136,3 +136,4 @@ What this commits us to, enables, or rules out. Which canon docs it affects.
 | 0104 | [The game calendar](0104-game-calendar.md) | Design + Technical | Accepted |
 | 0105 | [Done tickets move to docs/tickets/done/](0105-done-tickets-folder.md) | Process | Accepted |
 | 0106 | [Claude merges tickets with nothing to walk](0106-self-merge-until-walkable.md) | Process | Accepted |
+| 0107 | [Development database on Atlas](0107-development-database-on-atlas.md) | Technical | Accepted |

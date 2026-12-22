@@ -6,7 +6,7 @@
 | Epic | E02 API and persistence |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0013](AR-0013-api-skeleton-and-config.md) |
+| Depends on | [AR-0013](done/AR-0013-api-skeleton-and-config.md) |
 | Canon | [0006](../lore/decisions/0006-tech-stack.md), [0031](../lore/decisions/0031-hosting.md), [CLAUDE.md](../../CLAUDE.md) architecture rules 8 and 9 |
 | Branch | `feat-ar-0015-mongodb-layer` |
 | PR | |
@@ -38,7 +38,7 @@ MongoDB holds all stored state. Every read is validated by Zod, with no Mongoose
 - API tests (AR-0016) for read validation, write validation and index creation.
 
 **Manual:**
-- Start the API locally against a local MongoDB and confirm `/ready` is 200.
+- Start the API locally against the Atlas development cluster ([0107](../lore/decisions/0107-development-database-on-atlas.md)) and confirm `/ready` is 200.
 
 ## Out of scope
 
