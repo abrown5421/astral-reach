@@ -31,7 +31,7 @@ describe('a new galaxy state', () => {
       stateVersion: 0,
       sequence: 0,
       commanders: {},
-      changes: [],
+      changes: {},
       timers: [],
     });
   });

@@ -8,7 +8,6 @@ export {
   GalaxyStateV1Schema,
   nextId,
   PendingTimerPlaceholderSchema,
-  StoredChangePlaceholderSchema,
   type CommanderId,
   type CommanderState,
   type EntityId,

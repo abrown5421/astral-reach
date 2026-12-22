@@ -12,3 +12,4 @@ export * from './storage/index.js';
 export * from './generators/index.js';
 export * from './galaxy/index.js';
 export { DOCUMENT_TYPES } from './documents.js';
+export * from './changes/index.js';

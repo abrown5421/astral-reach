@@ -7,6 +7,7 @@
 // The state is plain JSON data: no classes, functions or Dates. Times are integer epoch ms.
 
 import { z } from 'zod';
+import { ChangeIndexSchema } from '../changes/schema.js';
 import { SeedSchema, seedToHex } from '../seed/index.js';
 import type { Seed } from '../rng/index.js';
 import { versionedSchema, type GeneratorVersion } from '../storage/index.js';
@@ -27,9 +28,6 @@ export const CommanderStateSchema = z.object({
 });
 export type CommanderState = z.infer<typeof CommanderStateSchema>;
 
-/** A stored change. Placeholder: AR-0008 defines the change record. */
-export const StoredChangePlaceholderSchema = z.record(z.string(), z.unknown());
-
 /** A pending timer. Placeholder: AR-0010 defines the timer record. */
 export const PendingTimerPlaceholderSchema = z.record(z.string(), z.unknown());
 
@@ -48,8 +46,8 @@ export const GalaxyStateV1Schema = versionedSchema(1, {
   sequence: z.number().int().min(0),
   /** Commanders in this galaxy, keyed by ID. */
   commanders: z.record(CommanderIdSchema, CommanderStateSchema),
-  /** Player-caused changes to generated content, in sequence order (AR-0008). */
-  changes: z.array(StoredChangePlaceholderSchema),
+  /** Player-caused changes to generated content, indexed by entity path, each in sequence order (AR-0008). */
+  changes: ChangeIndexSchema,
   /** Pending timers (AR-0010). */
   timers: z.array(PendingTimerPlaceholderSchema),
 });
@@ -79,7 +77,7 @@ export function createGalaxyState(
     stateVersion: 0,
     sequence: 0,
     commanders: {},
-    changes: [],
+    changes: {},
     timers: [],
   });
 }
