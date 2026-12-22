@@ -6,7 +6,7 @@
 | Epic | E08 Life and civilization generation |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0086](AR-0086-enclave-identity.md), [AR-0003](AR-0003-game-time.md) |
+| Depends on | [AR-0086](AR-0086-enclave-identity.md), [AR-0003](done/AR-0003-game-time.md) |
 | Canon | [0095](../lore/decisions/0095-life-generation.md) (L5), [0030](../lore/decisions/0030-living-npc-factions.md) |
 | Branch | `feat-ar-0087-seeded-history` |
 | PR | |

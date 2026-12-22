@@ -55,6 +55,21 @@ export default tseslint.config(
     },
   },
   {
+    // The time-scale ratio and calendar numbers live only in time/constants.ts (CLAUDE.md
+    // architecture rule 10, AR-0003). Fixtures hold arbitrary generated numbers and are exempt.
+    files: ['packages/sim/**/*.ts'],
+    ignores: ['packages/sim/src/time/constants.ts', 'packages/sim/**/fixtures/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...[365, 8760, 525600, 31536000, 31536000000, 86400000].map((value) => ({
+          selector: `Literal[value=${value}]`,
+          message: `${value} encodes the game time scale or calendar: import it from time/constants.ts.`,
+        })),
+      ],
+    },
+  },
+  {
     files: ['tools/**/*.mjs'],
     languageOptions: {
       globals: { process: 'readonly', console: 'readonly' },

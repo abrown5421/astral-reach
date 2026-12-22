@@ -42,7 +42,7 @@ What this commits us to, enables, or rules out. Which canon docs it affects.
 | 0010 | [Permanent galaxies and neglect decay](0010-permanent-galaxies-neglect-decay.md) | Design | Accepted, completed by 0096 |
 | 0011 | [Home world and hold strength](0011-home-world-and-hold-strength.md) | Design | Accepted, amended by 0014, 0029 |
 | 0012 | [Free-text communication with comms range](0012-commander-communication.md) | Design + Technical | Accepted, completed by 0087 |
-| 0013 | [Time scale: 1 real day = 1 game year](0013-time-scale.md) | Design + Technical | Accepted |
+| 0013 | [Time scale: 1 real day = 1 game year](0013-time-scale.md) | Design + Technical | Accepted, completed by 0104 |
 | 0014 | [Founding the home world](0014-founding-the-home-world.md) | Design | Accepted |
 | 0015 | [Succession of command](0015-succession-of-command.md) | Design | Accepted, amended by 0019, completed by 0084 |
 | 0016 | [Nutrillium as the resource behind all travel](0016-nutrillium-and-travel.md) | Design + Lore | Accepted, amended by 0017, completed by 0102 |
@@ -133,4 +133,5 @@ What this commits us to, enables, or rules out. Which canon docs it affects.
 | 0101 | [Finishing the tickets, and defaults for the remaining gaps](0101-finishing-the-tickets-and-defaults.md) | Process + Design | Accepted |
 | 0102 | [The Nutrillium ladder](0102-the-nutrillium-ladder.md) | Lore + Design | Accepted |
 | 0103 | [Defaults chosen while writing E14–E37](0103-defaults-from-ticket-writing.md) | Design + Technical | Accepted |
+| 0104 | [The game calendar](0104-game-calendar.md) | Design + Technical | Accepted |
 | 0105 | [Done tickets move to docs/tickets/done/](0105-done-tickets-folder.md) | Process | Accepted |

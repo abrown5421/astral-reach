@@ -174,6 +174,7 @@ Canonical terms for Astral Reach. Use these exact words in docs, code, and UI. A
 | **Colonial Charter** | A.R.I.'s recognition of a newly founded colony: its first standing orders, including the Nutrillium tithe. |
 | **Nutrillium Tithe** | A regular share of refined Nutrillium sent to A.R.I. under the Colonial Charter. Paying earns A.R.I. favor; declining or stopping costs it. Reversible at any time; never takes stocks below the floors. |
 | **Game Time** | The in-game calendar. 1 real day = 1 game year ([0013](decisions/0013-time-scale.md)). Game rules express durations in game time. |
+| **Game Date** | A point on a galaxy's game calendar: year, month, day and hour, starting at Year 1, month 1, day 1 when the galaxy starts. 365-day years, 12 months ([0104](decisions/0104-game-calendar.md)). |
 | **Home System** | The system containing the home world. |
 | **Holding** | Any place a Commander's civilization controls besides the home world (colony, outpost, station). Can be lost. |
 | **Hold Strength** | How hard a holding is to lose. Highest near the home world, falling with distance. Calculated, not stored. |

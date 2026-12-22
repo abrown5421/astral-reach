@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E01 Sim foundations |
-| Status | Backlog |
+| Status | Done |
 | Size | S |
 | Depends on | none |
-| Canon | [0002](../lore/decisions/0002-time-model.md), [0013](../lore/decisions/0013-time-scale.md), [CLAUDE.md](../../CLAUDE.md) architecture rule 10 |
+| Canon | [0002](../../lore/decisions/0002-time-model.md), [0013](../../lore/decisions/0013-time-scale.md), [CLAUDE.md](../../../CLAUDE.md) architecture rule 10 |
 | Branch | `feat-ar-0003-game-time` |
 | PR | |
 
@@ -23,14 +23,14 @@ Game rules express durations in game time, and 1 real day = 1 game year. The rat
 4. Provide display helpers that return structured values (not localized strings) for "game time" and "real time remaining", for the UI to format.
 5. Real timestamps are integer milliseconds since the epoch, always passed in as arguments.
 6. Add a lint rule or test that fails if the literal ratio (365, 86,400,000 paired with it, and similar) appears in sim code outside the constant's module.
-7. `packages/sim` stays pure: Zod and its own code only, no clock reads ([CLAUDE.md](../../CLAUDE.md) architecture rule 1).
+7. `packages/sim` stays pure: Zod and its own code only, no clock reads ([CLAUDE.md](../../../CLAUDE.md) architecture rule 1).
 
 ## Acceptance criteria
 
-- [ ] The table in 0013 holds: 1 real minute ≈ 6 game hours, 1 real hour ≈ 15.2 game days, 6 real hours ≈ 3 game months, 1 real day = 1 game year, 1 real week = 7 game years.
-- [ ] Converting game → real → game returns the original value within 1 ms.
-- [ ] The calendar gives the right game date for known start times and timestamps.
-- [ ] The ratio appears only in the constant's module.
+- [x] The table in 0013 holds: 1 real minute ≈ 6 game hours, 1 real hour ≈ 15.2 game days, 6 real hours ≈ 3 game months, 1 real day = 1 game year, 1 real week = 7 game years.
+- [x] Converting game → real → game returns the original value within 1 ms.
+- [x] The calendar gives the right game date for known start times and timestamps.
+- [x] The ratio appears only in the constant's module.
 
 ## Test plan
 
