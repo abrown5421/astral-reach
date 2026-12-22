@@ -1,0 +1,101 @@
+// The root of a galaxy's stored state (0004, 0002, 0031; CLAUDE.md architecture rules 6, 8, 9, 11).
+//
+// It holds only what can't be generated: player-caused changes, pending timers, Commanders and
+// bookkeeping. Generated content (sectors, systems, bodies, life) is never stored; it is
+// regenerated from `seed` with the pinned `generatorVersion` and the changes are laid on top.
+//
+// The state is plain JSON data: no classes, functions or Dates. Times are integer epoch ms.
+
+import { z } from 'zod';
+import { SeedSchema, seedToHex } from '../seed/index.js';
+import type { Seed } from '../rng/index.js';
+import { versionedSchema, type GeneratorVersion } from '../storage/index.js';
+import { RealTimestampSchema } from '../time/index.js';
+
+/** A deterministic ID: a lowercase prefix and a sequence number, e.g. `timer-42`. */
+export const EntityIdSchema = z.string().regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*-\d+$/);
+export type EntityId = z.infer<typeof EntityIdSchema>;
+
+/** A Commander's ID (assigned by the API from the account; its shape is E03's). */
+export const CommanderIdSchema = z.string().min(1);
+export type CommanderId = z.infer<typeof CommanderIdSchema>;
+
+/** A Commander in the galaxy. Placeholder shape: later epics extend it. */
+export const CommanderStateSchema = z.object({
+  id: CommanderIdSchema,
+  joinedAt: RealTimestampSchema,
+});
+export type CommanderState = z.infer<typeof CommanderStateSchema>;
+
+/** A stored change. Placeholder: AR-0008 defines the change record. */
+export const StoredChangePlaceholderSchema = z.record(z.string(), z.unknown());
+
+/** A pending timer. Placeholder: AR-0010 defines the timer record. */
+export const PendingTimerPlaceholderSchema = z.record(z.string(), z.unknown());
+
+/** Version 1 of the galaxy document. */
+export const GalaxyStateV1Schema = versionedSchema(1, {
+  /** Derived from the seed: `galaxy-<32 hex digits>`. */
+  galaxyId: z.string().regex(/^galaxy-[0-9a-f]{32}$/),
+  seed: SeedSchema,
+  /** When the galaxy started (its calendar's Year 1, 0104). */
+  createdAt: RealTimestampSchema,
+  /** The latest time the state has been advanced to (timers resolve lazily up to here, 0002). */
+  advancedTo: RealTimestampSchema,
+  /** Optimistic concurrency: starts at 0; the API increments it on every save (E02, rule 11). */
+  stateVersion: z.number().int().min(0),
+  /** The next sequence number: deterministic IDs and tie-breaking. Only ever grows. */
+  sequence: z.number().int().min(0),
+  /** Commanders in this galaxy, keyed by ID. */
+  commanders: z.record(CommanderIdSchema, CommanderStateSchema),
+  /** Player-caused changes to generated content, in sequence order (AR-0008). */
+  changes: z.array(StoredChangePlaceholderSchema),
+  /** Pending timers (AR-0010). */
+  timers: z.array(PendingTimerPlaceholderSchema),
+});
+
+/** The current galaxy state schema. */
+export const GalaxyStateSchema = GalaxyStateV1Schema;
+export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
+
+/** The galaxy ID for a seed. */
+export function galaxyIdFor(seed: Seed): string {
+  return `galaxy-${seedToHex(seed)}`;
+}
+
+/** A new, empty galaxy state. `now` (epoch ms) is passed in; the sim never reads the clock. */
+export function createGalaxyState(
+  seed: Seed,
+  generatorVersion: GeneratorVersion,
+  now: number,
+): GalaxyState {
+  return GalaxyStateSchema.parse({
+    schemaVersion: 1,
+    generatorVersion,
+    galaxyId: galaxyIdFor(seed),
+    seed: [...seed],
+    createdAt: now,
+    advancedTo: now,
+    stateVersion: 0,
+    sequence: 0,
+    commanders: {},
+    changes: [],
+    timers: [],
+  });
+}
+
+const PrefixSchema = z.string().regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/);
+
+/**
+ * The next deterministic ID with `prefix` (`timer` → `timer-0`, `timer-1`, ...) and the state with
+ * its sequence advanced. The same operations in the same order always give the same IDs.
+ */
+export function nextId(
+  state: GalaxyState,
+  prefix: string,
+): { readonly id: EntityId; readonly state: GalaxyState } {
+  if (!PrefixSchema.safeParse(prefix).success) {
+    throw new Error(`An ID prefix is lowercase words joined by hyphens (got "${prefix}").`);
+  }
+  return { id: `${prefix}-${state.sequence}`, state: { ...state, sequence: state.sequence + 1 } };
+}

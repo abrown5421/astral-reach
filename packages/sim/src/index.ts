@@ -10,3 +10,5 @@ export * from './time/index.js';
 export * from './tuning/index.js';
 export * from './storage/index.js';
 export * from './generators/index.js';
+export * from './galaxy/index.js';
+export { DOCUMENT_TYPES } from './documents.js';

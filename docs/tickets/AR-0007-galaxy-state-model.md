@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E01 Sim foundations |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0005](done/AR-0005-versioned-documents-and-migrations.md) |
 | Canon | [0004](../lore/decisions/0004-seeded-generation.md), [0002](../lore/decisions/0002-time-model.md), [0031](../lore/decisions/0031-hosting.md), [CLAUDE.md](../../CLAUDE.md) architecture rules 6, 8, 9, 11 |
