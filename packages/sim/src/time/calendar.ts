@@ -1,23 +1,20 @@
 // The game calendar (0104): Year 1, month 1, day 1, hour 0 at the galaxy's real start time;
 // 365-day years with no leap years; 12 months with the familiar lengths; 24-hour days.
 
+import { z } from 'zod';
 import { GAME_MONTH_LENGTHS, GAME_MS_PER_YEAR, MS_PER_DAY, MS_PER_HOUR } from './constants.js';
 import { RealTimestampSchema, toGameDuration } from './duration.js';
 import { TimeError } from './errors.js';
 
-/** A point on a galaxy's game calendar. All fields are whole numbers. */
-export interface GameDate {
-  /** 1 at the galaxy's start. */
-  readonly year: number;
-  /** 1–12. */
-  readonly month: number;
-  /** 1 to the month's length. */
-  readonly day: number;
-  /** 0–23. */
-  readonly hour: number;
-  /** 1–365. */
-  readonly dayOfYear: number;
-}
+/** A point on a galaxy's game calendar (0104). Year 1 is the galaxy's first year. */
+export const GameDateSchema = z.object({
+  year: z.number().int().min(1),
+  month: z.number().int().min(1).max(12),
+  day: z.number().int().min(1).max(31),
+  hour: z.number().int().min(0).max(23),
+  dayOfYear: z.number().int().min(1),
+});
+export type GameDate = z.infer<typeof GameDateSchema>;
 
 function assertTimestamp(value: number, name: string): void {
   if (!RealTimestampSchema.safeParse(value).success || !Number.isSafeInteger(value)) {

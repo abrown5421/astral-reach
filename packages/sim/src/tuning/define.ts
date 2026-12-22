@@ -3,6 +3,7 @@
 // settles it (`settled: '0104'`). Rules read values through the registry, never as literals.
 
 import { z } from 'zod';
+import { deepFreeze } from '../util/freeze.js';
 
 /** What a tuning value measures. Game-time durations use `gameDuration` (GameDuration, AR-0003). */
 export const TuningUnitSchema = z.enum([
@@ -82,14 +83,6 @@ export type TuningRegistry<T extends TuningTree> = {
       ? TuningRegistry<T[K]>
       : never;
 };
-
-function deepFreeze<T>(value: T): T {
-  if (value !== null && typeof value === 'object' && !Object.isFrozen(value)) {
-    Object.freeze(value);
-    for (const child of Object.values(value)) deepFreeze(child);
-  }
-  return value;
-}
 
 function isDefinition(node: unknown): node is MarkedTuningDefinition<z.ZodType> {
   return typeof node === 'object' && node !== null && 'kind' in node && node.kind === 'tuningEntry';

@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E01 Sim foundations |
-| Status | Backlog |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0007](done/AR-0007-galaxy-state-model.md) |
-| Canon | [0006](../lore/decisions/0006-tech-stack.md), [CLAUDE.md](../../CLAUDE.md) architecture rules 2, 3, 8 |
+| Depends on | [AR-0007](AR-0007-galaxy-state-model.md) |
+| Canon | [0006](../../lore/decisions/0006-tech-stack.md), [CLAUDE.md](../../../CLAUDE.md) architecture rules 2, 3, 8 |
 | Branch | `feat-ar-0009-command-framework` |
 | PR | |
 
@@ -23,14 +23,14 @@ State changes only through commands: Zod-validated objects sent by the UI and ap
 4. Handlers never mutate the input state.
 5. Define a typed **event** record (kind, data, game and real time, the Commander it concerns) returned by commands and, later, by timers. Events feed readouts, reports, warnings and text.
 6. Add a test command that proves the flow, kept in tests.
-7. `packages/sim` stays pure: Zod and its own code only, no clock reads ([CLAUDE.md](../../CLAUDE.md) architecture rule 1).
+7. `packages/sim` stays pure: Zod and its own code only, no clock reads ([CLAUDE.md](../../../CLAUDE.md) architecture rule 1).
 
 ## Acceptance criteria
 
-- [ ] An invalid command returns a validation rejection and leaves the state unchanged.
-- [ ] A valid test command returns a new state plus events; the old state is unchanged.
-- [ ] The same state, command and context always give the same result.
-- [ ] Command and event types come from `z.infer`.
+- [x] An invalid command returns a validation rejection and leaves the state unchanged.
+- [x] A valid test command returns a new state plus events; the old state is unchanged.
+- [x] The same state, command and context always give the same result.
+- [x] Command and event types come from `z.infer`.
 
 ## Test plan
 

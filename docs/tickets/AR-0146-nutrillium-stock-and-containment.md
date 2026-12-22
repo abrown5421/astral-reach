@@ -6,7 +6,7 @@
 | Epic | E14 Travel and Nutrillium |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0092](AR-0092-commander-and-starting-state.md), [AR-0009](AR-0009-command-framework.md) |
+| Depends on | [AR-0092](AR-0092-commander-and-starting-state.md), [AR-0009](done/AR-0009-command-framework.md) |
 | Canon | [0102](../lore/decisions/0102-the-nutrillium-ladder.md), [0060](../lore/decisions/0060-refining.md), [0038](../lore/decisions/0038-resources-and-materials.md) |
 | Branch | `feat-ar-0146-nutrillium-stock-and-containment` |
 | PR | |
