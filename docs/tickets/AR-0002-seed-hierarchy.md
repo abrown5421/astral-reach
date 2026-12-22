@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E01 Sim foundations |
-| Status | Backlog |
+| Status | Done |
 | Size | S |
 | Depends on | [AR-0001](AR-0001-seeded-rng.md) |
 | Canon | [0004](../lore/decisions/0004-seeded-generation.md), [CLAUDE.md](../../CLAUDE.md) architecture rule 5 |
 | Branch | `feat-ar-0002-seed-hierarchy` |
-| PR | |
+| PR | [#2](https://github.com/abrown5421/astral-reach/pull/2) |
 
 ## Context
 
@@ -26,10 +26,10 @@ Generation is hierarchical and on demand: galaxy → sector → system → body,
 
 ## Acceptance criteria
 
-- [ ] The same parent and identifier always give the same child seed (fixtures).
-- [ ] Siblings get different seeds; a stream seed never equals a spatial seed for the same identifier.
-- [ ] A body seed can be derived directly from the galaxy seed and the IDs on its path, without generating anything else.
-- [ ] Seeds round-trip through their Zod schema.
+- [x] The same parent and identifier always give the same child seed (fixtures).
+- [x] Siblings get different seeds; a stream seed never equals a spatial seed for the same identifier.
+- [x] A body seed can be derived directly from the galaxy seed and the IDs on its path, without generating anything else.
+- [x] Seeds round-trip through their Zod schema.
 
 ## Test plan
 

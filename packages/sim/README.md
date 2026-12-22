@@ -10,3 +10,4 @@ Game rules, procedural generation, timer resolution, command handling and Zod sc
 ## Modules
 
 - `rng/`: the seeded RNG (sfc32, 128-bit seeds) behind `createRng(seed)`. Its test fixtures come from an independent implementation; changing the algorithm is a generator version change (AR-0006).
+- `seed/`: the seed hierarchy (galaxy → sector → system → body, plus named streams such as `battle` or `timer`). Child seeds are a cyrb128 hash of the parent seed, a domain and an id; the rules are documented in `seed.ts` and pinned by fixtures from an independent implementation.

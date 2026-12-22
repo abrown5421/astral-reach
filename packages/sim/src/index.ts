@@ -5,3 +5,4 @@
 export const SIM_PACKAGE = '@astral-reach/sim';
 
 export * from './rng/index.js';
+export * from './seed/index.js';
