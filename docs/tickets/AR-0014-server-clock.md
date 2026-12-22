@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E02 API and persistence |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | [AR-0013](done/AR-0013-api-skeleton-and-config.md) |
 | Canon | [0002](../lore/decisions/0002-time-model.md), [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) architecture rules 1 and 7, shared-galaxy rule 1 |
@@ -44,3 +44,5 @@ The sim never reads the clock; the API passes in "now". It must come from exactl
 ## Notes
 
 Keep the offset source an injected dependency so tests can control time without touching globals.
+
+At the developer's request (2026-12-22), this ticket also starts the Postman collection in `tools/postman/` with the Health folder and a local environment, so every API ticket from here on can keep it current (Definition of Done). [AR-0047](AR-0047-postman-collection.md) completes it.

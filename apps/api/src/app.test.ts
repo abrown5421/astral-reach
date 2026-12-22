@@ -30,6 +30,7 @@ async function start(overrides: Partial<AppDeps> = {}): Promise<Started> {
   const app = createApp({
     settings: settings(),
     ping: async () => {},
+    serverNow: () => 1_766_000_000_000,
     log: (message, error) => logged.push([message, error]),
     ...overrides,
   });

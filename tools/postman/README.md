@@ -1,0 +1,23 @@
+# Postman
+
+The Astral Reach API collection and its environments. The files here are the source of truth: each API ticket adds its requests to the collection (Definition of Done), and [AR-0047](../../docs/tickets/AR-0047-postman-collection.md) completes it with sign-in scripts and a Render environment.
+
+| File                                   | What it is                                                             |
+| -------------------------------------- | ---------------------------------------------------------------------- |
+| `astral-reach.postman_collection.json` | Every route, grouped by area, each with tests that check the response. |
+| `local.postman_environment.json`       | `baseUrl` (`http://localhost:3000`) and `webOrigin` for a local API.   |
+
+No secrets go in these files. Tokens will be set by scripts at run time (AR-0047).
+
+## Using it
+
+1. In Postman: **Import** → choose both files.
+2. Pick the **Astral Reach: local** environment (top right).
+3. Start the API: `npm run api` at the repo root.
+4. Send requests one by one, or run the whole collection: the collection's **⋯** menu → **Run collection**. Each request's **Test Results** tab shows what passed.
+
+**After a ticket adds routes:** import the collection file again and choose **Replace** when Postman asks, so your copy matches the repo. Changes you make in Postman don't flow back; to keep one, export the collection over this file and include it in the ticket's PR.
+
+## Areas
+
+- **Health** (AR-0013): `/health`, `/ready`, and the behaviour every route shares: CORS, security headers and JSON errors.

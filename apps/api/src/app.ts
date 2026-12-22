@@ -6,6 +6,7 @@
 
 import express, { type Express } from 'express';
 import { tuning } from '@astral-reach/sim';
+import type { ServerNow } from './clock.js';
 import { cors } from './http/cors.js';
 import { errorHandler, notFound } from './http/errors.js';
 import { securityHeaders } from './http/security-headers.js';
@@ -20,6 +21,8 @@ export type Log = (message: string, error: unknown) => void;
 export interface AppDeps {
   readonly settings: Settings;
   readonly ping: DatabasePing;
+  /** The server clock (AR-0014): the only source of "now" for requests. */
+  readonly serverNow: ServerNow;
   /** Where unexpected errors are reported. Defaults to `console.error`. */
   readonly log?: Log;
 }

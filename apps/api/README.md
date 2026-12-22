@@ -24,8 +24,13 @@ Errors always look like `{"error":{"code","message"}}`.
 - `app.ts`: `createApp(deps)`, the app factory tests use with stubs; starts nothing.
 - `main.ts`: wires the real dependencies, listens, and shuts down on SIGTERM (Render) or SIGINT.
 - `server.ts`: `listen` and graceful `shutdown`.
+- `clock.ts`: `createServerClock`, the only place the API reads the system clock (AR-0014). Requests get "now" from the `serverNow` dependency. A dev clock offset (E04) applies only in `local` and `test`; lint bans direct clock reads elsewhere (`lint/clock.test.mjs` proves it).
 - `database.ts`: the process's one MongoDB client; AR-0015 builds the database layer on it.
 - `http/`: in-house security headers, CORS (only `WEB_ORIGIN`, with credentials; other origins get 403) and JSON errors (body limit from `tuning.engine.maxRequestBodyBytes`, 413 above it).
+
+## Postman
+
+The collection and a local environment live in [`tools/postman/`](../../tools/postman/README.md). Each API ticket adds its requests there.
 
 ## Tests
 
