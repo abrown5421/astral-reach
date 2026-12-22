@@ -6,7 +6,7 @@
 | Epic | E07 Galaxy generation |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0002](done/AR-0002-seed-hierarchy.md), [AR-0004](AR-0004-tuning-module.md), [AR-0006](AR-0006-generator-version-pinning.md) |
+| Depends on | [AR-0002](done/AR-0002-seed-hierarchy.md), [AR-0004](done/AR-0004-tuning-module.md), [AR-0006](AR-0006-generator-version-pinning.md) |
 | Canon | [0094](../lore/decisions/0094-galaxy-shape-and-generation.md) (G1, G2), [0004](../lore/decisions/0004-seeded-generation.md) |
 | Branch | `feat-ar-0068-galaxy-shape-and-sectors` |
 | PR | |
