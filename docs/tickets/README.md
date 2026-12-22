@@ -90,7 +90,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0016](AR-0016-api-test-harness.md) — API test harness (E02)
 - [AR-0017](AR-0017-galaxy-store.md) — Galaxy store (E02)
 - [AR-0018](AR-0018-error-format-and-logging.md) — Error format and logging (E02)
 - [AR-0020](AR-0020-command-path.md) — Command path (E02)
@@ -443,6 +442,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0016](done/AR-0016-api-test-harness.md) — API test harness (E02)
 - [AR-0015](done/AR-0015-mongodb-layer.md) — MongoDB layer (E02)
 - [AR-0014](done/AR-0014-server-clock.md) — Server clock (E02)
 - [AR-0013](done/AR-0013-api-skeleton-and-config.md) — API skeleton and config (E02)

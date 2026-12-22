@@ -1,13 +1,11 @@
-// Against a real MongoDB (AR-0015): local runs use the Atlas development cluster; CI skips these
-// until AR-0016 adds a MongoDB service container. See testing/mongo.ts.
+// Against a real MongoDB (AR-0015): local runs use the Atlas development cluster, CI its MongoDB
+// service container (AR-0016). See testing/mongo.ts.
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { assertTestDatabase, testMongoUri, uniqueTestDatabaseName } from '../testing/mongo.js';
 import { defineCollection, DocumentValidationError } from './collection.js';
 import { openDatabase, type Database } from './connection.js';
-
-const uri = testMongoUri();
 
 const Note = defineCollection({
   name: 'notes',
@@ -18,14 +16,14 @@ const Note = defineCollection({
   ],
 });
 
-describe.skipIf(uri === undefined)('database (real MongoDB)', { timeout: 30_000 }, () => {
+describe('database (real MongoDB)', () => {
   const name = uniqueTestDatabaseName();
   const logged: unknown[] = [];
   let database: Database;
 
   beforeAll(async () => {
     database = openDatabase({
-      uri: uri ?? '',
+      uri: testMongoUri(),
       appEnv: 'test',
       databaseName: name,
       log: (message, error) => logged.push({ message, error }),

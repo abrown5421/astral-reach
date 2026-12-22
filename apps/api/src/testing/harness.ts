@@ -1,0 +1,171 @@
+// The API test harness (AR-0016). Every API test file can run the real app against a real
+// database with a controllable clock:
+//
+//   const api = useTestApi();            // registers beforeAll/afterAll for this file
+//   it('...', async () => {
+//     const body = await api().get('/health', HealthResponseSchema);
+//     api().clock.advance(6 * 60 * 60 * 1000); // what the app sees as "now" moves 6 hours
+//   });
+//
+// Each file gets a fresh `astral-reach-test-<random>` database, dropped when the file finishes,
+// and its own server on a random port with APP_ENV=test.
+
+import type { Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { afterAll, beforeAll } from 'vitest';
+import type { z } from 'zod';
+import { createApp } from '../app.js';
+import { COLLECTIONS, openDatabase, type Database } from '../database/index.js';
+import { listen, shutdown } from '../server.js';
+import type { Settings } from '../settings.js';
+import { createTestClock, type TestClock } from './clock.js';
+import { assertTestDatabase, testMongoUri, uniqueTestDatabaseName } from './mongo.js';
+
+/** The web origin test servers allow; send it as `Origin` to act as the browser client. */
+export const TEST_WEB_ORIGIN = 'http://localhost:5173';
+
+export interface TestApi {
+  /** `http://127.0.0.1:<port>`. */
+  readonly baseUrl: string;
+  readonly settings: Settings;
+  readonly database: Database;
+  readonly clock: TestClock;
+  /** Messages the app logged (unexpected errors, invalid stored documents). */
+  readonly logged: readonly { message: string; error: unknown }[];
+  /** Sends a request and returns the raw response. */
+  request(path: string, init?: RequestInit): Promise<Response>;
+  /** GET, expecting `status` (default 200); returns the body parsed with `schema`. */
+  get<S extends z.ZodType>(path: string, schema: S, options?: ExpectOptions): Promise<z.output<S>>;
+  /** POST a JSON body, expecting `status` (default 200); returns the body parsed with `schema`. */
+  post<S extends z.ZodType>(
+    path: string,
+    body: unknown,
+    schema: S,
+    options?: ExpectOptions,
+  ): Promise<z.output<S>>;
+  /** Stops the server and drops the test database. */
+  close(): Promise<void>;
+}
+
+export interface ExpectOptions {
+  readonly status?: number;
+  readonly headers?: Record<string, string>;
+}
+
+export interface TestApiOptions {
+  /** Where the test clock starts. */
+  readonly clockStart?: number;
+}
+
+/** Thrown when a response has the wrong status or a body that doesn't match its schema. */
+export class ResponseMismatchError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ResponseMismatchError';
+  }
+}
+
+/** Checks a response's status and parses its JSON body with `schema`. */
+export async function expectJson<S extends z.ZodType>(
+  response: Response,
+  schema: S,
+  status = 200,
+): Promise<z.output<S>> {
+  const text = await response.text();
+  const where = `${response.status} from ${response.url}`;
+  if (response.status !== status) {
+    throw new ResponseMismatchError(`Expected status ${status}, got ${where}: ${text}`);
+  }
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    throw new ResponseMismatchError(`Expected a JSON body, got ${where}: ${text}`);
+  }
+  const result = schema.safeParse(body);
+  if (!result.success) {
+    const issues = result.error.issues.map((i) => `${i.path.join('.') || '(body)'}: ${i.message}`);
+    throw new ResponseMismatchError(
+      `Body of ${where} doesn't match its schema: ${issues.join('; ')}`,
+    );
+  }
+  return result.data;
+}
+
+/** Starts the app on a random port against a fresh test database. Call `close()` when done. */
+export async function startTestApi(options: TestApiOptions = {}): Promise<TestApi> {
+  const databaseName = uniqueTestDatabaseName();
+  const mongodbUri = testMongoUri();
+  const settings: Settings = Object.freeze({
+    appEnv: 'test',
+    port: 0,
+    mongodbUri,
+    webOrigin: TEST_WEB_ORIGIN,
+  });
+  const logged: { message: string; error: unknown }[] = [];
+  const log = (message: string, error: unknown) => logged.push({ message, error });
+  const database = openDatabase({ uri: mongodbUri, appEnv: 'test', databaseName, log });
+  const clock = createTestClock(options.clockStart);
+
+  let server: Server;
+  try {
+    await database.ensureIndexes(COLLECTIONS);
+    const app = createApp({ settings, ping: database.ping, serverNow: clock.serverNow, log });
+    server = await listen(app, 0);
+  } catch (error) {
+    await database.close();
+    throw error;
+  }
+  const baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+
+  const request = (path: string, init?: RequestInit) => fetch(`${baseUrl}${path}`, init);
+
+  return {
+    baseUrl,
+    settings,
+    database,
+    clock,
+    logged,
+    request,
+    async get(path, schema, opts = {}) {
+      const response = await request(path, { headers: opts.headers ?? {} });
+      return expectJson(response, schema, opts.status ?? 200);
+    },
+    async post(path, body, schema, opts = {}) {
+      const response = await request(path, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...opts.headers },
+        body: JSON.stringify(body),
+      });
+      return expectJson(response, schema, opts.status ?? 200);
+    },
+    async close() {
+      await shutdown(server, async () => {
+        assertTestDatabase(databaseName);
+        try {
+          await database.db.dropDatabase();
+        } finally {
+          await database.close();
+        }
+      });
+    },
+  };
+}
+
+/**
+ * Starts one test API for the current test file (beforeAll) and closes it afterward (afterAll).
+ * Returns a getter, since the API exists only once the file's tests start.
+ */
+export function useTestApi(options: TestApiOptions = {}): () => TestApi {
+  let api: TestApi | undefined;
+  beforeAll(async () => {
+    api = await startTestApi(options);
+  });
+  afterAll(async () => {
+    await api?.close();
+  });
+  return () => {
+    if (api === undefined) throw new Error('The test API is only available inside tests.');
+    return api;
+  };
+}
