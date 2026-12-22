@@ -30,6 +30,31 @@ export default tseslint.config(
     },
   },
   {
+    // packages/sim is pure and deterministic (CLAUDE.md architecture rules 1 and 5).
+    files: ['packages/sim/**/*.ts'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'Math',
+          property: 'random',
+          message: 'Use the seeded Rng (createRng), never Math.random.',
+        },
+      ],
+      'no-restricted-globals': [
+        'error',
+        {
+          name: 'Date',
+          message: 'The sim never reads the clock: pass the time in as an argument.',
+        },
+        {
+          name: 'performance',
+          message: 'The sim never reads the clock: pass the time in as an argument.',
+        },
+      ],
+    },
+  },
+  {
     files: ['tools/**/*.mjs'],
     languageOptions: {
       globals: { process: 'readonly', console: 'readonly' },

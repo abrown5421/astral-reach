@@ -3,3 +3,5 @@
 
 /** The workspace package name, used by apps to confirm they import the sim. */
 export const SIM_PACKAGE = '@astral-reach/sim';
+
+export * from './rng/index.js';

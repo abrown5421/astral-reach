@@ -90,7 +90,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0001](AR-0001-seeded-rng.md) — Seeded RNG (E01)
 - [AR-0002](AR-0002-seed-hierarchy.md) — Seed hierarchy (E01)
 - [AR-0003](AR-0003-game-time.md) — Game time (E01)
 - [AR-0004](AR-0004-tuning-module.md) — Tuning module (E01)
@@ -459,7 +458,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
-*(none)*
+- [AR-0001](AR-0001-seeded-rng.md) — Seeded RNG (E01)
 
 ### Cancelled
 *(none)*
