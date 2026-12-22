@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E01 Sim foundations |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | [AR-0001](AR-0001-seeded-rng.md) |
 | Canon | [0004](../lore/decisions/0004-seeded-generation.md), [CLAUDE.md](../../CLAUDE.md) architecture rule 5 |
