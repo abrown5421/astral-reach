@@ -6,7 +6,7 @@
 | Epic | E04 Dev tools |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0039](AR-0039-dev-tools-guard.md), [AR-0009](AR-0009-command-framework.md) |
+| Depends on | [AR-0039](AR-0039-dev-tools-guard.md), [AR-0009](done/AR-0009-command-framework.md) |
 | Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) dev tools |
 | Branch | `feat-ar-0041-dev-actions` |
 | PR | |
