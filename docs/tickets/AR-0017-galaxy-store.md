@@ -6,7 +6,7 @@
 | Epic | E02 API and persistence |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0015](AR-0015-mongodb-layer.md), [AR-0005](AR-0005-versioned-documents-and-migrations.md), [AR-0007](AR-0007-galaxy-state-model.md) |
+| Depends on | [AR-0015](AR-0015-mongodb-layer.md), [AR-0005](done/AR-0005-versioned-documents-and-migrations.md), [AR-0007](AR-0007-galaxy-state-model.md) |
 | Canon | [0031](../lore/decisions/0031-hosting.md), [0004](../lore/decisions/0004-seeded-generation.md), [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) architecture rules 6, 9, 11 |
 | Branch | `feat-ar-0017-galaxy-store` |
 | PR | |
