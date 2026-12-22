@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E01 Sim foundations |
-| Status | Backlog |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0005](done/AR-0005-versioned-documents-and-migrations.md) |
-| Canon | [0004](../lore/decisions/0004-seeded-generation.md), [0002](../lore/decisions/0002-time-model.md), [0031](../lore/decisions/0031-hosting.md), [CLAUDE.md](../../CLAUDE.md) architecture rules 6, 8, 9, 11 |
+| Depends on | [AR-0005](AR-0005-versioned-documents-and-migrations.md) |
+| Canon | [0004](../../lore/decisions/0004-seeded-generation.md), [0002](../../lore/decisions/0002-time-model.md), [0031](../../lore/decisions/0031-hosting.md), [CLAUDE.md](../../../CLAUDE.md) architecture rules 6, 8, 9, 11 |
 | Branch | `feat-ar-0007-galaxy-state-model` |
 | PR | |
 
@@ -23,14 +23,14 @@ The sim needs one root description of a galaxy's stored state: what the API load
 4. Provide deterministic ID generation from the sequence counter (no random IDs).
 5. The state is plain serializable data (no classes, functions or Dates; timestamps are integers).
 6. Types come from `z.infer`.
-7. `packages/sim` stays pure: Zod and its own code only, no clock reads ([CLAUDE.md](../../CLAUDE.md) architecture rule 1).
+7. `packages/sim` stays pure: Zod and its own code only, no clock reads ([CLAUDE.md](../../../CLAUDE.md) architecture rule 1).
 
 ## Acceptance criteria
 
-- [ ] A new state validates against the schema and round-trips through JSON unchanged.
-- [ ] IDs are deterministic: the same sequence of operations gives the same IDs.
-- [ ] No generated content appears in the schema.
-- [ ] The state version starts at 0 and is present for the API to use.
+- [x] A new state validates against the schema and round-trips through JSON unchanged.
+- [x] IDs are deterministic: the same sequence of operations gives the same IDs.
+- [x] No generated content appears in the schema.
+- [x] The state version starts at 0 and is present for the API to use.
 
 ## Test plan
 

@@ -6,7 +6,7 @@
 | Epic | E06 Text and templates |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0005](done/AR-0005-versioned-documents-and-migrations.md), [AR-0007](AR-0007-galaxy-state-model.md) |
+| Depends on | [AR-0005](done/AR-0005-versioned-documents-and-migrations.md), [AR-0007](done/AR-0007-galaxy-state-model.md) |
 | Canon | [0035](../lore/decisions/0035-ai-characterization.md), [0083](../lore/decisions/0083-ai-model-and-spending.md), [0093](../lore/decisions/0093-template-text-storage.md), [CLAUDE.md](../../CLAUDE.md) architecture rule 12 |
 | Branch | `feat-ar-0063-text-types-and-text-slots` |
 | PR | |

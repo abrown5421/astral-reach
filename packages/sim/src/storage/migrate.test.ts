@@ -3,13 +3,13 @@ import { z } from 'zod';
 import {
   checkMigrationChain,
   defineDocumentType,
-  DOCUMENT_TYPES,
   migrate,
   migration,
   StoredDocumentBaseSchema,
   versionedSchema,
   type MigrationResult,
 } from './index.js';
+import { DOCUMENT_TYPES } from '../documents.js';
 
 // A sample document type, kept in tests only (AR-0005 notes).
 // v1: { name, credits }

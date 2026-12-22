@@ -17,4 +17,3 @@ export {
   type MigrationErrorCode,
   type MigrationResult,
 } from './migrate.js';
-export { DOCUMENT_TYPES } from './registry.js';
