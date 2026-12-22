@@ -394,8 +394,10 @@ describe('performance', () => {
         ),
       ).state;
     }
+    // eslint-disable-next-line no-restricted-properties -- timing the test itself, not game logic
     const started = performance.now();
     const result = advanceTo(state, T0 + 8 * WEEK, timerKinds);
+    // eslint-disable-next-line no-restricted-properties -- timing the test itself, not game logic
     const elapsed = performance.now() - started;
     expect(result.ok).toBe(true);
     if (!result.ok) return;
