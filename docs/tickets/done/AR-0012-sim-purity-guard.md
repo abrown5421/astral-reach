@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | chore |
 | Epic | E01 Sim foundations |
-| Status | In progress |
+| Status | Done |
 | Size | S |
 | Depends on | none |
-| Canon | [0075](../lore/decisions/0075-nx-monorepo.md), [CLAUDE.md](../../CLAUDE.md) architecture rules 1 and 5 |
+| Canon | [0075](../../lore/decisions/0075-nx-monorepo.md), [CLAUDE.md](../../../CLAUDE.md) architecture rules 1 and 5 |
 | Branch | `chore-ar-0012-sim-purity-guard` |
 | PR | |
 
@@ -23,9 +23,9 @@ The sim must never read the clock, use `Math.random`, or touch Node or browser A
 
 ## Acceptance criteria
 
-- [ ] Each banned use in the fixture produces a lint error.
-- [ ] Lint passes on the real `packages/sim` code.
-- [ ] CI runs the rules (through the existing lint target).
+- [x] Each banned use in the fixture produces a lint error.
+- [x] Lint passes on the real `packages/sim` code.
+- [x] CI runs the rules (through the existing lint target).
 
 ## Test plan
 

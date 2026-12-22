@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0012](AR-0012-sim-purity-guard.md) — Sim purity guard (E01)
+*(none)*
 
 ### In review
 *(none)*
@@ -447,6 +447,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0012](done/AR-0012-sim-purity-guard.md) — Sim purity guard (E01)
 - [AR-0011](done/AR-0011-catch-up-tests.md) — Catch-up tests (E01)
 - [AR-0010](done/AR-0010-timer-engine.md) — Timer engine (E01)
 - [AR-0009](done/AR-0009-command-framework.md) — Command framework (E01)
