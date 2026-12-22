@@ -6,7 +6,7 @@
 | Epic | E15 Mining, refining and materials |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0001](AR-0001-seeded-rng.md), [AR-0079](AR-0079-generator-version-1.md) |
+| Depends on | [AR-0001](done/AR-0001-seeded-rng.md), [AR-0079](AR-0079-generator-version-1.md) |
 | Canon | [0060](../lore/decisions/0060-refining.md) |
 | Branch | `feat-ar-0157-refining-landscape` |
 | PR | |

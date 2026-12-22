@@ -20,7 +20,7 @@ Pattern: `^((feat|fix|docs|chore|refactor|test|build|ci|perf): ar-[0-9]{4}(-part
 
 ## Descriptions
 
-- Kept in `.github/pull_request_template.md`. Sections: **Ticket** (`Ticket: [AR-NNNN](docs/tickets/AR-NNNN-slug.md)`, or "None (ticketing)"), **What changed**, **How it was tested** (automated and manual: Postman or browser steps), **Frontend changes** (components changed, screenshots welcome, or "None"), and a checklist.
+- Kept in `.github/pull_request_template.md`. Sections: **Ticket** (`Ticket: [AR-NNNN](docs/tickets/done/AR-NNNN-slug.md)`, since the ticket is completed before the PR opens; or "None (ticketing)"), **What changed**, **How it was tested** (automated and manual: Postman or browser steps), **Frontend changes** (components changed, screenshots welcome, or "None"), and a checklist.
 - The conventions check requires the first four sections and, for ticket PRs, the link to the matching ticket file (`tools/check-pr.mjs`).
 
 ## CI checks

@@ -22,7 +22,7 @@ Tickets live in [docs/tickets/](../tickets/README.md) as markdown. No external t
 ## Numbering
 
 - `AR-0001` onward, in order of creation. Numbers are never reused.
-- File: `docs/tickets/AR-NNNN-short-slug.md` (kebab-case slug).
+- File: `docs/tickets/AR-NNNN-short-slug.md` (kebab-case slug). Done tickets move to `docs/tickets/done/` ([0105](../lore/decisions/0105-done-tickets-folder.md)); the name never changes.
 - A cancelled ticket keeps its file and number, with status **Cancelled** and a reason.
 
 ## Epics
@@ -42,6 +42,8 @@ Tickets live in [docs/tickets/](../tickets/README.md) as markdown. No external t
 | **Cancelled** | Won't be done (says why) |
 
 Status changes are made in the ticket file and on the board inside the ticket's own branch, so the ticket and main never disagree. Done is set in the PR itself, and lands with the merge.
+
+**Completing a ticket:** `npm run ticket:done -- AR-NNNN --pr <number>` sets the status to Done, records the PR link, ticks the acceptance criteria, moves the ticket to the board's Done section, moves the file to `docs/tickets/done/` (with `git mv`) and fixes every link to it. `npm run check:tickets` fails if a Done ticket is outside `done/` or another status is inside it.
 
 ## Format
 
@@ -64,4 +66,4 @@ A ticket is Done when:
 - canon is updated if the ticket changed how the game works, with a decision record when needed;
 - glossary terms are used exactly in code and UI;
 - a scenario exists if the feature needs one; the Postman collection is updated for API changes;
-- the ticket file and board say Done, and the PR is squash merged.
+- the ticket file and board say Done, the file is in `docs/tickets/done/`, and the PR is squash merged.

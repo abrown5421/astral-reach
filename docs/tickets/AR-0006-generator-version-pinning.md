@@ -6,7 +6,7 @@
 | Epic | E01 Sim foundations |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0002](AR-0002-seed-hierarchy.md), [AR-0005](AR-0005-versioned-documents-and-migrations.md) |
+| Depends on | [AR-0002](done/AR-0002-seed-hierarchy.md), [AR-0005](AR-0005-versioned-documents-and-migrations.md) |
 | Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [0004](../lore/decisions/0004-seeded-generation.md), [CLAUDE.md](../../CLAUDE.md) architecture rule 9 |
 | Branch | `feat-ar-0006-generator-version-pinning` |
 | PR | |
