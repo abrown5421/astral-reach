@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | test |
 | Epic | E02 API and persistence |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0015](done/AR-0015-mongodb-layer.md) |
 | Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) testing rules |

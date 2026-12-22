@@ -41,6 +41,20 @@ jobs:
       fail-fast: false
       matrix:
         target: [lint, typecheck, test, build]
+    # API database tests run against a MongoDB container (AR-0016, 0107), started only for the
+    # test target: an empty image tells Actions to skip the service. Same major version as Atlas.
+    services:
+      mongo:
+        image: ${{ matrix.target == 'test' && 'mongo:8.0' || '' }}
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      MONGODB_TEST_URI: ${{ matrix.target == 'test' && 'mongodb://localhost:27017' || '' }}
     steps:
       - uses: actions/checkout@v4
         with:

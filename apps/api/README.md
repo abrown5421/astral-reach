@@ -37,4 +37,32 @@ The collection and a local environment live in [`tools/postman/`](../../tools/po
 
 ## Tests
 
-`npx nx run api:test`. App tests run on a random port with a stubbed database. Database tests (`*.db.test.ts`) use a real MongoDB: `MONGODB_TEST_URI`, else `MONGODB_URI`, else the repo's `.env`. Each file gets its own `astral-reach-test-<random>` database, dropped afterward. With no connection string (CI, until AR-0016 adds a MongoDB service container) they're skipped.
+Run them with `npx nx run api:test` (or `npm test` for every project).
+
+- **Unit tests** (`*.test.ts`) run the app on a random port with a stubbed database, or test one module alone.
+- **Database tests** (`*.db.test.ts`) use a real MongoDB and are required: without a connection string they fail and say how to set one.
+  - **Locally:** the Atlas development cluster, through `MONGODB_URI` in the repo's `.env` ([0107](../../docs/lore/decisions/0107-development-database-on-atlas.md)). Set `MONGODB_TEST_URI` to use another server instead.
+  - **In CI:** a `mongo:8.0` service container started for the `test` job, with `MONGODB_TEST_URI=mongodb://localhost:27017`. It's a standalone server, not a replica set, so tests that need transactions must say so (none do yet; galaxy saves use version checks, AR-0017).
+- **Isolation:** each test file (or `startTestApi()` call) gets its own `astral-reach-test-<random>` database, dropped when it closes. Nothing drops a database without that prefix. If a run is killed midway, leftover `astral-reach-test-*` databases are safe to delete in Atlas.
+
+### Writing an API test
+
+The harness is in `src/testing/` ([harness.ts](src/testing/harness.ts)); [routes/health.db.test.ts](src/routes/health.db.test.ts) is the sample to copy.
+
+```ts
+import { useTestApi } from '../testing/harness.js';
+
+const api = useTestApi(); // one server and one test database for this file
+
+it('reads health', async () => {
+  const body = await api().get('/health', HealthResponseSchema); // checks status 200 and the schema
+});
+
+it('moves time', async () => {
+  api().clock.advance(6 * 60 * 60 * 1000); // what the app sees as "now" moves forward 6 hours
+});
+```
+
+- `get(path, schema, { status, headers })` and `post(path, body, schema, …)` check the status (200 by default) and parse the body with its Zod schema. `request(path, init)` returns the raw `Response`.
+- `clock` is a test clock wired through the server clock's hooks (AR-0014). It starts at a fixed time (`TEST_CLOCK_START`) and moves only forward, with `advance(ms)` and `set(at)`.
+- `database` is the file's test database, for arranging data or inspecting what a request stored. `logged` collects what the app logged.
