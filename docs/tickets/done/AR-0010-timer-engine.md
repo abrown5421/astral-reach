@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E01 Sim foundations |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0003](done/AR-0003-game-time.md), [AR-0007](done/AR-0007-galaxy-state-model.md), [AR-0009](done/AR-0009-command-framework.md) |
-| Canon | [0002](../lore/decisions/0002-time-model.md), [0013](../lore/decisions/0013-time-scale.md), [CLAUDE.md](../../CLAUDE.md) architecture rule 7 |
+| Depends on | [AR-0003](AR-0003-game-time.md), [AR-0007](AR-0007-galaxy-state-model.md), [AR-0009](AR-0009-command-framework.md) |
+| Canon | [0002](../../lore/decisions/0002-time-model.md), [0013](../../lore/decisions/0013-time-scale.md), [CLAUDE.md](../../../CLAUDE.md) architecture rule 7 |
 | Branch | `feat-ar-0010-timer-engine` |
 | PR | |
 
@@ -25,15 +25,15 @@ Long actions are real-time timers that finish whether or not the player is onlin
 6. Calling `advanceTo` twice with the same `now` changes nothing the second time; calling it with an earlier `now` than already reached is a no-op.
 7. Cancelling a timer is supported through a helper for handlers.
 8. A safety limit on resolutions per call returns a typed error instead of looping forever.
-9. `packages/sim` stays pure: Zod and its own code only, no clock reads ([CLAUDE.md](../../CLAUDE.md) architecture rule 1).
+9. `packages/sim` stays pure: Zod and its own code only, no clock reads ([CLAUDE.md](../../../CLAUDE.md) architecture rule 1).
 
 ## Acceptance criteria
 
-- [ ] Timers resolve in end-time order, with ties in creation order.
-- [ ] A chain of timers spawning timers resolves fully within one call when all end before `now`.
-- [ ] Idempotent and monotonic as described.
-- [ ] Resolution results don't depend on when `advanceTo` is called, only on the timers and `now`.
-- [ ] The safety limit triggers on a runaway chain in tests.
+- [x] Timers resolve in end-time order, with ties in creation order.
+- [x] A chain of timers spawning timers resolves fully within one call when all end before `now`.
+- [x] Idempotent and monotonic as described.
+- [x] Resolution results don't depend on when `advanceTo` is called, only on the timers and `now`.
+- [x] The safety limit triggers on a runaway chain in tests.
 
 ## Test plan
 
