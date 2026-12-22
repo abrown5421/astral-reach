@@ -6,7 +6,7 @@
 | Epic | E13 Exploring and surveying |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0007](AR-0007-galaxy-state-model.md) |
+| Depends on | [AR-0007](done/AR-0007-galaxy-state-model.md) |
 | Canon | [0100](../lore/decisions/0100-surveying-details.md) (S6), [0067](../lore/decisions/0067-hands-on-play.md) (P2), [0078](../lore/decisions/0078-puzzle-layers.md) |
 | Branch | `feat-ar-0137-artifact-framework` |
 | PR | |

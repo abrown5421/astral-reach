@@ -6,7 +6,7 @@
 | Epic | E01 Sim foundations |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0007](AR-0007-galaxy-state-model.md) |
+| Depends on | [AR-0007](done/AR-0007-galaxy-state-model.md) |
 | Canon | [0006](../lore/decisions/0006-tech-stack.md), [CLAUDE.md](../../CLAUDE.md) architecture rules 2, 3, 8 |
 | Branch | `feat-ar-0009-command-framework` |
 | PR | |
