@@ -6,7 +6,7 @@
 | Epic | E05 Web client shell |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0050](AR-0050-base-ui-components.md), [AR-0003](AR-0003-game-time.md) |
+| Depends on | [AR-0050](AR-0050-base-ui-components.md), [AR-0003](done/AR-0003-game-time.md) |
 | Canon | [0002](../lore/decisions/0002-time-model.md), [0013](../lore/decisions/0013-time-scale.md), [0059](../lore/decisions/0059-combat.md) (ranges and unknowns), [0092](../lore/decisions/0092-web-client-conventions.md) |
 | Branch | `feat-ar-0051-game-display-widgets` |
 | PR | |
