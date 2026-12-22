@@ -1,6 +1,6 @@
 # 0076 — Version control, ticketing and the development loop
 
-Status: Accepted, completed by [0090](0090-ticket-writing-process.md)
+Status: Accepted, completed by [0090](0090-ticket-writing-process.md), [0105](0105-done-tickets-folder.md)
 Date: 2026-12-16
 Area: Technical + Process
 Completes: [0051](0051-dev-workflow-and-testing.md) (the git flow it left open)

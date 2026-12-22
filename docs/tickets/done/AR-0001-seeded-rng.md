@@ -7,7 +7,7 @@
 | Status | Done |
 | Size | M |
 | Depends on | none |
-| Canon | [0004](../lore/decisions/0004-seeded-generation.md), [CLAUDE.md](../../CLAUDE.md) architecture rule 5 |
+| Canon | [0004](../../lore/decisions/0004-seeded-generation.md), [CLAUDE.md](../../../CLAUDE.md) architecture rule 5 |
 | Branch | `feat-ar-0001-seeded-rng` |
 | PR | [#1](https://github.com/abrown5421/astral-reach/pull/1) |
 
@@ -22,7 +22,7 @@ Every generator, timer outcome, battle and puzzle draws randomness from a seed. 
 3. Construct an `Rng` from a seed value (see AR-0002 for derivation); the same seed always yields the same sequence on every platform.
 4. Guard inputs: empty arrays, `min > max`, non-finite or negative weights, and an all-zero weight list throw typed errors.
 5. No global or shared state: each `Rng` is an independent instance.
-6. `packages/sim` stays pure: Zod and its own code only, no clock reads ([CLAUDE.md](../../CLAUDE.md) architecture rule 1).
+6. `packages/sim` stays pure: Zod and its own code only, no clock reads ([CLAUDE.md](../../../CLAUDE.md) architecture rule 1).
 
 ## Acceptance criteria
 

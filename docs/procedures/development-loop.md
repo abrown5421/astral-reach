@@ -12,7 +12,7 @@ One ticket, one branch, one PR, one squash commit on main. Repeat.
 | 6 | Claude | Runs lint, typecheck and tests locally (`nx affected`). |
 | 7 | Claude | Reports what changed and **how to test it**: Postman requests for API work, browser steps for frontend work. Nothing is pushed yet. |
 | 8 | Developer | Tests locally. Requests fixes (back to step 5) or approves. |
-| 9 | Claude | Sets the ticket to **Done** in the branch, pushes, and opens the PR with the template ([pull requests](pull-requests.md)). |
+| 9 | Claude | Completes the ticket in the branch (`npm run ticket:done -- AR-NNNN --pr <number>`: status Done, moved to `docs/tickets/done/`), pushes, and opens the PR with the template ([pull requests](pull-requests.md)). |
 | 10 | GitHub | CI runs the required checks; Copilot reviews if enabled. |
 | 11 | Claude | Addresses review comments when asked, as new commits on the branch. |
 | 12 | Developer | Reviews the diff until the implementation is understood, approves, and squash merges. |

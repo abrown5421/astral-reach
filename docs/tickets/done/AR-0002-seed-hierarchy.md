@@ -7,7 +7,7 @@
 | Status | Done |
 | Size | S |
 | Depends on | [AR-0001](AR-0001-seeded-rng.md) |
-| Canon | [0004](../lore/decisions/0004-seeded-generation.md), [CLAUDE.md](../../CLAUDE.md) architecture rule 5 |
+| Canon | [0004](../../lore/decisions/0004-seeded-generation.md), [CLAUDE.md](../../../CLAUDE.md) architecture rule 5 |
 | Branch | `feat-ar-0002-seed-hierarchy` |
 | PR | [#2](https://github.com/abrown5421/astral-reach/pull/2) |
 
@@ -22,7 +22,7 @@ Generation is hierarchical and on demand: galaxy → sector → system → body,
 3. Provide **named streams**: `streamSeed(parent, kind, id)` for non-spatial uses (for example `battle`, `puzzle`, `timer`), so they never collide with spatial seeds.
 4. Seeds are plain serializable values (strings or integers) with a Zod schema.
 5. Deriving a child never consumes or changes the parent's RNG sequence.
-6. `packages/sim` stays pure: Zod and its own code only, no clock reads ([CLAUDE.md](../../CLAUDE.md) architecture rule 1).
+6. `packages/sim` stays pure: Zod and its own code only, no clock reads ([CLAUDE.md](../../../CLAUDE.md) architecture rule 1).
 
 ## Acceptance criteria
 

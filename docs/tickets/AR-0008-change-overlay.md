@@ -6,7 +6,7 @@
 | Epic | E01 Sim foundations |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0002](AR-0002-seed-hierarchy.md), [AR-0007](AR-0007-galaxy-state-model.md) |
+| Depends on | [AR-0002](done/AR-0002-seed-hierarchy.md), [AR-0007](AR-0007-galaxy-state-model.md) |
 | Canon | [0004](../lore/decisions/0004-seeded-generation.md), [CLAUDE.md](../../CLAUDE.md) architecture rule 6 |
 | Branch | `feat-ar-0008-change-overlay` |
 | PR | |

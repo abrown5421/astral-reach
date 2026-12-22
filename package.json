@@ -21,6 +21,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:tickets": "node tools/check-tickets.mjs",
+    "ticket:done": "node tools/complete-ticket.mjs",
     "check:pr": "node tools/check-pr.mjs"
   },
   "devDependencies": {

@@ -32,7 +32,7 @@ Commands (Node 26 LTS, pinned in `.nvmrc`):
 - `npx nx affected -t lint typecheck test build`: what CI runs; use before reporting a ticket.
 - `npm run lint` / `typecheck` / `test` / `build`: the same targets across every project.
 - `npx nx run sim:test` (or `api`, `web`): one project's target.
-- `npm run format`: Prettier. `npm run check:tickets`: validate `docs/tickets`.
+- `npm run format`: Prettier. `npm run check:tickets`: validate `docs/tickets`. `npm run ticket:done -- AR-NNNN --pr <number>`: complete a ticket (Done, moved to `docs/tickets/done/`).
 
 ## Architecture rules
 

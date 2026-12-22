@@ -1,6 +1,6 @@
 ## Ticket
 
-Ticket: [AR-NNNN](docs/tickets/AR-NNNN-slug.md)
+Ticket: [AR-NNNN](docs/tickets/done/AR-NNNN-slug.md)
 
 <!-- ticketing PRs: write "None (ticketing)" and list the tickets added. -->
 
@@ -24,7 +24,7 @@ Ticket: [AR-NNNN](docs/tickets/AR-NNNN-slug.md)
 
 ## Checklist
 
-- [ ] Ticket status set to Done in this branch
+- [ ] Ticket completed in this branch (`npm run ticket:done`: Done, moved to `docs/tickets/done/`)
 - [ ] `npx nx affected -t lint typecheck test build` passes locally
 - [ ] Scenario added or updated if the feature needs one
 - [ ] Postman collection updated for API changes
