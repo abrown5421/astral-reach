@@ -7,3 +7,4 @@ export const SIM_PACKAGE = '@astral-reach/sim';
 export * from './rng/index.js';
 export * from './seed/index.js';
 export * from './time/index.js';
+export * from './tuning/index.js';

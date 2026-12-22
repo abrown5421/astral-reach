@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E01 Sim foundations |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | none |
 | Canon | [0090](../lore/decisions/0090-ticket-writing-process.md) (T2), [CLAUDE.md](../../CLAUDE.md) architecture rule 8 |
