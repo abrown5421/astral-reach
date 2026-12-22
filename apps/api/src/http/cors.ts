@@ -21,7 +21,7 @@ export function cors(webOrigin: string): RequestHandler {
       return;
     }
     if (origin !== webOrigin) {
-      sendError(res, 403, 'ORIGIN_NOT_ALLOWED', 'Requests from this origin are not allowed.');
+      sendError(res, 'ORIGIN_NOT_ALLOWED', 'Requests from this origin are not allowed.');
       return;
     }
     res.setHeader('Access-Control-Allow-Origin', webOrigin);

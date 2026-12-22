@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E02 API and persistence |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | [AR-0013](done/AR-0013-api-skeleton-and-config.md) |
 | Canon | [0006](../lore/decisions/0006-tech-stack.md), [CLAUDE.md](../../CLAUDE.md) architecture rule 8 |

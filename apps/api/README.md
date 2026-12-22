@@ -16,7 +16,7 @@ Invalid or missing settings stop the process with a list of the bad ones; values
 | `GET /health` | 200 `{"status":"ok"}` whenever the process is up; never touches the database.   |
 | `GET /ready`  | 200 if a database ping succeeds, otherwise 503 with `"database":"unreachable"`. |
 
-Errors always look like `{"error":{"code","message"}}`.
+Errors always match `ErrorResponseSchema` in `packages/sim`'s contract: `{"error":{"code","message","details"?,"requestId"}}`, and every response carries the same ID in `X-Request-Id`.
 
 ## Layout
 
@@ -32,7 +32,10 @@ Errors always look like `{"error":{"code","message"}}`.
   - `collections.ts`: the registry of every collection. At startup the API pings the database and creates each collection's declared indexes (safe to repeat), and exits if the database can't be reached.
 - `stores/`: one store per stored document type.
   - `galaxies.ts` (AR-0017): `createGalaxyStore(database.collection(GALAXIES))` gives `load`, `create` and `save(state, expectedVersion)`. A save writes only if the stored `stateVersion` still equals the version that was loaded, and increments it; otherwise it returns `CONFLICT`, and the caller reloads and retries (AR-0020). Saves never change the generator version. Results are `{ ok, state }` or `{ ok: false, error: { code } }` with `NOT_FOUND`, `ALREADY_EXISTS`, `CONFLICT` or `GENERATOR_VERSION_CHANGED`.
-- `http/`: in-house security headers, CORS (only `WEB_ORIGIN`, with credentials; other origins get 403) and JSON errors (body limit from `tuning.engine.maxRequestBodyBytes`, 413 above it).
+- `http/`: in-house security headers, CORS (only `WEB_ORIGIN`, with credentials; other origins get 403), request context and errors.
+  - `request-context.ts` (AR-0018): every request gets a UUID, returned in `X-Request-Id`, bound to a child logger, and logged once when it finishes (method, path without the query string, status, duration).
+  - `errors.ts` (AR-0018): routes throw `ApiError(code, message, details?)`; `rejectionError` (sim rejections), `storeError` (galaxy store) and `validationError` (Zod) build one. `ERROR_STATUS` is the one table of codes to statuses: `VALIDATION`/`INVALID_JSON`/`UNKNOWN_COMMAND` 400, `UNAUTHENTICATED` 401, `NOT_ALLOWED`/`ORIGIN_NOT_ALLOWED` 403, `NOT_FOUND` 404, `CONFLICT`/`ALREADY_EXISTS` 409, `PAYLOAD_TOO_LARGE` 413 (body limit from `tuning.engine.maxRequestBodyBytes`), `UNSUPPORTED_ENCODING` 415, `RULE_REJECTED` 422 (sim `INVALID_CONTEXT` and `CONFLICT`), `RATE_LIMITED` 429, `INTERNAL` 500. Server errors are logged with their stack and answered with a generic message; only `local` and `test` add `details.internal` (name, message, stack).
+- `logging/` (AR-0018): `createLogger({ level })` writes one JSON object per line to stdout (`time`, `level`, `msg`, the request ID and any fields). Everything passes through `redact`: values under secret-looking keys (token, cookie, password, secret, key, authorization, credential, session, uri) and secrets in free text (connection-string credentials, bearer tokens, JWTs, `password=…`, API keys) are replaced with `[REDACTED]`. `LOG_LEVEL` sets the level (default `info`).
 
 ## Postman
 

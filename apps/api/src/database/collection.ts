@@ -13,7 +13,7 @@
 import { migrate, type DocumentType } from '@astral-reach/sim';
 import type { Collection, Document, Filter, Sort } from 'mongodb';
 import type { z } from 'zod';
-import type { Log } from '../app.js';
+import type { Logger } from '../logging/logger.js';
 
 /** An index declared next to its collection. `name` makes repeated creation a no-op. */
 export interface IndexSpec {
@@ -150,7 +150,7 @@ export interface TypedCollection<T extends Document> {
 export function typedCollection<S extends DocumentSchema>(
   collection: Collection<Document>,
   definition: CollectionDefinition<S>,
-  log: Log,
+  logger: Logger,
 ): TypedCollection<z.output<S>> {
   type T = z.output<S>;
   const { name, schema, documentType } = definition;
@@ -180,7 +180,7 @@ export function typedCollection<S extends DocumentSchema>(
       parsed.issues,
       _id === undefined ? undefined : String(_id),
     );
-    log(error.message, error);
+    logger.error('Invalid stored document', { error });
     throw error;
   };
 

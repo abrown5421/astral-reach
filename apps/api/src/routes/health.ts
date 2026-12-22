@@ -5,6 +5,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import type { DatabasePing } from '../app.js';
+import { requestContext } from '../http/request-context.js';
 
 export const HealthResponseSchema = z.strictObject({ status: z.literal('ok') });
 export const ReadyResponseSchema = z.strictObject({
@@ -14,7 +15,7 @@ export const ReadyResponseSchema = z.strictObject({
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;
 export type ReadyResponse = z.infer<typeof ReadyResponseSchema>;
 
-export function healthRoutes(ping: DatabasePing, log: (message: string, error: unknown) => void) {
+export function healthRoutes(ping: DatabasePing) {
   const router = Router();
 
   router.get('/health', (_req, res) => {
@@ -28,7 +29,7 @@ export function healthRoutes(ping: DatabasePing, log: (message: string, error: u
       const body: ReadyResponse = { status: 'ready', database: 'ok' };
       res.json(body);
     } catch (error) {
-      log('Readiness check failed: database ping', error);
+      requestContext(res).logger.warn('Readiness check failed: database ping', { error });
       const body: ReadyResponse = { status: 'not ready', database: 'unreachable' };
       res.status(503).json(body);
     }

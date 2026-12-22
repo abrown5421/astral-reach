@@ -2,13 +2,13 @@
   "info": {
     "_postman_id": "5e0c6c52-3a4e-4f7c-9a59-6f2b1d0a1300",
     "name": "Astral Reach API",
-    "description": "Every route the Astral Reach API has, grouped by area. Import this file and an environment from tools/postman/ (see the README there). Each API ticket adds its requests here (Definition of Done); AR-0047 adds sign-in scripts and the Render environment.",
+    "description": "Every route the Astral Reach API has, grouped by area. Import this file and an environment from tools/postman/ (see the README there). Each API ticket adds its requests here (Definition of Done); AR-0047 adds sign-in scripts and the Render environment. Collection-level tests check every response's X-Request-Id and the shape of every error body (AR-0018).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
       "name": "Health",
-      "description": "Liveness and readiness (AR-0013), plus the cross-cutting behaviour every route shares: CORS, security headers and JSON errors.",
+      "description": "Liveness and readiness (AR-0013), plus the behaviour every route shares: CORS, security headers, request IDs and JSON errors (AR-0018).",
       "item": [
         {
           "name": "Health",
@@ -258,6 +258,28 @@
           "response": []
         }
       ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Every response carries a request ID (AR-0018); error bodies repeat it.",
+          "pm.test('has an X-Request-Id', () => {",
+          "  pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f-]{36}$/);",
+          "});",
+          "if (pm.response.code >= 400) {",
+          "  pm.test('error body matches the contract and carries the request ID', () => {",
+          "    const { error } = pm.response.json();",
+          "    pm.expect(error.code).to.match(/^[A-Z][A-Z0-9_]*$/);",
+          "    pm.expect(error.message).to.be.a('string');",
+          "    pm.expect(error.requestId).to.eql(pm.response.headers.get('X-Request-Id'));",
+          "  });",
+          "}"
+        ]
+      }
     }
   ]
 }

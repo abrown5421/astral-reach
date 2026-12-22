@@ -4,6 +4,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { assertTestDatabase, testMongoUri, uniqueTestDatabaseName } from '../testing/mongo.js';
+import { createMemoryLogger } from '../logging/logger.js';
 import { defineCollection, DocumentValidationError } from './collection.js';
 import { openDatabase, type Database } from './connection.js';
 
@@ -18,7 +19,8 @@ const Note = defineCollection({
 
 describe('database (real MongoDB)', () => {
   const name = uniqueTestDatabaseName();
-  const logged: unknown[] = [];
+  const logger = createMemoryLogger();
+  const errors = () => logger.entries.filter((entry) => entry.level === 'error');
   let database: Database;
 
   beforeAll(async () => {
@@ -26,7 +28,7 @@ describe('database (real MongoDB)', () => {
       uri: testMongoUri(),
       appEnv: 'test',
       databaseName: name,
-      log: (message, error) => logged.push({ message, error }),
+      logger,
     });
     await database.ensureIndexes([Note]);
   }, 60_000);
@@ -90,7 +92,7 @@ describe('database (real MongoDB)', () => {
 
   it('turns invalid stored data into a typed, logged error', async () => {
     await database.db.collection('notes').insertOne({ noteId: 'corrupt', body: 7, likes: 0 });
-    const before = logged.length;
+    const before = errors().length;
     const error = await database
       .collection(Note)
       .findOne({ noteId: 'corrupt' })
@@ -98,6 +100,6 @@ describe('database (real MongoDB)', () => {
     expect(error).toBeInstanceOf(DocumentValidationError);
     expect((error as DocumentValidationError).code).toBe('INVALID_STORED_DOCUMENT');
     expect((error as DocumentValidationError).issues[0]).toMatch(/^body: /);
-    expect(logged.length).toBe(before + 1);
+    expect(errors().length).toBe(before + 1);
   });
 });

@@ -3,6 +3,7 @@
 // never prints a value, since some (MONGODB_URI) hold secrets.
 
 import { z } from 'zod';
+import { LOG_LEVELS, type LogLevel } from './logging/logger.js';
 
 export const AppEnvSchema = z.enum(['local', 'test', 'staging', 'production']);
 export type AppEnv = z.infer<typeof AppEnvSchema>;
@@ -31,6 +32,7 @@ export const SettingsSchema = z.object({
       'Must be a mongodb:// or mongodb+srv:// connection string.',
     ),
   WEB_ORIGIN: OriginSchema,
+  LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
 });
 
 /** Settings after validation, with names the rest of the API uses. */
@@ -39,6 +41,7 @@ export interface Settings {
   readonly port: number;
   readonly mongodbUri: string;
   readonly webOrigin: string;
+  readonly logLevel: LogLevel;
 }
 
 /** Thrown when settings are invalid. `problems` lists each bad setting by name, without values. */
@@ -69,11 +72,12 @@ export function loadSettings(env: Environment): Settings {
     });
     throw new SettingsError(problems);
   }
-  const { APP_ENV, PORT, MONGODB_URI, WEB_ORIGIN } = result.data;
+  const { APP_ENV, PORT, MONGODB_URI, WEB_ORIGIN, LOG_LEVEL } = result.data;
   return Object.freeze({
     appEnv: APP_ENV,
     port: PORT,
     mongodbUri: MONGODB_URI,
     webOrigin: WEB_ORIGIN,
+    logLevel: LOG_LEVEL,
   });
 }

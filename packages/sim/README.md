@@ -33,5 +33,5 @@ The sim must give the same result for the same inputs on any machine, in any ord
 
 `lint/purity.fixture.ts` breaks each rule on purpose and `lint/purity.test.mjs` checks that every banned line is reported. A justified exception (such as a test timing itself) needs an inline `eslint-disable-next-line` with a reason.
 
-- `contract/`: Zod schemas shared by the API and the web client (the view envelope and its base parts).
+- `contract/`: Zod schemas shared by the API and the web client: the view envelope and its base parts, and the error response (`ErrorResponseSchema`: `code`, `message`, optional `details`, `requestId`; the `X-Request-Id` header, AR-0018).
 - `views/`: Commander views (AR-0019, shared-galaxy rule 2). `viewFor(state, commanderId, now, registry)` builds a view only from registered parts (strict: anything else is excluded); `eventsFor` passes a Commander their own events plus those a registered visibility rule lets them perceive.

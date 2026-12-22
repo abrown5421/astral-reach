@@ -2,57 +2,61 @@
 // (AR-0015), listen, and shut down cleanly on SIGTERM (Render) or SIGINT (Ctrl+C locally). If the
 // database can't be reached at startup, the process exits and Render restarts it.
 //
-// Locally, settings come from the repo's `.env` (`npm run api`); on Render, from its environment.
+// Everything is logged as JSON lines on stdout (AR-0018). Locally, settings come from the repo's
+// `.env` (`npm run api`); on Render, from its environment.
 
-import { createApp, type Log } from './app.js';
+import { createApp } from './app.js';
 import { createServerClock } from './clock.js';
 import { COLLECTIONS, databaseNameFor, openDatabase } from './database/index.js';
+import { createLogger, type Logger } from './logging/logger.js';
 import { listen, shutdown } from './server.js';
 import { loadSettings, SettingsError, type Settings } from './settings.js';
+
+/** Before settings are read, log at info. */
+const bootLogger = createLogger({ level: 'info' });
 
 function readSettings(): Settings {
   try {
     return loadSettings(process.env);
   } catch (error) {
     if (error instanceof SettingsError) {
-      console.error(error.message);
+      bootLogger.error('Invalid API settings', { problems: error.problems });
       process.exit(1);
     }
     throw error;
   }
 }
 
-async function main(): Promise<void> {
-  const settings = readSettings();
-  const log: Log = (message, error) => console.error(message, error);
-  const database = openDatabase({ uri: settings.mongodbUri, appEnv: settings.appEnv, log });
+async function main(logger: Logger, settings: Settings): Promise<void> {
+  const database = openDatabase({ uri: settings.mongodbUri, appEnv: settings.appEnv, logger });
+  const databaseName = databaseNameFor(settings.appEnv);
   try {
     await database.ping();
     await database.ensureIndexes(COLLECTIONS);
   } catch (error) {
-    console.error('Could not prepare the database (is MONGODB_URI reachable?)', error);
+    logger.error('Could not prepare the database (is MONGODB_URI reachable?)', { error });
     await database.close();
     process.exit(1);
   }
-  console.log(`Database ${databaseNameFor(settings.appEnv)} ready.`);
+  logger.info('Database ready', { database: databaseName });
   // The dev clock offset source arrives with E04; until then the clock is real time everywhere.
   const serverNow = createServerClock({ appEnv: settings.appEnv });
-  const app = createApp({ settings, ping: database.ping, serverNow, log });
+  const app = createApp({ settings, ping: database.ping, serverNow, logger });
   const server = await listen(app, settings.port);
-  console.log(`API listening on port ${settings.port} (APP_ENV=${settings.appEnv}).`);
+  logger.info('API listening', { port: settings.port, appEnv: settings.appEnv });
 
   let stopping = false;
   const stop = (signal: NodeJS.Signals) => {
     if (stopping) return;
     stopping = true;
-    console.log(`${signal} received: shutting down.`);
+    logger.info('Shutting down', { signal });
     shutdown(server, () => database.close()).then(
       () => {
-        console.log('Shutdown complete.');
+        logger.info('Shutdown complete');
         process.exit(0);
       },
       (error: unknown) => {
-        console.error('Shutdown failed', error);
+        logger.error('Shutdown failed', { error });
         process.exit(1);
       },
     );
@@ -61,7 +65,9 @@ async function main(): Promise<void> {
   process.on('SIGINT', stop);
 }
 
-main().catch((error: unknown) => {
-  console.error('The API failed to start', error);
+const settings = readSettings();
+const logger = createLogger({ level: settings.logLevel });
+main(logger, settings).catch((error: unknown) => {
+  logger.error('The API failed to start', { error });
   process.exit(1);
 });
