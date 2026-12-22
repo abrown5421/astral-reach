@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | test |
 | Epic | E01 Sim foundations |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0010](done/AR-0010-timer-engine.md) |
-| Canon | [0002](../lore/decisions/0002-time-model.md), [0061](../lore/decisions/0061-no-unwinnable-states.md), [CLAUDE.md](../../CLAUDE.md) testing rules |
+| Depends on | [AR-0010](AR-0010-timer-engine.md) |
+| Canon | [0002](../../lore/decisions/0002-time-model.md), [0061](../../lore/decisions/0061-no-unwinnable-states.md), [CLAUDE.md](../../../CLAUDE.md) testing rules |
 | Branch | `test-ar-0011-catch-up-tests` |
 | PR | |
 
@@ -25,9 +25,9 @@ Testing rules require timer and catch-up logic to be tested across large time ga
 
 ## Acceptance criteria
 
-- [ ] Step-size equivalence holds across all covered gaps.
-- [ ] The harness is documented and used by at least one stand-in scenario.
-- [ ] The performance check passes and states its budget.
+- [x] Step-size equivalence holds across all covered gaps.
+- [x] The harness is documented and used by at least one stand-in scenario.
+- [x] The performance check passes and states its budget.
 
 ## Test plan
 

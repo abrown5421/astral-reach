@@ -6,7 +6,7 @@
 | Epic | E35 Solvability suite |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0042](AR-0042-scenario-format-and-runner.md), [AR-0011](AR-0011-catch-up-tests.md) |
+| Depends on | [AR-0042](AR-0042-scenario-format-and-runner.md), [AR-0011](done/AR-0011-catch-up-tests.md) |
 | Canon | [0061](../lore/decisions/0061-no-unwinnable-states.md), [0062](../lore/decisions/0062-no-win-audit-floors.md) |
 | Branch | `test-ar-0333-worst-case-harness` |
 | PR | |
