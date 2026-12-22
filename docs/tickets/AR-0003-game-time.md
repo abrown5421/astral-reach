@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E01 Sim foundations |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | none |
 | Canon | [0002](../lore/decisions/0002-time-model.md), [0013](../lore/decisions/0013-time-scale.md), [CLAUDE.md](../../CLAUDE.md) architecture rule 10 |
