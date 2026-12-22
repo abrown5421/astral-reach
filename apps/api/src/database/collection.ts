@@ -5,7 +5,12 @@
 //
 // MongoDB's `_id` is stripped on read unless the schema declares it, so strict schemas (like the
 // sim's stored documents) parse cleanly without knowing about storage.
+//
+// A collection of versioned sim documents (architecture rule 9) names its `documentType`: reads
+// then go through the sim's `migrate` (AR-0005), so older versions come back in the current
+// format, and writes always store the current format.
 
+import { migrate, type DocumentType } from '@astral-reach/sim';
 import type { Collection, Document, Filter, Sort } from 'mongodb';
 import type { z } from 'zod';
 import type { Log } from '../app.js';
@@ -26,6 +31,8 @@ export interface CollectionDefinition<S extends DocumentSchema> {
   readonly name: string;
   readonly schema: S;
   readonly indexes: readonly IndexSpec[];
+  /** For versioned sim documents: reads are migrated to the current version (`schema`). */
+  readonly documentType: DocumentType<S> | undefined;
 }
 
 /** Any registered collection, for lists like the startup index registry. */
@@ -44,8 +51,14 @@ export function defineCollection<S extends DocumentSchema>(definition: {
   readonly name: string;
   readonly schema: S;
   readonly indexes?: readonly IndexSpec[];
+  readonly documentType?: DocumentType<S>;
 }): CollectionDefinition<S> {
-  const { name, schema, indexes = [] } = definition;
+  const { name, schema, indexes = [], documentType } = definition;
+  if (documentType !== undefined && documentType.current !== schema) {
+    throw new CollectionDefinitionError(
+      `Collection "${name}" must use its document type's current schema.`,
+    );
+  }
   if (!COLLECTION_NAME.test(name)) {
     throw new CollectionDefinitionError(
       `Collection name "${name}" must be lowercase letters, digits and underscores.`,
@@ -63,7 +76,13 @@ export function defineCollection<S extends DocumentSchema>(definition: {
       throw new CollectionDefinitionError(`Index "${index.name}" on "${name}" has no keys.`);
     }
   }
-  return Object.freeze({ kind: 'collection', name, schema, indexes: Object.freeze([...indexes]) });
+  return Object.freeze({
+    kind: 'collection',
+    name,
+    schema,
+    indexes: Object.freeze([...indexes]),
+    documentType,
+  });
 }
 
 /** Where validation failed: reading a stored document, or before a write. */
@@ -101,8 +120,8 @@ export class DocumentValidationError extends Error {
   }
 }
 
-function describeIssues(error: z.ZodError): string[] {
-  return error.issues.map((issue) => {
+function describeIssues(issues: readonly z.core.$ZodIssue[]): string[] {
+  return issues.map((issue) => {
     const path = issue.path.map(String).join('.');
     return path === '' ? issue.message : `${path}: ${issue.message}`;
   });
@@ -134,17 +153,31 @@ export function typedCollection<S extends DocumentSchema>(
   log: Log,
 ): TypedCollection<z.output<S>> {
   type T = z.output<S>;
-  const { name, schema } = definition;
+  const { name, schema, documentType } = definition;
   const keepsId = '_id' in schema.shape;
+
+  /** Parses (or migrates) a stored document: the value, or the issues that stop it. */
+  const parseStored = (candidate: unknown): { value: T } | { issues: string[] } => {
+    if (documentType === undefined) {
+      const result = schema.safeParse(candidate);
+      return result.success
+        ? { value: result.data }
+        : { issues: describeIssues(result.error.issues) };
+    }
+    const result = migrate(documentType, candidate);
+    if (result.ok) return { value: result.value };
+    const { code, message, issues = [] } = result.error;
+    return { issues: [`${code}: ${message}`, ...describeIssues(issues)] };
+  };
 
   const read = (raw: Document): T => {
     const { _id, ...rest } = raw;
-    const result = schema.safeParse(keepsId ? raw : rest);
-    if (result.success) return result.data;
+    const parsed = parseStored(keepsId ? raw : rest);
+    if ('value' in parsed) return parsed.value;
     const error = new DocumentValidationError(
       name,
       'read',
-      describeIssues(result.error),
+      parsed.issues,
       _id === undefined ? undefined : String(_id),
     );
     log(error.message, error);
@@ -154,7 +187,7 @@ export function typedCollection<S extends DocumentSchema>(
   const validate = (document: T): Document => {
     const result = schema.safeParse(document);
     if (result.success) return { ...result.data };
-    throw new DocumentValidationError(name, 'write', describeIssues(result.error));
+    throw new DocumentValidationError(name, 'write', describeIssues(result.error.issues));
   };
 
   const toFilter = (filter: Filter<T>) => filter as Filter<Document>;

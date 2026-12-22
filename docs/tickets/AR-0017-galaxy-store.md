@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E02 API and persistence |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0015](done/AR-0015-mongodb-layer.md), [AR-0005](done/AR-0005-versioned-documents-and-migrations.md), [AR-0007](done/AR-0007-galaxy-state-model.md) |
 | Canon | [0031](../lore/decisions/0031-hosting.md), [0004](../lore/decisions/0004-seeded-generation.md), [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) architecture rules 6, 9, 11 |

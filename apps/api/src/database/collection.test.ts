@@ -1,3 +1,4 @@
+import { GALAXY_DOCUMENT, GalaxyStateSchema } from '@astral-reach/sim';
 import type { Collection, Document } from 'mongodb';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
@@ -72,6 +73,39 @@ describe('defineCollection', () => {
     expect(() =>
       defineCollection({ name: 'empty', schema, indexes: [{ name: 'none', key: {} }] }),
     ).toThrow(CollectionDefinitionError);
+  });
+});
+
+describe('defineCollection with a document type', () => {
+  it("requires the document type's current schema", () => {
+    expect(
+      defineCollection({
+        name: 'galaxies',
+        schema: GalaxyStateSchema,
+        documentType: GALAXY_DOCUMENT,
+      }).documentType,
+    ).toBe(GALAXY_DOCUMENT);
+    expect(() =>
+      defineCollection({
+        name: 'galaxies',
+        schema: z.object({ galaxyId: z.string() }),
+        documentType: GALAXY_DOCUMENT as never,
+      }),
+    ).toThrow(CollectionDefinitionError);
+  });
+
+  it('reports a stored document of an unknown version as a typed error', async () => {
+    const Galaxies = defineCollection({
+      name: 'galaxies',
+      schema: GalaxyStateSchema,
+      documentType: GALAXY_DOCUMENT,
+    });
+    const { collection } = fakeCollection([{ _id: 'g1', schemaVersion: 99, generatorVersion: 1 }]);
+    const error = await typedCollection(collection, Galaxies, capture().log)
+      .findOne({})
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(DocumentValidationError);
+    expect((error as DocumentValidationError).issues[0]).toMatch(/^FUTURE_VERSION: /);
   });
 });
 
