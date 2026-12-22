@@ -11,10 +11,11 @@ Invalid or missing settings stop the process with a list of the bad ones; values
 
 ## Routes
 
-| Route         | Purpose                                                                         |
-| ------------- | ------------------------------------------------------------------------------- |
-| `GET /health` | 200 `{"status":"ok"}` whenever the process is up; never touches the database.   |
-| `GET /ready`  | 200 if a database ping succeeds, otherwise 503 with `"database":"unreachable"`. |
+| Route                               | Purpose                                                                                                                                                                                                     |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /health`                       | 200 `{"status":"ok"}` whenever the process is up; never touches the database.                                                                                                                               |
+| `GET /ready`                        | 200 if a database ping succeeds, otherwise 503 with `"database":"unreachable"`.                                                                                                                             |
+| `POST /galaxies/:galaxyId/commands` | The command path (AR-0020): validate, load, `advanceTo(now)`, apply, save (retrying conflicts), and answer with the acting Commander's view and events. 422 for a rule rejection, 409 when retries run out. |
 
 Errors always match `ErrorResponseSchema` in `packages/sim`'s contract: `{"error":{"code","message","details"?,"requestId"}}`, and every response carries the same ID in `X-Request-Id`.
 
@@ -36,6 +37,13 @@ Errors always match `ErrorResponseSchema` in `packages/sim`'s contract: `{"error
   - `request-context.ts` (AR-0018): every request gets a UUID, returned in `X-Request-Id`, bound to a child logger, and logged once when it finishes (method, path without the query string, status, duration).
   - `errors.ts` (AR-0018): routes throw `ApiError(code, message, details?)`; `rejectionError` (sim rejections), `storeError` (galaxy store) and `validationError` (Zod) build one. `ERROR_STATUS` is the one table of codes to statuses: `VALIDATION`/`INVALID_JSON`/`UNKNOWN_COMMAND` 400, `UNAUTHENTICATED` 401, `NOT_ALLOWED`/`ORIGIN_NOT_ALLOWED` 403, `NOT_FOUND` 404, `CONFLICT`/`ALREADY_EXISTS` 409, `PAYLOAD_TOO_LARGE` 413 (body limit from `tuning.engine.maxRequestBodyBytes`), `UNSUPPORTED_ENCODING` 415, `RULE_REJECTED` 422 (sim `INVALID_CONTEXT` and `CONFLICT`), `RATE_LIMITED` 429, `INTERNAL` 500. Server errors are logged with their stack and answered with a generic message; only `local` and `test` add `details.internal` (name, message, stack).
 - `logging/` (AR-0018): `createLogger({ level })` writes one JSON object per line to stdout (`time`, `level`, `msg`, the request ID and any fields). Everything passes through `redact`: values under secret-looking keys (token, cookie, password, secret, key, authorization, credential, session, uri) and secrets in free text (connection-string credentials, bearer tokens, JWTs, `password=…`, API keys) are replaced with `[REDACTED]`. `LOG_LEVEL` sets the level (default `info`).
+
+## Commands and dev tools
+
+- `routes/commands.ts` runs the command path. Saves use the galaxy's state version; on a conflict the whole path reruns from a fresh load, up to `tuning.engine.commandAttempts` (5), then 409. A rule rejection is 422 and saves nothing (timers resolved during that attempt are simply resolved again next time). Each command logs its type, galaxy, Commander, outcome, attempts and duration, never the state.
+- `game/rules.ts` registers the commands, timer kinds, view parts and event visibility rules. The sim's dev system (`dev-note`, `dev-schedule` and the `devNotes` view part) is registered only in `local` and `test`.
+- **Acting Commander, until E03:** the `X-Dev-Commander` header, accepted only in `local` and `test`. Staging and production answer 403 when it's sent and 401 otherwise.
+- `npm run dev:galaxy [-- name]` creates (or finds) a galaxy in the local database with Commanders `commander-a` and `commander-b` and prints its ID. Refused outside `local` and `test`; E04's scenarios replace it.
 
 ## Postman
 

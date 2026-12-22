@@ -18,6 +18,8 @@ import { createApp } from '../app.js';
 import { COLLECTIONS, openDatabase, type Database } from '../database/index.js';
 import { createMemoryLogger, type MemoryLogger } from '../logging/logger.js';
 import { listen, shutdown } from '../server.js';
+import { createGalaxyStore, GALAXIES, type GalaxyStore } from '../stores/galaxies.js';
+import type { GalaxyState } from '@astral-reach/sim';
 import type { Settings } from '../settings.js';
 import { createTestClock, type TestClock } from './clock.js';
 import { assertTestDatabase, testMongoUri, uniqueTestDatabaseName } from './mongo.js';
@@ -31,6 +33,8 @@ export interface TestApi {
   readonly settings: Settings;
   readonly database: Database;
   readonly clock: TestClock;
+  /** The galaxy store the app uses, for arranging galaxies. */
+  readonly galaxies: GalaxyStore<GalaxyState>;
   /** Everything the app logged, as parsed JSON lines (after redaction). */
   readonly logger: MemoryLogger;
   /** Sends a request and returns the raw response. */
@@ -56,6 +60,8 @@ export interface ExpectOptions {
 export interface TestApiOptions {
   /** Where the test clock starts. */
   readonly clockStart?: number;
+  /** Wraps the galaxy store the app uses (to delay or fail calls in concurrency tests). */
+  readonly wrapGalaxies?: (store: GalaxyStore<GalaxyState>) => GalaxyStore<GalaxyState>;
 }
 
 /** Thrown when a response has the wrong status or a body that doesn't match its schema. */
@@ -107,11 +113,18 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
   const logger = createMemoryLogger();
   const database = openDatabase({ uri: mongodbUri, appEnv: 'test', databaseName, logger });
   const clock = createTestClock(options.clockStart);
+  const galaxies = createGalaxyStore(database.collection(GALAXIES));
 
   let server: Server;
   try {
     await database.ensureIndexes(COLLECTIONS);
-    const app = createApp({ settings, ping: database.ping, serverNow: clock.serverNow, logger });
+    const app = createApp({
+      settings,
+      ping: database.ping,
+      serverNow: clock.serverNow,
+      logger,
+      galaxies: options.wrapGalaxies ? options.wrapGalaxies(galaxies) : galaxies,
+    });
     server = await listen(app, 0);
   } catch (error) {
     await database.close();
@@ -126,6 +139,7 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
     settings,
     database,
     clock,
+    galaxies,
     logger,
     request,
     async get(path, schema, opts = {}) {

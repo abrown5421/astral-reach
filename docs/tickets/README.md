@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0020](AR-0020-command-path.md) — Command path (E02)
 
 ### In review
 *(none)*
@@ -90,7 +90,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0020](AR-0020-command-path.md) — Command path (E02)
 - [AR-0021](AR-0021-read-path.md) — Read path (E02)
 - [AR-0022](AR-0022-rate-limiting.md) — Rate limiting (E02)
 - [AR-0023](AR-0023-api-deploy.md) — API deploy (E02)

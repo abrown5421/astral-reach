@@ -26,6 +26,14 @@ export const tuning = defineTuning({
         'The largest JSON request body the API accepts; larger bodies get 413. Commands are small, so 100 KiB leaves wide room.',
       source: { engine: 'AR-0013' },
     }),
+    commandAttempts: entry({
+      schema: z.number().int().min(1).max(20),
+      value: 5,
+      unit: 'count',
+      description:
+        'How many times the command path loads, applies and saves before giving up on a galaxy that keeps changing underneath it (409).',
+      source: { engine: 'AR-0020' },
+    }),
   },
   lifecycle: {
     neglectGracePeriod: entry({

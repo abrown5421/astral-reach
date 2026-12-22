@@ -1,4 +1,10 @@
 export {
+  CommandResponseSchema,
+  DEV_COMMANDER_HEADER,
+  DevCommanderIdSchema,
+  type CommandResponse,
+} from './commands.js';
+export {
   ErrorBodySchema,
   ErrorCodeSchema,
   ErrorDetailsSchema,

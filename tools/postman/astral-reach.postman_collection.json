@@ -258,6 +258,265 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Commands",
+      "description": "The command path (AR-0020): POST /galaxies/:galaxyId/commands. Create the local galaxy first with `npm run dev:galaxy` (its ID is the environment's galaxyId). Until auth (E03), X-Dev-Commander names the acting Commander; it works only in local and test. The dev commands (dev-note, dev-schedule) exist only in local and test.",
+      "item": [
+        {
+          "name": "Dev note",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with the view and events', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.view.commanderId).to.eql(pm.environment.get('commanderId'));",
+                  "  pm.expect(body.view.parts.devNotes.notes.length).to.be.above(0);",
+                  "  pm.expect(body.events.map((e) => e.kind)).to.include('dev-note-added');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Dev-Commander",
+                "value": "{{commanderId}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"dev-note\",\n  \"text\": \"Hello at {{$isoTimestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/galaxies/{{galaxyId}}/commands",
+              "host": ["{{baseUrl}}"],
+              "path": ["galaxies", "{{galaxyId}}", "commands"]
+            },
+            "description": "Adds a note to the acting Commander and returns their view and events."
+          },
+          "response": []
+        },
+        {
+          "name": "Dev schedule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with the pending timer', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const timers = pm.response.json().view.parts.devNotes.pendingTimers;",
+                  "  pm.expect(timers.map((t) => t.label)).to.include('ping');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Dev-Commander",
+                "value": "{{commanderId}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"dev-schedule\",\n  \"label\": \"ping\",\n  \"afterGameHours\": 6\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/galaxies/{{galaxyId}}/commands",
+              "host": ["{{baseUrl}}"],
+              "path": ["galaxies", "{{galaxyId}}", "commands"]
+            },
+            "description": "Schedules a dev timer 6 game hours ahead (about a real minute). Wait a minute, then send Dev note: the timer's note appears first."
+          },
+          "response": []
+        },
+        {
+          "name": "Rejected: duplicate note (422)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Make sure the note exists, so the request below is a duplicate.",
+                  "pm.sendRequest({",
+                  "  url: pm.variables.replaceIn('{{baseUrl}}/galaxies/{{galaxyId}}/commands'),",
+                  "  method: 'POST',",
+                  "  header: { 'Content-Type': 'application/json', 'X-Dev-Commander': pm.variables.replaceIn('{{commanderId}}') },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ type: 'dev-note', text: 'The same note twice' }) },",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422 RULE_REJECTED', () => {",
+                  "  pm.response.to.have.status(422);",
+                  "  const { error } = pm.response.json();",
+                  "  pm.expect(error.code).to.eql('RULE_REJECTED');",
+                  "  pm.expect(error.details.rejection).to.eql('CONFLICT');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Dev-Commander",
+                "value": "{{commanderId}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"dev-note\",\n  \"text\": \"The same note twice\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/galaxies/{{galaxyId}}/commands",
+              "host": ["{{baseUrl}}"],
+              "path": ["galaxies", "{{galaxyId}}", "commands"]
+            },
+            "description": "The pre-request script sends the same note first, so this one is always a duplicate: a rule rejection, and nothing is saved."
+          },
+          "response": []
+        },
+        {
+          "name": "Invalid: missing text (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 VALIDATION naming the text field', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  const { error } = pm.response.json();",
+                  "  pm.expect(error.code).to.eql('VALIDATION');",
+                  "  pm.expect(error.details.issues.map((i) => i.path)).to.include('text');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Dev-Commander",
+                "value": "{{commanderId}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"dev-note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/galaxies/{{galaxyId}}/commands",
+              "host": ["{{baseUrl}}"],
+              "path": ["galaxies", "{{galaxyId}}", "commands"]
+            },
+            "description": "A command that fails its schema: 400 with the issues."
+          },
+          "response": []
+        },
+        {
+          "name": "Not a Commander here (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 NOT_ALLOWED', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('NOT_ALLOWED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Dev-Commander",
+                "value": "stranger"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"dev-note\",\n  \"text\": \"Let me in\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/galaxies/{{galaxyId}}/commands",
+              "host": ["{{baseUrl}}"],
+              "path": ["galaxies", "{{galaxyId}}", "commands"]
+            },
+            "description": "A Commander who isn't in the galaxy is refused."
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "event": [

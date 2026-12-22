@@ -10,6 +10,7 @@ import { createServerClock } from './clock.js';
 import { COLLECTIONS, databaseNameFor, openDatabase } from './database/index.js';
 import { createLogger, type Logger } from './logging/logger.js';
 import { listen, shutdown } from './server.js';
+import { createGalaxyStore, GALAXIES } from './stores/galaxies.js';
 import { loadSettings, SettingsError, type Settings } from './settings.js';
 
 /** Before settings are read, log at info. */
@@ -41,7 +42,8 @@ async function main(logger: Logger, settings: Settings): Promise<void> {
   logger.info('Database ready', { database: databaseName });
   // The dev clock offset source arrives with E04; until then the clock is real time everywhere.
   const serverNow = createServerClock({ appEnv: settings.appEnv });
-  const app = createApp({ settings, ping: database.ping, serverNow, logger });
+  const galaxies = createGalaxyStore(database.collection(GALAXIES));
+  const app = createApp({ settings, ping: database.ping, serverNow, logger, galaxies });
   const server = await listen(app, settings.port);
   logger.info('API listening', { port: settings.port, appEnv: settings.appEnv });
 

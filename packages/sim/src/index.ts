@@ -17,3 +17,4 @@ export * from './commands/index.js';
 export * from './timers/index.js';
 export * from './contract/index.js';
 export * from './views/index.js';
+export * from './dev/index.js';
