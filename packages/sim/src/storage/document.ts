@@ -7,8 +7,8 @@ import { z } from 'zod';
 /** The format version of a stored document: 1, 2, 3, ... */
 export const SchemaVersionSchema = z.number().int().min(1);
 
-/** The generator version a document was created with (pinning rules: AR-0006). */
-export const GeneratorVersionSchema = z.union([z.number().int().min(1), z.string().trim().min(1)]);
+/** The generator version a document was created with: 1, 2, 3, ... (pinning rules: generators/, AR-0006). */
+export const GeneratorVersionSchema = z.number().int().min(1);
 export type GeneratorVersion = z.infer<typeof GeneratorVersionSchema>;
 
 /** Fields every stored document has. Document types extend it, usually through {@link versionedSchema}. */
