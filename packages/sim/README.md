@@ -20,3 +20,15 @@ Game rules, procedural generation, timer resolution, command handling and Zod sc
 - `commands/`: the command framework (architecture rule 2). `defineCommand(type, shape, handler)` and `defineCommandRegistry` build a Zod discriminated union; `applyCommand(registry, state, raw, { now, commanderId })` validates, gives the handler its own RNG stream, and returns the new state and events or a typed rejection. Handlers are pure; the input state is frozen while they run.
 - `timers/`: the lazy timer engine (0002, architecture rule 7). `scheduleTimer` converts a game-time duration to real ms once; `advanceTo(state, now, kinds)` resolves every ended timer in end-time order (ties by creation), each at its own end time with its own RNG stream, including chains, up to a tuning safety limit. Idempotent and monotonic. Systems register timer kinds with `defineTimerKinds`.
 - `testing/` (test-only, not built): the catch-up harness. `runCatchUp(script, stepping)` plays commands and timers to a target time the way the API does; `compareCatchUp` checks that one big advance and many small steps give the same state and events. Later epics reuse it with their own command and timer kinds; see `testing/catch-up.test.ts`. Keep frequently recurring processes closed-form or coarse so an 8-week catch-up stays under the timer safety limit.
+
+## Purity rules (AR-0012)
+
+The sim must give the same result for the same inputs on any machine, in any order, at any time (architecture rules 1 and 5). Lint enforces it in every file under `packages/sim`:
+
+- **No clock:** `Date`, `Date.now`, `new Date()`, `performance.now`. The time is always an argument; the API passes it in, including any dev clock offset, so the sim never knows it is being offset.
+- **No outside randomness:** `Math.random`, `crypto`. Use the seeded `Rng`.
+- **No real timers:** `setTimeout`, `setInterval`, `setImmediate`, `queueMicrotask` and their clear functions. Use the lazy timer engine.
+- **No host APIs:** `globalThis`, `window`, `document`, `navigator`, `location`, `localStorage`, `sessionStorage`, `fetch`, `XMLHttpRequest`, `WebSocket`, `process`, `Buffer`, `require`, `module`, `__dirname`, `__filename`.
+- **Imports:** `zod` and relative paths only (tests may also import `vitest`).
+
+`lint/purity.fixture.ts` breaks each rule on purpose and `lint/purity.test.mjs` checks that every banned line is reported. A justified exception (such as a test timing itself) needs an inline `eslint-disable-next-line` with a reason.

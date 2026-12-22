@@ -5,9 +5,24 @@ import nx from '@nx/eslint-plugin';
 import tseslint from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';
 
+const SIM_CLOCK = 'The sim never reads the clock: the time is passed in as an argument.';
+const SIM_RANDOM = 'Use the seeded Rng (createRng) for randomness.';
+const SIM_TIMERS =
+  'The sim has no real timers: use the lazy timer engine (scheduleTimer/advanceTo).';
+const SIM_HOST = 'The sim runs anywhere: no Node or browser APIs.';
+const SIM_IMPORTS = 'packages/sim imports only zod and its own files (relative paths).';
+
 export default tseslint.config(
   {
-    ignores: ['**/dist/**', '**/node_modules/**', '**/coverage/**', '.nx/**', 'docs/**'],
+    ignores: [
+      '**/dist/**',
+      '**/node_modules/**',
+      '**/coverage/**',
+      '.nx/**',
+      'docs/**',
+      // Deliberately breaks the sim purity rules; linted only by its own test (AR-0012).
+      'packages/sim/lint/purity.fixture.ts',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.strict,
@@ -30,27 +45,71 @@ export default tseslint.config(
     },
   },
   {
-    // packages/sim is pure and deterministic (CLAUDE.md architecture rules 1 and 5).
+    // packages/sim is pure and deterministic (CLAUDE.md architecture rules 1 and 5; AR-0012).
+    // No clock, no randomness outside the seeded Rng, no Node or browser APIs. The API passes the
+    // time in (including any dev clock offset), so the sim never knows it is being offset.
     files: ['packages/sim/**/*.ts'],
     rules: {
       'no-restricted-properties': [
         'error',
-        {
-          object: 'Math',
-          property: 'random',
-          message: 'Use the seeded Rng (createRng), never Math.random.',
-        },
+        { object: 'Math', property: 'random', message: SIM_RANDOM },
+        { object: 'Date', property: 'now', message: SIM_CLOCK },
+        { object: 'performance', property: 'now', message: SIM_CLOCK },
+        { object: 'globalThis', message: SIM_HOST },
       ],
       'no-restricted-globals': [
         'error',
-        {
-          name: 'Date',
-          message: 'The sim never reads the clock: pass the time in as an argument.',
-        },
-        {
-          name: 'performance',
-          message: 'The sim never reads the clock: pass the time in as an argument.',
-        },
+        ...['Date', 'performance'].map((name) => ({ name, message: SIM_CLOCK })),
+        ...['crypto'].map((name) => ({ name, message: SIM_RANDOM })),
+        ...[
+          'setTimeout',
+          'setInterval',
+          'setImmediate',
+          'clearTimeout',
+          'clearInterval',
+          'clearImmediate',
+          'queueMicrotask',
+        ].map((name) => ({ name, message: SIM_TIMERS })),
+        ...[
+          'globalThis',
+          'global',
+          'self',
+          'window',
+          'document',
+          'navigator',
+          'location',
+          'localStorage',
+          'sessionStorage',
+          'fetch',
+          'XMLHttpRequest',
+          'WebSocket',
+          'process',
+          'Buffer',
+          'require',
+          'module',
+          '__dirname',
+          '__filename',
+        ].map((name) => ({ name, message: SIM_HOST })),
+      ],
+    },
+  },
+  {
+    // Imports: Zod and relative paths only (tests may also import Vitest).
+    files: ['packages/sim/**/*.ts'],
+    ignores: ['packages/sim/**/*.test.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ regex: '^(?!zod$|\\.{1,2}/)', message: SIM_IMPORTS }] },
+      ],
+    },
+  },
+  {
+    files: ['packages/sim/**/*.test.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ regex: '^(?!zod$|vitest$|\\.{1,2}/)', message: SIM_IMPORTS }] },
       ],
     },
   },
@@ -70,9 +129,9 @@ export default tseslint.config(
     },
   },
   {
-    files: ['tools/**/*.mjs'],
+    files: ['tools/**/*.mjs', 'packages/sim/lint/**/*.mjs'],
     languageOptions: {
-      globals: { process: 'readonly', console: 'readonly' },
+      globals: { process: 'readonly', console: 'readonly', URL: 'readonly' },
     },
   },
   prettier,

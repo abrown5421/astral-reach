@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | chore |
 | Epic | E01 Sim foundations |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | none |
 | Canon | [0075](../lore/decisions/0075-nx-monorepo.md), [CLAUDE.md](../../CLAUDE.md) architecture rules 1 and 5 |

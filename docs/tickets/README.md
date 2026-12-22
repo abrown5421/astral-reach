@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0012](AR-0012-sim-purity-guard.md) — Sim purity guard (E01)
 
 ### In review
 *(none)*
@@ -90,7 +90,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0012](AR-0012-sim-purity-guard.md) — Sim purity guard (E01)
 - [AR-0013](AR-0013-api-skeleton-and-config.md) — API skeleton and config (E02)
 - [AR-0014](AR-0014-server-clock.md) — Server clock (E02)
 - [AR-0015](AR-0015-mongodb-layer.md) — MongoDB layer (E02)
