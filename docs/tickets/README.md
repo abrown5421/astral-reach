@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0013](AR-0013-api-skeleton-and-config.md) — API skeleton and config (E02)
+*(none)*
 
 ### In review
 *(none)*
@@ -445,6 +445,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0013](done/AR-0013-api-skeleton-and-config.md) — API skeleton and config (E02)
 - [AR-0019](done/AR-0019-commander-views.md) — Commander views (E02)
 - [AR-0012](done/AR-0012-sim-purity-guard.md) — Sim purity guard (E01)
 - [AR-0011](done/AR-0011-catch-up-tests.md) — Catch-up tests (E01)

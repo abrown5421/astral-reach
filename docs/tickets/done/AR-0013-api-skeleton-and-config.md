@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E02 API and persistence |
-| Status | In progress |
+| Status | Done |
 | Size | M |
 | Depends on | none |
-| Canon | [0006](../lore/decisions/0006-tech-stack.md), [0031](../lore/decisions/0031-hosting.md), [0075](../lore/decisions/0075-nx-monorepo.md), [CLAUDE.md](../../CLAUDE.md) architecture rule 4 |
+| Canon | [0006](../../lore/decisions/0006-tech-stack.md), [0031](../../lore/decisions/0031-hosting.md), [0075](../../lore/decisions/0075-nx-monorepo.md), [CLAUDE.md](../../../CLAUDE.md) architecture rule 4 |
 | Branch | `feat-ar-0013-api-skeleton-and-config` |
 | PR | |
 
@@ -24,16 +24,16 @@ The API is a stateless Express service on Render. Everything in E02 and later ha
 5. Security headers set by a small in-house middleware: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY`, a strict `Content-Security-Policy` for API responses, and `Strict-Transport-Security` outside `local` and `test`.
 6. CORS written in-house: only `WEB_ORIGIN` is allowed, with credentials (needed for the refresh cookie in E03); preflight handled.
 7. Graceful shutdown on SIGTERM (Render sends it): stop accepting requests and close the database connection.
-8. The API keeps no game state in memory between requests and runs no background loops or timers ([CLAUDE.md](../../CLAUDE.md) architecture rule 4).
-9. No new runtime dependencies beyond Express and the official MongoDB driver (approved in [0006](../lore/decisions/0006-tech-stack.md)).
+8. The API keeps no game state in memory between requests and runs no background loops or timers ([CLAUDE.md](../../../CLAUDE.md) architecture rule 4).
+9. No new runtime dependencies beyond Express and the official MongoDB driver (approved in [0006](../../lore/decisions/0006-tech-stack.md)).
 
 ## Acceptance criteria
 
-- [ ] The server starts with valid settings and refuses to start with invalid ones.
-- [ ] `/health` and `/ready` behave as described.
-- [ ] Requests from another origin are refused; the web origin is allowed with credentials.
-- [ ] The security headers are present on every response.
-- [ ] Oversized bodies get 413.
+- [x] The server starts with valid settings and refuses to start with invalid ones.
+- [x] `/health` and `/ready` behave as described.
+- [x] Requests from another origin are refused; the web origin is allowed with credentials.
+- [x] The security headers are present on every response.
+- [x] Oversized bodies get 413.
 
 ## Test plan
 
