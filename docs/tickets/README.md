@@ -90,7 +90,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0005](AR-0005-versioned-documents-and-migrations.md) — Versioned documents and migrations (E01)
 - [AR-0006](AR-0006-generator-version-pinning.md) — Generator version pinning (E01)
 - [AR-0007](AR-0007-galaxy-state-model.md) — Galaxy state model (E01)
 - [AR-0008](AR-0008-change-overlay.md) — Change overlay (E01)
@@ -455,6 +454,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0005](done/AR-0005-versioned-documents-and-migrations.md) — Versioned documents and migrations (E01)
 - [AR-0004](done/AR-0004-tuning-module.md) — Tuning module (E01)
 - [AR-0003](done/AR-0003-game-time.md) — Game time (E01)
 - [AR-0002](done/AR-0002-seed-hierarchy.md) — Seed hierarchy (E01)

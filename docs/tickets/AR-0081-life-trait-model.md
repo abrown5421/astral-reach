@@ -6,7 +6,7 @@
 | Epic | E08 Life and civilization generation |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0005](AR-0005-versioned-documents-and-migrations.md) |
+| Depends on | [AR-0005](done/AR-0005-versioned-documents-and-migrations.md) |
 | Canon | [0095](../lore/decisions/0095-life-generation.md) (L3), [0032](../lore/decisions/0032-life-layers-and-enclaves.md), [life and civilizations](../lore/world/life-and-civilizations.md), [life model sketch](../lore/world/life-model-sketch.md) |
 | Branch | `feat-ar-0081-life-trait-model` |
 | PR | |
