@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E02 API and persistence |
-| Status | Backlog |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0015](done/AR-0015-mongodb-layer.md), [AR-0005](done/AR-0005-versioned-documents-and-migrations.md), [AR-0007](done/AR-0007-galaxy-state-model.md) |
-| Canon | [0031](../lore/decisions/0031-hosting.md), [0004](../lore/decisions/0004-seeded-generation.md), [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) architecture rules 6, 9, 11 |
+| Depends on | [AR-0015](AR-0015-mongodb-layer.md), [AR-0005](AR-0005-versioned-documents-and-migrations.md), [AR-0007](AR-0007-galaxy-state-model.md) |
+| Canon | [0031](../../lore/decisions/0031-hosting.md), [0004](../../lore/decisions/0004-seeded-generation.md), [0051](../../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../../CLAUDE.md) architecture rules 6, 9, 11 |
 | Branch | `feat-ar-0017-galaxy-store` |
 | PR | |
 
@@ -23,14 +23,14 @@ One galaxy is one unit of data. Two requests can advance the same galaxy at once
 4. `createGalaxy(state)` for E09 and tests.
 5. Migrated documents are saved in their new format on the next successful save.
 6. The generator version stored with the galaxy is never changed by a save.
-7. The API keeps no game state in memory between requests and runs no background loops or timers ([CLAUDE.md](../../CLAUDE.md) architecture rule 4).
+7. The API keeps no game state in memory between requests and runs no background loops or timers ([CLAUDE.md](../../../CLAUDE.md) architecture rule 4).
 
 ## Acceptance criteria
 
-- [ ] Load, save and create work and are validated.
-- [ ] A save with a stale version returns a conflict and changes nothing.
-- [ ] Two concurrent saves from the same version: exactly one succeeds.
-- [ ] An old-format document loads migrated.
+- [x] Load, save and create work and are validated.
+- [x] A save with a stale version returns a conflict and changes nothing.
+- [x] Two concurrent saves from the same version: exactly one succeeds.
+- [x] An old-format document loads migrated.
 
 ## Test plan
 

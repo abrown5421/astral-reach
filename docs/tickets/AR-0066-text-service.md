@@ -6,7 +6,7 @@
 | Epic | E06 Text and templates |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0063](AR-0063-text-types-and-text-slots.md), [AR-0064](AR-0064-template-engine.md), [AR-0017](AR-0017-galaxy-store.md) |
+| Depends on | [AR-0063](AR-0063-text-types-and-text-slots.md), [AR-0064](AR-0064-template-engine.md), [AR-0017](done/AR-0017-galaxy-store.md) |
 | Canon | [0035](../lore/decisions/0035-ai-characterization.md), [0083](../lore/decisions/0083-ai-model-and-spending.md), [0093](../lore/decisions/0093-template-text-storage.md), [CLAUDE.md](../../CLAUDE.md) architecture rules 4, 6, 12 |
 | Branch | `feat-ar-0066-text-service` |
 | PR | |

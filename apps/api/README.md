@@ -28,7 +28,10 @@ Errors always look like `{"error":{"code","message"}}`.
 - `database/`: the MongoDB layer (AR-0015).
   - `connection.ts`: `openDatabase`, the process's one client. Each `APP_ENV` uses its own database, `astral-reach-<APP_ENV>` ([0107](../../docs/lore/decisions/0107-development-database-on-atlas.md)).
   - `collection.ts`: `defineCollection({ name, schema, indexes })` and typed collections. Every read is parsed with the Zod schema (`_id` is stripped unless the schema declares it); every write is validated first. Failures are a `DocumentValidationError` (`INVALID_STORED_DOCUMENT` on read, which is also logged; `INVALID_DOCUMENT` on write, which never reaches the database).
+  - A collection of versioned sim documents names its `documentType` (`defineCollection({ …, documentType })`): reads go through the sim's `migrate`, so older formats load as the current one, and every write stores the current format.
   - `collections.ts`: the registry of every collection. At startup the API pings the database and creates each collection's declared indexes (safe to repeat), and exits if the database can't be reached.
+- `stores/`: one store per stored document type.
+  - `galaxies.ts` (AR-0017): `createGalaxyStore(database.collection(GALAXIES))` gives `load`, `create` and `save(state, expectedVersion)`. A save writes only if the stored `stateVersion` still equals the version that was loaded, and increments it; otherwise it returns `CONFLICT`, and the caller reloads and retries (AR-0020). Saves never change the generator version. Results are `{ ok, state }` or `{ ok: false, error: { code } }` with `NOT_FOUND`, `ALREADY_EXISTS`, `CONFLICT` or `GENERATOR_VERSION_CHANGED`.
 - `http/`: in-house security headers, CORS (only `WEB_ORIGIN`, with credentials; other origins get 403) and JSON errors (body limit from `tuning.engine.maxRequestBodyBytes`, 413 above it).
 
 ## Postman
