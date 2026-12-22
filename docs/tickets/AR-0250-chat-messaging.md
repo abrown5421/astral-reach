@@ -6,7 +6,7 @@
 | Epic | E25 Chat and safety |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0249](AR-0249-comms-range.md), [AR-0015](AR-0015-mongodb-layer.md) |
+| Depends on | [AR-0249](AR-0249-comms-range.md), [AR-0015](done/AR-0015-mongodb-layer.md) |
 | Canon | [0012](../lore/decisions/0012-commander-communication.md), [0087](../lore/decisions/0087-chat-safety.md) |
 | Branch | `feat-ar-0250-chat-messaging` |
 | PR | |

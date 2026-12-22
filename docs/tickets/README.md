@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0015](AR-0015-mongodb-layer.md) — MongoDB layer (E02)
+*(none)*
 
 ### In review
 *(none)*
@@ -443,6 +443,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0015](done/AR-0015-mongodb-layer.md) — MongoDB layer (E02)
 - [AR-0014](done/AR-0014-server-clock.md) — Server clock (E02)
 - [AR-0013](done/AR-0013-api-skeleton-and-config.md) — API skeleton and config (E02)
 - [AR-0019](done/AR-0019-commander-views.md) — Commander views (E02)

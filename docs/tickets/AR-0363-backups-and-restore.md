@@ -6,7 +6,7 @@
 | Epic | E37 Launch readiness |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0015](AR-0015-mongodb-layer.md) |
+| Depends on | [AR-0015](done/AR-0015-mongodb-layer.md) |
 | Canon | [0031](../lore/decisions/0031-hosting.md), [0101](../lore/decisions/0101-finishing-the-tickets-and-defaults.md) |
 | Branch | `chore-ar-0363-backups-and-restore` |
 | PR | |
