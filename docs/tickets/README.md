@@ -96,7 +96,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0016](AR-0016-api-test-harness.md) — API test harness (E02)
 - [AR-0017](AR-0017-galaxy-store.md) — Galaxy store (E02)
 - [AR-0018](AR-0018-error-format-and-logging.md) — Error format and logging (E02)
-- [AR-0019](AR-0019-commander-views.md) — Commander views (E02)
 - [AR-0020](AR-0020-command-path.md) — Command path (E02)
 - [AR-0021](AR-0021-read-path.md) — Read path (E02)
 - [AR-0022](AR-0022-rate-limiting.md) — Rate limiting (E02)
@@ -447,6 +446,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0019](done/AR-0019-commander-views.md) — Commander views (E02)
 - [AR-0012](done/AR-0012-sim-purity-guard.md) — Sim purity guard (E01)
 - [AR-0011](done/AR-0011-catch-up-tests.md) — Catch-up tests (E01)
 - [AR-0010](done/AR-0010-timer-engine.md) — Timer engine (E01)
