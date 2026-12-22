@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E02 API and persistence |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0008](done/AR-0008-change-overlay.md), [AR-0009](done/AR-0009-command-framework.md) |
 | Canon | [0005](../lore/decisions/0005-shared-galaxy-pve.md), [0059](../lore/decisions/0059-combat.md) (fog of war), [CLAUDE.md](../../CLAUDE.md) architecture rules 1–3, shared-galaxy rule 2 |
