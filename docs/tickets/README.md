@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0008](AR-0008-change-overlay.md) — Change overlay (E01)
+*(none)*
 
 ### In review
 *(none)*
@@ -451,6 +451,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0008](done/AR-0008-change-overlay.md) — Change overlay (E01)
 - [AR-0007](done/AR-0007-galaxy-state-model.md) — Galaxy state model (E01)
 - [AR-0006](done/AR-0006-generator-version-pinning.md) — Generator version pinning (E01)
 - [AR-0005](done/AR-0005-versioned-documents-and-migrations.md) — Versioned documents and migrations (E01)

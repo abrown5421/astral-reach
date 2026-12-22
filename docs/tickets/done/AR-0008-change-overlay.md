@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E01 Sim foundations |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0002](done/AR-0002-seed-hierarchy.md), [AR-0007](done/AR-0007-galaxy-state-model.md) |
-| Canon | [0004](../lore/decisions/0004-seeded-generation.md), [CLAUDE.md](../../CLAUDE.md) architecture rule 6 |
+| Depends on | [AR-0002](AR-0002-seed-hierarchy.md), [AR-0007](AR-0007-galaxy-state-model.md) |
+| Canon | [0004](../../lore/decisions/0004-seeded-generation.md), [CLAUDE.md](../../../CLAUDE.md) architecture rule 6 |
 | Branch | `feat-ar-0008-change-overlay` |
 | PR | |
 
@@ -23,14 +23,14 @@ Loading any part of the galaxy means generating its base content from the seed a
 4. Applying the same changes to the same base always gives the same result; the base is never mutated.
 5. Unknown change kinds are a typed error.
 6. Test the whole mechanism with a stand-in generator.
-7. `packages/sim` stays pure: Zod and its own code only, no clock reads ([CLAUDE.md](../../CLAUDE.md) architecture rule 1).
+7. `packages/sim` stays pure: Zod and its own code only, no clock reads ([CLAUDE.md](../../../CLAUDE.md) architecture rule 1).
 
 ## Acceptance criteria
 
-- [ ] Generated base + recorded changes gives the expected entity in tests.
-- [ ] Order matters and is by sequence number.
-- [ ] Only the changes for the requested entity are applied.
-- [ ] The base object is unchanged after applying.
+- [x] Generated base + recorded changes gives the expected entity in tests.
+- [x] Order matters and is by sequence number.
+- [x] Only the changes for the requested entity are applied.
+- [x] The base object is unchanged after applying.
 
 ## Test plan
 
