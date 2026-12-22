@@ -15,7 +15,7 @@ export {
   type RealDuration,
   type RealTimestamp,
 } from './duration.js';
-export { gameDateAt, type GameDate } from './calendar.js';
+export { gameDateAt, GameDateSchema, type GameDate } from './calendar.js';
 export {
   gameDurationParts,
   realTimeRemaining,

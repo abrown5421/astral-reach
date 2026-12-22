@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E01 Sim foundations |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0007](done/AR-0007-galaxy-state-model.md) |
 | Canon | [0006](../lore/decisions/0006-tech-stack.md), [CLAUDE.md](../../CLAUDE.md) architecture rules 2, 3, 8 |
