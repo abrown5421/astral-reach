@@ -16,13 +16,19 @@
     ]
   },
   "targetDefaults": {
-    "lint": { "cache": true, "inputs": ["default"] },
+    "lint": {
+      "cache": true,
+      "inputs": ["default"]
+    },
     "typecheck": {
       "cache": true,
       "inputs": ["default", "^production"],
       "dependsOn": ["^typecheck"]
     },
-    "test": { "cache": true, "inputs": ["default", "^production"] },
+    "test": {
+      "cache": true,
+      "inputs": ["default", "^production"]
+    },
     "build": {
       "cache": true,
       "inputs": ["production", "^production"],
@@ -30,5 +36,6 @@
       "outputs": ["{projectRoot}/dist"]
     }
   },
-  "useDaemonProcess": false
+  "useDaemonProcess": false,
+  "analytics": false
 }

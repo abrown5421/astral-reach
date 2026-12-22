@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E01 Sim foundations |
-| Status | In progress |
+| Status | Done |
 | Size | M |
 | Depends on | none |
 | Canon | [0004](../lore/decisions/0004-seeded-generation.md), [CLAUDE.md](../../CLAUDE.md) architecture rule 5 |
 | Branch | `feat-ar-0001-seeded-rng` |
-| PR | |
+| PR | [#1](https://github.com/abrown5421/astral-reach/pull/1) |
 
 ## Context
 
@@ -26,11 +26,11 @@ Every generator, timer outcome, battle and puzzle draws randomness from a seed. 
 
 ## Acceptance criteria
 
-- [ ] The same seed produces the same first 1,000 values, checked against stored fixtures.
-- [ ] Different seeds produce different sequences.
-- [ ] `nextInt` and `weightedPick` stay within bounds and respect weights (statistical check over a large fixed sample with a tolerance).
-- [ ] Invalid inputs throw the documented errors.
-- [ ] No use of `Math.random`, `Date` or any dependency besides Zod.
+- [x] The same seed produces the same first 1,000 values, checked against stored fixtures.
+- [x] Different seeds produce different sequences.
+- [x] `nextInt` and `weightedPick` stay within bounds and respect weights (statistical check over a large fixed sample with a tolerance).
+- [x] Invalid inputs throw the documented errors.
+- [x] No use of `Math.random`, `Date` or any dependency besides Zod.
 
 ## Test plan
 

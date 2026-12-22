@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0001](AR-0001-seeded-rng.md) — Seeded RNG (E01)
+*(none)*
 
 ### In review
 *(none)*
@@ -458,7 +458,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
-*(none)*
+- [AR-0001](AR-0001-seeded-rng.md) — Seeded RNG (E01)
 
 ### Cancelled
 *(none)*
