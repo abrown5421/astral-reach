@@ -6,7 +6,7 @@
 | Epic | E17 The opening arc |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0004](AR-0004-tuning-module.md) |
+| Depends on | [AR-0004](done/AR-0004-tuning-module.md) |
 | Canon | [0059](../lore/decisions/0059-combat.md), [0088](../lore/decisions/0088-repair-pool.md), [0067](../lore/decisions/0067-hands-on-play.md), [0103](../lore/decisions/0103-defaults-from-ticket-writing.md) |
 | Branch | `feat-ar-0177-hacking-puzzle-engine` |
 | PR | |

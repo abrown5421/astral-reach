@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0004](AR-0004-tuning-module.md) — Tuning module (E01)
+*(none)*
 
 ### In review
 *(none)*
@@ -455,6 +455,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0004](done/AR-0004-tuning-module.md) — Tuning module (E01)
 - [AR-0003](done/AR-0003-game-time.md) — Game time (E01)
 - [AR-0002](done/AR-0002-seed-hierarchy.md) — Seed hierarchy (E01)
 - [AR-0001](done/AR-0001-seeded-rng.md) — Seeded RNG (E01)

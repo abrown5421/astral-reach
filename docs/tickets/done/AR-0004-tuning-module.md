@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E01 Sim foundations |
-| Status | In progress |
+| Status | Done |
 | Size | S |
 | Depends on | none |
-| Canon | [0090](../lore/decisions/0090-ticket-writing-process.md) (T2), [CLAUDE.md](../../CLAUDE.md) architecture rule 8 |
+| Canon | [0090](../../lore/decisions/0090-ticket-writing-process.md) (T2), [CLAUDE.md](../../../CLAUDE.md) architecture rule 8 |
 | Branch | `feat-ar-0004-tuning-module` |
 | PR | |
 
@@ -23,14 +23,14 @@ Most numbers are still open questions. Tickets use provisional starting values k
 4. Values are read-only at runtime; rules read them through the registry, never as scattered literals.
 5. Provide a way to list all entries for one question (for E36 tuning tickets and the debug panel later).
 6. Seed the registry with one example entry and its test; real entries arrive with the tickets that need them.
-7. `packages/sim` stays pure: Zod and its own code only, no clock reads ([CLAUDE.md](../../CLAUDE.md) architecture rule 1).
+7. `packages/sim` stays pure: Zod and its own code only, no clock reads ([CLAUDE.md](../../../CLAUDE.md) architecture rule 1).
 
 ## Acceptance criteria
 
-- [ ] An entry without a question tag or `settled` marker fails a test.
-- [ ] Invalid values fail Zod validation in a test.
-- [ ] Entries can be listed by question.
-- [ ] The registry can't be mutated at runtime.
+- [x] An entry without a question tag or `settled` marker fails a test.
+- [x] Invalid values fail Zod validation in a test.
+- [x] Entries can be listed by question.
+- [x] The registry can't be mutated at runtime.
 
 ## Test plan
 

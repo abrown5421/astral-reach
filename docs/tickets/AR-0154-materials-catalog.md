@@ -6,7 +6,7 @@
 | Epic | E15 Mining, refining and materials |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0004](AR-0004-tuning-module.md), [AR-0092](AR-0092-commander-and-starting-state.md) |
+| Depends on | [AR-0004](done/AR-0004-tuning-module.md), [AR-0092](AR-0092-commander-and-starting-state.md) |
 | Canon | [0038](../lore/decisions/0038-resources-and-materials.md), [0043](../lore/decisions/0043-material-list-size.md), [0074](../lore/decisions/0074-master-material-list.md), [0066](../lore/decisions/0066-milestones.md), [0044](../lore/decisions/0044-material-list-additions.md) |
 | Branch | `feat-ar-0154-materials-catalog` |
 | PR | |

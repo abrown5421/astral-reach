@@ -6,7 +6,7 @@
 | Epic | E11 Milestones |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0004](AR-0004-tuning-module.md) |
+| Depends on | [AR-0004](done/AR-0004-tuning-module.md) |
 | Canon | [0066](../lore/decisions/0066-milestones.md), [0098](../lore/decisions/0098-milestone-numbers-and-the-translocator.md) (M1, M2, M3), [milestones](../lore/mechanics/milestones.md) |
 | Branch | `feat-ar-0110-milestone-definitions` |
 | PR | |
