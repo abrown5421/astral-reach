@@ -25,7 +25,10 @@ Errors always look like `{"error":{"code","message"}}`.
 - `main.ts`: wires the real dependencies, listens, and shuts down on SIGTERM (Render) or SIGINT.
 - `server.ts`: `listen` and graceful `shutdown`.
 - `clock.ts`: `createServerClock`, the only place the API reads the system clock (AR-0014). Requests get "now" from the `serverNow` dependency. A dev clock offset (E04) applies only in `local` and `test`; lint bans direct clock reads elsewhere (`lint/clock.test.mjs` proves it).
-- `database.ts`: the process's one MongoDB client; AR-0015 builds the database layer on it.
+- `database/`: the MongoDB layer (AR-0015).
+  - `connection.ts`: `openDatabase`, the process's one client. Each `APP_ENV` uses its own database, `astral-reach-<APP_ENV>` ([0107](../../docs/lore/decisions/0107-development-database-on-atlas.md)).
+  - `collection.ts`: `defineCollection({ name, schema, indexes })` and typed collections. Every read is parsed with the Zod schema (`_id` is stripped unless the schema declares it); every write is validated first. Failures are a `DocumentValidationError` (`INVALID_STORED_DOCUMENT` on read, which is also logged; `INVALID_DOCUMENT` on write, which never reaches the database).
+  - `collections.ts`: the registry of every collection. At startup the API pings the database and creates each collection's declared indexes (safe to repeat), and exits if the database can't be reached.
 - `http/`: in-house security headers, CORS (only `WEB_ORIGIN`, with credentials; other origins get 403) and JSON errors (body limit from `tuning.engine.maxRequestBodyBytes`, 413 above it).
 
 ## Postman
@@ -34,4 +37,4 @@ The collection and a local environment live in [`tools/postman/`](../../tools/po
 
 ## Tests
 
-`npx nx run api:test`. They run the app on a random port with a stubbed database; tests against a real database arrive with the harness (AR-0016).
+`npx nx run api:test`. App tests run on a random port with a stubbed database. Database tests (`*.db.test.ts`) use a real MongoDB: `MONGODB_TEST_URI`, else `MONGODB_URI`, else the repo's `.env`. Each file gets its own `astral-reach-test-<random>` database, dropped afterward. With no connection string (CI, until AR-0016 adds a MongoDB service container) they're skipped.
