@@ -2,6 +2,7 @@ import { GALAXY_DOCUMENT, GalaxyStateSchema } from '@astral-reach/sim';
 import type { Collection, Document } from 'mongodb';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import { createMemoryLogger } from '../logging/logger.js';
 import { databaseNameFor } from './connection.js';
 import {
   CollectionDefinitionError,
@@ -46,8 +47,8 @@ function fakeCollection(stored: Document[] = []) {
 }
 
 function capture() {
-  const logged: unknown[] = [];
-  return { logged, log: (message: string, error: unknown) => logged.push({ message, error }) };
+  const logger = createMemoryLogger();
+  return { logged: logger.entries, log: logger };
 }
 
 describe('defineCollection', () => {

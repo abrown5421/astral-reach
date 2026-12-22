@@ -16,6 +16,7 @@ import { afterAll, beforeAll } from 'vitest';
 import type { z } from 'zod';
 import { createApp } from '../app.js';
 import { COLLECTIONS, openDatabase, type Database } from '../database/index.js';
+import { createMemoryLogger, type MemoryLogger } from '../logging/logger.js';
 import { listen, shutdown } from '../server.js';
 import type { Settings } from '../settings.js';
 import { createTestClock, type TestClock } from './clock.js';
@@ -30,8 +31,8 @@ export interface TestApi {
   readonly settings: Settings;
   readonly database: Database;
   readonly clock: TestClock;
-  /** Messages the app logged (unexpected errors, invalid stored documents). */
-  readonly logged: readonly { message: string; error: unknown }[];
+  /** Everything the app logged, as parsed JSON lines (after redaction). */
+  readonly logger: MemoryLogger;
   /** Sends a request and returns the raw response. */
   request(path: string, init?: RequestInit): Promise<Response>;
   /** GET, expecting `status` (default 200); returns the body parsed with `schema`. */
@@ -101,16 +102,16 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
     port: 0,
     mongodbUri,
     webOrigin: TEST_WEB_ORIGIN,
+    logLevel: 'debug',
   });
-  const logged: { message: string; error: unknown }[] = [];
-  const log = (message: string, error: unknown) => logged.push({ message, error });
-  const database = openDatabase({ uri: mongodbUri, appEnv: 'test', databaseName, log });
+  const logger = createMemoryLogger();
+  const database = openDatabase({ uri: mongodbUri, appEnv: 'test', databaseName, logger });
   const clock = createTestClock(options.clockStart);
 
   let server: Server;
   try {
     await database.ensureIndexes(COLLECTIONS);
-    const app = createApp({ settings, ping: database.ping, serverNow: clock.serverNow, log });
+    const app = createApp({ settings, ping: database.ping, serverNow: clock.serverNow, logger });
     server = await listen(app, 0);
   } catch (error) {
     await database.close();
@@ -125,7 +126,7 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
     settings,
     database,
     clock,
-    logged,
+    logger,
     request,
     async get(path, schema, opts = {}) {
       const response = await request(path, { headers: opts.headers ?? {} });

@@ -3,7 +3,8 @@
 // staging and production never share data.
 
 import { MongoClient, type Db } from 'mongodb';
-import type { DatabasePing, Log } from '../app.js';
+import type { DatabasePing } from '../app.js';
+import type { Logger } from '../logging/logger.js';
 import type { AppEnv } from '../settings.js';
 import {
   typedCollection,
@@ -39,7 +40,7 @@ export interface DatabaseOptions {
   readonly appEnv: AppEnv;
   /** Overrides the per-environment name; test runs use unique throwaway names (AR-0016). */
   readonly databaseName?: string;
-  readonly log: Log;
+  readonly logger: Logger;
 }
 
 export function openDatabase(options: DatabaseOptions): Database {
@@ -55,7 +56,7 @@ export function openDatabase(options: DatabaseOptions): Database {
       await db.command({ ping: 1 });
     },
     collection: (definition) =>
-      typedCollection(db.collection(definition.name), definition, options.log),
+      typedCollection(db.collection(definition.name), definition, options.logger),
     ensureIndexes: async (definitions) => {
       for (const definition of definitions) {
         if (definition.indexes.length === 0) continue;

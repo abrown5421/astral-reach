@@ -6,13 +6,20 @@ import { createApp, type AppDeps, type DatabasePing } from './app.js';
 import { CONTENT_SECURITY_POLICY, STRICT_TRANSPORT_SECURITY } from './http/security-headers.js';
 import { ErrorResponseSchema } from './http/errors.js';
 import { HealthResponseSchema, ReadyResponseSchema } from './routes/health.js';
+import { createMemoryLogger } from './logging/logger.js';
 import { listen } from './server.js';
 import type { AppEnv, Settings } from './settings.js';
 
 const WEB_ORIGIN = 'http://localhost:5173';
 
 function settings(appEnv: AppEnv = 'test'): Settings {
-  return { appEnv, port: 0, mongodbUri: 'mongodb://unused', webOrigin: WEB_ORIGIN };
+  return {
+    appEnv,
+    port: 0,
+    mongodbUri: 'mongodb://unused',
+    webOrigin: WEB_ORIGIN,
+    logLevel: 'debug',
+  };
 }
 
 const servers: Server[] = [];
@@ -22,16 +29,18 @@ afterEach(async () => {
 
 interface Started {
   readonly url: (path: string) => string;
-  readonly logged: unknown[];
+  /** Warnings and errors the app logged (access lines left out). */
+  readonly logged: () => readonly Record<string, unknown>[];
 }
 
 async function start(overrides: Partial<AppDeps> = {}): Promise<Started> {
-  const logged: unknown[] = [];
+  const logger = createMemoryLogger();
+  const logged = () => logger.entries.filter((e) => e.level === 'warn' || e.level === 'error');
   const app = createApp({
     settings: settings(),
     ping: async () => {},
     serverNow: () => 1_766_000_000_000,
-    log: (message, error) => logged.push([message, error]),
+    logger,
     ...overrides,
   });
   const server = await listen(app, 0);
@@ -79,7 +88,7 @@ describe('GET /ready', () => {
       status: 'not ready',
       database: 'unreachable',
     });
-    expect(api.logged).toHaveLength(1);
+    expect(api.logged()).toHaveLength(1);
   });
 });
 

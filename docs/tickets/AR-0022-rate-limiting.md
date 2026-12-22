@@ -6,7 +6,7 @@
 | Epic | E02 API and persistence |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0015](done/AR-0015-mongodb-layer.md), [AR-0018](AR-0018-error-format-and-logging.md) |
+| Depends on | [AR-0015](done/AR-0015-mongodb-layer.md), [AR-0018](done/AR-0018-error-format-and-logging.md) |
 | Canon | [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md), [0087](../lore/decisions/0087-chat-safety.md), [CLAUDE.md](../../CLAUDE.md) architecture rule 4 |
 | Branch | `feat-ar-0022-rate-limiting` |
 | PR | |

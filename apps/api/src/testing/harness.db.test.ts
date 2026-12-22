@@ -7,13 +7,14 @@ import { createTestClock, TEST_CLOCK_START } from './clock.js';
 import { expectJson, ResponseMismatchError, startTestApi } from './harness.js';
 import { TEST_DATABASE_PREFIX, testMongoUri } from './mongo.js';
 import { openDatabase } from '../database/index.js';
+import { createMemoryLogger } from '../logging/logger.js';
 
 async function databaseNames(): Promise<string[]> {
   const admin = openDatabase({
     uri: testMongoUri(),
     appEnv: 'test',
     databaseName: 'admin',
-    log: () => {},
+    logger: createMemoryLogger(),
   });
   try {
     const result = await admin.db.admin().listDatabases({ nameOnly: true });

@@ -6,7 +6,7 @@
 | Epic | E37 Launch readiness |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0018](AR-0018-error-format-and-logging.md), [AR-0023](AR-0023-api-deploy.md) |
+| Depends on | [AR-0018](done/AR-0018-error-format-and-logging.md), [AR-0023](AR-0023-api-deploy.md) |
 | Canon | [0031](../lore/decisions/0031-hosting.md) |
 | Branch | `chore-ar-0364-monitoring-and-alerts` |
 | PR | |

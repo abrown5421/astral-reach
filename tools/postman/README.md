@@ -21,3 +21,4 @@ No secrets go in these files. Tokens will be set by scripts at run time (AR-0047
 ## Areas
 
 - **Health** (AR-0013): `/health`, `/ready`, and the behaviour every route shares: CORS, security headers and JSON errors.
+- **Collection-level tests** (AR-0018) run on every request: each response has an `X-Request-Id`, and every error body matches the contract (`code`, `message`, `requestId` equal to the header).

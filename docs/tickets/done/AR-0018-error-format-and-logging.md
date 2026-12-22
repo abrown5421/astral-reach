@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E02 API and persistence |
-| Status | Backlog |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0013](done/AR-0013-api-skeleton-and-config.md) |
-| Canon | [0006](../lore/decisions/0006-tech-stack.md), [CLAUDE.md](../../CLAUDE.md) architecture rule 8 |
+| Depends on | [AR-0013](AR-0013-api-skeleton-and-config.md) |
+| Canon | [0006](../../lore/decisions/0006-tech-stack.md), [CLAUDE.md](../../../CLAUDE.md) architecture rule 8 |
 | Branch | `feat-ar-0018-error-format-and-logging` |
 | PR | |
 
@@ -22,14 +22,14 @@ Every failure should reach the web app in one predictable shape, and logs should
 3. Give each request an ID, returned in a response header and included in logs and errors.
 4. An in-house JSON logger writing to stdout with levels; it removes tokens, cookies, passwords and keys from anything logged.
 5. No stack traces or internal messages in responses outside `local` and `test`.
-6. No new runtime dependencies beyond Express and the official MongoDB driver (approved in [0006](../lore/decisions/0006-tech-stack.md)).
+6. No new runtime dependencies beyond Express and the official MongoDB driver (approved in [0006](../../lore/decisions/0006-tech-stack.md)).
 
 ## Acceptance criteria
 
-- [ ] Every error response matches the schema.
-- [ ] Each mapping returns the right status.
-- [ ] Logs are JSON and contain the request ID; secrets never appear.
-- [ ] Production-mode responses hide internals.
+- [x] Every error response matches the schema.
+- [x] Each mapping returns the right status.
+- [x] Logs are JSON and contain the request ID; secrets never appear.
+- [x] Production-mode responses hide internals.
 
 ## Test plan
 

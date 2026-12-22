@@ -25,7 +25,13 @@ describe('loadSettings', () => {
       port: 4000,
       mongodbUri: valid.MONGODB_URI,
       webOrigin: 'http://localhost:5173',
+      logLevel: 'info',
     });
+  });
+
+  it('accepts LOG_LEVEL and rejects unknown levels', () => {
+    expect(loadSettings({ ...valid, LOG_LEVEL: 'debug' }).logLevel).toBe('debug');
+    expect(problemsFor({ ...valid, LOG_LEVEL: 'verbose' })[0]).toMatch(/^LOG_LEVEL: /);
   });
 
   it('accepts every APP_ENV and a plain mongodb:// URI', () => {
