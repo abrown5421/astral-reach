@@ -7,56 +7,36 @@
 // The response is the acting Commander's view and the events they may perceive; a rule rejection
 // is a 422 and nothing is saved. Nothing is kept between requests (architecture rule 4).
 //
-// Until auth (E03), local and test builds name the acting Commander with the X-Dev-Commander
-// header. Staging and production refuse it.
+// The acting Commander comes from galaxy-request.ts, shared with the read path (AR-0021).
 
 import {
   advanceTo,
   applyCommand,
-  DEV_COMMANDER_HEADER,
-  DevCommanderIdSchema,
   eventsFor,
   tuning,
   viewFor,
   type CommandResponse,
   type GalaxyState,
 } from '@astral-reach/sim';
-import { Router, type Request } from 'express';
-import { z } from 'zod';
+import { Router } from 'express';
 import { readSystemClock, type ServerNow } from '../clock.js';
-import { devToolsEnabled, type GameRules } from '../game/rules.js';
+import type { GameRules } from '../game/rules.js';
 import { ApiError, rejectionError, storeError, validationError } from '../http/errors.js';
 import { requestContext } from '../http/request-context.js';
 import type { AppEnv } from '../settings.js';
 import type { GalaxyStore, GalaxyStoreError } from '../stores/galaxies.js';
-
-const GalaxyIdSchema = z.string().regex(/^galaxy-[0-9a-f]{32}$/, 'Not a galaxy ID.');
+import {
+  actingCommander,
+  advanceTarget,
+  assertCommanderIn,
+  galaxyIdParam,
+} from './galaxy-request.js';
 
 export interface CommandRouteDeps {
   readonly appEnv: AppEnv;
   readonly galaxies: GalaxyStore<GalaxyState>;
   readonly rules: GameRules;
   readonly serverNow: ServerNow;
-}
-
-/** Who is acting. Until E03 this is the dev header, and only in local and test. */
-function actingCommander(req: Request, appEnv: AppEnv): string {
-  const header = req.get(DEV_COMMANDER_HEADER);
-  if (!devToolsEnabled(appEnv)) {
-    if (header !== undefined) {
-      throw new ApiError(
-        'NOT_ALLOWED',
-        `${DEV_COMMANDER_HEADER} is refused outside local and test.`,
-      );
-    }
-    throw new ApiError('UNAUTHENTICATED', 'Sign in to send commands.');
-  }
-  if (header === undefined) {
-    throw new ApiError('UNAUTHENTICATED', `Name the acting Commander in ${DEV_COMMANDER_HEADER}.`);
-  }
-  const parsed = DevCommanderIdSchema.safeParse(header);
-  if (!parsed.success) throw validationError(parsed.error, `${DEV_COMMANDER_HEADER} is invalid.`);
-  return parsed.data;
 }
 
 /** The command type, if the body names one the registry knows. */
@@ -75,8 +55,7 @@ export function commandRoutes(deps: CommandRouteDeps): Router {
     const started = readSystemClock();
     const { logger } = requestContext(res);
 
-    const galaxyId = GalaxyIdSchema.safeParse(req.params.galaxyId);
-    if (!galaxyId.success) throw validationError(galaxyId.error, 'The galaxy ID is invalid.');
+    const galaxyId = galaxyIdParam(req);
     const commanderId = actingCommander(req, appEnv);
 
     const body: unknown = req.body ?? {};
@@ -90,7 +69,7 @@ export function commandRoutes(deps: CommandRouteDeps): Router {
     const log = (outcome: string, attempts: number, extra: Record<string, unknown> = {}) =>
       logger.info('command', {
         type,
-        galaxyId: galaxyId.data,
+        galaxyId,
         commanderId,
         outcome,
         attempts,
@@ -101,15 +80,11 @@ export function commandRoutes(deps: CommandRouteDeps): Router {
     const maxAttempts = tuning.engine.commandAttempts.value;
     let conflict: GalaxyStoreError | undefined;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-      const loaded = await galaxies.load(galaxyId.data);
+      const loaded = await galaxies.load(galaxyId);
       if (!loaded.ok) throw storeError(loaded.error);
       const state = loaded.state;
-      if (!Object.hasOwn(state.commanders, commanderId)) {
-        throw new ApiError('NOT_ALLOWED', 'You are not a Commander in this galaxy.');
-      }
-
-      // Never step back: another instance's clock may be a little ahead of this one.
-      const now = Math.max(serverNow(), state.advancedTo);
+      assertCommanderIn(state, commanderId);
+      const now = advanceTarget(state, serverNow());
       const advanced = advanceTo(state, now, rules.timerKinds);
       if (!advanced.ok) throw new ApiError('INTERNAL', advanced.error.message);
 
@@ -149,7 +124,7 @@ export function commandRoutes(deps: CommandRouteDeps): Router {
     throw storeError(
       conflict ?? {
         code: 'CONFLICT',
-        galaxyId: galaxyId.data,
+        galaxyId,
         expectedVersion: 0,
         storedVersion: 0,
       },

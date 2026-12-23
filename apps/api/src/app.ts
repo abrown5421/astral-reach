@@ -14,6 +14,7 @@ import { securityHeaders } from './http/security-headers.js';
 import type { Logger } from './logging/logger.js';
 import { gameRulesFor, type GameRules } from './game/rules.js';
 import { commandRoutes } from './routes/commands.js';
+import { viewRoutes } from './routes/views.js';
 import { healthRoutes } from './routes/health.js';
 import type { GalaxyStore } from './stores/galaxies.js';
 import type { Settings } from './settings.js';
@@ -51,6 +52,7 @@ export function createApp(deps: AppDeps): Express {
 
   app.use(healthRoutes(ping));
   app.use(commandRoutes({ appEnv: settings.appEnv, galaxies, rules, serverNow }));
+  app.use(viewRoutes({ appEnv: settings.appEnv, galaxies, rules, serverNow }));
 
   app.use(notFound);
   app.use(errorHandler(settings.appEnv));

@@ -517,6 +517,140 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Views",
+      "description": "The read path (AR-0021): `GET /galaxies/:galaxyId/view` returns the acting Commander's view advanced to now. A read saves only when a timer resolved.",
+      "item": [
+        {
+          "name": "View",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with the view', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const { view } = pm.response.json();",
+                  "  pm.expect(view.galaxyId).to.eql(pm.variables.get('galaxyId'));",
+                  "  pm.expect(view.commanderId).to.eql(pm.variables.get('commanderId'));",
+                  "  pm.expect(view.computedAt).to.be.a('number');",
+                  "  pm.expect(view.parts).to.have.keys('galaxy', 'self', 'devNotes');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Dev-Commander",
+                "value": "{{commanderId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/galaxies/{{galaxyId}}/view",
+              "host": ["{{baseUrl}}"],
+              "path": ["galaxies", "{{galaxyId}}", "view"]
+            },
+            "description": "The acting Commander's view. `view.computedAt` is the server time it was advanced to."
+          },
+          "response": []
+        },
+        {
+          "name": "View after a timer",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Schedule a 1 game hour timer (about 10 real seconds), then wait until it has ended.",
+                  "const label = `read-${Date.now()}`;",
+                  "pm.variables.set('timerLabel', label);",
+                  "pm.sendRequest({",
+                  "  url: pm.variables.replaceIn('{{baseUrl}}/galaxies/{{galaxyId}}/commands'),",
+                  "  method: 'POST',",
+                  "  header: { 'Content-Type': 'application/json', 'X-Dev-Commander': pm.variables.replaceIn('{{commanderId}}') },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ type: 'dev-schedule', label, afterGameHours: 1 }) },",
+                  "}, (err, res) => {",
+                  "  if (err) throw err;",
+                  "  const scheduled = res.json().events.find((e) => e.kind === 'dev-timer-scheduled');",
+                  "  const wait = Math.min(Math.max(scheduled.data.endsAt - Date.now() + 1000, 0), 30000);",
+                  "  setTimeout(() => {}, wait);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200, and the timer has fired', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const label = pm.variables.get('timerLabel');",
+                  "  const { devNotes } = pm.response.json().view.parts;",
+                  "  pm.expect(devNotes.notes).to.include(`timer: ${label}`);",
+                  "  pm.expect(devNotes.pendingTimers.map((t) => t.label)).to.not.include(label);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Dev-Commander",
+                "value": "{{commanderId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/galaxies/{{galaxyId}}/view",
+              "host": ["{{baseUrl}}"],
+              "path": ["galaxies", "{{galaxyId}}", "view"]
+            },
+            "description": "The pre-request script schedules a 1 game hour dev timer (about 10 real seconds) and waits for it to end. Reading the view then resolves it: the note `timer: <label>` appears and the read saves it."
+          },
+          "response": []
+        },
+        {
+          "name": "View: not a Commander here (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 NOT_ALLOWED', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('NOT_ALLOWED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Dev-Commander",
+                "value": "stranger"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/galaxies/{{galaxyId}}/view",
+              "host": ["{{baseUrl}}"],
+              "path": ["galaxies", "{{galaxyId}}", "view"]
+            },
+            "description": "A Commander who isn't in this galaxy can't read it."
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "event": [
