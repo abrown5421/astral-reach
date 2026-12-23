@@ -6,7 +6,7 @@
 | Epic | E03 Accounts and auth |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0025](AR-0025-access-tokens.md) |
+| Depends on | [AR-0025](done/AR-0025-access-tokens.md) |
 | Canon | [0052](../lore/decisions/0052-authentication-and-accounts.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md), [0091](../lore/decisions/0091-no-custom-domain-yet.md) |
 | Branch | `feat-ar-0026-refresh-tokens` |
 | PR | |
