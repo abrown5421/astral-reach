@@ -73,7 +73,7 @@ async function signIn(email: string) {
   return SessionResponseSchema.parse(await response.json());
 }
 
-const outbox = (query: string) => api().get(`/dev/outbox?${query}`, OutboxSchema);
+const outbox = (query: string) => api().get(`/api/dev/outbox?${query}`, OutboxSchema);
 
 async function latestToken(email: string) {
   const { messages } = await outbox(`to=${encodeURIComponent(email)}`);

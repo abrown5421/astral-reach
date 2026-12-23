@@ -12,7 +12,6 @@ import { createHash } from 'node:crypto';
 import { createGalaxyState, CURRENT_GENERATOR_VERSION, rootSeed } from '@astral-reach/sim';
 import { createServerClock } from '../clock.js';
 import { openDatabase, collectionsFor, databaseNameFor } from '../database/index.js';
-import { devToolsEnabled } from '../game/rules.js';
 import { createLogger } from '../logging/logger.js';
 import { loadSettings } from '../settings.js';
 import {
@@ -65,8 +64,8 @@ async function devAccount(
 
 async function main(): Promise<void> {
   const settings = loadSettings(process.env);
-  if (!devToolsEnabled(settings.appEnv)) {
-    throw new Error(`dev:galaxy is refused when APP_ENV is ${settings.appEnv}.`);
+  if (!settings.devTools) {
+    throw new Error(`dev:galaxy needs dev tools (APP_ENV is ${settings.appEnv}, DEV_TOOLS off).`);
   }
   const name = process.argv[2] ?? 'dev';
   const logger = createLogger({ level: 'warn' });

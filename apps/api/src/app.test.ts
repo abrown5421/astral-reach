@@ -16,7 +16,7 @@ import {
   unusedGalaxyStore,
   unusedRefreshTokens,
 } from './testing/stubs.js';
-import type { AppEnv, Settings } from './settings.js';
+import { devToolsAllowed, type AppEnv, type Settings } from './settings.js';
 import { TEST_AUTH_SETTINGS } from './testing/keys.js';
 
 const WEB_ORIGIN = 'http://localhost:5173';
@@ -29,6 +29,7 @@ function settings(appEnv: AppEnv = 'test'): Settings {
     webOrigin: WEB_ORIGIN,
     logLevel: 'debug',
     trustProxyHops: 0,
+    devTools: devToolsAllowed(appEnv),
     ...TEST_AUTH_SETTINGS,
   };
 }

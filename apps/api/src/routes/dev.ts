@@ -1,15 +1,18 @@
-// Dev-only routes (local and test; never mounted in staging or production, 0051).
+// Dev-only routes (AR-0039, 0051), under `/api/dev`. Mounted only when dev tools are on
+// (`DEV_TOOLS`, local and test); otherwise these paths are 404 like any unknown route.
 //
-// - `GET /dev/rate-limit-check` sits behind a deliberately low limit (AR-0022) so a 429 and its
-//   `Retry-After` are easy to see in Postman.
-// - `POST /dev/token` issues an access token for an existing, active account (AR-0025).
-// - `POST /dev/sign-in` starts a full session for one (AR-0026): the refresh cookie plus an access
-//   token, as a real sign-in will. Both stand in for sign-in until the sign-in tickets exist;
-//   `npm run dev:galaxy` creates dev accounts.
-// - `POST /dev/sign-up` creates an account through the age gate and Terms (AR-0027) and signs it
-//   in, standing in for sign-up until AR-0028.
-// - `GET /dev/outbox` reads the dev outbox (AR-0029): the emails local and test builds "send",
+// The routes that hand out sessions answer only requests from this machine (decision 0111):
+// - `POST /api/dev/token` issues an access token for an existing, active account (AR-0025).
+// - `POST /api/dev/sign-in` starts a full session for one (AR-0026): the refresh cookie plus an
+//   access token. `npm run dev:galaxy` creates dev accounts.
+// - `POST /api/dev/sign-up` creates an account through the age gate and Terms (AR-0027) and signs
+//   it in.
+// - `GET /api/dev/outbox` reads the dev outbox (AR-0029): the emails local and test builds "send",
 //   newest first, with each link's token pulled out. Filter with `?to=` or `?messageId=`.
+//
+// Every other dev route needs a signed-in account (or the dev Commander header):
+// - `GET /api/dev/rate-limit-check` sits behind a deliberately low limit (AR-0022) so a 429 and
+//   its `Retry-After` are easy to see in Postman.
 
 import { AccountIdSchema, DisplayNameSchema } from '@astral-reach/sim';
 import { Router, type RequestHandler } from 'express';
@@ -27,6 +30,9 @@ const DevSignUpSchema = z.looseObject({ displayName: DisplayNameSchema });
 
 export interface DevRouteDeps extends SessionDeps {
   readonly checkLimit: RequestHandler;
+  readonly requireAccount: RequestHandler;
+  /** Refuses requests from other machines; `loopbackOnly()` outside tests. */
+  readonly sameMachine: RequestHandler;
   readonly accounts: AccountStore;
   readonly devOutbox: TypedCollection<OutboxMessage> | undefined;
 }
@@ -43,7 +49,7 @@ function tokenOf(link: string | null): string | null {
 }
 
 export function devRoutes(deps: DevRouteDeps): Router {
-  const { checkLimit, accounts, serverNow } = deps;
+  const { checkLimit, accounts, serverNow, requireAccount, sameMachine } = deps;
 
   /** The active account named in the body, or the matching error. */
   async function activeAccount(body: unknown) {
@@ -57,21 +63,21 @@ export function devRoutes(deps: DevRouteDeps): Router {
   }
   const router = Router();
 
-  router.get('/dev/rate-limit-check', checkLimit, (_req, res) => {
+  router.get('/rate-limit-check', requireAccount, checkLimit, (_req, res) => {
     res.json({ ok: true });
   });
 
-  router.post('/dev/token', async (req, res) => {
+  router.post('/token', sameMachine, async (req, res) => {
     const account = await activeAccount(req.body);
     res.json(await sessionResponse(account, deps));
   });
 
-  router.post('/dev/sign-in', async (req, res) => {
+  router.post('/sign-in', sameMachine, async (req, res) => {
     const account = await activeAccount(req.body);
     res.json(await startSession(req, res, account, deps));
   });
 
-  router.get('/dev/outbox', async (req, res) => {
+  router.get('/outbox', sameMachine, async (req, res) => {
     if (deps.devOutbox === undefined) throw new ApiError('NOT_FOUND', 'No dev outbox here.');
     const parsed = OutboxQuerySchema.safeParse(req.query);
     if (!parsed.success) throw validationError(parsed.error);
@@ -96,7 +102,7 @@ export function devRoutes(deps: DevRouteDeps): Router {
     });
   });
 
-  router.post('/dev/sign-up', async (req, res) => {
+  router.post('/sign-up', sameMachine, async (req, res) => {
     const parsed = DevSignUpSchema.safeParse(req.body ?? {});
     if (!parsed.success) throw validationError(parsed.error);
     const { displayName, ...gateFields } = parsed.data;

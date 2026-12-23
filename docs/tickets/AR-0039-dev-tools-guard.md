@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E04 Dev tools |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | [AR-0013](done/AR-0013-api-skeleton-and-config.md) |
 | Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) dev tools, shared-galaxy rule 1 |
@@ -42,5 +42,8 @@ Dev tools exist only in local and test builds. Production (and staging) must ref
 - Individual dev tools (later tickets).
 
 ## Notes
+
+Decision [0111](../lore/decisions/0111-dev-sign-in-routes-loopback-only.md): the dev routes that hand out sessions (`token`, `sign-in`, `sign-up`, `outbox`) can't require a signed-in account, so they answer only requests from this machine. `DEV_TOOLS` defaults to on in local and test and off elsewhere, so existing `.env` files keep working.
+
 
 The production build should not depend on the flag being off alone: the startup refusal is the real guard.

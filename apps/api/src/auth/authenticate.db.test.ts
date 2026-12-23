@@ -172,7 +172,7 @@ describe('refused tokens (401)', () => {
 
 describe('POST /dev/token (local and test)', () => {
   const devToken = (accountId: unknown) =>
-    api().request('/dev/token', {
+    api().request('/api/dev/token', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ accountId }),

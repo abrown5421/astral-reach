@@ -50,6 +50,14 @@ async function main(logger: Logger, settings: Settings): Promise<void> {
     process.exit(1);
   }
   logger.info('Database ready', { database: databaseName });
+  if (settings.devTools) {
+    logger.warn(
+      'Dev tools are on (DEV_TOOLS): /api/dev routes and the dev Commander header work.',
+      {
+        appEnv: settings.appEnv,
+      },
+    );
+  }
   // The dev clock offset source arrives with E04; until then the clock is real time everywhere.
   const serverNow = createServerClock({ appEnv: settings.appEnv });
   const galaxies = createGalaxyStore(database.collection(GALAXIES));

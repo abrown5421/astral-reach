@@ -140,3 +140,4 @@ What this commits us to, enables, or rules out. Which canon docs it affects.
 | 0108 | [First API deploy: Render free tier and Atlas access](0108-first-api-deploy.md) | Technical | Accepted |
 | 0109 | [Email sign-up that reveals nothing, and password handling](0109-email-sign-up-and-passwords.md) | Technical | Accepted |
 | 0110 | [Email: a dev outbox now, the provider later](0110-email-provider-deferred.md) | Technical | Accepted |
+| 0111 | [Dev sign-in routes answer only this machine](0111-dev-sign-in-routes-loopback-only.md) | Technical | Accepted |

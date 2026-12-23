@@ -665,7 +665,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "// Use up the low dev limit (3 a minute per IP), so the request below is over it.",
-                  "const url = pm.variables.replaceIn('{{baseUrl}}/dev/rate-limit-check');",
+                  "const url = pm.variables.replaceIn('{{baseUrl}}/api/dev/rate-limit-check');",
                   "for (let i = 0; i < 3; i++) pm.sendRequest(url, () => {});"
                 ]
               }
@@ -690,11 +690,16 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "X-Dev-Commander",
+                "value": "{{commanderId}}"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/dev/rate-limit-check",
+              "raw": "{{baseUrl}}/api/dev/rate-limit-check",
               "host": ["{{baseUrl}}"],
-              "path": ["dev", "rate-limit-check"]
+              "path": ["api", "dev", "rate-limit-check"]
             },
             "description": "The pre-request script sends 3 requests to use up the dev limit, so this one gets 429 with `Retry-After` (seconds until the minute window ends). Send it again after that many seconds to see 200 return for the first 3."
           },
@@ -704,7 +709,7 @@
     },
     {
       "name": "Auth",
-      "description": "Access tokens (AR-0025). Until sign-in exists, `POST /dev/token` (local and test only) issues a token for a dev account; `npm run dev:galaxy` creates one per dev Commander, and the environment's `accountId` is commander-a's.",
+      "description": "Access tokens (AR-0025). Until sign-in exists, `POST /api/dev/token` (local and test only) issues a token for a dev account; `npm run dev:galaxy` creates one per dev Commander, and the environment's `accountId` is commander-a's.",
       "item": [
         {
           "name": "Dev token",
@@ -745,9 +750,9 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/dev/token",
+              "raw": "{{baseUrl}}/api/dev/token",
               "host": ["{{baseUrl}}"],
-              "path": ["dev", "token"]
+              "path": ["api", "dev", "token"]
             },
             "description": "Issues a 15-minute access token for the dev account and saves it as `{{accessToken}}`."
           },
@@ -761,9 +766,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// Get a fresh token for the dev account first (POST /dev/token).",
+                  "// Get a fresh token for the dev account first (POST /api/dev/token).",
                   "pm.sendRequest({",
-                  "  url: pm.variables.replaceIn('{{baseUrl}}/dev/token'),",
+                  "  url: pm.variables.replaceIn('{{baseUrl}}/api/dev/token'),",
                   "  method: 'POST',",
                   "  header: { 'Content-Type': 'application/json' },",
                   "  body: { mode: 'raw', raw: JSON.stringify({ accountId: pm.variables.get('accountId') }) },",
@@ -840,9 +845,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// Get a fresh token for the dev account first (POST /dev/token).",
+                  "// Get a fresh token for the dev account first (POST /api/dev/token).",
                   "pm.sendRequest({",
-                  "  url: pm.variables.replaceIn('{{baseUrl}}/dev/token'),",
+                  "  url: pm.variables.replaceIn('{{baseUrl}}/api/dev/token'),",
                   "  method: 'POST',",
                   "  header: { 'Content-Type': 'application/json' },",
                   "  body: { mode: 'raw', raw: JSON.stringify({ accountId: pm.variables.get('accountId') }) },",
@@ -890,7 +895,7 @@
     },
     {
       "name": "Session",
-      "description": "Refresh tokens (AR-0026). Run in order. `POST /dev/sign-in` (local and test only) stands in for sign-in. The refresh token travels in the `ar_refresh` cookie; these requests turn off the cookie jar and send it by hand from `{{refreshToken}}`, so the walk can replay an old one. Refresh and sign-out need `X-Requested-With: astral-reach` (the CSRF header).",
+      "description": "Refresh tokens (AR-0026). Run in order. `POST /api/dev/sign-in` (local and test only) stands in for sign-in. The refresh token travels in the `ar_refresh` cookie; these requests turn off the cookie jar and send it by hand from `{{refreshToken}}`, so the walk can replay an old one. Refresh and sign-out need `X-Requested-With: astral-reach` (the CSRF header).",
       "item": [
         {
           "name": "Sign in (dev)",
@@ -931,9 +936,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/dev/sign-in",
+              "raw": "{{baseUrl}}/api/dev/sign-in",
               "host": ["{{baseUrl}}"],
-              "path": ["dev", "sign-in"]
+              "path": ["api", "dev", "sign-in"]
             },
             "description": "Starts a session for the dev account: the refresh cookie plus a 15-minute access token. Saves the token as both `{{refreshToken}}` and `{{firstRefreshToken}}`.",
             "body": {
@@ -1203,9 +1208,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/dev/sign-in",
+              "raw": "{{baseUrl}}/api/dev/sign-in",
               "host": ["{{baseUrl}}"],
-              "path": ["dev", "sign-in"]
+              "path": ["api", "dev", "sign-in"]
             },
             "description": "A new session for the sign-out steps.",
             "body": {
@@ -1335,7 +1340,7 @@
     },
     {
       "name": "Age gate",
-      "description": "The age gate and Terms (AR-0027), through `POST /dev/sign-up` (local and test only) until sign-up exists. Run in order: it uses the cookie jar, so the under-age refusal marks this Postman \"browser\" and the adult retry is refused too. To run it again, delete the `ar_age_refused` cookie for localhost (Cookies, under the Send button).",
+      "description": "The age gate and Terms (AR-0027), through `POST /api/dev/sign-up` (local and test only) until sign-up exists. Run in order: it uses the cookie jar, so the under-age refusal marks this Postman \"browser\" and the adult retry is refused too. To run it again, delete the `ar_age_refused` cookie for localhost (Cookies, under the Send button).",
       "item": [
         {
           "name": "Terms version",
@@ -1392,9 +1397,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/dev/sign-up",
+              "raw": "{{baseUrl}}/api/dev/sign-up",
               "host": ["{{baseUrl}}"],
-              "path": ["dev", "sign-up"]
+              "path": ["api", "dev", "sign-up"]
             },
             "description": "An adult date: the account is created with only the result (\"adult\", and when) and the Terms version. The date of birth is not stored.",
             "body": {
@@ -1436,9 +1441,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/dev/sign-up",
+              "raw": "{{baseUrl}}/api/dev/sign-up",
               "host": ["{{baseUrl}}"],
-              "path": ["dev", "sign-up"]
+              "path": ["api", "dev", "sign-up"]
             },
             "description": "An impossible date is a validation error, not an age refusal.",
             "body": {
@@ -1478,9 +1483,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/dev/sign-up",
+              "raw": "{{baseUrl}}/api/dev/sign-up",
               "host": ["{{baseUrl}}"],
-              "path": ["dev", "sign-up"]
+              "path": ["api", "dev", "sign-up"]
             },
             "description": "Sign-up must accept the current Terms version.",
             "body": {
@@ -1538,9 +1543,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/dev/sign-up",
+              "raw": "{{baseUrl}}/api/dev/sign-up",
               "host": ["{{baseUrl}}"],
-              "path": ["dev", "sign-up"]
+              "path": ["api", "dev", "sign-up"]
             },
             "description": "A date ten years ago: refused without naming an age, and the browser gets the `ar_age_refused` marker cookie.",
             "body": {
@@ -1580,9 +1585,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/dev/sign-up",
+              "raw": "{{baseUrl}}/api/dev/sign-up",
               "host": ["{{baseUrl}}"],
-              "path": ["dev", "sign-up"]
+              "path": ["api", "dev", "sign-up"]
             },
             "description": "The marker cookie from the last request goes with this one: the adult date is refused the same way.",
             "body": {
@@ -1607,7 +1612,7 @@
                 "exec": [
                   "// The dev account accepted Terms version 'dev', so it must accept the current one.",
                   "pm.sendRequest({",
-                  "  url: pm.variables.replaceIn('{{baseUrl}}/dev/token'),",
+                  "  url: pm.variables.replaceIn('{{baseUrl}}/api/dev/token'),",
                   "  method: 'POST',",
                   "  header: { 'Content-Type': 'application/json' },",
                   "  body: { mode: 'raw', raw: JSON.stringify({ accountId: pm.variables.get('accountId') }) },",
@@ -2049,7 +2054,7 @@
     },
     {
       "name": "Email verification",
-      "description": "Email verification through the dev outbox (AR-0029, 0110). Run in order. Local and test builds never send real mail: messages land in the dev outbox, read with `GET /dev/outbox`. Sign-up uses a new email each run.",
+      "description": "Email verification through the dev outbox (AR-0029, 0110). Run in order. Local and test builds never send real mail: messages land in the dev outbox, read with `GET /api/dev/outbox`. Sign-up uses a new email each run.",
       "item": [
         {
           "name": "Sign up (202)",
@@ -2124,9 +2129,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/dev/outbox?to={{verifyEmail}}",
+              "raw": "{{baseUrl}}/api/dev/outbox?to={{verifyEmail}}",
               "host": ["{{baseUrl}}"],
-              "path": ["dev", "outbox"],
+              "path": ["api", "dev", "outbox"],
               "query": [
                 {
                   "key": "to",
@@ -2277,7 +2282,7 @@
     },
     {
       "name": "Password reset",
-      "description": "Password reset through the dev outbox (AR-0030). Run in order. A new account each run; the reset link is read from `GET /dev/outbox` (local and test only). The cookie jar is off; the old session's refresh token is kept in `{{resetRefreshToken}}` to show it stops working.",
+      "description": "Password reset through the dev outbox (AR-0030). Run in order. A new account each run; the reset link is read from `GET /api/dev/outbox` (local and test only). The cookie jar is off; the old session's refresh token is kept in `{{resetRefreshToken}}` to show it stops working.",
       "item": [
         {
           "name": "Sign up (202)",
@@ -2452,9 +2457,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/dev/outbox?to={{resetEmail}}",
+              "raw": "{{baseUrl}}/api/dev/outbox?to={{resetEmail}}",
               "host": ["{{baseUrl}}"],
-              "path": ["dev", "outbox"],
+              "path": ["api", "dev", "outbox"],
               "query": [
                 {
                   "key": "to",
@@ -2750,9 +2755,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// A fresh access token for the dev account (POST /dev/token).",
+                  "// A fresh access token for the dev account (POST /api/dev/token).",
                   "pm.sendRequest({",
-                  "  url: pm.variables.replaceIn('{{baseUrl}}/dev/token'),",
+                  "  url: pm.variables.replaceIn('{{baseUrl}}/api/dev/token'),",
                   "  method: 'POST',",
                   "  header: { 'Content-Type': 'application/json' },",
                   "  body: { mode: 'raw', raw: JSON.stringify({ accountId: pm.variables.get('accountId') }) },",
@@ -2804,9 +2809,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// A fresh access token for the dev account (POST /dev/token).",
+                  "// A fresh access token for the dev account (POST /api/dev/token).",
                   "pm.sendRequest({",
-                  "  url: pm.variables.replaceIn('{{baseUrl}}/dev/token'),",
+                  "  url: pm.variables.replaceIn('{{baseUrl}}/api/dev/token'),",
                   "  method: 'POST',",
                   "  header: { 'Content-Type': 'application/json' },",
                   "  body: { mode: 'raw', raw: JSON.stringify({ accountId: pm.variables.get('accountId') }) },",
@@ -2868,9 +2873,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// A fresh access token for the dev account (POST /dev/token).",
+                  "// A fresh access token for the dev account (POST /api/dev/token).",
                   "pm.sendRequest({",
-                  "  url: pm.variables.replaceIn('{{baseUrl}}/dev/token'),",
+                  "  url: pm.variables.replaceIn('{{baseUrl}}/api/dev/token'),",
                   "  method: 'POST',",
                   "  header: { 'Content-Type': 'application/json' },",
                   "  body: { mode: 'raw', raw: JSON.stringify({ accountId: pm.variables.get('accountId') }) },",
@@ -2935,9 +2940,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// A fresh access token for the dev account (POST /dev/token).",
+                  "// A fresh access token for the dev account (POST /api/dev/token).",
                   "pm.sendRequest({",
-                  "  url: pm.variables.replaceIn('{{baseUrl}}/dev/token'),",
+                  "  url: pm.variables.replaceIn('{{baseUrl}}/api/dev/token'),",
                   "  method: 'POST',",
                   "  header: { 'Content-Type': 'application/json' },",
                   "  body: { mode: 'raw', raw: JSON.stringify({ accountId: pm.variables.get('accountId') }) },",
@@ -2999,9 +3004,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// A fresh access token for the dev account (POST /dev/token).",
+                  "// A fresh access token for the dev account (POST /api/dev/token).",
                   "pm.sendRequest({",
-                  "  url: pm.variables.replaceIn('{{baseUrl}}/dev/token'),",
+                  "  url: pm.variables.replaceIn('{{baseUrl}}/api/dev/token'),",
                   "  method: 'POST',",
                   "  header: { 'Content-Type': 'application/json' },",
                   "  body: { mode: 'raw', raw: JSON.stringify({ accountId: pm.variables.get('accountId') }) },",
@@ -3058,9 +3063,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// A fresh access token for the dev account (POST /dev/token).",
+                  "// A fresh access token for the dev account (POST /api/dev/token).",
                   "pm.sendRequest({",
-                  "  url: pm.variables.replaceIn('{{baseUrl}}/dev/token'),",
+                  "  url: pm.variables.replaceIn('{{baseUrl}}/api/dev/token'),",
                   "  method: 'POST',",
                   "  header: { 'Content-Type': 'application/json' },",
                   "  body: { mode: 'raw', raw: JSON.stringify({ accountId: pm.variables.get('accountId') }) },",
@@ -3123,9 +3128,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// A fresh access token for the dev account (POST /dev/token).",
+                  "// A fresh access token for the dev account (POST /api/dev/token).",
                   "pm.sendRequest({",
-                  "  url: pm.variables.replaceIn('{{baseUrl}}/dev/token'),",
+                  "  url: pm.variables.replaceIn('{{baseUrl}}/api/dev/token'),",
                   "  method: 'POST',",
                   "  header: { 'Content-Type': 'application/json' },",
                   "  body: { mode: 'raw', raw: JSON.stringify({ accountId: pm.variables.get('accountId') }) },",
@@ -3174,9 +3179,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// A fresh access token for the dev account (POST /dev/token).",
+                  "// A fresh access token for the dev account (POST /api/dev/token).",
                   "pm.sendRequest({",
-                  "  url: pm.variables.replaceIn('{{baseUrl}}/dev/token'),",
+                  "  url: pm.variables.replaceIn('{{baseUrl}}/api/dev/token'),",
                   "  method: 'POST',",
                   "  header: { 'Content-Type': 'application/json' },",
                   "  body: { mode: 'raw', raw: JSON.stringify({ accountId: pm.variables.get('accountId') }) },",

@@ -35,7 +35,29 @@ describe('loadSettings', () => {
       accessTokenSigningKey: signingKey,
       accessTokenPreviousKeys: [],
       termsVersion: '1',
+      devTools: true,
     });
+  });
+
+  it('turns dev tools on by default only in local and test, and lets DEV_TOOLS=off turn them off', () => {
+    for (const env of ['local', 'test'] as const) {
+      expect(loadSettings({ ...valid, APP_ENV: env }).devTools).toBe(true);
+      expect(loadSettings({ ...valid, APP_ENV: env, DEV_TOOLS: 'off' }).devTools).toBe(false);
+      expect(loadSettings({ ...valid, APP_ENV: env, DEV_TOOLS: 'on' }).devTools).toBe(true);
+    }
+    for (const env of ['staging', 'production'] as const) {
+      expect(loadSettings({ ...valid, APP_ENV: env }).devTools).toBe(false);
+      expect(loadSettings({ ...valid, APP_ENV: env, DEV_TOOLS: 'off' }).devTools).toBe(false);
+    }
+  });
+
+  it('refuses to start with DEV_TOOLS=on in staging or production', () => {
+    for (const env of ['staging', 'production'] as const) {
+      expect(problemsFor({ ...valid, APP_ENV: env, DEV_TOOLS: 'on' })).toEqual([
+        `DEV_TOOLS: dev tools are refused when APP_ENV is ${env}. Remove DEV_TOOLS or set it to off.`,
+      ]);
+    }
+    expect(problemsFor({ ...valid, DEV_TOOLS: 'yes' })[0]).toMatch(/^DEV_TOOLS: /);
   });
 
   it('trusts one proxy hop by default only in staging and production', () => {

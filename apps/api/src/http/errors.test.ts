@@ -221,6 +221,7 @@ describe('request IDs and access logs', () => {
         webOrigin: 'http://localhost:5173',
         logLevel: 'debug',
         trustProxyHops: 0,
+        devTools: true,
         ...TEST_AUTH_SETTINGS,
       },
       ping: async () => {},
