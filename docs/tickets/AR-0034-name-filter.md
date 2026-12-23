@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E03 Accounts and auth |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | none |
 | Canon | [0087](../lore/decisions/0087-chat-safety.md) (86d, 86h), [CLAUDE.md](../../CLAUDE.md) architecture rule 12 |

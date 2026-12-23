@@ -18,3 +18,4 @@ export * from './timers/index.js';
 export * from './contract/index.js';
 export * from './views/index.js';
 export * from './dev/index.js';
+export * from './moderation/index.js';
