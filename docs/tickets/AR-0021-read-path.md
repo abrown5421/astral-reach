@@ -6,7 +6,7 @@
 | Epic | E02 API and persistence |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0020](AR-0020-command-path.md) |
+| Depends on | [AR-0020](done/AR-0020-command-path.md) |
 | Canon | [0002](../lore/decisions/0002-time-model.md), [0031](../lore/decisions/0031-hosting.md), [CLAUDE.md](../../CLAUDE.md) architecture rules 4, 7, 11 |
 | Branch | `feat-ar-0021-read-path` |
 | PR | |
