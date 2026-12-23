@@ -75,3 +75,6 @@ jobs:
           else echo "NX_BASE=$(git rev-list --max-parents=0 HEAD)" >> "$GITHUB_ENV"; fi
           echo "NX_HEAD=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
       - run: npx nx affected -t ${{ matrix.target }} --base="$NX_BASE" --head="$NX_HEAD"
+      - name: Render blueprint
+        if: matrix.target == 'lint'
+        run: npm run check:render

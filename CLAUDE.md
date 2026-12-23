@@ -34,7 +34,7 @@ Commands (Node 26 LTS, pinned in `.nvmrc`):
 - `npx nx run sim:test` (or `api`, `web`): one project's target.
 - `npm run api`: start the API locally with settings from `.env` (see `.env.example`).
 - `npm run dev:galaxy`: create the local dev galaxy for Postman walks (local and test only).
-- `npm run format`: Prettier. `npm run check:tickets`: validate `docs/tickets`. `npm run ticket:done -- AR-NNNN --pr <number>`: complete a ticket (Done, moved to `docs/tickets/done/`).
+- `npm run format`: Prettier. `npm run check:tickets`: validate `docs/tickets`. `npm run check:render`: validate the Render blueprint (`render.yaml`). `npm run ticket:done -- AR-NNNN --pr <number>`: complete a ticket (Done, moved to `docs/tickets/done/`).
 
 ## Architecture rules
 

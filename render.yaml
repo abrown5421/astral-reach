@@ -1,0 +1,52 @@
+# Render blueprint (AR-0023, decision 0031): the API as a web service, deployed from main.
+#
+# Free tier before launch: the service sleeps after 15 minutes without traffic and takes about a
+# minute to wake. E37 moves it to a paid instance. Secrets are set in the Render dashboard only
+# (`sync: false`); nothing secret is in this file. Setup steps: apps/api/README.md, "Deploying".
+
+services:
+  - type: web
+    name: astral-reach-api
+    runtime: node
+    plan: free
+    # Fixed once the service exists: the Atlas cluster is in AWS us-east-1 (Virginia).
+    region: virginia
+    branch: main
+    # Deploy only after every GitHub check on the commit passes (CI on main).
+    autoDeployTrigger: checksPass
+    # Node comes from .nvmrc. Dev dependencies (TypeScript, Nx) are needed to build.
+    buildCommand: npm ci --include=dev && npx nx run api:build --output-style=static
+    startCommand: node apps/api/dist/main.js
+    healthCheckPath: /health
+    # Only changes that can affect the API trigger a deploy.
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/sim/**
+        - package.json
+        - package-lock.json
+        - nx.json
+        - tsconfig.base.json
+        - .nvmrc
+        - render.yaml
+      ignoredPaths:
+        - '**/*.test.ts'
+        - '**/*.md'
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PORT
+        value: '10000'
+      - key: LOG_LEVEL
+        value: info
+      # Render's load balancer adds one X-Forwarded-For entry; see the README to confirm.
+      - key: TRUST_PROXY_HOPS
+        value: '1'
+      - key: NX_DAEMON
+        value: 'false'
+      # The Atlas connection string for the API's own database user. Set in the dashboard.
+      - key: MONGODB_URI
+        sync: false
+      # The web client's origin. Until the static site exists (E05), its planned Render URL.
+      - key: WEB_ORIGIN
+        sync: false

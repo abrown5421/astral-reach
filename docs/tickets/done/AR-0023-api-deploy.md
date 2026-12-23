@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | build |
 | Epic | E02 API and persistence |
-| Status | Backlog |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0013](done/AR-0013-api-skeleton-and-config.md), [AR-0015](done/AR-0015-mongodb-layer.md) |
-| Canon | [0031](../lore/decisions/0031-hosting.md), [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [releases](../procedures/releases.md) |
+| Depends on | [AR-0013](AR-0013-api-skeleton-and-config.md), [AR-0015](AR-0015-mongodb-layer.md) |
+| Canon | [0031](../../lore/decisions/0031-hosting.md), [0051](../../lore/decisions/0051-dev-workflow-and-testing.md), [releases](../../procedures/releases.md) |
 | Branch | `build-ar-0023-api-deploy` |
 | PR | |
 
@@ -26,8 +26,8 @@ Main is always deployable and Render deploys it on push. Before launch, the free
 
 ## Acceptance criteria
 
-- [ ] Pushing main deploys the API, and `/health` and `/ready` return 200 on the Render URL.
-- [ ] No secrets are in the repo.
+- [x] Pushing main deploys the API, and `/health` and `/ready` return 200 on the Render URL.
+- [x] No secrets are in the repo.
 
 ## Test plan
 
@@ -46,4 +46,4 @@ Main is always deployable and Render deploys it on push. Before launch, the free
 
 - From AR-0022: check that `req.ip` is the real client IP behind Render with the default `TRUST_PROXY_HOPS=1` (rate limits key on it). If Render adds more than one proxy, set the hop count in the service's environment.
 
-Custom domains (needed for the refresh cookie, [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md)) are set up in E03 or E37; the deploy works on Render's default URL until then.
+Custom domains (needed for the refresh cookie, [0053](../../lore/decisions/0053-in-house-auth-and-age-limit.md)) are set up in E03 or E37; the deploy works on Render's default URL until then.
