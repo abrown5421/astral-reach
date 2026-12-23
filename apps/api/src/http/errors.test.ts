@@ -23,6 +23,7 @@ import {
   validationError,
 } from './errors.js';
 import { requestContextMiddleware } from './request-context.js';
+import { unusedGalaxyStore } from '../testing/stubs.js';
 
 const servers: Server[] = [];
 afterEach(async () => {
@@ -215,6 +216,7 @@ describe('request IDs and access logs', () => {
       ping: async () => {},
       serverNow: () => 0,
       logger,
+      galaxies: unusedGalaxyStore,
     });
     const server = await listen(created, 0);
     servers.push(server);

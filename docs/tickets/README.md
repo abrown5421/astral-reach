@@ -90,7 +90,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0020](AR-0020-command-path.md) — Command path (E02)
 - [AR-0021](AR-0021-read-path.md) — Read path (E02)
 - [AR-0022](AR-0022-rate-limiting.md) — Rate limiting (E02)
 - [AR-0023](AR-0023-api-deploy.md) — API deploy (E02)
@@ -440,6 +439,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0020](done/AR-0020-command-path.md) — Command path (E02)
 - [AR-0018](done/AR-0018-error-format-and-logging.md) — Error format and logging (E02)
 - [AR-0017](done/AR-0017-galaxy-store.md) — Galaxy store (E02)
 - [AR-0016](done/AR-0016-api-test-harness.md) — API test harness (E02)

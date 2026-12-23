@@ -8,6 +8,7 @@ import { ErrorResponseSchema } from './http/errors.js';
 import { HealthResponseSchema, ReadyResponseSchema } from './routes/health.js';
 import { createMemoryLogger } from './logging/logger.js';
 import { listen } from './server.js';
+import { unusedGalaxyStore } from './testing/stubs.js';
 import type { AppEnv, Settings } from './settings.js';
 
 const WEB_ORIGIN = 'http://localhost:5173';
@@ -40,6 +41,7 @@ async function start(overrides: Partial<AppDeps> = {}): Promise<Started> {
     settings: settings(),
     ping: async () => {},
     serverNow: () => 1_766_000_000_000,
+    galaxies: unusedGalaxyStore,
     logger,
     ...overrides,
   });
@@ -223,7 +225,9 @@ describe('CORS', () => {
     expect(res.headers.get('access-control-allow-origin')).toBe(WEB_ORIGIN);
     expect(res.headers.get('access-control-allow-credentials')).toBe('true');
     expect(res.headers.get('access-control-allow-methods')).toContain('POST');
-    expect(res.headers.get('access-control-allow-headers')).toBe('content-type, authorization');
+    expect(res.headers.get('access-control-allow-headers')).toBe(
+      'content-type, authorization, x-dev-commander',
+    );
     expect(res.headers.get('access-control-max-age')).toBe('600');
   });
 

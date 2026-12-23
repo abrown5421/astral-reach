@@ -2,10 +2,10 @@
 
 The Astral Reach API collection and its environments. The files here are the source of truth: each API ticket adds its requests to the collection (Definition of Done), and [AR-0047](../../docs/tickets/AR-0047-postman-collection.md) completes it with sign-in scripts and a Render environment.
 
-| File                                   | What it is                                                             |
-| -------------------------------------- | ---------------------------------------------------------------------- |
-| `astral-reach.postman_collection.json` | Every route, grouped by area, each with tests that check the response. |
-| `local.postman_environment.json`       | `baseUrl` (`http://localhost:3000`) and `webOrigin` for a local API.   |
+| File                                   | What it is                                                                                                                        |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `astral-reach.postman_collection.json` | Every route, grouped by area, each with tests that check the response.                                                            |
+| `local.postman_environment.json`       | `baseUrl` (`http://localhost:3000`), `webOrigin`, `galaxyId` (the `npm run dev:galaxy` galaxy) and `commanderId` for a local API. |
 
 No secrets go in these files. Tokens will be set by scripts at run time (AR-0047).
 
@@ -22,3 +22,4 @@ No secrets go in these files. Tokens will be set by scripts at run time (AR-0047
 
 - **Health** (AR-0013): `/health`, `/ready`, and the behaviour every route shares: CORS, security headers and JSON errors.
 - **Collection-level tests** (AR-0018) run on every request: each response has an `X-Request-Id`, and every error body matches the contract (`code`, `message`, `requestId` equal to the header).
+- **Commands** (AR-0020): `POST /galaxies/:galaxyId/commands` with the dev commands. Run `npm run dev:galaxy` first: it creates the local galaxy whose ID is the environment's `galaxyId` (the ID comes from the seed, so it's always the same), with Commanders `commander-a` (the environment's `commanderId`) and `commander-b`.
