@@ -8,7 +8,7 @@ import { ErrorResponseSchema } from './http/errors.js';
 import { HealthResponseSchema, ReadyResponseSchema } from './routes/health.js';
 import { createMemoryLogger } from './logging/logger.js';
 import { listen } from './server.js';
-import { unusedGalaxyStore } from './testing/stubs.js';
+import { uncountedRateLimits, unusedGalaxyStore } from './testing/stubs.js';
 import type { AppEnv, Settings } from './settings.js';
 
 const WEB_ORIGIN = 'http://localhost:5173';
@@ -20,6 +20,7 @@ function settings(appEnv: AppEnv = 'test'): Settings {
     mongodbUri: 'mongodb://unused',
     webOrigin: WEB_ORIGIN,
     logLevel: 'debug',
+    trustProxyHops: 0,
   };
 }
 
@@ -42,6 +43,7 @@ async function start(overrides: Partial<AppDeps> = {}): Promise<Started> {
     ping: async () => {},
     serverNow: () => 1_766_000_000_000,
     galaxies: unusedGalaxyStore,
+    rateLimits: uncountedRateLimits,
     logger,
     ...overrides,
   });

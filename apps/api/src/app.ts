@@ -12,11 +12,15 @@ import { errorHandler, notFound } from './http/errors.js';
 import { requestContextMiddleware } from './http/request-context.js';
 import { securityHeaders } from './http/security-headers.js';
 import type { Logger } from './logging/logger.js';
-import { gameRulesFor, type GameRules } from './game/rules.js';
+import { devToolsEnabled, gameRulesFor, type GameRules } from './game/rules.js';
+import { DEFAULT_LIMIT, DEV_CHECK_LIMIT } from './http/limits.js';
+import { rateLimit } from './http/rate-limit.js';
 import { commandRoutes } from './routes/commands.js';
+import { devRoutes } from './routes/dev.js';
 import { viewRoutes } from './routes/views.js';
 import { healthRoutes } from './routes/health.js';
 import type { GalaxyStore } from './stores/galaxies.js';
+import type { RateLimitStore } from './stores/rate-limits.js';
 import type { Settings } from './settings.js';
 
 /** Resolves if the database answers a ping; rejects otherwise. */
@@ -31,18 +35,21 @@ export interface AppDeps {
   readonly logger: Logger;
   /** The galaxy store (AR-0017). */
   readonly galaxies: GalaxyStore<GalaxyState>;
+  /** Rate-limit counters (AR-0022), shared through the database. */
+  readonly rateLimits: RateLimitStore;
   /** The registered game rules; defaults to the rules for `settings.appEnv`. */
   readonly rules?: GameRules;
 }
 
 export function createApp(deps: AppDeps): Express {
-  const { settings, ping, logger, galaxies, serverNow } = deps;
+  const { settings, ping, logger, galaxies, serverNow, rateLimits } = deps;
   const rules = deps.rules ?? gameRulesFor(settings.appEnv);
 
   const app = express();
   app.disable('x-powered-by');
   app.disable('etag');
-  app.set('trust proxy', settings.appEnv === 'staging' || settings.appEnv === 'production');
+  // The client IP (req.ip) comes from X-Forwarded-For only through this many trusted proxies.
+  app.set('trust proxy', settings.trustProxyHops);
 
   // First, so every response (even a refused one) carries a request ID and is logged.
   app.use(requestContextMiddleware(logger));
@@ -51,8 +58,13 @@ export function createApp(deps: AppDeps): Express {
   app.use(express.json({ limit: tuning.engine.maxRequestBodyBytes.value }));
 
   app.use(healthRoutes(ping));
+  const limiter = { store: rateLimits, serverNow };
+  app.use('/galaxies', rateLimit(DEFAULT_LIMIT, limiter));
   app.use(commandRoutes({ appEnv: settings.appEnv, galaxies, rules, serverNow }));
   app.use(viewRoutes({ appEnv: settings.appEnv, galaxies, rules, serverNow }));
+  if (devToolsEnabled(settings.appEnv)) {
+    app.use(devRoutes({ checkLimit: rateLimit(DEV_CHECK_LIMIT, limiter) }));
+  }
 
   app.use(notFound);
   app.use(errorHandler(settings.appEnv));

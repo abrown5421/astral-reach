@@ -26,7 +26,21 @@ describe('loadSettings', () => {
       mongodbUri: valid.MONGODB_URI,
       webOrigin: 'http://localhost:5173',
       logLevel: 'info',
+      trustProxyHops: 0,
     });
+  });
+
+  it('trusts one proxy hop by default only in staging and production', () => {
+    expect(loadSettings({ ...valid, APP_ENV: 'local' }).trustProxyHops).toBe(0);
+    expect(loadSettings({ ...valid, APP_ENV: 'test' }).trustProxyHops).toBe(0);
+    expect(loadSettings({ ...valid, APP_ENV: 'staging' }).trustProxyHops).toBe(1);
+    expect(loadSettings({ ...valid, APP_ENV: 'production' }).trustProxyHops).toBe(1);
+    expect(
+      loadSettings({ ...valid, APP_ENV: 'production', TRUST_PROXY_HOPS: '2' }).trustProxyHops,
+    ).toBe(2);
+    expect(loadSettings({ ...valid, TRUST_PROXY_HOPS: '' }).trustProxyHops).toBe(0);
+    expect(problemsFor({ ...valid, TRUST_PROXY_HOPS: '-1' })[0]).toMatch(/^TRUST_PROXY_HOPS: /);
+    expect(problemsFor({ ...valid, TRUST_PROXY_HOPS: 'many' })[0]).toMatch(/^TRUST_PROXY_HOPS: /);
   });
 
   it('accepts LOG_LEVEL and rejects unknown levels', () => {

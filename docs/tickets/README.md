@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0022](AR-0022-rate-limiting.md) — Rate limiting (E02)
 
 ### In review
 *(none)*
@@ -90,7 +90,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0022](AR-0022-rate-limiting.md) — Rate limiting (E02)
 - [AR-0023](AR-0023-api-deploy.md) — API deploy (E02)
 - [AR-0024](AR-0024-player-accounts.md) — Player Accounts (E03)
 - [AR-0025](AR-0025-access-tokens.md) — Access tokens (E03)
