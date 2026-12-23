@@ -93,7 +93,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0031](AR-0031-google-sign-in.md) — Google sign-in (E03)
 - [AR-0032](AR-0032-discord-sign-in.md) — Discord sign-in (E03)
 - [AR-0033](AR-0033-linking-sign-in-methods.md) — Linking sign-in methods (E03)
-- [AR-0034](AR-0034-name-filter.md) — Name filter (E03)
 - [AR-0035](AR-0035-profile-and-settings.md) — Profile and settings (E03)
 - [AR-0036](AR-0036-roles-and-admin-guard.md) — Roles and admin guard (E03)
 - [AR-0037](AR-0037-account-deletion.md) — Account deletion (E03)
@@ -429,6 +428,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0034](done/AR-0034-name-filter.md) — Name filter (E03)
 - [AR-0030](done/AR-0030-password-reset.md) — Password reset (E03)
 - [AR-0029](done/AR-0029-email-sending-and-verification.md) — Email sending and verification (E03)
 - [AR-0028](done/AR-0028-email-and-password.md) — Email and password (E03)

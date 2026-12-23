@@ -6,7 +6,7 @@
 | Epic | E06 Text and templates |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0034](AR-0034-name-filter.md) |
+| Depends on | [AR-0034](done/AR-0034-name-filter.md) |
 | Canon | [0035](../lore/decisions/0035-ai-characterization.md) (rules), [0083](../lore/decisions/0083-ai-model-and-spending.md) (65e), [0087](../lore/decisions/0087-chat-safety.md), [CLAUDE.md](../../CLAUDE.md) architecture rule 12 |
 | Branch | `feat-ar-0065-player-text-sanitizing` |
 | PR | |
