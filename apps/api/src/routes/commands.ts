@@ -23,7 +23,6 @@ import { readSystemClock, type ServerNow } from '../clock.js';
 import type { GameRules } from '../game/rules.js';
 import { ApiError, rejectionError, storeError, validationError } from '../http/errors.js';
 import { requestContext } from '../http/request-context.js';
-import type { AppEnv } from '../settings.js';
 import type { GalaxyStore, GalaxyStoreError } from '../stores/galaxies.js';
 import {
   actingCommander,
@@ -33,7 +32,6 @@ import {
 } from './galaxy-request.js';
 
 export interface CommandRouteDeps {
-  readonly appEnv: AppEnv;
   readonly galaxies: GalaxyStore<GalaxyState>;
   readonly rules: GameRules;
   readonly serverNow: ServerNow;
@@ -48,7 +46,7 @@ function commandType(body: unknown, rules: GameRules): string | undefined {
 }
 
 export function commandRoutes(deps: CommandRouteDeps): Router {
-  const { appEnv, galaxies, rules, serverNow } = deps;
+  const { galaxies, rules, serverNow } = deps;
   const router = Router();
 
   router.post('/galaxies/:galaxyId/commands', async (req, res) => {
@@ -56,7 +54,7 @@ export function commandRoutes(deps: CommandRouteDeps): Router {
     const { logger } = requestContext(res);
 
     const galaxyId = galaxyIdParam(req);
-    const commanderId = actingCommander(req, appEnv);
+    const commanderId = actingCommander(res, galaxyId);
 
     const body: unknown = req.body ?? {};
     const type = commandType(body, rules);

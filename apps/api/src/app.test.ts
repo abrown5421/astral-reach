@@ -8,8 +8,9 @@ import { ErrorResponseSchema } from './http/errors.js';
 import { HealthResponseSchema, ReadyResponseSchema } from './routes/health.js';
 import { createMemoryLogger } from './logging/logger.js';
 import { listen } from './server.js';
-import { uncountedRateLimits, unusedGalaxyStore } from './testing/stubs.js';
+import { uncountedRateLimits, unusedAccountStore, unusedGalaxyStore } from './testing/stubs.js';
 import type { AppEnv, Settings } from './settings.js';
+import { TEST_AUTH_SETTINGS } from './testing/keys.js';
 
 const WEB_ORIGIN = 'http://localhost:5173';
 
@@ -21,6 +22,7 @@ function settings(appEnv: AppEnv = 'test'): Settings {
     webOrigin: WEB_ORIGIN,
     logLevel: 'debug',
     trustProxyHops: 0,
+    ...TEST_AUTH_SETTINGS,
   };
 }
 
@@ -43,6 +45,7 @@ async function start(overrides: Partial<AppDeps> = {}): Promise<Started> {
     ping: async () => {},
     serverNow: () => 1_766_000_000_000,
     galaxies: unusedGalaxyStore,
+    accounts: unusedAccountStore,
     rateLimits: uncountedRateLimits,
     logger,
     ...overrides,

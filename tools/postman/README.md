@@ -2,10 +2,10 @@
 
 The Astral Reach API collection and its environments. The files here are the source of truth: each API ticket adds its requests to the collection (Definition of Done), and [AR-0047](../../docs/tickets/AR-0047-postman-collection.md) completes it with sign-in scripts and a Render environment.
 
-| File                                   | What it is                                                                                                                        |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `astral-reach.postman_collection.json` | Every route, grouped by area, each with tests that check the response.                                                            |
-| `local.postman_environment.json`       | `baseUrl` (`http://localhost:3000`), `webOrigin`, `galaxyId` (the `npm run dev:galaxy` galaxy) and `commanderId` for a local API. |
+| File                                   | What it is                                                                                                                                                                                                           |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `astral-reach.postman_collection.json` | Every route, grouped by area, each with tests that check the response.                                                                                                                                               |
+| `local.postman_environment.json`       | `baseUrl` (`http://localhost:3000`), `webOrigin`, `galaxyId` (the `npm run dev:galaxy` galaxy), `commanderId`, `accountId` (commander-a's dev account) and `accessToken` (set by the Auth requests) for a local API. |
 
 No secrets go in these files. Tokens will be set by scripts at run time (AR-0047).
 
@@ -25,3 +25,4 @@ No secrets go in these files. Tokens will be set by scripts at run time (AR-0047
 - **Commands** (AR-0020): `POST /galaxies/:galaxyId/commands` with the dev commands. Run `npm run dev:galaxy` first: it creates the local galaxy whose ID is the environment's `galaxyId` (the ID comes from the seed, so it's always the same), with Commanders `commander-a` (the environment's `commanderId`) and `commander-b`.
 - **Views** (AR-0021): `GET /galaxies/:galaxyId/view`, the read path, on the same dev galaxy. **View after a timer** schedules a 1 game hour timer and waits about 10 seconds before it sends, so it takes a moment.
 - **Dev** (AR-0022): **Rate limited (429)** uses up the low dev limit on `GET /dev/rate-limit-check` (3 a minute per IP) and checks the 429, its `Retry-After` header and the error body. The general limit on `/galaxies` routes is 300 a minute, which normal use never reaches.
+- **Auth** (AR-0025): **Dev token** gets a 15-minute access token for the dev account (`POST /dev/token`, local and test only) and saves it as `{{accessToken}}`; the view requests then show a token working (200), missing (401) and tampered (401). Run `npm run dev:galaxy` once after updating so the dev accounts exist.

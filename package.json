@@ -19,6 +19,7 @@
     "build": "nx run-many -t build",
     "api": "nx run api:serve",
     "dev:galaxy": "nx run api:dev-galaxy --output-style=static --",
+    "auth:keygen": "node tools/generate-signing-key.mjs",
     "affected": "nx affected -t lint typecheck test build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

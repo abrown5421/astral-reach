@@ -10,7 +10,8 @@ import { gameRulesFor } from '../game/rules.js';
 import { createMemoryLogger } from '../logging/logger.js';
 import { listen } from '../server.js';
 import type { AppEnv } from '../settings.js';
-import { uncountedRateLimits, unusedGalaxyStore } from '../testing/stubs.js';
+import { uncountedRateLimits, unusedAccountStore, unusedGalaxyStore } from '../testing/stubs.js';
+import { TEST_AUTH_SETTINGS } from '../testing/keys.js';
 
 const servers: Server[] = [];
 afterEach(async () => {
@@ -26,12 +27,14 @@ async function start(appEnv: AppEnv) {
       webOrigin: 'http://localhost:5173',
       logLevel: 'debug',
       trustProxyHops: 0,
+      ...TEST_AUTH_SETTINGS,
     },
     ping: async () => {},
     serverNow: () => 1_767_225_600_000,
     logger: createMemoryLogger(),
     // Never reached: the request is refused before any galaxy is loaded.
     galaxies: unusedGalaxyStore,
+    accounts: unusedAccountStore,
     rateLimits: uncountedRateLimits,
   });
   const server = await listen(app, 0);
@@ -80,6 +83,29 @@ describe('outside local and test', () => {
       const without = await fetch(`${base}${view}`);
       expect(without.status).toBe(401);
       expect(ErrorResponseSchema.parse(await without.json()).error.code).toBe('UNAUTHENTICATED');
+    },
+  );
+
+  it.each(['staging', 'production'] as const)(
+    '%s refuses the dev header even next to a token, and has no dev token route',
+    async (env) => {
+      const base = await start(env);
+      const res = await fetch(`${base}${path}`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: 'Bearer some.token.here',
+          [DEV_COMMANDER_HEADER]: 'commander-a',
+        },
+        body,
+      });
+      expect(res.status).toBe(403);
+      const devToken = await fetch(`${base}/dev/token`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ accountId: `account-${'1'.repeat(32)}` }),
+      });
+      expect(devToken.status).toBe(404);
     },
   );
 

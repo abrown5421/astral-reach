@@ -20,7 +20,6 @@ import { readSystemClock, type ServerNow } from '../clock.js';
 import type { GameRules } from '../game/rules.js';
 import { ApiError, storeError } from '../http/errors.js';
 import { requestContext } from '../http/request-context.js';
-import type { AppEnv } from '../settings.js';
 import type { GalaxyStore } from '../stores/galaxies.js';
 import {
   actingCommander,
@@ -30,7 +29,6 @@ import {
 } from './galaxy-request.js';
 
 export interface ViewRouteDeps {
-  readonly appEnv: AppEnv;
   readonly galaxies: GalaxyStore<GalaxyState>;
   readonly rules: GameRules;
   readonly serverNow: ServerNow;
@@ -40,14 +38,14 @@ export interface ViewRouteDeps {
 type SaveOutcome = 'none' | 'saved' | 'skipped';
 
 export function viewRoutes(deps: ViewRouteDeps): Router {
-  const { appEnv, galaxies, rules, serverNow } = deps;
+  const { galaxies, rules, serverNow } = deps;
   const router = Router();
 
   router.get('/galaxies/:galaxyId/view', async (req, res) => {
     const started = readSystemClock();
     const { logger } = requestContext(res);
     const galaxyId = galaxyIdParam(req);
-    const commanderId = actingCommander(req, appEnv);
+    const commanderId = actingCommander(res, galaxyId);
 
     const loaded = await galaxies.load(galaxyId);
     if (!loaded.ok) throw storeError(loaded.error);

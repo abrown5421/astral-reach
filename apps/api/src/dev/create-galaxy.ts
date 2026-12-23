@@ -1,5 +1,6 @@
 // Dev helper (AR-0020): creates a galaxy in the local database with two Commanders, so commands
-// can be walked in Postman before galaxy creation (E09) and auth (E03) exist.
+// can be walked in Postman before galaxy creation (E09) and sign-in (E03) exist. Each Commander
+// also gets a dev Player Account linked to it (AR-0025); `POST /dev/token` issues a token for one.
 //
 //   npm run dev:galaxy            → the galaxy named "dev"
 //   npm run dev:galaxy -- my-test → a galaxy seeded from "my-test"
@@ -7,15 +8,59 @@
 // Running it again with the same name finds the existing galaxy. Refused outside local and test,
 // like every dev tool (0051). E04's scenarios replace this.
 
+import { createHash } from 'node:crypto';
 import { createGalaxyState, CURRENT_GENERATOR_VERSION, rootSeed } from '@astral-reach/sim';
 import { createServerClock } from '../clock.js';
 import { openDatabase, COLLECTIONS, databaseNameFor } from '../database/index.js';
 import { devToolsEnabled } from '../game/rules.js';
 import { createLogger } from '../logging/logger.js';
 import { loadSettings } from '../settings.js';
+import {
+  ACCOUNTS,
+  createAccountStore,
+  type AccountStore,
+  type PlayerAccount,
+} from '../stores/accounts.js';
 import { createGalaxyStore, GALAXIES } from '../stores/galaxies.js';
 
 export const DEV_COMMANDERS = ['commander-a', 'commander-b'] as const;
+
+/** The dev account for a Commander in a galaxy: the same ID every run. */
+export function devAccountId(galaxyId: string, commanderId: string): string {
+  const hash = createHash('sha256').update(`dev-account:${galaxyId}:${commanderId}`).digest('hex');
+  return `account-${hash.slice(0, 32)}`;
+}
+
+/** Finds or creates the dev account for a Commander, linked to it. */
+async function devAccount(
+  accounts: AccountStore,
+  galaxyId: string,
+  commanderId: string,
+  now: number,
+): Promise<string> {
+  const accountId = devAccountId(galaxyId, commanderId);
+  const account: PlayerAccount = {
+    schemaVersion: 1,
+    accountId,
+    version: 0,
+    displayName: `Dev ${commanderId}`,
+    email: null,
+    emailVerified: false,
+    identities: {},
+    ageCheck: { result: 'adult', checkedAt: now },
+    terms: { version: 'dev', acceptedAt: now },
+    roles: ['player'],
+    settings: {},
+    status: 'active',
+    commanders: [{ galaxyId, commanderId, joinedAt: now }],
+    createdAt: now,
+  };
+  const created = await accounts.create(account);
+  if (!created.ok && !(created.error.code === 'ALREADY_EXISTS')) {
+    throw new Error(`Could not create the dev account: ${created.error.code}`);
+  }
+  return accountId;
+}
 
 async function main(): Promise<void> {
   const settings = loadSettings(process.env);
@@ -28,6 +73,7 @@ async function main(): Promise<void> {
   try {
     await database.ensureIndexes(COLLECTIONS);
     const galaxies = createGalaxyStore(database.collection(GALAXIES));
+    const accounts = createAccountStore(database.collection(ACCOUNTS));
     const now = createServerClock({ appEnv: settings.appEnv })();
     const state = {
       ...createGalaxyState(rootSeed(name), CURRENT_GENERATOR_VERSION, now),
@@ -37,6 +83,15 @@ async function main(): Promise<void> {
     const existing = created.ok ? created : await galaxies.load(state.galaxyId);
     if (!existing.ok)
       throw new Error(`Could not create or load the galaxy: ${existing.error.code}`);
+    const devAccounts: Record<string, string> = {};
+    for (const commanderId of Object.keys(existing.state.commanders)) {
+      devAccounts[commanderId] = await devAccount(
+        accounts,
+        existing.state.galaxyId,
+        commanderId,
+        now,
+      );
+    }
     process.stdout.write(
       `${JSON.stringify(
         {
@@ -45,6 +100,7 @@ async function main(): Promise<void> {
           created: created.ok,
           database: databaseNameFor(settings.appEnv),
           commanders: Object.keys(existing.state.commanders),
+          accounts: devAccounts,
           stateVersion: existing.state.stateVersion,
         },
         null,

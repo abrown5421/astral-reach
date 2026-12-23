@@ -10,6 +10,7 @@ import { createServerClock } from './clock.js';
 import { COLLECTIONS, databaseNameFor, openDatabase } from './database/index.js';
 import { createLogger, type Logger } from './logging/logger.js';
 import { listen, shutdown } from './server.js';
+import { ACCOUNTS, createAccountStore } from './stores/accounts.js';
 import { createGalaxyStore, GALAXIES } from './stores/galaxies.js';
 import { createRateLimitStore, RATE_LIMITS } from './stores/rate-limits.js';
 import { loadSettings, SettingsError, type Settings } from './settings.js';
@@ -45,7 +46,16 @@ async function main(logger: Logger, settings: Settings): Promise<void> {
   const serverNow = createServerClock({ appEnv: settings.appEnv });
   const galaxies = createGalaxyStore(database.collection(GALAXIES));
   const rateLimits = createRateLimitStore(database.collection(RATE_LIMITS));
-  const app = createApp({ settings, ping: database.ping, serverNow, logger, galaxies, rateLimits });
+  const accounts = createAccountStore(database.collection(ACCOUNTS));
+  const app = createApp({
+    settings,
+    ping: database.ping,
+    serverNow,
+    logger,
+    galaxies,
+    rateLimits,
+    accounts,
+  });
   const server = await listen(app, settings.port);
   logger.info('API listening', { port: settings.port, appEnv: settings.appEnv });
 

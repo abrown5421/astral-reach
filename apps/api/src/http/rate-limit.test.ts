@@ -10,11 +10,12 @@ import { createApp } from '../app.js';
 import { createMemoryLogger } from '../logging/logger.js';
 import { listen } from '../server.js';
 import type { RateLimitHit, RateLimitStore } from '../stores/rate-limits.js';
-import { unusedGalaxyStore } from '../testing/stubs.js';
+import { unusedAccountStore, unusedGalaxyStore } from '../testing/stubs.js';
 import { errorHandler } from './errors.js';
 import { DEFAULT_LIMIT } from './limits.js';
 import { defineRateLimit, rateLimit, type AccountOf } from './rate-limit.js';
 import { requestContextMiddleware } from './request-context.js';
+import { TEST_AUTH_SETTINGS } from '../testing/keys.js';
 
 const T0 = 1_767_225_600_000; // a whole minute
 
@@ -192,12 +193,14 @@ describe('the default limit in the app', () => {
         webOrigin: 'http://localhost:5173',
         logLevel: 'debug',
         trustProxyHops: 0,
+        ...TEST_AUTH_SETTINGS,
       },
       ping: async () => {},
       serverNow: () => T0,
       logger: createMemoryLogger(),
       // Never reached: the limiter refuses first.
       galaxies: unusedGalaxyStore,
+      accounts: unusedAccountStore,
       rateLimits: store,
     });
     return serve(app);

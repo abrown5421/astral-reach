@@ -42,6 +42,14 @@ Errors always match `ErrorResponseSchema` in `packages/sim`'s contract: `{"error
   - `errors.ts` (AR-0018): routes throw `ApiError(code, message, details?)`; `rejectionError` (sim rejections), `storeError` (galaxy store) and `validationError` (Zod) build one. `ERROR_STATUS` is the one table of codes to statuses: `VALIDATION`/`INVALID_JSON`/`UNKNOWN_COMMAND` 400, `UNAUTHENTICATED` 401, `NOT_ALLOWED`/`ORIGIN_NOT_ALLOWED` 403, `NOT_FOUND` 404, `CONFLICT`/`ALREADY_EXISTS` 409, `PAYLOAD_TOO_LARGE` 413 (body limit from `tuning.engine.maxRequestBodyBytes`), `UNSUPPORTED_ENCODING` 415, `RULE_REJECTED` 422 (sim `INVALID_CONTEXT` and `CONFLICT`), `RATE_LIMITED` 429, `INTERNAL` 500. Server errors are logged with their stack and answered with a generic message; only `local` and `test` add `details.internal` (name, message, stack).
 - `logging/` (AR-0018): `createLogger({ level })` writes one JSON object per line to stdout (`time`, `level`, `msg`, the request ID and any fields). Everything passes through `redact`: values under secret-looking keys (token, cookie, password, secret, key, authorization, credential, session, uri) and secrets in free text (connection-string credentials, bearer tokens, JWTs, `password=…`, API keys) are replaced with `[REDACTED]`. `LOG_LEVEL` sets the level (default `info`).
 
+## Authentication
+
+- `auth/tokens.ts` (AR-0025): access tokens are JWTs signed with the API's Ed25519 key (`jose`, `EdDSA`). Each names the account (`sub`), its roles and its expiry, `tuning.engine.accessTokenLifetime` (15 minutes), and carries the key's ID (`kid`) in its header. Verification checks the signature against the key the `kid` names, the issuer, audience, expiry (by the server clock, so the dev clock moves it) and claims.
+- `auth/authenticate.ts`: runs on every `/galaxies` route after the rate limit. It reads `Authorization: Bearer …`, verifies the token and loads the account (one lookup per request); a missing, malformed, tampered, wrong-key or expired token, or a closed, deleted or missing account, gets 401 `UNAUTHENTICATED` with `details.reason` (`EXPIRED`, `INVALID`, `ACCOUNT_INACTIVE`) where there's a token. The acting Commander is the account's Commander in the path's galaxy (403 if it has none). Nothing is kept in memory.
+- **Dev header:** in `local` and `test`, `X-Dev-Commander` may stand in for a token (a token wins if both are sent). Staging and production refuse the header with 403, even next to a token.
+- **Dev tokens:** `POST /dev/token` with `{ "accountId": "account-…" }` (local and test only) issues a token for an existing, active account until sign-in exists. `npm run dev:galaxy` creates a dev account for each dev Commander and prints their IDs.
+- **Keys:** `npm run auth:keygen` prints a new signing key for `ACCESS_TOKEN_SIGNING_KEY` (one per environment: `.env` locally, the Render dashboard deployed). To rotate: make a new key, move the old key's public half (printed with it) into `ACCESS_TOKEN_PREVIOUS_KEYS` as a JSON array, set the new signing key, and drop the old public key after 15 minutes, once every token it signed has expired.
+
 ## Rate limiting
 
 - `http/rate-limit.ts` (AR-0022): `defineRateLimit({ name, windowMs, max, by })` and the `rateLimit(limit, deps)` middleware. `by` is `['ip']`, `['account']` or both; with both, each subject has its own counter and either can refuse. Over the limit: 429 `RATE_LIMITED` with `Retry-After` (whole seconds until the window ends) and `details.limit`, and a `rate-limited` warning in the log (limit and scope, never the IP).
@@ -54,7 +62,7 @@ Errors always match `ErrorResponseSchema` in `packages/sim`'s contract: `{"error
 - `routes/views.ts` runs the read path. A read that resolved no timer writes nothing. One that did tries to save with the loaded version; on a conflict it skips the save and answers with its own result, which is safe because resolution is deterministic (AR-0011): the other writer saved the same results. Each read logs the galaxy, Commander, due timers, save outcome (`none`, `saved` or `skipped`) and duration.
 - `routes/galaxy-request.ts` holds what both routes share: the galaxy ID check, the acting Commander and the membership check.
 - `game/rules.ts` registers the commands, timer kinds, view parts and event visibility rules. The sim's dev system (`dev-note`, `dev-schedule` and the `devNotes` view part) is registered only in `local` and `test`.
-- **Acting Commander, until E03:** the `X-Dev-Commander` header, accepted only in `local` and `test`. Staging and production answer 403 when it's sent and 401 otherwise.
+- **Acting Commander:** from the access token's account (AR-0025, see Authentication), or the `X-Dev-Commander` header in `local` and `test` only.
 - `npm run dev:galaxy [-- name]` creates (or finds) a galaxy in the local database with Commanders `commander-a` and `commander-b` and prints its ID. Refused outside `local` and `test`; E04's scenarios replace it.
 
 ## Deploying (Render and Atlas)
@@ -67,15 +75,17 @@ The API runs as a Render web service defined by [`render.yaml`](../../render.yam
 
 Every variable is set on Render, never in the repo. Values marked _dashboard_ are prompted for when the blueprint is first applied (`sync: false`); the others are in `render.yaml`.
 
-| Variable           | Value on Render                                                                                                                   | Set in             |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| `APP_ENV`          | `production` (database `astral-reach-production`; dev tools off)                                                                  | `render.yaml`      |
-| `PORT`             | `10000`, Render's default                                                                                                         | `render.yaml`      |
-| `LOG_LEVEL`        | `info`                                                                                                                            | `render.yaml`      |
-| `TRUST_PROXY_HOPS` | `1` (checked after the first deploy, below)                                                                                       | `render.yaml`      |
-| `NX_DAEMON`        | `false`: no Nx background daemon during the build                                                                                 | `render.yaml`      |
-| `MONGODB_URI`      | The `astral-reach-api` user's SRV connection string (below)                                                                       | dashboard (secret) |
-| `WEB_ORIGIN`       | The web client's origin. Until the static site exists (E05), its planned Render URL, e.g. `https://astral-reach-web.onrender.com` | dashboard          |
+| Variable                     | Value on Render                                                                                                                   | Set in             |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| `APP_ENV`                    | `production` (database `astral-reach-production`; dev tools off)                                                                  | `render.yaml`      |
+| `PORT`                       | `10000`, Render's default                                                                                                         | `render.yaml`      |
+| `LOG_LEVEL`                  | `info`                                                                                                                            | `render.yaml`      |
+| `TRUST_PROXY_HOPS`           | `1` (checked after the first deploy, below)                                                                                       | `render.yaml`      |
+| `NX_DAEMON`                  | `false`: no Nx background daemon during the build                                                                                 | `render.yaml`      |
+| `MONGODB_URI`                | The `astral-reach-api` user's SRV connection string (below)                                                                       | dashboard (secret) |
+| `WEB_ORIGIN`                 | The web client's origin. Until the static site exists (E05), its planned Render URL, e.g. `https://astral-reach-web.onrender.com` | dashboard          |
+| `ACCESS_TOKEN_SIGNING_KEY`   | The Ed25519 key that signs access tokens, one line of JWK JSON from `npm run auth:keygen`. Its own key, never the local one       | dashboard (secret) |
+| `ACCESS_TOKEN_PREVIOUS_KEYS` | Optional, only during a key rotation (below)                                                                                      | dashboard          |
 
 Node comes from `.nvmrc` (26). Locally, the same names live in the git-ignored `.env` (see `.env.example`).
 

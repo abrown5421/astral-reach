@@ -1,6 +1,7 @@
 // Stand-ins for app dependencies in tests that don't exercise them.
 
 import type { GalaxyState } from '@astral-reach/sim';
+import type { AccountStore } from '../stores/accounts.js';
 import type { GalaxyStore } from '../stores/galaxies.js';
 import type { RateLimitStore } from '../stores/rate-limits.js';
 
@@ -16,3 +17,13 @@ export const unusedGalaxyStore: GalaxyStore<GalaxyState> = {
 
 /** Rate-limit counters for app tests without a database: every request is the first one. */
 export const uncountedRateLimits: RateLimitStore = { hit: async () => 1 };
+
+/** An account store for app tests that never authenticate with a token: every call fails. */
+export const unusedAccountStore: AccountStore = {
+  create: unused('accounts.create'),
+  findById: unused('accounts.findById'),
+  findByEmail: unused('accounts.findByEmail'),
+  findByIdentity: unused('accounts.findByIdentity'),
+  update: unused('accounts.update'),
+  addCommander: unused('accounts.addCommander'),
+};
