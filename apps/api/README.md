@@ -19,6 +19,7 @@ Invalid or missing settings stop the process with a list of the bad ones; values
 | `GET /galaxies/:galaxyId/view`         | The read path (AR-0021): load, `advanceTo(now)` in memory, and answer with the acting Commander's view (`view.computedAt` is the time it was computed for). Saves only if a timer resolved; on a conflict it skips the save and still answers.                 |
 | `GET /api/me`                          | The signed-in player's profile (AR-0035): account ID, display name, email and whether it's verified, sign-in method types, settings, Commanders with their galaxies, `mustAcceptTerms`.                                                                        |
 | `PATCH /api/me`                        | `{displayName?, settings?}`: renames through the shared display name rule (3 to 32 characters, visible characters, the blocklist) and validates settings. Renames are limited to 5 a day per account.                                                          |
+| `GET /api/admin/ping`                  | Admins only (AR-0036): `{ok: true, accountId}`; 403 for players and dev callers. Shows the admin guard works until E25 adds the admin area.                                                                                                                    |
 | `GET /dev/rate-limit-check`            | Local and test only: 200 `{"ok":true}` behind a deliberately low limit (`tuning.engine.devRateLimitMax`, 3 a minute per IP), so a 429 is easy to see.                                                                                                          |
 | `POST /api/auth/sign-up`               | Email and password (AR-0028, 0109): `{email, password, displayName, dateOfBirth, termsVersion, acceptTerms: true}`. Creates the account through the age gate and answers 202 `{"next":"sign-in"}`, the same whether or not the email was free. Never signs in. |
 | `POST /api/auth/sign-in`               | `{email, password}`: a session response and the refresh cookie. Any failure is 401 `INVALID_CREDENTIALS`, "Wrong email or password."                                                                                                                           |
@@ -92,6 +93,13 @@ Errors always match `ErrorResponseSchema` in `packages/sim`'s contract: `{"error
 - `stores/email-tokens.ts`: random 256-bit tokens, stored as SHA-256 hashes in `email_tokens` with their purpose (`verify-email`, `password-reset`), account, the address sent to, and an expiry. A TTL index deletes them. Using one claims it atomically (single use). Issuing a new one retires the account's earlier unused ones.
 - **Verification:** sign-up sends a link (`tuning.engine.emailVerificationTokenLifetime`, 24 hours). `POST /api/auth/verify-email` marks the email verified if the link was sent to the address the account still has. A sign-up with a taken email sends its owner a notice instead.
 - **Password reset** (`routes/password-reset.ts`, AR-0030): the link lasts `tuning.engine.passwordResetTokenLifetime` (1 hour). The new password is checked before the link is spent, so a refused password leaves it usable. A reset marks the email verified, since opening the link proves the player reads it. It also revokes every refresh token (`password-reset`), so all sessions end. Accounts that sign in only with Google or Discord get no reset email; they add a password by linking (AR-0033).
+
+## Admin role
+
+- **Roles** (AR-0036): every account is a `player`; `admin` is added on top. The access token carries the roles, but `requireAdmin` (`admin/guard.ts`, after `authenticate`) checks the account loaded for the request, so removing the role takes effect on the next request. Dev callers are never admins. Others get 403 `NOT_ALLOWED`.
+- **Granting:** there's no endpoint. `npm run admin:role -- grant <accountId>` (or `remove`) changes the account straight in the database that `MONGODB_URI` and `APP_ENV` name, in any environment, production included.
+- **Logged:** every request the guard lets through is logged as `admin-action` with the admin's account ID, method and path. The script logs `admin-role`.
+- Admin tools exist in production (unlike dev tools), so they're built as carefully as player endpoints.
 
 ## Profile
 

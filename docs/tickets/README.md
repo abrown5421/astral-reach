@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0036](AR-0036-roles-and-admin-guard.md) — Roles and admin guard (E03)
 
 ### In review
 *(none)*
@@ -93,7 +93,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0031](AR-0031-google-sign-in.md) — Google sign-in (E03)
 - [AR-0032](AR-0032-discord-sign-in.md) — Discord sign-in (E03)
 - [AR-0033](AR-0033-linking-sign-in-methods.md) — Linking sign-in methods (E03)
-- [AR-0036](AR-0036-roles-and-admin-guard.md) — Roles and admin guard (E03)
 - [AR-0037](AR-0037-account-deletion.md) — Account deletion (E03)
 - [AR-0038](AR-0038-same-origin-routing.md) — Same-origin routing (E03)
 - [AR-0039](AR-0039-dev-tools-guard.md) — Dev tools guard (E04)

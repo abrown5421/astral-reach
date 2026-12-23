@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E03 Accounts and auth |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | [AR-0025](done/AR-0025-access-tokens.md) |
 | Canon | [0087](../lore/decisions/0087-chat-safety.md) (86e), [0051](../lore/decisions/0051-dev-workflow-and-testing.md) |
@@ -41,5 +41,8 @@ The Moderation Queue and other admin tools need an admin role, separate from the
 - The admin area and its tools (E25).
 
 ## Notes
+
+The script needs the API's account store, so it lives in `apps/api/src/admin/admin-role.ts` and runs as `npm run admin:role` (like `npm run dev:galaxy`), rather than as a standalone file in `tools/`.
+
 
 Admin tools exist in production (unlike dev tools), so they must be built as carefully as player endpoints.
