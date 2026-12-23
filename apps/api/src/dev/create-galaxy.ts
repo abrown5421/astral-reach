@@ -11,7 +11,7 @@
 import { createHash } from 'node:crypto';
 import { createGalaxyState, CURRENT_GENERATOR_VERSION, rootSeed } from '@astral-reach/sim';
 import { createServerClock } from '../clock.js';
-import { openDatabase, COLLECTIONS, databaseNameFor } from '../database/index.js';
+import { openDatabase, collectionsFor, databaseNameFor } from '../database/index.js';
 import { devToolsEnabled } from '../game/rules.js';
 import { createLogger } from '../logging/logger.js';
 import { loadSettings } from '../settings.js';
@@ -72,7 +72,7 @@ async function main(): Promise<void> {
   const logger = createLogger({ level: 'warn' });
   const database = openDatabase({ uri: settings.mongodbUri, appEnv: settings.appEnv, logger });
   try {
-    await database.ensureIndexes(COLLECTIONS);
+    await database.ensureIndexes(collectionsFor(settings.appEnv));
     const galaxies = createGalaxyStore(database.collection(GALAXIES));
     const accounts = createAccountStore(database.collection(ACCOUNTS));
     const now = createServerClock({ appEnv: settings.appEnv })();

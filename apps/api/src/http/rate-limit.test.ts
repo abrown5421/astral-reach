@@ -10,7 +10,13 @@ import { createApp } from '../app.js';
 import { createMemoryLogger } from '../logging/logger.js';
 import { listen } from '../server.js';
 import type { RateLimitHit, RateLimitStore } from '../stores/rate-limits.js';
-import { unusedAccountStore, unusedGalaxyStore, unusedRefreshTokens } from '../testing/stubs.js';
+import {
+  unusedAccountStore,
+  unusedEmailTokens,
+  unusedGalaxyStore,
+  unusedMailer,
+  unusedRefreshTokens,
+} from '../testing/stubs.js';
 import { errorHandler } from './errors.js';
 import { DEFAULT_LIMIT } from './limits.js';
 import { defineRateLimit, rateLimit, type AccountOf } from './rate-limit.js';
@@ -220,6 +226,8 @@ describe('the default limit in the app', () => {
       galaxies: unusedGalaxyStore,
       accounts: unusedAccountStore,
       refreshTokens: unusedRefreshTokens,
+      emailTokens: unusedEmailTokens,
+      mailer: unusedMailer,
       rateLimits: store,
     });
     return serve(app);

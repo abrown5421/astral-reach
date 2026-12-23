@@ -16,7 +16,13 @@ import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll } from 'vitest';
 import type { z } from 'zod';
 import { createApp } from '../app.js';
-import { COLLECTIONS, openDatabase, type Database } from '../database/index.js';
+import { collectionsFor, openDatabase, type Database } from '../database/index.js';
+import { createOutboxMailer, DEV_OUTBOX } from '../email/mailer.js';
+import {
+  createEmailTokenStore,
+  EMAIL_TOKENS,
+  type EmailTokenStore,
+} from '../stores/email-tokens.js';
 import { createMemoryLogger, type MemoryLogger } from '../logging/logger.js';
 import { listen, shutdown } from '../server.js';
 import { createGalaxyStore, GALAXIES, type GalaxyStore } from '../stores/galaxies.js';
@@ -52,6 +58,8 @@ export interface TestApi {
   readonly accounts: AccountStore;
   /** The refresh-token store the app uses. */
   readonly refreshTokens: RefreshTokenStore;
+  /** Email verification and reset tokens. */
+  readonly emailTokens: EmailTokenStore;
   /** Signs and checks access tokens with the app's own key and clock. */
   readonly tokens: AccessTokens;
   /** Everything the app logged, as parsed JSON lines (after redaction). */
@@ -144,6 +152,9 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
   const rateLimits = createRateLimitStore(database.collection(RATE_LIMITS));
   const accounts = createAccountStore(database.collection(ACCOUNTS));
   const refreshTokens = createRefreshTokenStore(database.collection(REFRESH_TOKENS));
+  const emailTokens = createEmailTokenStore(database.collection(EMAIL_TOKENS));
+  const devOutbox = database.collection(DEV_OUTBOX);
+  const mailer = createOutboxMailer(devOutbox, { logger, serverNow: clock.serverNow });
   const tokens = createAccessTokens(
     signingKeys(settings.accessTokenSigningKey, settings.accessTokenPreviousKeys),
     clock.serverNow,
@@ -151,7 +162,7 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
 
   let server: Server;
   try {
-    await database.ensureIndexes(COLLECTIONS);
+    await database.ensureIndexes(collectionsFor('test'));
     const app = createApp({
       settings,
       ping: database.ping,
@@ -161,6 +172,9 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
       rateLimits,
       accounts,
       refreshTokens,
+      emailTokens,
+      mailer,
+      devOutbox,
     });
     server = await listen(app, 0);
   } catch (error) {
@@ -180,6 +194,7 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
     galaxies,
     accounts,
     refreshTokens,
+    emailTokens,
     tokens,
     logger,
     request,

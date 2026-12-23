@@ -7,7 +7,14 @@
 
 import { createApp } from './app.js';
 import { createServerClock } from './clock.js';
-import { COLLECTIONS, databaseNameFor, openDatabase } from './database/index.js';
+import { collectionsFor, databaseNameFor, openDatabase } from './database/index.js';
+import {
+  createOutboxMailer,
+  createUnconfiguredMailer,
+  DEV_OUTBOX,
+  usesDevOutbox,
+} from './email/mailer.js';
+import { createEmailTokenStore, EMAIL_TOKENS } from './stores/email-tokens.js';
 import { createLogger, type Logger } from './logging/logger.js';
 import { listen, shutdown } from './server.js';
 import { ACCOUNTS, createAccountStore } from './stores/accounts.js';
@@ -36,7 +43,7 @@ async function main(logger: Logger, settings: Settings): Promise<void> {
   const databaseName = databaseNameFor(settings.appEnv);
   try {
     await database.ping();
-    await database.ensureIndexes(COLLECTIONS);
+    await database.ensureIndexes(collectionsFor(settings.appEnv));
   } catch (error) {
     logger.error('Could not prepare the database (is MONGODB_URI reachable?)', { error });
     await database.close();
@@ -49,6 +56,12 @@ async function main(logger: Logger, settings: Settings): Promise<void> {
   const rateLimits = createRateLimitStore(database.collection(RATE_LIMITS));
   const accounts = createAccountStore(database.collection(ACCOUNTS));
   const refreshTokens = createRefreshTokenStore(database.collection(REFRESH_TOKENS));
+  const emailTokens = createEmailTokenStore(database.collection(EMAIL_TOKENS));
+  const devOutbox = usesDevOutbox(settings.appEnv) ? database.collection(DEV_OUTBOX) : undefined;
+  const mailer =
+    devOutbox === undefined
+      ? createUnconfiguredMailer(logger)
+      : createOutboxMailer(devOutbox, { logger, serverNow });
   const app = createApp({
     settings,
     ping: database.ping,
@@ -58,6 +71,9 @@ async function main(logger: Logger, settings: Settings): Promise<void> {
     rateLimits,
     accounts,
     refreshTokens,
+    emailTokens,
+    mailer,
+    ...(devOutbox === undefined ? {} : { devOutbox }),
   });
   const server = await listen(app, settings.port);
   logger.info('API listening', { port: settings.port, appEnv: settings.appEnv });

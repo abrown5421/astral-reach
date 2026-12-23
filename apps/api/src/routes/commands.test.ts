@@ -13,6 +13,8 @@ import type { AppEnv } from '../settings.js';
 import {
   uncountedRateLimits,
   unusedAccountStore,
+  unusedEmailTokens,
+  unusedMailer,
   unusedGalaxyStore,
   unusedRefreshTokens,
 } from '../testing/stubs.js';
@@ -41,6 +43,8 @@ async function start(appEnv: AppEnv) {
     galaxies: unusedGalaxyStore,
     accounts: unusedAccountStore,
     refreshTokens: unusedRefreshTokens,
+    emailTokens: unusedEmailTokens,
+    mailer: unusedMailer,
     rateLimits: uncountedRateLimits,
   });
   const server = await listen(app, 0);

@@ -18,10 +18,12 @@ Production must refuse dev tools and leak nothing.
 ## Requirements
 
 1. Audit: DEV_TOOLS off, secrets only in Render, security headers, rate limits, cookie settings on the Render domains.
+2. Email: a real provider is chosen (with the developer's approval and its cost) and sends in production, replacing the not-configured sender ([0110](../lore/decisions/0110-email-provider-deferred.md)). Its key lives only in Render's environment settings.
 
 ## Acceptance criteria
 
 - [ ] The audit checklist passes.
+- [ ] Verification and reset emails arrive in production.
 
 ## Test plan
 

@@ -11,6 +11,8 @@ import { listen } from './server.js';
 import {
   uncountedRateLimits,
   unusedAccountStore,
+  unusedEmailTokens,
+  unusedMailer,
   unusedGalaxyStore,
   unusedRefreshTokens,
 } from './testing/stubs.js';
@@ -52,6 +54,8 @@ async function start(overrides: Partial<AppDeps> = {}): Promise<Started> {
     galaxies: unusedGalaxyStore,
     accounts: unusedAccountStore,
     refreshTokens: unusedRefreshTokens,
+    emailTokens: unusedEmailTokens,
+    mailer: unusedMailer,
     rateLimits: uncountedRateLimits,
     logger,
     ...overrides,

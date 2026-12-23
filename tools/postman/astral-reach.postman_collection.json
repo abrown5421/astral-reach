@@ -2046,6 +2046,234 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Email verification",
+      "description": "Email verification through the dev outbox (AR-0029, 0110). Run in order. Local and test builds never send real mail: messages land in the dev outbox, read with `GET /dev/outbox`. Sign-up uses a new email each run.",
+      "item": [
+        {
+          "name": "Sign up (202)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.environment.set('verifyEmail', `verify-${Date.now()}@example.com`);"]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('202', () => pm.response.to.have.status(202));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "astral-reach"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/sign-up",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "sign-up"]
+            },
+            "description": "Creates an unverified account; the API \"sends\" a verification link to the dev outbox.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{verifyEmail}}\",\n  \"password\": \"violet comets drift slowly\",\n  \"displayName\": \"Postman Commander\",\n  \"dateOfBirth\": \"1990-04-02\",\n  \"termsVersion\": \"{{termsVersion}}\",\n  \"acceptTerms\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Read the outbox",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with the verification email', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const message = pm.response.json().messages.find((m) => m.kind === 'verify-email');",
+                  "  pm.expect(message.link).to.include('/verify-email?token=');",
+                  "  pm.environment.set('verifyToken', message.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dev/outbox?to={{verifyEmail}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["dev", "outbox"],
+              "query": [
+                {
+                  "key": "to",
+                  "value": "{{verifyEmail}}"
+                }
+              ]
+            },
+            "description": "Local and test only. Shows the email as sent (subject, text, link) and saves its token as `{{verifyToken}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Verify the email (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200, verified', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.eql({ emailVerified: true });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/verify-email",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "verify-email"]
+            },
+            "description": "What the web app will call when the player opens the link.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{verifyToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify again (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 TOKEN_INVALID: single use', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().error.details.reason).to.eql('TOKEN_INVALID');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/verify-email",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "verify-email"]
+            },
+            "description": "Tokens work once.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{verifyToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resend when verified (200)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Sign in first for an access token.",
+                  "pm.sendRequest({",
+                  "  url: pm.variables.replaceIn('{{baseUrl}}/api/auth/sign-in'),",
+                  "  method: 'POST',",
+                  "  header: { 'Content-Type': 'application/json', 'X-Requested-With': 'astral-reach' },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ email: pm.variables.get('verifyEmail'), password: 'violet comets drift slowly' }) },",
+                  "}, (err, res) => {",
+                  "  if (err) throw err;",
+                  "  pm.environment.set('accessToken', res.json().accessToken);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200, nothing to send', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.eql({ emailVerified: true });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/resend-verification",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "resend-verification"]
+            },
+            "description": "Signed in and already verified: nothing is sent. Before verifying, this answers 202 and sends a new link (the old one stops working); 3 an hour per account."
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "event": [

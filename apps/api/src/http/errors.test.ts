@@ -26,6 +26,8 @@ import { requestContextMiddleware } from './request-context.js';
 import {
   uncountedRateLimits,
   unusedAccountStore,
+  unusedEmailTokens,
+  unusedMailer,
   unusedGalaxyStore,
   unusedRefreshTokens,
 } from '../testing/stubs.js';
@@ -227,6 +229,8 @@ describe('request IDs and access logs', () => {
       galaxies: unusedGalaxyStore,
       accounts: unusedAccountStore,
       refreshTokens: unusedRefreshTokens,
+      emailTokens: unusedEmailTokens,
+      mailer: unusedMailer,
       rateLimits: uncountedRateLimits,
     });
     const server = await listen(created, 0);
