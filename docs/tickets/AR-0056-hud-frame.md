@@ -6,7 +6,7 @@
 | Epic | E05 Web client shell |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0051](AR-0051-game-display-widgets.md), [AR-0053](AR-0053-routing-and-app-frame.md), [AR-0021](AR-0021-read-path.md) |
+| Depends on | [AR-0051](AR-0051-game-display-widgets.md), [AR-0053](AR-0053-routing-and-app-frame.md), [AR-0021](done/AR-0021-read-path.md) |
 | Canon | [0001](../lore/decisions/0001-browser-2d-client.md), [0045](../lore/decisions/0045-ship-to-civilization.md) (one HUD frame), [0092](../lore/decisions/0092-web-client-conventions.md) |
 | Branch | `feat-ar-0056-hud-frame` |
 | PR | |
