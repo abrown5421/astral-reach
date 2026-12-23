@@ -887,6 +887,451 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Session",
+      "description": "Refresh tokens (AR-0026). Run in order. `POST /dev/sign-in` (local and test only) stands in for sign-in. The refresh token travels in the `ar_refresh` cookie; these requests turn off the cookie jar and send it by hand from `{{refreshToken}}`, so the walk can replay an old one. Refresh and sign-out need `X-Requested-With: astral-reach` (the CSRF header).",
+      "item": [
+        {
+          "name": "Sign in (dev)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with a new access token', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.accountId).to.eql(pm.variables.get('accountId'));",
+                  "  pm.environment.set('accessToken', body.accessToken);",
+                  "});",
+                  "// Saves the refresh token from Set-Cookie (the cookie jar is off for these requests).",
+                  "const line = pm.response.headers.all().filter((h) => h.key.toLowerCase() === 'set-cookie').map((h) => h.value).find((v) => v.startsWith('ar_refresh='));",
+                  "pm.test('sets the refresh cookie: HttpOnly, SameSite=Strict, Path=/api/auth, no Domain', () => {",
+                  "  pm.expect(line).to.be.a('string');",
+                  "  pm.expect(line).to.include('HttpOnly').and.include('SameSite=Strict').and.include('Path=/api/auth');",
+                  "  pm.expect(line.toLowerCase()).to.not.include('domain=');",
+                  "});",
+                  "pm.environment.set('refreshToken', line.split(';')[0].slice('ar_refresh='.length));",
+                  "pm.environment.set('firstRefreshToken', pm.environment.get('refreshToken'));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dev/sign-in",
+              "host": ["{{baseUrl}}"],
+              "path": ["dev", "sign-in"]
+            },
+            "description": "Starts a session for the dev account: the refresh cookie plus a 15-minute access token. Saves the token as both `{{refreshToken}}` and `{{firstRefreshToken}}`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"{{accountId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with a new access token', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.accountId).to.eql(pm.variables.get('accountId'));",
+                  "  pm.environment.set('accessToken', body.accessToken);",
+                  "});",
+                  "// Saves the refresh token from Set-Cookie (the cookie jar is off for these requests).",
+                  "const line = pm.response.headers.all().filter((h) => h.key.toLowerCase() === 'set-cookie').map((h) => h.value).find((v) => v.startsWith('ar_refresh='));",
+                  "pm.test('sets the refresh cookie: HttpOnly, SameSite=Strict, Path=/api/auth, no Domain', () => {",
+                  "  pm.expect(line).to.be.a('string');",
+                  "  pm.expect(line).to.include('HttpOnly').and.include('SameSite=Strict').and.include('Path=/api/auth');",
+                  "  pm.expect(line.toLowerCase()).to.not.include('domain=');",
+                  "});",
+                  "pm.environment.set('refreshToken', line.split(';')[0].slice('ar_refresh='.length));",
+                  "pm.test('rotated', () => pm.expect(pm.environment.get('refreshToken')).to.not.eql(pm.environment.get('firstRefreshToken')));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "astral-reach"
+              },
+              {
+                "key": "Cookie",
+                "value": "ar_refresh={{refreshToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "refresh"]
+            },
+            "description": "Exchanges the refresh token for a new one and a new access token."
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh again",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with a new access token', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.accountId).to.eql(pm.variables.get('accountId'));",
+                  "  pm.environment.set('accessToken', body.accessToken);",
+                  "});",
+                  "// Saves the refresh token from Set-Cookie (the cookie jar is off for these requests).",
+                  "const line = pm.response.headers.all().filter((h) => h.key.toLowerCase() === 'set-cookie').map((h) => h.value).find((v) => v.startsWith('ar_refresh='));",
+                  "pm.test('sets the refresh cookie: HttpOnly, SameSite=Strict, Path=/api/auth, no Domain', () => {",
+                  "  pm.expect(line).to.be.a('string');",
+                  "  pm.expect(line).to.include('HttpOnly').and.include('SameSite=Strict').and.include('Path=/api/auth');",
+                  "  pm.expect(line.toLowerCase()).to.not.include('domain=');",
+                  "});",
+                  "pm.environment.set('refreshToken', line.split(';')[0].slice('ar_refresh='.length));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "astral-reach"
+              },
+              {
+                "key": "Cookie",
+                "value": "ar_refresh={{refreshToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "refresh"]
+            },
+            "description": "A second rotation in the same family."
+          },
+          "response": []
+        },
+        {
+          "name": "Reuse the first token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 REUSED', () => {",
+                  "  pm.response.to.have.status(401);",
+                  "  pm.expect(pm.response.json().error.details.reason).to.eql('REUSED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "astral-reach"
+              },
+              {
+                "key": "Cookie",
+                "value": "ar_refresh={{firstRefreshToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "refresh"]
+            },
+            "description": "Replays the already-used first token, as a thief would. The API revokes the whole family."
+          },
+          "response": []
+        },
+        {
+          "name": "Session ended (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 REUSED', () => {",
+                  "  pm.response.to.have.status(401);",
+                  "  pm.expect(pm.response.json().error.details.reason).to.eql('REUSED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "astral-reach"
+              },
+              {
+                "key": "Cookie",
+                "value": "ar_refresh={{refreshToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "refresh"]
+            },
+            "description": "The newest token was revoked with its family: the session is over."
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh without CSRF header (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 CSRF_HEADER_MISSING', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "  pm.expect(pm.response.json().error.details.reason).to.eql('CSRF_HEADER_MISSING');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "ar_refresh={{refreshToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "refresh"]
+            },
+            "description": "Cookie-authenticated routes refuse requests without `X-Requested-With: astral-reach`."
+          },
+          "response": []
+        },
+        {
+          "name": "Sign in again (dev)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with a new access token', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.accountId).to.eql(pm.variables.get('accountId'));",
+                  "  pm.environment.set('accessToken', body.accessToken);",
+                  "});",
+                  "// Saves the refresh token from Set-Cookie (the cookie jar is off for these requests).",
+                  "const line = pm.response.headers.all().filter((h) => h.key.toLowerCase() === 'set-cookie').map((h) => h.value).find((v) => v.startsWith('ar_refresh='));",
+                  "pm.test('sets the refresh cookie: HttpOnly, SameSite=Strict, Path=/api/auth, no Domain', () => {",
+                  "  pm.expect(line).to.be.a('string');",
+                  "  pm.expect(line).to.include('HttpOnly').and.include('SameSite=Strict').and.include('Path=/api/auth');",
+                  "  pm.expect(line.toLowerCase()).to.not.include('domain=');",
+                  "});",
+                  "pm.environment.set('refreshToken', line.split(';')[0].slice('ar_refresh='.length));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dev/sign-in",
+              "host": ["{{baseUrl}}"],
+              "path": ["dev", "sign-in"]
+            },
+            "description": "A new session for the sign-out steps.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"{{accountId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign out",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204, cookie cleared', () => {",
+                  "  pm.response.to.have.status(204);",
+                  "  pm.expect(pm.response.headers.get('Set-Cookie')).to.include('Max-Age=0');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "astral-reach"
+              },
+              {
+                "key": "Cookie",
+                "value": "ar_refresh={{refreshToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/sign-out",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "sign-out"]
+            },
+            "description": "Revokes the current refresh token and clears the cookie."
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh after sign-out (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('401', () => pm.response.to.have.status(401));"]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "astral-reach"
+              },
+              {
+                "key": "Cookie",
+                "value": "ar_refresh={{refreshToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "refresh"]
+            },
+            "description": "The signed-out token no longer works."
+          },
+          "response": []
+        },
+        {
+          "name": "Sign out everywhere",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with the number revoked', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().revoked).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/sign-out-all",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "sign-out-all"]
+            },
+            "description": "Revokes every refresh token of the account. Needs an access token, not the cookie."
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "event": [

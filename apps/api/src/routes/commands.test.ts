@@ -10,7 +10,12 @@ import { gameRulesFor } from '../game/rules.js';
 import { createMemoryLogger } from '../logging/logger.js';
 import { listen } from '../server.js';
 import type { AppEnv } from '../settings.js';
-import { uncountedRateLimits, unusedAccountStore, unusedGalaxyStore } from '../testing/stubs.js';
+import {
+  uncountedRateLimits,
+  unusedAccountStore,
+  unusedGalaxyStore,
+  unusedRefreshTokens,
+} from '../testing/stubs.js';
 import { TEST_AUTH_SETTINGS } from '../testing/keys.js';
 
 const servers: Server[] = [];
@@ -35,6 +40,7 @@ async function start(appEnv: AppEnv) {
     // Never reached: the request is refused before any galaxy is loaded.
     galaxies: unusedGalaxyStore,
     accounts: unusedAccountStore,
+    refreshTokens: unusedRefreshTokens,
     rateLimits: uncountedRateLimits,
   });
   const server = await listen(app, 0);

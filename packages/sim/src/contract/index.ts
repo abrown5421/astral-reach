@@ -14,6 +14,12 @@ export {
   type SignInMethod,
 } from './accounts.js';
 export {
+  CSRF_HEADER,
+  CSRF_HEADER_VALUE,
+  SessionResponseSchema,
+  type SessionResponse,
+} from './auth.js';
+export {
   CommandResponseSchema,
   DEV_COMMANDER_HEADER,
   DevCommanderIdSchema,

@@ -11,6 +11,7 @@ import { COLLECTIONS, databaseNameFor, openDatabase } from './database/index.js'
 import { createLogger, type Logger } from './logging/logger.js';
 import { listen, shutdown } from './server.js';
 import { ACCOUNTS, createAccountStore } from './stores/accounts.js';
+import { createRefreshTokenStore, REFRESH_TOKENS } from './stores/refresh-tokens.js';
 import { createGalaxyStore, GALAXIES } from './stores/galaxies.js';
 import { createRateLimitStore, RATE_LIMITS } from './stores/rate-limits.js';
 import { loadSettings, SettingsError, type Settings } from './settings.js';
@@ -47,6 +48,7 @@ async function main(logger: Logger, settings: Settings): Promise<void> {
   const galaxies = createGalaxyStore(database.collection(GALAXIES));
   const rateLimits = createRateLimitStore(database.collection(RATE_LIMITS));
   const accounts = createAccountStore(database.collection(ACCOUNTS));
+  const refreshTokens = createRefreshTokenStore(database.collection(REFRESH_TOKENS));
   const app = createApp({
     settings,
     ping: database.ping,
@@ -55,6 +57,7 @@ async function main(logger: Logger, settings: Settings): Promise<void> {
     galaxies,
     rateLimits,
     accounts,
+    refreshTokens,
   });
   const server = await listen(app, settings.port);
   logger.info('API listening', { port: settings.port, appEnv: settings.appEnv });

@@ -111,6 +111,26 @@ describe('database (real MongoDB)', () => {
     expect(await notes.findOne({ noteId: 'i2' })).toBeNull();
   });
 
+  it('sets validated fields on one or many documents', async () => {
+    const notes = database.collection(Note);
+    await notes.insertOne({ noteId: 's1', body: 'a', likes: 0 });
+    await notes.insertOne({ noteId: 's2', body: 'a', likes: 0 });
+    expect(await notes.setOne({ noteId: 's1' }, { body: 'edited' })).toEqual({
+      noteId: 's1',
+      body: 'edited',
+      likes: 0,
+    });
+    expect(await notes.setOne({ noteId: 'none' }, { body: 'x' })).toBeNull();
+    expect(await notes.setMany({ noteId: { $in: ['s1', 's2'] } }, { likes: 7 })).toBe(2);
+    await expect(notes.setOne({ noteId: 's1' }, { likes: 0.5 })).rejects.toThrow(
+      DocumentValidationError,
+    );
+    await expect(
+      notes.setMany({ noteId: 's1' }, { stray: 1 } as unknown as { likes: number }),
+    ).rejects.toThrow(DocumentValidationError);
+    expect((await notes.findOne({ noteId: 's2' }))?.likes).toBe(7);
+  });
+
   it('turns invalid stored data into a typed, logged error', async () => {
     await database.db.collection('notes').insertOne({ noteId: 'corrupt', body: 7, likes: 0 });
     const before = errors().length;

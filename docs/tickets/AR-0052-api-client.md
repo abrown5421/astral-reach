@@ -6,7 +6,7 @@
 | Epic | E05 Web client shell |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0048](AR-0048-web-app-setup.md), [AR-0026](AR-0026-refresh-tokens.md), [AR-0018](done/AR-0018-error-format-and-logging.md) |
+| Depends on | [AR-0048](AR-0048-web-app-setup.md), [AR-0026](done/AR-0026-refresh-tokens.md), [AR-0018](done/AR-0018-error-format-and-logging.md) |
 | Canon | [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md), [0091](../lore/decisions/0091-no-custom-domain-yet.md), [0006](../lore/decisions/0006-tech-stack.md) |
 | Branch | `feat-ar-0052-api-client` |
 | PR | |

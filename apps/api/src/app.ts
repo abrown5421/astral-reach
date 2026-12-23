@@ -19,10 +19,12 @@ import { devToolsEnabled, gameRulesFor, type GameRules } from './game/rules.js';
 import { DEFAULT_LIMIT, DEV_CHECK_LIMIT } from './http/limits.js';
 import { rateLimit } from './http/rate-limit.js';
 import { commandRoutes } from './routes/commands.js';
+import { authRoutes } from './routes/auth.js';
 import { devRoutes } from './routes/dev.js';
 import { viewRoutes } from './routes/views.js';
 import { healthRoutes } from './routes/health.js';
 import type { AccountStore } from './stores/accounts.js';
+import type { RefreshTokenStore } from './stores/refresh-tokens.js';
 import type { GalaxyStore } from './stores/galaxies.js';
 import type { RateLimitStore } from './stores/rate-limits.js';
 import type { Settings } from './settings.js';
@@ -41,6 +43,8 @@ export interface AppDeps {
   readonly galaxies: GalaxyStore<GalaxyState>;
   /** Player Accounts (AR-0024): looked up on every authenticated request (AR-0025). */
   readonly accounts: AccountStore;
+  /** Refresh tokens (AR-0026): hashed, rotated, revocable. */
+  readonly refreshTokens: RefreshTokenStore;
   /** Rate-limit counters (AR-0022), shared through the database. */
   readonly rateLimits: RateLimitStore;
   /** The registered game rules; defaults to the rules for `settings.appEnv`. */
@@ -48,7 +52,7 @@ export interface AppDeps {
 }
 
 export function createApp(deps: AppDeps): Express {
-  const { settings, ping, logger, galaxies, serverNow, rateLimits, accounts } = deps;
+  const { settings, ping, logger, galaxies, serverNow, rateLimits, accounts, refreshTokens } = deps;
   const tokens: AccessTokens = createAccessTokens(
     signingKeys(settings.accessTokenSigningKey, settings.accessTokenPreviousKeys),
     serverNow,
@@ -69,15 +73,15 @@ export function createApp(deps: AppDeps): Express {
 
   app.use(healthRoutes(ping));
   const limiter = { store: rateLimits, serverNow };
-  app.use(
-    '/galaxies',
-    rateLimit(DEFAULT_LIMIT, limiter),
-    authenticate({ appEnv: settings.appEnv, tokens, accounts }),
-  );
+  const requireAccount = authenticate({ appEnv: settings.appEnv, tokens, accounts });
+  const session = { tokens, refreshTokens, serverNow };
+  app.use('/galaxies', rateLimit(DEFAULT_LIMIT, limiter), requireAccount);
+  app.use('/api/auth', rateLimit(DEFAULT_LIMIT, limiter));
+  app.use(authRoutes({ ...session, accounts, requireAccount }));
   app.use(commandRoutes({ galaxies, rules, serverNow }));
   app.use(viewRoutes({ galaxies, rules, serverNow }));
   if (devToolsEnabled(settings.appEnv)) {
-    app.use(devRoutes({ checkLimit: rateLimit(DEV_CHECK_LIMIT, limiter), tokens, accounts }));
+    app.use(devRoutes({ ...session, checkLimit: rateLimit(DEV_CHECK_LIMIT, limiter), accounts }));
   }
 
   app.use(notFound);
