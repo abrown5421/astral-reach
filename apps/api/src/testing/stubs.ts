@@ -43,6 +43,7 @@ export const unusedRefreshTokens: RefreshTokenStore = {
 /** An email-token store for app tests that never send email: every call fails. */
 export const unusedEmailTokens: EmailTokenStore = {
   issue: unused('emailTokens.issue'),
+  peek: unused('emailTokens.peek'),
   consume: unused('emailTokens.consume'),
   retireAll: unused('emailTokens.retireAll'),
 };
