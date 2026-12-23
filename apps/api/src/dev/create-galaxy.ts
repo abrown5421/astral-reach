@@ -37,6 +37,7 @@ async function devAccount(
   galaxyId: string,
   commanderId: string,
   now: number,
+  termsVersion: string,
 ): Promise<string> {
   const accountId = devAccountId(galaxyId, commanderId);
   const account: PlayerAccount = {
@@ -48,7 +49,7 @@ async function devAccount(
     emailVerified: false,
     identities: {},
     ageCheck: { result: 'adult', checkedAt: now },
-    terms: { version: 'dev', acceptedAt: now },
+    terms: { version: termsVersion, acceptedAt: now },
     roles: ['player'],
     settings: {},
     status: 'active',
@@ -90,6 +91,7 @@ async function main(): Promise<void> {
         existing.state.galaxyId,
         commanderId,
         now,
+        settings.termsVersion,
       );
     }
     process.stdout.write(

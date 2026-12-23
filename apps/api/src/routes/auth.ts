@@ -4,21 +4,25 @@
 //   access token. A used or revoked token ends its whole family (reuse detection).
 // - POST /api/auth/sign-out: revokes the current refresh token and clears the cookie.
 // - POST /api/auth/sign-out-all: revokes every refresh token of the signed-in account.
+// - GET /api/auth/terms: the Terms version sign-up must accept (AR-0027).
+// - POST /api/auth/terms: the signed-in account accepts the current Terms again.
 //
 // Refresh and sign-out are authenticated by the cookie alone, so they need the CSRF header.
 // Sign-out-all needs an access token (Authorization header), which a forged request can't send.
 
-import type { SessionResponse } from '@astral-reach/sim';
+import { AcceptTermsSchema, type SessionResponse } from '@astral-reach/sim';
 import { Router, type RequestHandler } from 'express';
+import { termsOutdated } from '../auth/age-gate.js';
 import { callerOf } from '../auth/authenticate.js';
 import {
   clearRefreshCookie,
   refreshCookieOf,
   requireCsrfHeader,
+  sessionResponse,
   setRefreshCookie,
   type SessionDeps,
 } from '../auth/session.js';
-import { ApiError } from '../http/errors.js';
+import { ApiError, validationError } from '../http/errors.js';
 import { requestContext } from '../http/request-context.js';
 import type { AccountStore } from '../stores/accounts.js';
 
@@ -29,7 +33,7 @@ export interface AuthRouteDeps extends SessionDeps {
 }
 
 export function authRoutes(deps: AuthRouteDeps): Router {
-  const { accounts, refreshTokens, tokens, serverNow, requireAccount } = deps;
+  const { accounts, refreshTokens, serverNow, requireAccount, termsVersion } = deps;
   const router = Router();
 
   router.post('/api/auth/refresh', requireCsrfHeader, async (req, res) => {
@@ -63,12 +67,7 @@ export function authRoutes(deps: AuthRouteDeps): Router {
       });
     }
     setRefreshCookie(req, res, token, record.expiresAt.getTime(), now);
-    const access = await tokens.issue(account.accountId, account.roles);
-    const response: SessionResponse = {
-      accessToken: access.token,
-      expiresAt: access.expiresAt,
-      accountId: account.accountId,
-    };
+    const response: SessionResponse = await sessionResponse(account, deps);
     res.json(response);
   });
 
@@ -91,6 +90,29 @@ export function authRoutes(deps: AuthRouteDeps): Router {
     );
     clearRefreshCookie(req, res);
     res.json({ revoked });
+  });
+
+  router.get('/api/auth/terms', (_req, res) => {
+    res.json({ version: termsVersion });
+  });
+
+  router.post('/api/auth/terms', requireAccount, async (req, res) => {
+    const caller = callerOf(res);
+    if (caller.kind !== 'account') {
+      throw new ApiError('UNAUTHENTICATED', 'Sign in with an access token to accept the Terms.');
+    }
+    const parsed = AcceptTermsSchema.safeParse(req.body ?? {});
+    if (!parsed.success) throw validationError(parsed.error);
+    if (parsed.data.termsVersion !== termsVersion) throw termsOutdated();
+    const { account } = caller;
+    const updated = await accounts.update(
+      { ...account, terms: { version: termsVersion, acceptedAt: serverNow() } },
+      account.version,
+    );
+    if (!updated.ok) {
+      throw new ApiError('CONFLICT', 'The account changed at the same time. Try again.');
+    }
+    res.json(await sessionResponse(updated.account, deps));
   });
 
   return router;

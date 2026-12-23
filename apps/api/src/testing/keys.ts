@@ -19,8 +19,10 @@ export function publicJwkOf(jwk: Ed25519PrivateJwk): Ed25519PublicJwk {
 /** The access-token settings every test app uses. */
 export const TEST_AUTH_SETTINGS: Pick<
   Settings,
-  'accessTokenSigningKey' | 'accessTokenPreviousKeys'
+  'accessTokenSigningKey' | 'accessTokenPreviousKeys' | 'termsVersion'
 > = Object.freeze({
   accessTokenSigningKey: generateSigningJwk('test-key'),
   accessTokenPreviousKeys: [],
+  // Test accounts record Terms version 'test', so they count as up to date.
+  termsVersion: 'test',
 });

@@ -98,6 +98,8 @@ describe('redaction', () => {
     MONGODB_URI: 'mongodb+srv://u:p@host',
     sessionId: 'sess-1',
     credentials: { user: 'u', pass: 'p' },
+    dateOfBirth: '1990-04-02',
+    birthDate: '1990-04-02',
   };
 
   it('removes values under secret-looking keys, at any depth', () => {

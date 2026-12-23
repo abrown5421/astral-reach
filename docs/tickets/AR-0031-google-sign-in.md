@@ -6,7 +6,7 @@
 | Epic | E03 Accounts and auth |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0026](done/AR-0026-refresh-tokens.md), [AR-0027](AR-0027-age-gate-and-terms.md) |
+| Depends on | [AR-0026](done/AR-0026-refresh-tokens.md), [AR-0027](done/AR-0027-age-gate-and-terms.md) |
 | Canon | [0052](../lore/decisions/0052-authentication-and-accounts.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) |
 | Branch | `feat-ar-0031-google-sign-in` |
 | PR | |

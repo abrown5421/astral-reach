@@ -2,6 +2,7 @@
 // Invalid or missing settings stop the process with a message that names each bad setting but
 // never prints a value, since some (MONGODB_URI) hold secrets.
 
+import { TermsVersionSchema } from '@astral-reach/sim';
 import { z } from 'zod';
 import {
   Ed25519PrivateJwkSchema,
@@ -51,6 +52,9 @@ export const SettingsSchema = z.object({
     z.array(Ed25519PublicJwkSchema).max(5),
     'an array of Ed25519 public JWKs',
   ).optional(),
+  // The current Terms of Service version (AR-0027). Sign-up must accept it; raising it asks every
+  // account to accept again at its next sign-in.
+  TERMS_VERSION: TermsVersionSchema.default('1'),
 });
 
 /** How to fill in a missing setting, where it isn't obvious. */
@@ -72,6 +76,8 @@ export interface Settings {
   readonly accessTokenSigningKey: Ed25519PrivateJwk;
   /** Previous public keys that still verify access tokens. */
   readonly accessTokenPreviousKeys: readonly Ed25519PublicJwk[];
+  /** The current Terms of Service version (AR-0027). */
+  readonly termsVersion: string;
 }
 
 /** Thrown when settings are invalid. `problems` lists each bad setting by name, without values. */
@@ -113,6 +119,7 @@ export function loadSettings(env: Environment): Settings {
     TRUST_PROXY_HOPS,
     ACCESS_TOKEN_SIGNING_KEY,
     ACCESS_TOKEN_PREVIOUS_KEYS,
+    TERMS_VERSION,
   } = result.data;
   return Object.freeze({
     appEnv: APP_ENV,
@@ -123,5 +130,6 @@ export function loadSettings(env: Environment): Settings {
     trustProxyHops: TRUST_PROXY_HOPS ?? (APP_ENV === 'staging' || APP_ENV === 'production' ? 1 : 0),
     accessTokenSigningKey: ACCESS_TOKEN_SIGNING_KEY,
     accessTokenPreviousKeys: ACCESS_TOKEN_PREVIOUS_KEYS ?? [],
+    termsVersion: TERMS_VERSION,
   });
 }
