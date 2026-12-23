@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E03 Accounts and auth |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0028](done/AR-0028-email-and-password.md) |
-| Canon | [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) |
+| Canon | [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md), [0110](../lore/decisions/0110-email-provider-deferred.md) |
 | Branch | `feat-ar-0029-email-sending-and-verification` |
 | PR | |
 
@@ -45,5 +45,8 @@ Verification and password resets need email. Local and test builds must never se
 - Marketing or notification emails (none planned; 0036 rules out notifications).
 
 ## Notes
+
+The gate (requirement 1) was settled by deferring the provider ([0110](../lore/decisions/0110-email-provider-deferred.md), the developer's choice): staging and production get a sender that sends nothing and logs a warning; a later ticket adds the provider once there's a domain. The acceptance criterion "the provider is used only in staging and production" becomes "the not-configured sender is used only in staging and production".
+
 
 If the project stays portfolio-only, the dev outbox may be all that's ever needed; the provider gate can wait until a deploy needs real mail.

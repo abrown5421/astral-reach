@@ -28,6 +28,14 @@ export const SIGN_UP_LIMIT = defineRateLimit({
   by: ['ip', 'email'],
 });
 
+/** Asking for another verification email, per account (AR-0029). */
+export const RESEND_VERIFICATION_LIMIT = defineRateLimit({
+  name: 'resend-verification',
+  windowMs: tuning.engine.resendVerificationRateLimitWindow.value,
+  max: tuning.engine.resendVerificationRateLimitMax.value,
+  by: ['account'],
+});
+
 /** Local and test only: a low limit to see a 429 by hand (GET /dev/rate-limit-check). */
 export const DEV_CHECK_LIMIT = defineRateLimit({
   name: 'dev-check',

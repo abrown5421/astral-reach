@@ -98,6 +98,29 @@ export const tuning = defineTuning({
       description: 'The window (real milliseconds) the sign-up limit counts over.',
       source: { engine: 'AR-0028' },
     }),
+    emailVerificationTokenLifetime: entry({
+      schema: z.number().int().min(60_000),
+      value: 24 * 60 * 60_000,
+      unit: 'realDuration',
+      description:
+        'How long an email verification link works, in real milliseconds (a day). Single use; asking for a new one replaces it.',
+      source: { engine: 'AR-0029' },
+    }),
+    resendVerificationRateLimitMax: entry({
+      schema: z.number().int().min(1),
+      value: 3,
+      unit: 'count',
+      description:
+        'Verification emails a signed-in account may ask for again (POST /api/auth/resend-verification) per window, before 429.',
+      source: { engine: 'AR-0029' },
+    }),
+    resendVerificationRateLimitWindow: entry({
+      schema: z.number().int().min(1000),
+      value: 60 * 60_000,
+      unit: 'realDuration',
+      description: 'The window (real milliseconds) the resend-verification limit counts over.',
+      source: { engine: 'AR-0029' },
+    }),
     devRateLimitMax: entry({
       schema: z.number().int().min(1),
       value: 3,

@@ -99,3 +99,14 @@ export const SignInRequestSchema = z.strictObject({
   email: EmailAddressSchema,
   password: PasswordSchema,
 });
+
+/** `POST /api/auth/verify-email` (AR-0029): the token from the verification link. */
+export const VerifyEmailRequestSchema = z.strictObject({
+  token: z.string().min(1, 'The link is incomplete.').max(200),
+});
+
+/**
+ * Whether the account's email is verified: the answer to verify-email (always true) and to
+ * resend-verification (true if there was nothing to send).
+ */
+export const EmailVerificationResponseSchema = z.strictObject({ emailVerified: z.boolean() });

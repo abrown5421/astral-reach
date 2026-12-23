@@ -16,15 +16,25 @@ import { requestContextMiddleware } from './http/request-context.js';
 import { securityHeaders } from './http/security-headers.js';
 import type { Logger } from './logging/logger.js';
 import { devToolsEnabled, gameRulesFor, type GameRules } from './game/rules.js';
-import { DEFAULT_LIMIT, DEV_CHECK_LIMIT, SIGN_IN_LIMIT, SIGN_UP_LIMIT } from './http/limits.js';
+import {
+  DEFAULT_LIMIT,
+  DEV_CHECK_LIMIT,
+  RESEND_VERIFICATION_LIMIT,
+  SIGN_IN_LIMIT,
+  SIGN_UP_LIMIT,
+} from './http/limits.js';
 import { rateLimit } from './http/rate-limit.js';
 import { commandRoutes } from './routes/commands.js';
 import { authRoutes } from './routes/auth.js';
 import { devRoutes } from './routes/dev.js';
 import { emailPasswordRoutes } from './routes/email-password.js';
+import { accountIdOfCaller, emailVerificationRoutes } from './routes/email-verification.js';
 import { viewRoutes } from './routes/views.js';
 import { healthRoutes } from './routes/health.js';
+import type { TypedCollection } from './database/collection.js';
+import type { Mailer, OutboxMessage } from './email/mailer.js';
 import type { AccountStore } from './stores/accounts.js';
+import type { EmailTokenStore } from './stores/email-tokens.js';
 import type { RefreshTokenStore } from './stores/refresh-tokens.js';
 import type { GalaxyStore } from './stores/galaxies.js';
 import type { RateLimitStore } from './stores/rate-limits.js';
@@ -46,6 +56,12 @@ export interface AppDeps {
   readonly accounts: AccountStore;
   /** Refresh tokens (AR-0026): hashed, rotated, revocable. */
   readonly refreshTokens: RefreshTokenStore;
+  /** Email verification and reset tokens (AR-0029). */
+  readonly emailTokens: EmailTokenStore;
+  /** Sends email: the dev outbox in local and test, nothing yet elsewhere (0110). */
+  readonly mailer: Mailer;
+  /** The dev outbox collection, read by GET /dev/outbox (local and test only). */
+  readonly devOutbox?: TypedCollection<OutboxMessage>;
   /** Rate-limit counters (AR-0022), shared through the database. */
   readonly rateLimits: RateLimitStore;
   /** The registered game rules; defaults to the rules for `settings.appEnv`. */
@@ -54,6 +70,7 @@ export interface AppDeps {
 
 export function createApp(deps: AppDeps): Express {
   const { settings, ping, logger, galaxies, serverNow, rateLimits, accounts, refreshTokens } = deps;
+  const { emailTokens, mailer } = deps;
   const tokens: AccessTokens = createAccessTokens(
     signingKeys(settings.accessTokenSigningKey, settings.accessTokenPreviousKeys),
     serverNow,
@@ -79,10 +96,21 @@ export function createApp(deps: AppDeps): Express {
   app.use('/galaxies', rateLimit(DEFAULT_LIMIT, limiter), requireAccount);
   app.use('/api/auth', rateLimit(DEFAULT_LIMIT, limiter));
   app.use(authRoutes({ ...session, accounts, requireAccount }));
+  const email = { accounts, emailTokens, mailer, serverNow, webOrigin: settings.webOrigin };
+  app.use(
+    emailVerificationRoutes({
+      ...email,
+      requireAccount,
+      resendLimit: rateLimit(RESEND_VERIFICATION_LIMIT, {
+        ...limiter,
+        accountOf: accountIdOfCaller,
+      }),
+    }),
+  );
   app.use(
     emailPasswordRoutes({
       ...session,
-      accounts,
+      ...email,
       signUpLimit: rateLimit(SIGN_UP_LIMIT, limiter),
       signInLimit: rateLimit(SIGN_IN_LIMIT, limiter),
     }),
@@ -90,7 +118,14 @@ export function createApp(deps: AppDeps): Express {
   app.use(commandRoutes({ galaxies, rules, serverNow }));
   app.use(viewRoutes({ galaxies, rules, serverNow }));
   if (devToolsEnabled(settings.appEnv)) {
-    app.use(devRoutes({ ...session, checkLimit: rateLimit(DEV_CHECK_LIMIT, limiter), accounts }));
+    app.use(
+      devRoutes({
+        ...session,
+        checkLimit: rateLimit(DEV_CHECK_LIMIT, limiter),
+        accounts,
+        devOutbox: deps.devOutbox,
+      }),
+    );
   }
 
   app.use(notFound);

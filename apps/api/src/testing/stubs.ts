@@ -2,6 +2,8 @@
 
 import type { GalaxyState } from '@astral-reach/sim';
 import type { AccountStore } from '../stores/accounts.js';
+import type { Mailer } from '../email/mailer.js';
+import type { EmailTokenStore } from '../stores/email-tokens.js';
 import type { RefreshTokenStore } from '../stores/refresh-tokens.js';
 import type { GalaxyStore } from '../stores/galaxies.js';
 import type { RateLimitStore } from '../stores/rate-limits.js';
@@ -37,3 +39,13 @@ export const unusedRefreshTokens: RefreshTokenStore = {
   revokeFamily: unused('refreshTokens.revokeFamily'),
   revokeAccount: unused('refreshTokens.revokeAccount'),
 };
+
+/** An email-token store for app tests that never send email: every call fails. */
+export const unusedEmailTokens: EmailTokenStore = {
+  issue: unused('emailTokens.issue'),
+  consume: unused('emailTokens.consume'),
+  retireAll: unused('emailTokens.retireAll'),
+};
+
+/** A mailer for app tests that never send email: every call fails. */
+export const unusedMailer: Mailer = { send: unused('mailer.send') };

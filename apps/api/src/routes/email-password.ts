@@ -3,7 +3,8 @@
 // - POST /api/auth/sign-up: email, password, display name, and the age gate's fields. Creates the
 //   account (email unverified) and answers 202 `{"next":"sign-in"}`, the same whether or not the
 //   email already had an account, so it reveals nothing. It never signs in: the app calls sign-in
-//   next. An email that was taken gets a notice to its owner once email exists (AR-0029).
+//   next. It sends the new account a verification link; a taken email instead gets a notice to its
+//   owner (AR-0029).
 // - POST /api/auth/sign-in: email and password. Starts a session (AR-0026). An unknown email, a
 //   wrong password, no password on the account, or an inactive account all get the same 401
 //   INVALID_CREDENTIALS after the same amount of hashing.
@@ -24,6 +25,8 @@ import {
   verifyPassword,
 } from '../auth/passwords.js';
 import { requireCsrfHeader, startSession, type SessionDeps } from '../auth/session.js';
+import { signUpEmailTakenMessage } from '../email/templates.js';
+import { sendVerificationEmail, type EmailDeps } from './email-verification.js';
 import { ApiError, validationError } from '../http/errors.js';
 import { requestContext } from '../http/request-context.js';
 import {
@@ -33,7 +36,7 @@ import {
   type PlayerAccount,
 } from '../stores/accounts.js';
 
-export interface EmailPasswordDeps extends SessionDeps {
+export interface EmailPasswordDeps extends SessionDeps, EmailDeps {
   readonly accounts: AccountStore;
   readonly signUpLimit: RequestHandler;
   readonly signInLimit: RequestHandler;
@@ -107,8 +110,19 @@ export function emailPasswordRoutes(deps: EmailPasswordDeps): Router {
         if (created.error.code !== 'ALREADY_EXISTS') {
           throw new ApiError('CONFLICT', 'Could not create the account. Try again.');
         }
-        // Same answer as success (0109). No email in the log. AR-0029 emails the owner here.
+        // Same answer as success (0109), and an email either way: here, a notice to the owner.
+        // No address in the log.
         requestContext(res).logger.info('sign-up-email-taken');
+        const owner = await accounts.findByEmail(email);
+        await deps.mailer.send(
+          signUpEmailTakenMessage({
+            to: email,
+            displayName: owner?.displayName ?? null,
+            webOrigin: deps.webOrigin,
+          }),
+        );
+      } else {
+        await sendVerificationEmail(deps, created.account);
       }
       res.status(202).json({ next: 'sign-in' });
     },
