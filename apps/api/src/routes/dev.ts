@@ -6,15 +6,20 @@
 // - `POST /dev/sign-in` starts a full session for one (AR-0026): the refresh cookie plus an access
 //   token, as a real sign-in will. Both stand in for sign-in until the sign-in tickets exist;
 //   `npm run dev:galaxy` creates dev accounts.
+// - `POST /dev/sign-up` creates an account through the age gate and Terms (AR-0027) and signs it
+//   in, standing in for sign-up until AR-0028.
 
-import { AccountIdSchema, type SessionResponse } from '@astral-reach/sim';
+import { AccountIdSchema } from '@astral-reach/sim';
 import { Router, type RequestHandler } from 'express';
 import { z } from 'zod';
-import { startSession, type SessionDeps } from '../auth/session.js';
+import { passAgeGate } from '../auth/age-gate.js';
+import { sessionResponse, startSession, type SessionDeps } from '../auth/session.js';
 import { ApiError, validationError } from '../http/errors.js';
-import type { AccountStore } from '../stores/accounts.js';
+import { newAccountId, type AccountStore, type PlayerAccount } from '../stores/accounts.js';
 
 const DevTokenRequestSchema = z.strictObject({ accountId: AccountIdSchema });
+/** A dev sign-up: a display name, plus the age gate's fields (checked by `passAgeGate`). */
+const DevSignUpSchema = z.looseObject({ displayName: z.string().trim().min(1).max(100) });
 
 export interface DevRouteDeps extends SessionDeps {
   readonly checkLimit: RequestHandler;
@@ -22,7 +27,7 @@ export interface DevRouteDeps extends SessionDeps {
 }
 
 export function devRoutes(deps: DevRouteDeps): Router {
-  const { checkLimit, tokens, accounts } = deps;
+  const { checkLimit, accounts, serverNow } = deps;
 
   /** The active account named in the body, or the matching error. */
   async function activeAccount(body: unknown) {
@@ -42,18 +47,39 @@ export function devRoutes(deps: DevRouteDeps): Router {
 
   router.post('/dev/token', async (req, res) => {
     const account = await activeAccount(req.body);
-    const { token, expiresAt } = await tokens.issue(account.accountId, account.roles);
-    const response: SessionResponse = {
-      accessToken: token,
-      expiresAt,
-      accountId: account.accountId,
-    };
-    res.json(response);
+    res.json(await sessionResponse(account, deps));
   });
 
   router.post('/dev/sign-in', async (req, res) => {
     const account = await activeAccount(req.body);
     res.json(await startSession(req, res, account, deps));
+  });
+
+  router.post('/dev/sign-up', async (req, res) => {
+    const parsed = DevSignUpSchema.safeParse(req.body ?? {});
+    if (!parsed.success) throw validationError(parsed.error);
+    const { displayName, ...gateFields } = parsed.data;
+    // The gate runs before anything is created; a refusal leaves no account behind.
+    const gate = passAgeGate(req, res, gateFields, deps);
+    const now = serverNow();
+    const account: PlayerAccount = {
+      schemaVersion: 1,
+      accountId: newAccountId(),
+      version: 0,
+      displayName,
+      email: null,
+      emailVerified: false,
+      identities: {},
+      ...gate,
+      roles: ['player'],
+      settings: {},
+      status: 'active',
+      commanders: [],
+      createdAt: now,
+    };
+    const created = await accounts.create(account);
+    if (!created.ok) throw new ApiError('CONFLICT', 'Could not create the account. Try again.');
+    res.status(201).json(await startSession(req, res, created.account, deps));
   });
 
   return router;

@@ -9,7 +9,7 @@ export const REDACTED = '[REDACTED]';
 
 /** Field names whose values are never logged. */
 const SECRET_KEY =
-  /(token|cookie|password|passwd|secret|api[-_]?key|private[-_]?key|^key$|authorization|credential|session|^uri$|_uri$|connection[-_]?string)/i;
+  /(token|cookie|password|passwd|secret|api[-_]?key|private[-_]?key|^key$|authorization|credential|session|^uri$|_uri$|connection[-_]?string|birth)/i;
 
 const VALUE_PATTERNS: readonly [RegExp, string][] = [
   // mongodb://user:pass@host, https://user:pass@host → keep the scheme and host.

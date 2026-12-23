@@ -22,6 +22,9 @@ Invalid or missing settings stop the process with a list of the bad ones; values
 | `POST /api/auth/sign-out`              | Revokes the cookie's refresh token and clears the cookie (204). Needs the CSRF header.                                                                                                                                                         |
 | `POST /api/auth/sign-out-all`          | Revokes every refresh token of the account named by the access token; answers `{"revoked":n}`.                                                                                                                                                 |
 | `POST /dev/token`, `POST /dev/sign-in` | Local and test only: an access token (AR-0025), or a full session with the refresh cookie (AR-0026), for an existing, active account, until sign-in exists.                                                                                    |
+| `GET /api/auth/terms`                  | The current Terms version (`TERMS_VERSION`), which sign-up must accept (AR-0027).                                                                                                                                                              |
+| `POST /api/auth/terms`                 | With an access token: the account accepts the current Terms again; answers a session response with `mustAcceptTerms: false`. 409 `TERMS_OUTDATED` for any other version.                                                                       |
+| `POST /dev/sign-up`                    | Local and test only: `{displayName, dateOfBirth, termsVersion, acceptTerms: true}` creates an account through the age gate and signs it in (201), until sign-up exists (AR-0028).                                                              |
 
 Errors always match `ErrorResponseSchema` in `packages/sim`'s contract: `{"error":{"code","message","details"?,"requestId"}}`, and every response carries the same ID in `X-Request-Id`.
 
@@ -51,7 +54,7 @@ Errors always match `ErrorResponseSchema` in `packages/sim`'s contract: `{"error
 - `auth/tokens.ts` (AR-0025): access tokens are JWTs signed with the API's Ed25519 key (`jose`, `EdDSA`). Each names the account (`sub`), its roles and its expiry, `tuning.engine.accessTokenLifetime` (15 minutes), and carries the key's ID (`kid`) in its header. Verification checks the signature against the key the `kid` names, the issuer, audience, expiry (by the server clock, so the dev clock moves it) and claims.
 - `auth/authenticate.ts`: runs on every `/galaxies` route after the rate limit. It reads `Authorization: Bearer …`, verifies the token and loads the account (one lookup per request); a missing, malformed, tampered, wrong-key or expired token, or a closed, deleted or missing account, gets 401 `UNAUTHENTICATED` with `details.reason` (`EXPIRED`, `INVALID`, `ACCOUNT_INACTIVE`) where there's a token. The acting Commander is the account's Commander in the path's galaxy (403 if it has none). Nothing is kept in memory.
 - **Dev header:** in `local` and `test`, `X-Dev-Commander` may stand in for a token (a token wins if both are sent). Staging and production refuse the header with 403, even next to a token.
-- **Dev tokens:** `POST /dev/token` with `{ "accountId": "account-…" }` (local and test only) issues a token for an existing, active account until sign-in exists; `POST /dev/sign-in` with the same body starts a full session (below). `npm run dev:galaxy` creates a dev account for each dev Commander and prints their IDs.
+- **Dev tokens:** `POST /dev/token` with `{ "accountId": "account-…" }` (local and test only) issues a token for an existing, active account until sign-in exists; `POST /dev/sign-in` with the same body starts a full session (below), and `POST /dev/sign-up` creates an account through the age gate. `npm run dev:galaxy` creates a dev account for each dev Commander and prints their IDs.
 - **Keys:** `npm run auth:keygen` prints a new signing key for `ACCESS_TOKEN_SIGNING_KEY` (one per environment: `.env` locally, the Render dashboard deployed). To rotate: make a new key, move the old key's public half (printed with it) into `ACCESS_TOKEN_PREVIOUS_KEYS` as a JSON array, set the new signing key, and drop the old public key after 15 minutes, once every token it signed has expired.
 
 ## Sessions
@@ -61,7 +64,15 @@ Errors always match `ErrorResponseSchema` in `packages/sim`'s contract: `{"error
 - **Revocation:** `revoke` (sign-out), `revokeFamily`, and `revokeAccount(accountId, reason)` for sign-out-all, and later password changes, resets, bans and deletion. A refresh for an account that is no longer active revokes all its tokens.
 - **The cookie** (`auth/session.ts`, `http/cookies.ts`, written in-house): `ar_refresh`, `HttpOnly`, `SameSite=Strict`, `Path=/api/auth`, host-only (never a `Domain`), and `Secure` whenever the request came over HTTPS (`req.secure`, through `TRUST_PROXY_HOPS` on Render) (0091).
 - **CSRF:** refresh and sign-out are authenticated by the cookie alone, so they also need `X-Requested-With: astral-reach` (`CSRF_HEADER` in `packages/sim`'s contract), which a cross-site form can't send and CORS only lets the web origin send. Without it: 403 `NOT_ALLOWED`, `details.reason` `CSRF_HEADER_MISSING`. Sign-out-all needs an access token instead.
-- `startSession(req, res, account, deps)` is what the sign-in tickets (AR-0028 onward) call: it sets the cookie and returns `SessionResponseSchema` (`accessToken`, `expiresAt`, `accountId`). Nothing about a session is kept in memory.
+- `startSession(req, res, account, deps)` is what the sign-in tickets (AR-0028 onward) call: it sets the cookie and returns `SessionResponseSchema` (`accessToken`, `expiresAt`, `accountId`, `mustAcceptTerms`). Nothing about a session is kept in memory.
+
+## Age gate and Terms
+
+- `auth/age-gate.ts` (AR-0027, 0053): `passAgeGate(req, res, fields, deps)` runs before any account is created, for every sign-in method. The fields (`AgeGateSchema` in `packages/sim`'s contract) are `dateOfBirth` (`YYYY-MM-DD`), `termsVersion` and `acceptTerms: true`. It returns only what the account keeps: `ageCheck: {result: 'adult', checkedAt}` and `terms: {version, acceptedAt}`. The date of birth is never stored, and log keys containing `birth` are redacted.
+- **The age** is computed from `serverNow()`. A birthday counts once it has begun anywhere (UTC+14). The minimum age (18, canon) lives only in this module: no request, response or message names it.
+- **Refused:** 403 `NOT_ALLOWED`, `details.reason` `AGE_GATE`, with a neutral message. The browser gets the `ar_age_refused` cookie (httpOnly, `Path=/`, 400 days, `SameSite=Lax` so the Google and Discord callbacks carry it). Any later sign-up from that browser gets the same refusal, whatever date it sends. It's a light check, not identity verification.
+- **Other answers:** a malformed, impossible or future date gets 400 `VALIDATION` and no marker. A Terms version other than `TERMS_VERSION` gets 409 `CONFLICT`, `TERMS_OUTDATED`.
+- **Terms re-acceptance:** every session response carries `mustAcceptTerms`, true when the account last accepted an older version. Raising `TERMS_VERSION` asks everyone again at their next sign-in or refresh, and `POST /api/auth/terms` records the new acceptance.
 
 ## Rate limiting
 
@@ -88,17 +99,18 @@ The API runs as a Render web service defined by [`render.yaml`](../../render.yam
 
 Every variable is set on Render, never in the repo. Values marked _dashboard_ are prompted for when the blueprint is first applied (`sync: false`); the others are in `render.yaml`.
 
-| Variable                     | Value on Render                                                                                                                   | Set in             |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| `APP_ENV`                    | `production` (database `astral-reach-production`; dev tools off)                                                                  | `render.yaml`      |
-| `PORT`                       | `10000`, Render's default                                                                                                         | `render.yaml`      |
-| `LOG_LEVEL`                  | `info`                                                                                                                            | `render.yaml`      |
-| `TRUST_PROXY_HOPS`           | `1` (checked after the first deploy, below)                                                                                       | `render.yaml`      |
-| `NX_DAEMON`                  | `false`: no Nx background daemon during the build                                                                                 | `render.yaml`      |
-| `MONGODB_URI`                | The `astral-reach-api` user's SRV connection string (below)                                                                       | dashboard (secret) |
-| `WEB_ORIGIN`                 | The web client's origin. Until the static site exists (E05), its planned Render URL, e.g. `https://astral-reach-web.onrender.com` | dashboard          |
-| `ACCESS_TOKEN_SIGNING_KEY`   | The Ed25519 key that signs access tokens, one line of JWK JSON from `npm run auth:keygen`. Its own key, never the local one       | dashboard (secret) |
-| `ACCESS_TOKEN_PREVIOUS_KEYS` | Optional, only during a key rotation (below)                                                                                      | dashboard          |
+| Variable                     | Value on Render                                                                                                                   | Set in                     |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `APP_ENV`                    | `production` (database `astral-reach-production`; dev tools off)                                                                  | `render.yaml`              |
+| `PORT`                       | `10000`, Render's default                                                                                                         | `render.yaml`              |
+| `LOG_LEVEL`                  | `info`                                                                                                                            | `render.yaml`              |
+| `TRUST_PROXY_HOPS`           | `1` (checked after the first deploy, below)                                                                                       | `render.yaml`              |
+| `NX_DAEMON`                  | `false`: no Nx background daemon during the build                                                                                 | `render.yaml`              |
+| `MONGODB_URI`                | The `astral-reach-api` user's SRV connection string (below)                                                                       | dashboard (secret)         |
+| `WEB_ORIGIN`                 | The web client's origin. Until the static site exists (E05), its planned Render URL, e.g. `https://astral-reach-web.onrender.com` | dashboard                  |
+| `ACCESS_TOKEN_SIGNING_KEY`   | The Ed25519 key that signs access tokens, one line of JWK JSON from `npm run auth:keygen`. Its own key, never the local one       | dashboard (secret)         |
+| `ACCESS_TOKEN_PREVIOUS_KEYS` | Optional, only during a key rotation (below)                                                                                      | dashboard                  |
+| `TERMS_VERSION`              | Optional; defaults to `1`. Raise it when the Terms change (E37)                                                                   | `render.yaml` or dashboard |
 
 Node comes from `.nvmrc` (26). Locally, the same names live in the git-ignored `.env` (see `.env.example`).
 

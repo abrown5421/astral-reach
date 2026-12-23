@@ -74,7 +74,7 @@ export function createApp(deps: AppDeps): Express {
   app.use(healthRoutes(ping));
   const limiter = { store: rateLimits, serverNow };
   const requireAccount = authenticate({ appEnv: settings.appEnv, tokens, accounts });
-  const session = { tokens, refreshTokens, serverNow };
+  const session = { tokens, refreshTokens, serverNow, termsVersion: settings.termsVersion };
   app.use('/galaxies', rateLimit(DEFAULT_LIMIT, limiter), requireAccount);
   app.use('/api/auth', rateLimit(DEFAULT_LIMIT, limiter));
   app.use(authRoutes({ ...session, accounts, requireAccount }));

@@ -9,6 +9,7 @@ import { parseCookies, serializeCookie } from '../http/cookies.js';
 import { ApiError } from '../http/errors.js';
 import type { PlayerAccount } from '../stores/accounts.js';
 import { deviceLabelFrom, type RefreshTokenStore } from '../stores/refresh-tokens.js';
+import { mustAcceptTerms } from './age-gate.js';
 import type { AccessTokens } from './tokens.js';
 
 export const REFRESH_COOKIE = 'ar_refresh';
@@ -18,6 +19,8 @@ export interface SessionDeps {
   readonly tokens: AccessTokens;
   readonly refreshTokens: RefreshTokenStore;
   readonly serverNow: ServerNow;
+  /** The current Terms version (AR-0027), for `mustAcceptTerms`. */
+  readonly termsVersion: string;
 }
 
 /** The raw refresh token the request's cookie carries, if any. */
@@ -77,8 +80,21 @@ export async function startSession(
     now,
   );
   setRefreshCookie(req, res, refresh.token, refresh.record.expiresAt.getTime(), now);
+  return sessionResponse(account, deps);
+}
+
+/** A new access token for an account, as every route that issues one answers. */
+export async function sessionResponse(
+  account: PlayerAccount,
+  deps: Pick<SessionDeps, 'tokens' | 'termsVersion'>,
+): Promise<SessionResponse> {
   const access = await deps.tokens.issue(account.accountId, account.roles);
-  return { accessToken: access.token, expiresAt: access.expiresAt, accountId: account.accountId };
+  return {
+    accessToken: access.token,
+    expiresAt: access.expiresAt,
+    accountId: account.accountId,
+    mustAcceptTerms: mustAcceptTerms(account, deps.termsVersion),
+  };
 }
 
 /** The CSRF guard: refuses cookie-authenticated requests without the app's custom header (403). */

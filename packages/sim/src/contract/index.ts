@@ -14,9 +14,15 @@ export {
   type SignInMethod,
 } from './accounts.js';
 export {
+  AcceptTermsSchema,
+  AgeGateSchema,
   CSRF_HEADER,
   CSRF_HEADER_VALUE,
+  DateOfBirthSchema,
   SessionResponseSchema,
+  TermsResponseSchema,
+  TermsVersionSchema,
+  type AgeGate,
   type SessionResponse,
 } from './auth.js';
 export {

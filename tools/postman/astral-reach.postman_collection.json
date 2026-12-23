@@ -1332,6 +1332,337 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Age gate",
+      "description": "The age gate and Terms (AR-0027), through `POST /dev/sign-up` (local and test only) until sign-up exists. Run in order: it uses the cookie jar, so the under-age refusal marks this Postman \"browser\" and the adult retry is refused too. To run it again, delete the `ar_age_refused` cookie for localhost (Cookies, under the Send button).",
+      "item": [
+        {
+          "name": "Terms version",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with the current version', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.environment.set('termsVersion', pm.response.json().version);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/terms",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "terms"]
+            },
+            "description": "The Terms version sign-up must accept (`TERMS_VERSION`, default `1`). Saved as `{{termsVersion}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Sign up: adult (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const marker = pm.response.headers.all().filter((h) => h.key.toLowerCase() === 'set-cookie').map((h) => h.value).find((v) => v.startsWith('ar_age_refused='));",
+                  "pm.test('201, a session, Terms up to date, no marker', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.expect(pm.response.json().mustAcceptTerms).to.eql(false);",
+                  "  pm.expect(marker).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dev/sign-up",
+              "host": ["{{baseUrl}}"],
+              "path": ["dev", "sign-up"]
+            },
+            "description": "An adult date: the account is created with only the result (\"adult\", and when) and the Terms version. The date of birth is not stored.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Postman player\",\n  \"dateOfBirth\": \"1990-04-02\",\n  \"termsVersion\": \"{{termsVersion}}\",\n  \"acceptTerms\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign up: invalid date (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const marker = pm.response.headers.all().filter((h) => h.key.toLowerCase() === 'set-cookie').map((h) => h.value).find((v) => v.startsWith('ar_age_refused='));",
+                  "pm.test('400 VALIDATION, no marker', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDATION');",
+                  "  pm.expect(marker).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dev/sign-up",
+              "host": ["{{baseUrl}}"],
+              "path": ["dev", "sign-up"]
+            },
+            "description": "An impossible date is a validation error, not an age refusal.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Postman player\",\n  \"dateOfBirth\": \"1990-02-30\",\n  \"termsVersion\": \"{{termsVersion}}\",\n  \"acceptTerms\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign up: outdated Terms (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 TERMS_OUTDATED', () => {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().error.details.reason).to.eql('TERMS_OUTDATED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dev/sign-up",
+              "host": ["{{baseUrl}}"],
+              "path": ["dev", "sign-up"]
+            },
+            "description": "Sign-up must accept the current Terms version.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Postman player\",\n  \"dateOfBirth\": \"1990-04-02\",\n  \"termsVersion\": \"old\",\n  \"acceptTerms\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign up: under age (403)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A date ten years ago, so it stays under age whenever this runs.",
+                  "const d = new Date();",
+                  "d.setUTCFullYear(d.getUTCFullYear() - 10);",
+                  "pm.variables.set('minorDateOfBirth', d.toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const marker = pm.response.headers.all().filter((h) => h.key.toLowerCase() === 'set-cookie').map((h) => h.value).find((v) => v.startsWith('ar_age_refused='));",
+                  "pm.test('403 AGE_GATE, with a neutral message', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "  const error = pm.response.json().error;",
+                  "  pm.expect(error.details.reason).to.eql('AGE_GATE');",
+                  "  pm.expect(error.message).to.not.match(/\\d|\\bage\\b|adult|old|birth/i);",
+                  "});",
+                  "pm.test('marks the browser (httpOnly, 400 days)', () => {",
+                  "  pm.expect(marker).to.include('HttpOnly').and.include('Max-Age=34560000').and.include('Path=/');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dev/sign-up",
+              "host": ["{{baseUrl}}"],
+              "path": ["dev", "sign-up"]
+            },
+            "description": "A date ten years ago: refused without naming an age, and the browser gets the `ar_age_refused` marker cookie.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Postman player\",\n  \"dateOfBirth\": \"{{minorDateOfBirth}}\",\n  \"termsVersion\": \"{{termsVersion}}\",\n  \"acceptTerms\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign up: adult, same browser (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 AGE_GATE again', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "  pm.expect(pm.response.json().error.details.reason).to.eql('AGE_GATE');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dev/sign-up",
+              "host": ["{{baseUrl}}"],
+              "path": ["dev", "sign-up"]
+            },
+            "description": "The marker cookie from the last request goes with this one: the adult date is refused the same way.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Postman player\",\n  \"dateOfBirth\": \"1990-04-02\",\n  \"termsVersion\": \"{{termsVersion}}\",\n  \"acceptTerms\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Accept the Terms again",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// The dev account accepted Terms version 'dev', so it must accept the current one.",
+                  "pm.sendRequest({",
+                  "  url: pm.variables.replaceIn('{{baseUrl}}/dev/token'),",
+                  "  method: 'POST',",
+                  "  header: { 'Content-Type': 'application/json' },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ accountId: pm.variables.get('accountId') }) },",
+                  "}, (err, res) => {",
+                  "  if (err) throw err;",
+                  "  pm.environment.set('accessToken', res.json().accessToken);",
+                  "  console.log('mustAcceptTerms before:', res.json().mustAcceptTerms);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200, Terms now up to date', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().mustAcceptTerms).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/terms",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "terms"]
+            },
+            "description": "The dev account (Terms version `dev`) accepts the current version. The console shows `mustAcceptTerms before: true` on the first run.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"termsVersion\": \"{{termsVersion}}\",\n  \"acceptTerms\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "event": [

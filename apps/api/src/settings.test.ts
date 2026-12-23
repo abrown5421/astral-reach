@@ -34,6 +34,7 @@ describe('loadSettings', () => {
       trustProxyHops: 0,
       accessTokenSigningKey: signingKey,
       accessTokenPreviousKeys: [],
+      termsVersion: '1',
     });
   });
 
@@ -53,6 +54,11 @@ describe('loadSettings', () => {
   it('accepts LOG_LEVEL and rejects unknown levels', () => {
     expect(loadSettings({ ...valid, LOG_LEVEL: 'debug' }).logLevel).toBe('debug');
     expect(problemsFor({ ...valid, LOG_LEVEL: 'verbose' })[0]).toMatch(/^LOG_LEVEL: /);
+  });
+
+  it('defaults TERMS_VERSION to 1 and rejects odd versions', () => {
+    expect(loadSettings({ ...valid, TERMS_VERSION: '2026-12.a' }).termsVersion).toBe('2026-12.a');
+    expect(problemsFor({ ...valid, TERMS_VERSION: 'v 2' })[0]).toMatch(/^TERMS_VERSION: /);
   });
 
   it('accepts every APP_ENV and a plain mongodb:// URI', () => {
