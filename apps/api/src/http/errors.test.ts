@@ -259,5 +259,18 @@ describe('request IDs and access logs', () => {
     });
     expect(typeof access?.durationMs).toBe('number');
     expect(JSON.stringify(logger.entries)).not.toContain('abc123');
+    expect(access).not.toHaveProperty('forwardedEntries');
+  });
+
+  it('counts X-Forwarded-For entries without logging the addresses', async () => {
+    const logger = createMemoryLogger();
+    const base = await app(logger);
+    const res = await fetch(`${base}/health`, {
+      headers: { 'x-forwarded-for': '198.51.100.1, 203.0.113.7' },
+    });
+    await res.text();
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(logger.entries.find((e) => e.msg === 'request')).toMatchObject({ forwardedEntries: 2 });
+    expect(JSON.stringify(logger.entries)).not.toMatch(/198\.51|203\.0/);
   });
 });

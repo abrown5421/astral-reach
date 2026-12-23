@@ -56,6 +56,46 @@ Errors always match `ErrorResponseSchema` in `packages/sim`'s contract: `{"error
 - **Acting Commander, until E03:** the `X-Dev-Commander` header, accepted only in `local` and `test`. Staging and production answer 403 when it's sent and 401 otherwise.
 - `npm run dev:galaxy [-- name]` creates (or finds) a galaxy in the local database with Commanders `commander-a` and `commander-b` and prints its ID. Refused outside `local` and `test`; E04's scenarios replace it.
 
+## Deploying (Render and Atlas)
+
+The API runs as a Render web service defined by [`render.yaml`](../../render.yaml) at the repo root ([0031](../../docs/lore/decisions/0031-hosting.md), [0108](../../docs/lore/decisions/0108-first-api-deploy.md)). It deploys from `main` only after every GitHub check on the commit passes. `npm run check:render` (also run in CI's lint job) keeps the blueprint valid and keeps secrets out of it.
+
+**Free tier before launch.** The free service sleeps after 15 minutes without traffic, and the next request waits about a minute while it wakes. That's accepted until launch; E37 moves to a paid instance. Free services get 750 instance hours a month and may be restarted by Render at any time, which is harmless because the API keeps no state in memory.
+
+### Environment variables
+
+Every variable is set on Render, never in the repo. Values marked _dashboard_ are prompted for when the blueprint is first applied (`sync: false`); the others are in `render.yaml`.
+
+| Variable           | Value on Render                                                                                                                   | Set in             |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| `APP_ENV`          | `production` (database `astral-reach-production`; dev tools off)                                                                  | `render.yaml`      |
+| `PORT`             | `10000`, Render's default                                                                                                         | `render.yaml`      |
+| `LOG_LEVEL`        | `info`                                                                                                                            | `render.yaml`      |
+| `TRUST_PROXY_HOPS` | `1` (checked after the first deploy, below)                                                                                       | `render.yaml`      |
+| `NX_DAEMON`        | `false`: no Nx background daemon during the build                                                                                 | `render.yaml`      |
+| `MONGODB_URI`      | The `astral-reach-api` user's SRV connection string (below)                                                                       | dashboard (secret) |
+| `WEB_ORIGIN`       | The web client's origin. Until the static site exists (E05), its planned Render URL, e.g. `https://astral-reach-web.onrender.com` | dashboard          |
+
+Node comes from `.nvmrc` (26). Locally, the same names live in the git-ignored `.env` (see `.env.example`).
+
+### Atlas setup
+
+The project `astral-reach` and its free M0 cluster already exist ([0107](../../docs/lore/decisions/0107-development-database-on-atlas.md)). To recreate them, or to set up the deploy for the first time:
+
+1. **Cluster:** in Atlas, create the project `astral-reach`, then **Create → M0 (Free)**. Pick the cloud region closest to the Render region in `render.yaml` (`oregon`: AWS `us-west-2` or nearby).
+2. **Database user for the API:** **Database Access → Add New Database User**. Name `astral-reach-api`, password authentication with **Autogenerate Secure Password** (copy it once). Under **Database User Privileges → Specific Privileges**, add `readWrite` on database `astral-reach-production` only. Don't reuse the development user.
+3. **Network access:** create the Render service first (below) so its **Connect → Outbound** tab shows the region's outbound IP ranges. Add each range under **Network Access → Add IP Address**. Not `0.0.0.0/0`.
+4. **Connection string:** **Connect → Drivers** gives `mongodb+srv://astral-reach-api:<password>@<cluster-host>/?retryWrites=true&w=majority`. Put in the password; this is `MONGODB_URI`. The database name isn't needed in the string: the API picks `astral-reach-production` from `APP_ENV`.
+
+### Render setup
+
+1. In Render, **New → Blueprint**, connect the GitHub repo, and pick `main`. Render reads `render.yaml` and proposes `astral-reach-api`.
+2. When prompted, enter `MONGODB_URI` and `WEB_ORIGIN`, then **Apply**. The first deploy fails until Atlas allows Render's outbound ranges (Atlas setup step 3); add them, then **Manual Deploy → Deploy latest commit**.
+3. Check the service's URL (`https://astral-reach-api.onrender.com` or similar): `/health` and `/ready` return 200. `/ready` proves Atlas is reachable.
+4. **Check `TRUST_PROXY_HOPS`.** Open the service's **Logs** and find a `request` line from your own request. Its `forwardedEntries` field counts the `X-Forwarded-For` entries the API received, never the addresses. With nothing in front of Render's load balancer it is `1`, matching the setting. If it's higher, set `TRUST_PROXY_HOPS` to that number in `render.yaml` (rate limits key on the client IP).
+
+After that, every merge to `main` that touches the API (see `buildFilter` in `render.yaml`) deploys once CI passes.
+
 ## Postman
 
 The collection and a local environment live in [`tools/postman/`](../../tools/postman/README.md). Each API ticket adds its requests there.

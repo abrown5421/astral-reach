@@ -23,6 +23,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:tickets": "node tools/check-tickets.mjs",
+    "check:render": "node tools/check-render.mjs",
     "ticket:done": "node tools/complete-ticket.mjs",
     "check:pr": "node tools/check-pr.mjs"
   },

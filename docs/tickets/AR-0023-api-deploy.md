@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | build |
 | Epic | E02 API and persistence |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | [AR-0013](done/AR-0013-api-skeleton-and-config.md), [AR-0015](done/AR-0015-mongodb-layer.md) |
 | Canon | [0031](../lore/decisions/0031-hosting.md), [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [releases](../procedures/releases.md) |

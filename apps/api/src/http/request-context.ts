@@ -2,6 +2,10 @@
 // included in its log lines and error responses, plus a logger bound to that ID. When the response
 // finishes, one access log line records the method, path, status and duration.
 //
+// When X-Forwarded-For is present, the line also records how many entries it had
+// (`forwardedEntries`), never the addresses. On Render that count shows how many proxies sit in
+// front of the API, which is what TRUST_PROXY_HOPS must match (AR-0023).
+//
 // The context lives on `res.locals` for the length of the request only (architecture rule 4).
 
 import { randomUUID } from 'node:crypto';
@@ -35,6 +39,9 @@ export function requestContextMiddleware(logger: Logger): RequestHandler {
 
     // Real time for durations (logs use the system clock, not the dev clock).
     const started = readSystemClock();
+    const forwarded = req.get('x-forwarded-for');
+    const forwardedEntries =
+      forwarded === undefined ? undefined : forwarded.split(',').filter((s) => s.trim()).length;
     res.on('finish', () => {
       // `req.path` has no query string, so tokens in a URL never reach the log.
       context.logger.info('request', {
@@ -42,6 +49,7 @@ export function requestContextMiddleware(logger: Logger): RequestHandler {
         path: req.path,
         status: res.statusCode,
         durationMs: readSystemClock() - started,
+        ...(forwardedEntries === undefined ? {} : { forwardedEntries }),
       });
     });
     next();
