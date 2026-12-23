@@ -90,7 +90,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0025](AR-0025-access-tokens.md) — Access tokens (E03)
 - [AR-0026](AR-0026-refresh-tokens.md) — Refresh tokens (E03)
 - [AR-0027](AR-0027-age-gate-and-terms.md) — Age gate and Terms (E03)
 - [AR-0028](AR-0028-email-and-password.md) — Email and password (E03)
@@ -435,6 +434,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0025](done/AR-0025-access-tokens.md) — Access tokens (E03)
 - [AR-0024](done/AR-0024-player-accounts.md) — Player Accounts (E03)
 - [AR-0023](done/AR-0023-api-deploy.md) — API deploy (E02)
 - [AR-0022](done/AR-0022-rate-limiting.md) — Rate limiting (E02)

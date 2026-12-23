@@ -49,6 +49,14 @@ export const tuning = defineTuning({
       description: 'The window (real milliseconds) the general rate limit counts over.',
       source: { engine: 'AR-0022' },
     }),
+    accessTokenLifetime: entry({
+      schema: z.number().int().min(60_000),
+      value: 15 * 60_000,
+      unit: 'realDuration',
+      description:
+        'How long an access token (a signed JWT) is valid, in real milliseconds. Short, because a stolen token works until it expires; refresh tokens (AR-0026) renew it.',
+      source: { engine: 'AR-0025' },
+    }),
     devRateLimitMax: entry({
       schema: z.number().int().min(1),
       value: 3,

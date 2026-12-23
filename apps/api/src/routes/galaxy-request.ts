@@ -1,19 +1,14 @@
 // What the galaxy routes (commands, AR-0020; view, AR-0021) share: the galaxy ID from the path, the
 // acting Commander, and the check that they belong to the galaxy.
 //
-// Until auth (E03), local and test builds name the acting Commander with the X-Dev-Commander
-// header. Staging and production refuse it.
+// The caller comes from `authenticate` (AR-0025). A signed-in account acts as its Commander in the
+// path's galaxy (an account holds at most one per galaxy, AR-0024); in local and test, the dev
+// header names the Commander directly.
 
-import {
-  DEV_COMMANDER_HEADER,
-  DevCommanderIdSchema,
-  GalaxyIdSchema,
-  type GalaxyState,
-} from '@astral-reach/sim';
-import type { Request } from 'express';
-import { devToolsEnabled } from '../game/rules.js';
+import { GalaxyIdSchema, type GalaxyState } from '@astral-reach/sim';
+import type { Request, Response } from 'express';
+import { callerOf } from '../auth/authenticate.js';
 import { ApiError, validationError } from '../http/errors.js';
-import type { AppEnv } from '../settings.js';
 
 /** The `:galaxyId` path parameter, or a 400. */
 export function galaxyIdParam(req: Request): string {
@@ -22,24 +17,15 @@ export function galaxyIdParam(req: Request): string {
   return galaxyId.data;
 }
 
-/** Who is acting. Until E03 this is the dev header, and only in local and test. */
-export function actingCommander(req: Request, appEnv: AppEnv): string {
-  const header = req.get(DEV_COMMANDER_HEADER);
-  if (!devToolsEnabled(appEnv)) {
-    if (header !== undefined) {
-      throw new ApiError(
-        'NOT_ALLOWED',
-        `${DEV_COMMANDER_HEADER} is refused outside local and test.`,
-      );
-    }
-    throw new ApiError('UNAUTHENTICATED', 'Sign in to play.');
+/** The Commander acting in `galaxyId`: the account's Commander there, or the dev header's. */
+export function actingCommander(res: Response, galaxyId: string): string {
+  const caller = callerOf(res);
+  if (caller.kind === 'dev') return caller.commanderId;
+  const commander = caller.account.commanders.find((c) => c.galaxyId === galaxyId);
+  if (commander === undefined) {
+    throw new ApiError('NOT_ALLOWED', 'You have no Commander in this galaxy.');
   }
-  if (header === undefined) {
-    throw new ApiError('UNAUTHENTICATED', `Name the acting Commander in ${DEV_COMMANDER_HEADER}.`);
-  }
-  const parsed = DevCommanderIdSchema.safeParse(header);
-  if (!parsed.success) throw validationError(parsed.error, `${DEV_COMMANDER_HEADER} is invalid.`);
-  return parsed.data;
+  return commander.commanderId;
 }
 
 /** Refuses a Commander who isn't in the galaxy (403). */

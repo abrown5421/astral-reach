@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { loadSettings, SettingsError } from './settings.js';
+import { generateSigningJwk, publicJwkOf } from './testing/keys.js';
+
+const signingKey = generateSigningJwk('key-2026-12');
+const previousKey = publicJwkOf(generateSigningJwk('key-2026-11'));
 
 const valid = {
   APP_ENV: 'local',
   PORT: '4000',
   MONGODB_URI: 'mongodb+srv://user:secret-password@cluster.example.mongodb.net/?retryWrites=true',
   WEB_ORIGIN: 'http://localhost:5173',
+  ACCESS_TOKEN_SIGNING_KEY: JSON.stringify(signingKey),
 };
 
 function problemsFor(env: Record<string, string | undefined>): readonly string[] {
@@ -27,6 +32,8 @@ describe('loadSettings', () => {
       webOrigin: 'http://localhost:5173',
       logLevel: 'info',
       trustProxyHops: 0,
+      accessTokenSigningKey: signingKey,
+      accessTokenPreviousKeys: [],
     });
   });
 
@@ -77,6 +84,7 @@ describe('loadSettings', () => {
       'APP_ENV is required.',
       'MONGODB_URI is required.',
       'WEB_ORIGIN is required.',
+      'ACCESS_TOKEN_SIGNING_KEY is required. Run `npm run auth:keygen` and add its ACCESS_TOKEN_SIGNING_KEY=… line to .env (or the Render dashboard).',
     ]);
     expect(problemsFor({ ...valid, APP_ENV: '' })).toEqual(['APP_ENV is required.']);
   });
@@ -98,6 +106,28 @@ describe('loadSettings', () => {
     }
   });
 
+  it('reads the signing key and any previous public keys as JWK JSON', () => {
+    const settings = loadSettings({
+      ...valid,
+      ACCESS_TOKEN_PREVIOUS_KEYS: JSON.stringify([previousKey]),
+    });
+    expect(settings.accessTokenPreviousKeys).toEqual([previousKey]);
+
+    const publicOnly = publicJwkOf(signingKey);
+    const bad: [Record<string, string>, RegExp][] = [
+      [{ ACCESS_TOKEN_SIGNING_KEY: 'not json' }, /^ACCESS_TOKEN_SIGNING_KEY: Must be an Ed25519/],
+      [{ ACCESS_TOKEN_SIGNING_KEY: JSON.stringify(publicOnly) }, /^ACCESS_TOKEN_SIGNING_KEY/],
+      [
+        { ACCESS_TOKEN_SIGNING_KEY: JSON.stringify({ ...signingKey, crv: 'P-256' }) },
+        /^ACCESS_TOKEN_SIGNING_KEY/,
+      ],
+      [{ ACCESS_TOKEN_PREVIOUS_KEYS: JSON.stringify(previousKey) }, /^ACCESS_TOKEN_PREVIOUS_KEYS/],
+    ];
+    for (const [env, problem] of bad) {
+      expect(problemsFor({ ...valid, ...env })[0]).toMatch(problem);
+    }
+  });
+
   it('never puts a setting value in the error message', () => {
     try {
       loadSettings({ ...valid, APP_ENV: 'nope', MONGODB_URI: 'http://user:secret-password@x' });
@@ -109,5 +139,10 @@ describe('loadSettings', () => {
       expect(message).toContain('MONGODB_URI');
       expect(message).not.toContain('secret-password');
     }
+    // Not even a broken key: no part of its text appears.
+    const broken = `{"kty":"OKP","crv":"Ed25519","d":"${signingKey.d}"`;
+    const problems = problemsFor({ ...valid, ACCESS_TOKEN_SIGNING_KEY: broken }).join('\n');
+    expect(problems).toContain('ACCESS_TOKEN_SIGNING_KEY');
+    expect(problems).not.toContain(signingKey.d);
   });
 });

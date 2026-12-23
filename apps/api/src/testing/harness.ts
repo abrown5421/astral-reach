@@ -21,10 +21,14 @@ import { createMemoryLogger, type MemoryLogger } from '../logging/logger.js';
 import { listen, shutdown } from '../server.js';
 import { createGalaxyStore, GALAXIES, type GalaxyStore } from '../stores/galaxies.js';
 import { createRateLimitStore, RATE_LIMITS } from '../stores/rate-limits.js';
+import { ACCOUNTS, createAccountStore, type AccountStore } from '../stores/accounts.js';
+import { signingKeys } from '../auth/keys.js';
+import { createAccessTokens, type AccessTokens } from '../auth/tokens.js';
 import type { GalaxyState } from '@astral-reach/sim';
 import type { Settings } from '../settings.js';
 import { createTestClock, type TestClock } from './clock.js';
 import { assertTestDatabase, testMongoUri, uniqueTestDatabaseName } from './mongo.js';
+import { TEST_AUTH_SETTINGS } from './keys.js';
 
 /** The web origin test servers allow; send it as `Origin` to act as the browser client. */
 export const TEST_WEB_ORIGIN = 'http://localhost:5173';
@@ -39,6 +43,10 @@ export interface TestApi {
   readonly clock: TestClock;
   /** The galaxy store the app uses, for arranging galaxies. */
   readonly galaxies: GalaxyStore<GalaxyState>;
+  /** The account store the app uses, for arranging accounts. */
+  readonly accounts: AccountStore;
+  /** Signs and checks access tokens with the app's own key and clock. */
+  readonly tokens: AccessTokens;
   /** Everything the app logged, as parsed JSON lines (after redaction). */
   readonly logger: MemoryLogger;
   /** Sends a request and returns the raw response. */
@@ -119,6 +127,7 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
     webOrigin: TEST_WEB_ORIGIN,
     logLevel: 'debug',
     trustProxyHops: 0,
+    ...TEST_AUTH_SETTINGS,
     ...options.settings,
   });
   const logger = createMemoryLogger();
@@ -126,6 +135,11 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
   const clock = createTestClock(options.clockStart);
   const galaxies = createGalaxyStore(database.collection(GALAXIES));
   const rateLimits = createRateLimitStore(database.collection(RATE_LIMITS));
+  const accounts = createAccountStore(database.collection(ACCOUNTS));
+  const tokens = createAccessTokens(
+    signingKeys(settings.accessTokenSigningKey, settings.accessTokenPreviousKeys),
+    clock.serverNow,
+  );
 
   let server: Server;
   try {
@@ -137,6 +151,7 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
       logger,
       galaxies: options.wrapGalaxies ? options.wrapGalaxies(galaxies) : galaxies,
       rateLimits,
+      accounts,
     });
     server = await listen(app, 0);
   } catch (error) {
@@ -154,6 +169,8 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
     database,
     clock,
     galaxies,
+    accounts,
+    tokens,
     logger,
     request,
     async get(path, schema, opts = {}) {

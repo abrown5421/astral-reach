@@ -3,6 +3,13 @@
 // never prints a value, since some (MONGODB_URI) hold secrets.
 
 import { z } from 'zod';
+import {
+  Ed25519PrivateJwkSchema,
+  Ed25519PublicJwkSchema,
+  jsonSetting,
+  type Ed25519PrivateJwk,
+  type Ed25519PublicJwk,
+} from './auth/keys.js';
 import { LOG_LEVELS, type LogLevel } from './logging/logger.js';
 
 export const AppEnvSchema = z.enum(['local', 'test', 'staging', 'production']);
@@ -36,7 +43,21 @@ export const SettingsSchema = z.object({
   // How many proxies in front of the API to trust for the client IP (X-Forwarded-For). Render's
   // load balancer is one; the default is 1 in staging and production and 0 elsewhere.
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).optional(),
+  // The Ed25519 private key that signs access tokens, as a JWK with a `kid` (AR-0025).
+  // `npm run auth:keygen` makes one. Secret: .env locally, the Render dashboard deployed.
+  ACCESS_TOKEN_SIGNING_KEY: jsonSetting(Ed25519PrivateJwkSchema, 'an Ed25519 private JWK'),
+  // Optional: previous public keys (a JSON array of JWKs) that still verify during a rotation.
+  ACCESS_TOKEN_PREVIOUS_KEYS: jsonSetting(
+    z.array(Ed25519PublicJwkSchema).max(5),
+    'an array of Ed25519 public JWKs',
+  ).optional(),
 });
+
+/** How to fill in a missing setting, where it isn't obvious. */
+const MISSING_HINTS: Readonly<Record<string, string>> = {
+  ACCESS_TOKEN_SIGNING_KEY:
+    'Run `npm run auth:keygen` and add its ACCESS_TOKEN_SIGNING_KEY=… line to .env (or the Render dashboard).',
+};
 
 /** Settings after validation, with names the rest of the API uses. */
 export interface Settings {
@@ -47,6 +68,10 @@ export interface Settings {
   readonly logLevel: LogLevel;
   /** Proxies trusted for the client IP (Express `trust proxy`); 0 means use the socket address. */
   readonly trustProxyHops: number;
+  /** Signs access tokens (AR-0025). */
+  readonly accessTokenSigningKey: Ed25519PrivateJwk;
+  /** Previous public keys that still verify access tokens. */
+  readonly accessTokenPreviousKeys: readonly Ed25519PublicJwk[];
 }
 
 /** Thrown when settings are invalid. `problems` lists each bad setting by name, without values. */
@@ -73,11 +98,22 @@ export function loadSettings(env: Environment): Settings {
     const problems = result.error.issues.map((issue) => {
       const name = issue.path.join('.') || '(settings)';
       const missing = issue.path.length === 1 && present[name] === undefined;
-      return missing ? `${name} is required.` : `${name}: ${issue.message}`;
+      if (!missing) return `${name}: ${issue.message}`;
+      const hint = MISSING_HINTS[name];
+      return hint === undefined ? `${name} is required.` : `${name} is required. ${hint}`;
     });
     throw new SettingsError(problems);
   }
-  const { APP_ENV, PORT, MONGODB_URI, WEB_ORIGIN, LOG_LEVEL, TRUST_PROXY_HOPS } = result.data;
+  const {
+    APP_ENV,
+    PORT,
+    MONGODB_URI,
+    WEB_ORIGIN,
+    LOG_LEVEL,
+    TRUST_PROXY_HOPS,
+    ACCESS_TOKEN_SIGNING_KEY,
+    ACCESS_TOKEN_PREVIOUS_KEYS,
+  } = result.data;
   return Object.freeze({
     appEnv: APP_ENV,
     port: PORT,
@@ -85,5 +121,7 @@ export function loadSettings(env: Environment): Settings {
     webOrigin: WEB_ORIGIN,
     logLevel: LOG_LEVEL,
     trustProxyHops: TRUST_PROXY_HOPS ?? (APP_ENV === 'staging' || APP_ENV === 'production' ? 1 : 0),
+    accessTokenSigningKey: ACCESS_TOKEN_SIGNING_KEY,
+    accessTokenPreviousKeys: ACCESS_TOKEN_PREVIOUS_KEYS ?? [],
   });
 }

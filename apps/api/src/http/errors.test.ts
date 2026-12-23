@@ -23,7 +23,8 @@ import {
   validationError,
 } from './errors.js';
 import { requestContextMiddleware } from './request-context.js';
-import { uncountedRateLimits, unusedGalaxyStore } from '../testing/stubs.js';
+import { uncountedRateLimits, unusedAccountStore, unusedGalaxyStore } from '../testing/stubs.js';
+import { TEST_AUTH_SETTINGS } from '../testing/keys.js';
 
 const servers: Server[] = [];
 afterEach(async () => {
@@ -213,11 +214,13 @@ describe('request IDs and access logs', () => {
         webOrigin: 'http://localhost:5173',
         logLevel: 'debug',
         trustProxyHops: 0,
+        ...TEST_AUTH_SETTINGS,
       },
       ping: async () => {},
       serverNow: () => 0,
       logger,
       galaxies: unusedGalaxyStore,
+      accounts: unusedAccountStore,
       rateLimits: uncountedRateLimits,
     });
     const server = await listen(created, 0);

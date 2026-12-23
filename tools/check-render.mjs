@@ -37,13 +37,14 @@ for (const [key, expected] of Object.entries(required)) {
 }
 
 // Secrets are set in the dashboard: each must be `sync: false`, never a value in the file.
-for (const secret of ['MONGODB_URI', 'WEB_ORIGIN']) {
+for (const secret of ['MONGODB_URI', 'WEB_ORIGIN', 'ACCESS_TOKEN_SIGNING_KEY']) {
   const block = source.match(new RegExp(`- key: ${secret}\\n(\\s+\\S.*\\n?)`, 'm'));
   if (!block) errors.push(`${secret} must be declared.`);
   else if (!/^\s+sync: false\s*$/.test(block[1] ?? '')) {
     errors.push(`${secret} must be "sync: false" (set in the Render dashboard, never committed).`);
   }
 }
+if (/"d"\s*:/.test(source)) errors.push(`${FILE} must not contain a private key.`);
 if (/mongodb(\+srv)?:\/\//.test(source))
   errors.push(`${FILE} must not contain a connection string.`);
 

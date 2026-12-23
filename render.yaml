@@ -50,3 +50,6 @@ services:
       # The web client's origin. Until the static site exists (E05), its planned Render URL.
       - key: WEB_ORIGIN
         sync: false
+      # The Ed25519 key that signs access tokens (npm run auth:keygen). Set in the dashboard.
+      - key: ACCESS_TOKEN_SIGNING_KEY
+        sync: false
