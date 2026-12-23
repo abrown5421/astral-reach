@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0036](AR-0036-roles-and-admin-guard.md) — Roles and admin guard (E03)
+*(none)*
 
 ### In review
 *(none)*
@@ -426,6 +426,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0036](done/AR-0036-roles-and-admin-guard.md) — Roles and admin guard (E03)
 - [AR-0035](done/AR-0035-profile-and-settings.md) — Profile and settings (E03)
 - [AR-0034](done/AR-0034-name-filter.md) — Name filter (E03)
 - [AR-0030](done/AR-0030-password-reset.md) — Password reset (E03)

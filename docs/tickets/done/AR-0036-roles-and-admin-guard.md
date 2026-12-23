@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E03 Accounts and auth |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0025](done/AR-0025-access-tokens.md) |
-| Canon | [0087](../lore/decisions/0087-chat-safety.md) (86e), [0051](../lore/decisions/0051-dev-workflow-and-testing.md) |
+| Depends on | [AR-0025](AR-0025-access-tokens.md) |
+| Canon | [0087](../../lore/decisions/0087-chat-safety.md) (86e), [0051](../../lore/decisions/0051-dev-workflow-and-testing.md) |
 | Branch | `feat-ar-0036-roles-and-admin-guard` |
 | PR | |
 
@@ -24,9 +24,9 @@ The Moderation Queue and other admin tools need an admin role, separate from the
 
 ## Acceptance criteria
 
-- [ ] Admin routes refuse players and allow admins.
-- [ ] The script grants and removes the role.
-- [ ] Admin actions appear in logs.
+- [x] Admin routes refuse players and allow admins.
+- [x] The script grants and removes the role.
+- [x] Admin actions appear in logs.
 
 ## Test plan
 
