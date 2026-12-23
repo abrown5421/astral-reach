@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E03 Accounts and auth |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0029](done/AR-0029-email-sending-and-verification.md) |
-| Canon | [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) |
+| Depends on | [AR-0029](AR-0029-email-sending-and-verification.md) |
+| Canon | [0053](../../lore/decisions/0053-in-house-auth-and-age-limit.md) |
 | Branch | `feat-ar-0030-password-reset` |
 | PR | |
 
@@ -25,10 +25,10 @@ Players who forget their password reset it by email. A reset signs them out ever
 
 ## Acceptance criteria
 
-- [ ] Reset works end to end through the dev outbox.
-- [ ] Old sessions stop working after a reset.
-- [ ] Tokens are single-use and expire.
-- [ ] Unknown emails get the same response.
+- [x] Reset works end to end through the dev outbox.
+- [x] Old sessions stop working after a reset.
+- [x] Tokens are single-use and expire.
+- [x] Unknown emails get the same response.
 
 ## Test plan
 
