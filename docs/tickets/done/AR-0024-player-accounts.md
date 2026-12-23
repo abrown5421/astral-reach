@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E03 Accounts and auth |
-| Status | Backlog |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0015](done/AR-0015-mongodb-layer.md) |
-| Canon | [0052](../lore/decisions/0052-authentication-and-accounts.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md), [glossary: Player Account](../lore/glossary.md) |
+| Depends on | [AR-0015](AR-0015-mongodb-layer.md) |
+| Canon | [0052](../../lore/decisions/0052-authentication-and-accounts.md), [0053](../../lore/decisions/0053-in-house-auth-and-age-limit.md), [glossary: Player Account](../../lore/glossary.md) |
 | Branch | `feat-ar-0024-player-accounts` |
 | PR | |
 
@@ -22,14 +22,14 @@ A Player Account is the real person; a Commander is their role in one galaxy. Ev
 3. A link from an account to its Commanders: galaxy ID and Commander ID per galaxy, **at most one Commander per galaxy** (enforced by an index or schema rule).
 4. Store functions: create, find by ID, by email, by provider identity; update.
 5. No game data is keyed on provider IDs (0052).
-6. No auth state in memory: everything needed is in the token or MongoDB ([CLAUDE.md](../../CLAUDE.md) architecture rule 4).
+6. No auth state in memory: everything needed is in the token or MongoDB ([CLAUDE.md](../../../CLAUDE.md) architecture rule 4).
 
 ## Acceptance criteria
 
-- [ ] Accounts validate on read and write.
-- [ ] Duplicate emails or provider identities are refused.
-- [ ] A second Commander in the same galaxy for one account is refused.
-- [ ] Provider IDs appear only in the identities list.
+- [x] Accounts validate on read and write.
+- [x] Duplicate emails or provider identities are refused.
+- [x] A second Commander in the same galaxy for one account is refused.
+- [x] Provider IDs appear only in the identities list.
 
 ## Test plan
 

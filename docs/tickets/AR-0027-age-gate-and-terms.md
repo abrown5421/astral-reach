@@ -6,7 +6,7 @@
 | Epic | E03 Accounts and auth |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0024](AR-0024-player-accounts.md) |
+| Depends on | [AR-0024](done/AR-0024-player-accounts.md) |
 | Canon | [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) |
 | Branch | `feat-ar-0027-age-gate-and-terms` |
 | PR | |

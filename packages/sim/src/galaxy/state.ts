@@ -20,6 +20,9 @@ export type EntityId = z.infer<typeof EntityIdSchema>;
 
 /** A Commander's ID (assigned by the API from the account; its shape is E03's). */
 export const CommanderIdSchema = z.string().min(1);
+
+/** A galaxy's ID: `galaxy-` and 32 hex digits, derived from its seed (`galaxyIdFor`). */
+export const GalaxyIdSchema = z.string().regex(/^galaxy-[0-9a-f]{32}$/, 'Not a galaxy ID.');
 export type CommanderId = z.infer<typeof CommanderIdSchema>;
 
 /** A Commander in the galaxy. Placeholder shape: later epics extend it. */
@@ -32,7 +35,7 @@ export type CommanderState = z.infer<typeof CommanderStateSchema>;
 /** Version 1 of the galaxy document. */
 export const GalaxyStateV1Schema = versionedSchema(1, {
   /** Derived from the seed: `galaxy-<32 hex digits>`. */
-  galaxyId: z.string().regex(/^galaxy-[0-9a-f]{32}$/),
+  galaxyId: GalaxyIdSchema,
   seed: SeedSchema,
   /** When the galaxy started (its calendar's Year 1, 0104). */
   createdAt: RealTimestampSchema,
