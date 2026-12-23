@@ -1,4 +1,5 @@
-// The dev Commander header and dev commands exist only in local and test (AR-0020).
+// The dev Commander header and dev commands exist only in local and test (AR-0020), for commands
+// and for the view (AR-0021).
 
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -62,6 +63,21 @@ describe('outside local and test', () => {
       });
       expect(res.status).toBe(401);
       expect(ErrorResponseSchema.parse(await res.json()).error.code).toBe('UNAUTHENTICATED');
+    },
+  );
+
+  it.each(['staging', 'production'] as const)(
+    '%s refuses the dev header on the view too',
+    async (env) => {
+      const base = await start(env);
+      const view = `/galaxies/galaxy-${'a'.repeat(32)}/view`;
+      const withHeader = await fetch(`${base}${view}`, {
+        headers: { [DEV_COMMANDER_HEADER]: 'commander-a' },
+      });
+      expect(withHeader.status).toBe(403);
+      const without = await fetch(`${base}${view}`);
+      expect(without.status).toBe(401);
+      expect(ErrorResponseSchema.parse(await without.json()).error.code).toBe('UNAUTHENTICATED');
     },
   );
 

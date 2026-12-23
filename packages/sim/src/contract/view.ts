@@ -30,3 +30,19 @@ export const SelfPartSchema = z.strictObject({
 
 /** Events as a Commander receives them (already filtered to what they may perceive). */
 export const VisibleEventsSchema = z.array(GameEventSchema);
+
+/**
+ * A Commander's view as the API sends it. `parts` depends on the server's registered view parts;
+ * check a part with its own schema (e.g. `GalaxyInfoPartSchema`).
+ */
+export const CommanderViewBodySchema = CommanderViewEnvelopeSchema.extend({
+  parts: z.record(z.string(), z.unknown()),
+}).strict();
+export type CommanderViewBody = z.infer<typeof CommanderViewBodySchema>;
+
+/**
+ * `GET /galaxies/:galaxyId/view` (AR-0021): the acting Commander's view, advanced to the time in
+ * `view.computedAt`.
+ */
+export const ViewResponseSchema = z.strictObject({ view: CommanderViewBodySchema });
+export type ViewResponse = z.infer<typeof ViewResponseSchema>;

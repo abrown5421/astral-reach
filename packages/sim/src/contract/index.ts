@@ -18,7 +18,11 @@ export {
 } from './errors.js';
 export {
   CommanderViewEnvelopeSchema,
+  CommanderViewBodySchema,
   GalaxyInfoPartSchema,
   SelfPartSchema,
+  ViewResponseSchema,
   VisibleEventsSchema,
+  type CommanderViewBody,
+  type ViewResponse,
 } from './view.js';
