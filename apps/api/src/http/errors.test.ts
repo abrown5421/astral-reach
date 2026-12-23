@@ -23,7 +23,12 @@ import {
   validationError,
 } from './errors.js';
 import { requestContextMiddleware } from './request-context.js';
-import { uncountedRateLimits, unusedAccountStore, unusedGalaxyStore } from '../testing/stubs.js';
+import {
+  uncountedRateLimits,
+  unusedAccountStore,
+  unusedGalaxyStore,
+  unusedRefreshTokens,
+} from '../testing/stubs.js';
 import { TEST_AUTH_SETTINGS } from '../testing/keys.js';
 
 const servers: Server[] = [];
@@ -221,6 +226,7 @@ describe('request IDs and access logs', () => {
       logger,
       galaxies: unusedGalaxyStore,
       accounts: unusedAccountStore,
+      refreshTokens: unusedRefreshTokens,
       rateLimits: uncountedRateLimits,
     });
     const server = await listen(created, 0);

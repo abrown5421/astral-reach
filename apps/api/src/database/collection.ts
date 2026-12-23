@@ -160,6 +160,13 @@ export interface TypedCollection<T extends Document> {
     increments: { readonly [K in keyof T]?: number },
     onInsert: Partial<T>,
   ): Promise<T>;
+  /**
+   * Atomically sets `fields` on the first match and returns the document after, or null if
+   * nothing matched. The fields are validated against the schema first.
+   */
+  setOne(filter: Filter<T>, fields: Partial<T>): Promise<T | null>;
+  /** Sets `fields` (validated first) on every match; returns how many documents changed. */
+  setMany(filter: Filter<T>, fields: Partial<T>): Promise<number>;
 }
 
 export function typedCollection<S extends DocumentSchema>(
@@ -207,6 +214,13 @@ export function typedCollection<S extends DocumentSchema>(
 
   const toFilter = (filter: Filter<T>) => filter as Filter<Document>;
 
+  /** Validates a partial update against the schema's fields. */
+  const validateFields = (fields: Partial<T>): Document => {
+    const result = schema.partial().strict().safeParse(fields);
+    if (result.success) return { ...result.data };
+    throw new DocumentValidationError(name, 'write', describeIssues(result.error.issues));
+  };
+
   return {
     name,
     async findOne(filter) {
@@ -247,6 +261,20 @@ export function typedCollection<S extends DocumentSchema>(
       );
       if (raw === null) throw new Error(`incrementOne on "${name}" returned no document.`);
       return read(raw);
+    },
+    async setOne(filter, fields) {
+      const raw = await collection.findOneAndUpdate(
+        toFilter(filter),
+        { $set: validateFields(fields) },
+        { returnDocument: 'after' },
+      );
+      return raw === null ? null : read(raw);
+    },
+    async setMany(filter, fields) {
+      const result = await collection.updateMany(toFilter(filter), {
+        $set: validateFields(fields),
+      });
+      return result.modifiedCount;
     },
   };
 }

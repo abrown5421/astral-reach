@@ -8,7 +8,12 @@ import { ErrorResponseSchema } from './http/errors.js';
 import { HealthResponseSchema, ReadyResponseSchema } from './routes/health.js';
 import { createMemoryLogger } from './logging/logger.js';
 import { listen } from './server.js';
-import { uncountedRateLimits, unusedAccountStore, unusedGalaxyStore } from './testing/stubs.js';
+import {
+  uncountedRateLimits,
+  unusedAccountStore,
+  unusedGalaxyStore,
+  unusedRefreshTokens,
+} from './testing/stubs.js';
 import type { AppEnv, Settings } from './settings.js';
 import { TEST_AUTH_SETTINGS } from './testing/keys.js';
 
@@ -46,6 +51,7 @@ async function start(overrides: Partial<AppDeps> = {}): Promise<Started> {
     serverNow: () => 1_766_000_000_000,
     galaxies: unusedGalaxyStore,
     accounts: unusedAccountStore,
+    refreshTokens: unusedRefreshTokens,
     rateLimits: uncountedRateLimits,
     logger,
     ...overrides,
@@ -231,7 +237,7 @@ describe('CORS', () => {
     expect(res.headers.get('access-control-allow-credentials')).toBe('true');
     expect(res.headers.get('access-control-allow-methods')).toContain('POST');
     expect(res.headers.get('access-control-allow-headers')).toBe(
-      'content-type, authorization, x-dev-commander',
+      'content-type, authorization, x-requested-with, x-dev-commander',
     );
     expect(res.headers.get('access-control-max-age')).toBe('600');
   });

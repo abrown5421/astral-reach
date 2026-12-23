@@ -2,6 +2,7 @@
 
 import type { GalaxyState } from '@astral-reach/sim';
 import type { AccountStore } from '../stores/accounts.js';
+import type { RefreshTokenStore } from '../stores/refresh-tokens.js';
 import type { GalaxyStore } from '../stores/galaxies.js';
 import type { RateLimitStore } from '../stores/rate-limits.js';
 
@@ -26,4 +27,13 @@ export const unusedAccountStore: AccountStore = {
   findByIdentity: unused('accounts.findByIdentity'),
   update: unused('accounts.update'),
   addCommander: unused('accounts.addCommander'),
+};
+
+/** A refresh-token store for app tests that never use sessions: every call fails. */
+export const unusedRefreshTokens: RefreshTokenStore = {
+  issue: unused('refreshTokens.issue'),
+  rotate: unused('refreshTokens.rotate'),
+  revoke: unused('refreshTokens.revoke'),
+  revokeFamily: unused('refreshTokens.revokeFamily'),
+  revokeAccount: unused('refreshTokens.revokeAccount'),
 };

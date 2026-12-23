@@ -57,6 +57,17 @@ export const tuning = defineTuning({
         'How long an access token (a signed JWT) is valid, in real milliseconds. Short, because a stolen token works until it expires; refresh tokens (AR-0026) renew it.',
       source: { engine: 'AR-0025' },
     }),
+    refreshTokenLifetime: entry({
+      schema: z
+        .number()
+        .int()
+        .min(60 * 60_000),
+      value: 30 * 24 * 60 * 60_000,
+      unit: 'realDuration',
+      description:
+        'How long a refresh token is valid, in real milliseconds (30 days). Each refresh replaces it with a new one, so an active player stays signed in; 30 days without a visit signs them out.',
+      source: { engine: 'AR-0026' },
+    }),
     devRateLimitMax: entry({
       schema: z.number().int().min(1),
       value: 3,

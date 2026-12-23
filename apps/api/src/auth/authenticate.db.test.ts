@@ -8,6 +8,7 @@ import {
   CURRENT_GENERATOR_VERSION,
   ErrorResponseSchema,
   rootSeed,
+  SessionResponseSchema,
   tuning,
   ViewResponseSchema,
   type GalaxyState,
@@ -15,7 +16,6 @@ import {
 import { describe, expect, it } from 'vitest';
 import { signingKeys } from './keys.js';
 import { createAccessTokens } from './tokens.js';
-import { DevTokenResponseSchema } from '../routes/dev.js';
 import { newAccountId, type PlayerAccount } from '../stores/accounts.js';
 import { useTestApi, type TestApi } from '../testing/harness.js';
 import { generateSigningJwk } from '../testing/keys.js';
@@ -182,7 +182,7 @@ describe('POST /dev/token (local and test)', () => {
     const { galaxyId, account } = await arrange();
     const response = await devToken(account.accountId);
     expect(response.status).toBe(200);
-    const body = DevTokenResponseSchema.parse(await response.json());
+    const body = SessionResponseSchema.parse(await response.json());
     expect(body.accountId).toBe(account.accountId);
     expect(body.expiresAt).toBe(api().clock.now() + tuning.engine.accessTokenLifetime.value);
     expect((await view(api(), galaxyId, bearer(body.accessToken))).status).toBe(200);

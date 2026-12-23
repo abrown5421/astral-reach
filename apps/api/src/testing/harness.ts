@@ -22,6 +22,11 @@ import { listen, shutdown } from '../server.js';
 import { createGalaxyStore, GALAXIES, type GalaxyStore } from '../stores/galaxies.js';
 import { createRateLimitStore, RATE_LIMITS } from '../stores/rate-limits.js';
 import { ACCOUNTS, createAccountStore, type AccountStore } from '../stores/accounts.js';
+import {
+  createRefreshTokenStore,
+  REFRESH_TOKENS,
+  type RefreshTokenStore,
+} from '../stores/refresh-tokens.js';
 import { signingKeys } from '../auth/keys.js';
 import { createAccessTokens, type AccessTokens } from '../auth/tokens.js';
 import type { GalaxyState } from '@astral-reach/sim';
@@ -45,6 +50,8 @@ export interface TestApi {
   readonly galaxies: GalaxyStore<GalaxyState>;
   /** The account store the app uses, for arranging accounts. */
   readonly accounts: AccountStore;
+  /** The refresh-token store the app uses. */
+  readonly refreshTokens: RefreshTokenStore;
   /** Signs and checks access tokens with the app's own key and clock. */
   readonly tokens: AccessTokens;
   /** Everything the app logged, as parsed JSON lines (after redaction). */
@@ -136,6 +143,7 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
   const galaxies = createGalaxyStore(database.collection(GALAXIES));
   const rateLimits = createRateLimitStore(database.collection(RATE_LIMITS));
   const accounts = createAccountStore(database.collection(ACCOUNTS));
+  const refreshTokens = createRefreshTokenStore(database.collection(REFRESH_TOKENS));
   const tokens = createAccessTokens(
     signingKeys(settings.accessTokenSigningKey, settings.accessTokenPreviousKeys),
     clock.serverNow,
@@ -152,6 +160,7 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
       galaxies: options.wrapGalaxies ? options.wrapGalaxies(galaxies) : galaxies,
       rateLimits,
       accounts,
+      refreshTokens,
     });
     server = await listen(app, 0);
   } catch (error) {
@@ -170,6 +179,7 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
     clock,
     galaxies,
     accounts,
+    refreshTokens,
     tokens,
     logger,
     request,

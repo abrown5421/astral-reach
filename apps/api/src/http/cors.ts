@@ -7,7 +7,12 @@ import type { RequestHandler } from 'express';
 import { sendError } from './errors.js';
 
 export const ALLOWED_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
-export const ALLOWED_HEADERS = ['content-type', 'authorization', 'x-dev-commander'] as const;
+export const ALLOWED_HEADERS = [
+  'content-type',
+  'authorization',
+  'x-requested-with',
+  'x-dev-commander',
+] as const;
 
 /** How long browsers may cache a preflight answer, in seconds. */
 export const PREFLIGHT_MAX_AGE_SECONDS = 600;
