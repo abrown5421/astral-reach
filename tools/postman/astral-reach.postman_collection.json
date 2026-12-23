@@ -3110,6 +3110,114 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Admin",
+      "description": "The admin guard (AR-0036), as the dev account. The role is granted only by script: run `npm run admin:role -- grant <accountId>` (the accountId environment value) between the two pings, and `npm run admin:role -- remove <accountId>` afterwards.",
+      "item": [
+        {
+          "name": "Ping as a player (403)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A fresh access token for the dev account (POST /dev/token).",
+                  "pm.sendRequest({",
+                  "  url: pm.variables.replaceIn('{{baseUrl}}/dev/token'),",
+                  "  method: 'POST',",
+                  "  header: { 'Content-Type': 'application/json' },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ accountId: pm.variables.get('accountId') }) },",
+                  "}, (err, res) => {",
+                  "  if (err) throw err;",
+                  "  pm.environment.set('accessToken', res.json().accessToken);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 NOT_ALLOWED', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('NOT_ALLOWED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/ping",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "ping"]
+            },
+            "description": "Before granting the role: players are refused."
+          },
+          "response": []
+        },
+        {
+          "name": "Ping as an admin (200)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A fresh access token for the dev account (POST /dev/token).",
+                  "pm.sendRequest({",
+                  "  url: pm.variables.replaceIn('{{baseUrl}}/dev/token'),",
+                  "  method: 'POST',",
+                  "  header: { 'Content-Type': 'application/json' },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ accountId: pm.variables.get('accountId') }) },",
+                  "}, (err, res) => {",
+                  "  if (err) throw err;",
+                  "  pm.environment.set('accessToken', res.json().accessToken);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with the admin\\'s account ID', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.eql({ ok: true, accountId: pm.variables.get('accountId') });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/ping",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "ping"]
+            },
+            "description": "After `npm run admin:role -- grant <accountId>`. The API log shows `admin-action` with the account ID."
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "event": [

@@ -27,6 +27,7 @@ import {
 } from './http/limits.js';
 import { rateLimit } from './http/rate-limit.js';
 import { commandRoutes } from './routes/commands.js';
+import { adminRoutes } from './routes/admin.js';
 import { authRoutes } from './routes/auth.js';
 import { devRoutes } from './routes/dev.js';
 import { emailPasswordRoutes } from './routes/email-password.js';
@@ -100,6 +101,8 @@ export function createApp(deps: AppDeps): Express {
   app.use('/galaxies', rateLimit(DEFAULT_LIMIT, limiter), requireAccount);
   app.use('/api/auth', rateLimit(DEFAULT_LIMIT, limiter));
   app.use('/api/me', rateLimit(DEFAULT_LIMIT, limiter));
+  app.use('/api/admin', rateLimit(DEFAULT_LIMIT, limiter));
+  app.use(adminRoutes({ requireAccount }));
   app.use(
     profileRoutes({
       accounts,

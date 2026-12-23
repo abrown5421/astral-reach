@@ -26,6 +26,10 @@
     "dev-galaxy": {
       "command": "node --env-file-if-exists=.env apps/api/dist/dev/create-galaxy.js",
       "dependsOn": ["build"]
+    },
+    "admin-role": {
+      "command": "node --env-file-if-exists=.env apps/api/dist/admin/admin-role.js",
+      "dependsOn": ["build"]
     }
   }
 }
