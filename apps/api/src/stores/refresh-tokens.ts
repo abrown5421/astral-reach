@@ -18,6 +18,8 @@ export const RevokedReasonSchema = z.enum([
   'signed-out',
   'signed-out-everywhere',
   'account',
+  // The password was reset (AR-0030): every session ends.
+  'password-reset',
 ]);
 export type RevokedReason = z.infer<typeof RevokedReasonSchema>;
 

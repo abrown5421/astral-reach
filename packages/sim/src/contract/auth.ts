@@ -110,3 +110,15 @@ export const VerifyEmailRequestSchema = z.strictObject({
  * resend-verification (true if there was nothing to send).
  */
 export const EmailVerificationResponseSchema = z.strictObject({ emailVerified: z.boolean() });
+
+/** `POST /api/auth/request-reset` (AR-0030). */
+export const RequestResetSchema = z.strictObject({ email: EmailAddressSchema });
+
+/** The answer to a reset request, the same whether or not the email has an account. */
+export const RequestResetResponseSchema = z.strictObject({ next: z.literal('check-email') });
+
+/** `POST /api/auth/reset-password` (AR-0030): the token from the reset link and a new password. */
+export const ResetPasswordSchema = z.strictObject({
+  token: z.string().min(1, 'The link is incomplete.').max(200),
+  password: PasswordSchema,
+});

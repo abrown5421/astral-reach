@@ -121,6 +121,29 @@ export const tuning = defineTuning({
       description: 'The window (real milliseconds) the resend-verification limit counts over.',
       source: { engine: 'AR-0029' },
     }),
+    passwordResetTokenLifetime: entry({
+      schema: z.number().int().min(60_000),
+      value: 60 * 60_000,
+      unit: 'realDuration',
+      description:
+        'How long a password reset link works, in real milliseconds (an hour). Single use; asking again replaces it.',
+      source: { engine: 'AR-0030' },
+    }),
+    requestResetRateLimitMax: entry({
+      schema: z.number().int().min(1),
+      value: 5,
+      unit: 'count',
+      description:
+        'Password reset requests (POST /api/auth/request-reset) allowed per window, counted separately for each client IP and each email address, before 429. Limits how many reset emails anyone can trigger.',
+      source: { engine: 'AR-0030' },
+    }),
+    requestResetRateLimitWindow: entry({
+      schema: z.number().int().min(1000),
+      value: 60 * 60_000,
+      unit: 'realDuration',
+      description: 'The window (real milliseconds) the reset-request limit counts over.',
+      source: { engine: 'AR-0030' },
+    }),
     devRateLimitMax: entry({
       schema: z.number().int().min(1),
       value: 3,

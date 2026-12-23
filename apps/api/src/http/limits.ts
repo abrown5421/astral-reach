@@ -36,6 +36,14 @@ export const RESEND_VERIFICATION_LIMIT = defineRateLimit({
   by: ['account'],
 });
 
+/** Password reset requests, per IP and per email (AR-0030). */
+export const REQUEST_RESET_LIMIT = defineRateLimit({
+  name: 'request-reset',
+  windowMs: tuning.engine.requestResetRateLimitWindow.value,
+  max: tuning.engine.requestResetRateLimitMax.value,
+  by: ['ip', 'email'],
+});
+
 /** Local and test only: a low limit to see a 429 by hand (GET /dev/rate-limit-check). */
 export const DEV_CHECK_LIMIT = defineRateLimit({
   name: 'dev-check',

@@ -19,6 +19,7 @@ import { devToolsEnabled, gameRulesFor, type GameRules } from './game/rules.js';
 import {
   DEFAULT_LIMIT,
   DEV_CHECK_LIMIT,
+  REQUEST_RESET_LIMIT,
   RESEND_VERIFICATION_LIMIT,
   SIGN_IN_LIMIT,
   SIGN_UP_LIMIT,
@@ -28,6 +29,7 @@ import { commandRoutes } from './routes/commands.js';
 import { authRoutes } from './routes/auth.js';
 import { devRoutes } from './routes/dev.js';
 import { emailPasswordRoutes } from './routes/email-password.js';
+import { passwordResetRoutes } from './routes/password-reset.js';
 import { accountIdOfCaller, emailVerificationRoutes } from './routes/email-verification.js';
 import { viewRoutes } from './routes/views.js';
 import { healthRoutes } from './routes/health.js';
@@ -105,6 +107,13 @@ export function createApp(deps: AppDeps): Express {
         ...limiter,
         accountOf: accountIdOfCaller,
       }),
+    }),
+  );
+  app.use(
+    passwordResetRoutes({
+      ...email,
+      refreshTokens,
+      requestLimit: rateLimit(REQUEST_RESET_LIMIT, limiter),
     }),
   );
   app.use(

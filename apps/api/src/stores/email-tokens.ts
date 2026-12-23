@@ -57,6 +57,11 @@ export interface EmailTokenStore {
   ): Promise<{ readonly token: string; readonly record: EmailToken }>;
   /** Uses a token once. INVALID if unknown, used or for another purpose; EXPIRED if too late. */
   consume(purpose: EmailTokenPurpose, raw: string, now: number): Promise<ConsumeResult>;
+  /**
+   * The token's record if it could be used now, without using it: to check a reset's new password
+   * before spending the link on it.
+   */
+  peek(purpose: EmailTokenPurpose, raw: string, now: number): Promise<ConsumeResult>;
   /** Retires every unused token of an account for `purpose`. Returns how many. */
   retireAll(purpose: EmailTokenPurpose, accountId: string, now: number): Promise<number>;
 }
@@ -82,6 +87,12 @@ export function createEmailTokenStore(collection: TypedCollection<EmailToken>): 
       };
       await collection.insertOne(record);
       return { token, record };
+    },
+    async peek(purpose, raw, now) {
+      const record = await collection.findOne({ tokenHash: hashEmailToken(raw), purpose });
+      if (record === null || record.usedAt !== null) return { ok: false, reason: 'INVALID' };
+      if (record.expiresAt.getTime() <= now) return { ok: false, reason: 'EXPIRED' };
+      return { ok: true, record };
     },
     async consume(purpose, raw, now) {
       const tokenHash = hashEmailToken(raw);
