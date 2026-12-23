@@ -82,7 +82,7 @@ Node comes from `.nvmrc` (26). Locally, the same names live in the git-ignored `
 
 The project `astral-reach` and its free M0 cluster already exist ([0107](../../docs/lore/decisions/0107-development-database-on-atlas.md)). To recreate them, or to set up the deploy for the first time:
 
-1. **Cluster:** in Atlas, create the project `astral-reach`, then **Create → M0 (Free)**. Pick the cloud region closest to the Render region in `render.yaml` (`oregon`: AWS `us-west-2` or nearby).
+1. **Cluster:** in Atlas, create the project `astral-reach`, then **Create → M0 (Free)**. Pick the region matching the Render region in `render.yaml`: the cluster is in Virginia (AWS `us-east-1`) and the service in Render's `virginia`.
 2. **Database user for the API:** **Database Access → Add New Database User**. Name `astral-reach-api`, password authentication with **Autogenerate Secure Password** (copy it once). Under **Database User Privileges → Specific Privileges**, add `readWrite` on database `astral-reach-production` only. Don't reuse the development user.
 3. **Network access:** create the Render service first (below) so its **Connect → Outbound** tab shows the region's outbound IP ranges. Add each range under **Network Access → Add IP Address**. Not `0.0.0.0/0`.
 4. **Connection string:** **Connect → Drivers** gives `mongodb+srv://astral-reach-api:<password>@<cluster-host>/?retryWrites=true&w=majority`. Put in the password; this is `MONGODB_URI`. The database name isn't needed in the string: the API picks `astral-reach-production` from `APP_ENV`.

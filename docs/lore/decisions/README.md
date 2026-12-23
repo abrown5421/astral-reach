@@ -137,4 +137,4 @@ What this commits us to, enables, or rules out. Which canon docs it affects.
 | 0105 | [Done tickets move to docs/tickets/done/](0105-done-tickets-folder.md) | Process | Accepted |
 | 0106 | [Claude merges tickets with nothing to walk](0106-self-merge-until-walkable.md) | Process | Accepted |
 | 0107 | [Development database on Atlas](0107-development-database-on-atlas.md) | Technical | Accepted |
-| 0108 | [First API deploy: Render free tier and Atlas access](0108-first-api-deploy.md) | Technical | Proposed |
+| 0108 | [First API deploy: Render free tier and Atlas access](0108-first-api-deploy.md) | Technical | Accepted |

@@ -9,8 +9,8 @@ services:
     name: astral-reach-api
     runtime: node
     plan: free
-    # Fixed once the service exists: keep it close to the Atlas cluster's region.
-    region: oregon
+    # Fixed once the service exists: the Atlas cluster is in AWS us-east-1 (Virginia).
+    region: virginia
     branch: main
     # Deploy only after every GitHub check on the commit passes (CI on main).
     autoDeployTrigger: checksPass

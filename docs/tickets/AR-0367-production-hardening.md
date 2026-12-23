@@ -37,4 +37,6 @@ Production must refuse dev tools and leak nothing.
 
 ## Notes
 
+- From AR-0023 ([0108](../lore/decisions/0108-first-api-deploy.md)): before launch, drop the `astral-reach-production` database's pre-launch contents (anything the free deploy collected), so players start on an empty one. Indexes are recreated on the next start.
+
 Follow canon terms exactly.
