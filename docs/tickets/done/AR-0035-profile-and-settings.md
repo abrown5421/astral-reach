@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E03 Accounts and auth |
-| Status | Backlog |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0025](done/AR-0025-access-tokens.md), [AR-0034](done/AR-0034-name-filter.md) |
-| Canon | [0052](../lore/decisions/0052-authentication-and-accounts.md) (profile) |
+| Depends on | [AR-0025](AR-0025-access-tokens.md), [AR-0034](AR-0034-name-filter.md) |
+| Canon | [0052](../../lore/decisions/0052-authentication-and-accounts.md) (profile) |
 | Branch | `feat-ar-0035-profile-and-settings` |
 | PR | |
 
@@ -24,9 +24,9 @@ A minimal profile: the display name others see, sign-in identities, settings, an
 
 ## Acceptance criteria
 
-- [ ] Profile reads and updates work.
-- [ ] Blocked names are refused.
-- [ ] Settings validate.
+- [x] Profile reads and updates work.
+- [x] Blocked names are refused.
+- [x] Settings validate.
 
 ## Test plan
 

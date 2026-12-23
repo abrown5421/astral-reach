@@ -4,6 +4,7 @@
 
 import { z } from 'zod';
 import { AccountIdSchema } from './accounts.js';
+import { DisplayNameSchema } from './profile.js';
 import { RealTimestampSchema } from '../time/index.js';
 
 /**
@@ -84,7 +85,8 @@ export const PasswordSchema = z
 export const SignUpRequestSchema = AgeGateSchema.extend({
   email: EmailAddressSchema,
   password: PasswordSchema,
-  displayName: z.string().trim().min(1, 'Enter a display name.').max(100),
+  /** The display name rule (AR-0035): length, visible characters, and the blocklist. */
+  displayName: DisplayNameSchema,
 });
 export type SignUpRequest = z.infer<typeof SignUpRequestSchema>;
 

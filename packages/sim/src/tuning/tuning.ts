@@ -144,6 +144,37 @@ export const tuning = defineTuning({
       description: 'The window (real milliseconds) the reset-request limit counts over.',
       source: { engine: 'AR-0030' },
     }),
+    displayNameMinLength: entry({
+      schema: z.number().int().min(1),
+      value: 3,
+      unit: 'count',
+      description: 'The shortest display name allowed, in characters (after trimming).',
+      source: { engine: 'AR-0035' },
+    }),
+    displayNameMaxLength: entry({
+      schema: z.number().int().min(1).max(100),
+      value: 32,
+      unit: 'count',
+      description:
+        'The longest display name allowed, in characters. Stored accounts allow up to 100, so this can rise without a migration.',
+      source: { engine: 'AR-0035' },
+    }),
+    displayNameChangeRateLimitMax: entry({
+      schema: z.number().int().min(1),
+      value: 5,
+      unit: 'count',
+      description:
+        'Display name changes (PATCH /api/me) an account may make per window, before 429. Limits churn and abuse; reading the profile is not limited by it.',
+      source: { engine: 'AR-0035' },
+    }),
+    displayNameChangeRateLimitWindow: entry({
+      schema: z.number().int().min(1000),
+      value: 24 * 60 * 60_000,
+      unit: 'realDuration',
+      description:
+        'The window (real milliseconds) the display name change limit counts over (a day).',
+      source: { engine: 'AR-0035' },
+    }),
     devRateLimitMax: entry({
       schema: z.number().int().min(1),
       value: 3,
