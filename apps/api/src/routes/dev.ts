@@ -11,7 +11,7 @@
 // - `GET /dev/outbox` reads the dev outbox (AR-0029): the emails local and test builds "send",
 //   newest first, with each link's token pulled out. Filter with `?to=` or `?messageId=`.
 
-import { AccountIdSchema } from '@astral-reach/sim';
+import { AccountIdSchema, DisplayNameSchema } from '@astral-reach/sim';
 import { Router, type RequestHandler } from 'express';
 import { z } from 'zod';
 import { passAgeGate } from '../auth/age-gate.js';
@@ -23,7 +23,7 @@ import { newAccountId, type AccountStore, type PlayerAccount } from '../stores/a
 
 const DevTokenRequestSchema = z.strictObject({ accountId: AccountIdSchema });
 /** A dev sign-up: a display name, plus the age gate's fields (checked by `passAgeGate`). */
-const DevSignUpSchema = z.looseObject({ displayName: z.string().trim().min(1).max(100) });
+const DevSignUpSchema = z.looseObject({ displayName: DisplayNameSchema });
 
 export interface DevRouteDeps extends SessionDeps {
   readonly checkLimit: RequestHandler;

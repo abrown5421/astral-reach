@@ -64,3 +64,12 @@ export {
   type CommanderViewBody,
   type ViewResponse,
 } from './view.js';
+export {
+  DisplayNameSchema,
+  displayNameProblem,
+  normalizeDisplayName,
+  ProfileResponseSchema,
+  ProfileUpdateSchema,
+  type ProfileResponse,
+  type ProfileUpdate,
+} from './profile.js';

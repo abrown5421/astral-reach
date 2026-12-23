@@ -44,6 +44,14 @@ export const REQUEST_RESET_LIMIT = defineRateLimit({
   by: ['ip', 'email'],
 });
 
+/** Display name changes, per account (AR-0035). */
+export const DISPLAY_NAME_CHANGE_LIMIT = defineRateLimit({
+  name: 'display-name-change',
+  windowMs: tuning.engine.displayNameChangeRateLimitWindow.value,
+  max: tuning.engine.displayNameChangeRateLimitMax.value,
+  by: ['account'],
+});
+
 /** Local and test only: a low limit to see a 429 by hand (GET /dev/rate-limit-check). */
 export const DEV_CHECK_LIMIT = defineRateLimit({
   name: 'dev-check',

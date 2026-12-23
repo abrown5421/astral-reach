@@ -19,6 +19,7 @@ import { devToolsEnabled, gameRulesFor, type GameRules } from './game/rules.js';
 import {
   DEFAULT_LIMIT,
   DEV_CHECK_LIMIT,
+  DISPLAY_NAME_CHANGE_LIMIT,
   REQUEST_RESET_LIMIT,
   RESEND_VERIFICATION_LIMIT,
   SIGN_IN_LIMIT,
@@ -30,6 +31,7 @@ import { authRoutes } from './routes/auth.js';
 import { devRoutes } from './routes/dev.js';
 import { emailPasswordRoutes } from './routes/email-password.js';
 import { passwordResetRoutes } from './routes/password-reset.js';
+import { profileRoutes } from './routes/profile.js';
 import { accountIdOfCaller, emailVerificationRoutes } from './routes/email-verification.js';
 import { viewRoutes } from './routes/views.js';
 import { healthRoutes } from './routes/health.js';
@@ -97,6 +99,18 @@ export function createApp(deps: AppDeps): Express {
   const session = { tokens, refreshTokens, serverNow, termsVersion: settings.termsVersion };
   app.use('/galaxies', rateLimit(DEFAULT_LIMIT, limiter), requireAccount);
   app.use('/api/auth', rateLimit(DEFAULT_LIMIT, limiter));
+  app.use('/api/me', rateLimit(DEFAULT_LIMIT, limiter));
+  app.use(
+    profileRoutes({
+      accounts,
+      requireAccount,
+      nameChangeLimit: rateLimit(DISPLAY_NAME_CHANGE_LIMIT, {
+        ...limiter,
+        accountOf: accountIdOfCaller,
+      }),
+      termsVersion: settings.termsVersion,
+    }),
+  );
   app.use(authRoutes({ ...session, accounts, requireAccount }));
   const email = { accounts, emailTokens, mailer, serverNow, webOrigin: settings.webOrigin };
   app.use(
