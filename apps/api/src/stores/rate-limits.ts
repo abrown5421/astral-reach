@@ -6,7 +6,7 @@
 import { z } from 'zod';
 import { defineCollection, type TypedCollection } from '../database/collection.js';
 
-export const RateLimitScopeSchema = z.enum(['ip', 'account']);
+export const RateLimitScopeSchema = z.enum(['ip', 'account', 'email']);
 export type RateLimitScope = z.infer<typeof RateLimitScopeSchema>;
 
 export const RateLimitCounterSchema = z.strictObject({

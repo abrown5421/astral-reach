@@ -1663,6 +1663,389 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Email and password",
+      "description": "Email and password (AR-0028, 0109). Run in order. Sign-up makes a new email each run and answers 202 `{\"next\":\"sign-in\"}` whether or not the email was free; the app signs in next. Every request sends `X-Requested-With: astral-reach`. Sign-up turns off the cookie jar so a leftover `ar_age_refused` cookie from the Age gate folder does not refuse it; the rest use the jar, so sign-out sends the cookie sign-in set.",
+      "item": [
+        {
+          "name": "Sign up (202)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A new email and password each run.",
+                  "pm.environment.set('signUpEmail', `pilot-${Date.now()}@example.com`);",
+                  "pm.environment.set('signUpPassword', 'violet comets drift slowly');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('202, next: sign-in, no cookie', () => {",
+                  "  pm.response.to.have.status(202);",
+                  "  pm.expect(pm.response.json()).to.eql({ next: 'sign-in' });",
+                  "  pm.expect(pm.response.headers.has('Set-Cookie')).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "astral-reach"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/sign-up",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "sign-up"]
+            },
+            "description": "Creates the account (email unverified) through the age gate. Never signs in.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{signUpEmail}}\",\n  \"password\": \"{{signUpPassword}}\",\n  \"displayName\": \"Postman Commander\",\n  \"dateOfBirth\": \"1990-04-02\",\n  \"termsVersion\": \"{{termsVersion}}\",\n  \"acceptTerms\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Sign up again, same email (202)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('the same 202 as a new account', () => {",
+                  "  pm.response.to.have.status(202);",
+                  "  pm.expect(pm.response.json()).to.eql({ next: 'sign-in' });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "astral-reach"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/sign-up",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "sign-up"]
+            },
+            "description": "A taken email gets exactly the same answer, so sign-up reveals nothing. The account is unchanged (its owner is emailed once AR-0029 exists).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{signUpEmail}}\",\n  \"password\": \"another long passphrase\",\n  \"displayName\": \"Postman Commander\",\n  \"dateOfBirth\": \"1990-04-02\",\n  \"termsVersion\": \"{{termsVersion}}\",\n  \"acceptTerms\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Sign up: common password (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 with a clear message', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().error.details.issues[0]).to.eql({ path: 'password', message: 'That password is too common. Choose another.' });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "astral-reach"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/sign-up",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "sign-up"]
+            },
+            "description": "Also try `short pass` (under 12) or a password containing the display name.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{signUpEmail}}\",\n  \"password\": \"qwerty123456\",\n  \"displayName\": \"Postman Commander\",\n  \"dateOfBirth\": \"1990-04-02\",\n  \"termsVersion\": \"{{termsVersion}}\",\n  \"acceptTerms\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Sign in (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200, signed in with the refresh cookie', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.environment.set('accessToken', pm.response.json().accessToken);",
+                  "  pm.expect(pm.response.headers.get('Set-Cookie')).to.include('ar_refresh=');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "astral-reach"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/sign-in",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "sign-in"]
+            },
+            "description": "Starts a session: the access token in the body (saved as `{{accessToken}}`) and the refresh cookie.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{signUpEmail}}\",\n  \"password\": \"{{signUpPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign out (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('204', () => pm.response.to.have.status(204));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "astral-reach"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/sign-out",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "sign-out"]
+            },
+            "description": "Revokes the session from sign-in (the cookie jar sends its refresh cookie)."
+          },
+          "response": []
+        },
+        {
+          "name": "Sign in again (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200, signed in with the refresh cookie', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.environment.set('accessToken', pm.response.json().accessToken);",
+                  "  pm.expect(pm.response.headers.get('Set-Cookie')).to.include('ar_refresh=');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "astral-reach"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/sign-in",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "sign-in"]
+            },
+            "description": "The same email and password sign in again.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{signUpEmail}}\",\n  \"password\": \"{{signUpPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Wrong password (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 INVALID_CREDENTIALS, the same for every failure', () => {",
+                  "  pm.response.to.have.status(401);",
+                  "  const error = pm.response.json().error;",
+                  "  pm.expect(error.message).to.eql('Wrong email or password.');",
+                  "  pm.expect(error.details).to.eql({ reason: 'INVALID_CREDENTIALS' });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "astral-reach"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/sign-in",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "sign-in"]
+            },
+            "description": "A wrong password.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{signUpEmail}}\",\n  \"password\": \"not the right passphrase\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unknown email (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 INVALID_CREDENTIALS, the same for every failure', () => {",
+                  "  pm.response.to.have.status(401);",
+                  "  const error = pm.response.json().error;",
+                  "  pm.expect(error.message).to.eql('Wrong email or password.');",
+                  "  pm.expect(error.details).to.eql({ reason: 'INVALID_CREDENTIALS' });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "astral-reach"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/sign-in",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "sign-in"]
+            },
+            "description": "An email with no account: exactly the same answer as a wrong password.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nobody-{{$timestamp}}@example.com\",\n  \"password\": \"{{signUpPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "event": [

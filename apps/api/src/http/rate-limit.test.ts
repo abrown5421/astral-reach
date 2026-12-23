@@ -48,7 +48,7 @@ async function serve(app: express.Express): Promise<string> {
 
 /** A bare app with one limited route, the request context and the error handler. */
 async function limitedApp(options: {
-  by: ('ip' | 'account')[];
+  by: ('ip' | 'account' | 'email')[];
   max?: number;
   now?: () => number;
   accountOf?: AccountOf;
@@ -59,13 +59,14 @@ async function limitedApp(options: {
   const app = express();
   app.set('trust proxy', options.trustProxyHops ?? 0);
   app.use(requestContextMiddleware(logger));
+  app.use(express.json());
   const limit = defineRateLimit({
     name: 'test',
     windowMs: 60_000,
     max: options.max ?? 2,
     by: options.by,
   });
-  app.get(
+  app.all(
     '/limited',
     rateLimit(limit, {
       store,
@@ -90,7 +91,7 @@ describe('defineRateLimit', () => {
     expect(() => defineRateLimit({ ...ok, windowMs: 10 })).toThrow(/window/);
     expect(() => defineRateLimit({ ...ok, max: 0 })).toThrow(/maximum/);
     expect(() => defineRateLimit({ ...ok, by: [] })).toThrow(/ip, account/);
-    expect(() => defineRateLimit({ ...ok, by: ['ip', 'ip'] })).toThrow(/once each/);
+    expect(() => defineRateLimit({ ...ok, by: ['ip', 'ip'] })).toThrow(/at most once/);
   });
 
   it('takes the default limit from tuning', () => {
@@ -149,6 +150,23 @@ describe('rateLimit', () => {
     // No account: nothing to count in that scope, so it isn't limited by it.
     expect((await get(base)).status).toBe(200);
     expect((await get(base)).status).toBe(200);
+  });
+
+  it('counts each email address separately, normalized, when keyed by email', async () => {
+    const { base, hits } = await limitedApp({ by: ['email'], max: 1 });
+    const post = (body: unknown) =>
+      fetch(`${base}/limited`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    expect((await post({ email: 'Pilot@Example.com' })).status).toBe(200);
+    expect((await post({ email: ' pilot@example.com ' })).status).toBe(429);
+    expect((await post({ email: 'other@example.com' })).status).toBe(200);
+    // No email (or not a string): nothing to count in that scope.
+    expect((await post({ email: 42 })).status).toBe(200);
+    expect((await get(base)).status).toBe(200);
+    expect(JSON.stringify(hits)).not.toContain('example.com');
   });
 
   it('with both scopes, either one can refuse', async () => {

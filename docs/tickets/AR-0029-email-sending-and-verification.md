@@ -6,7 +6,7 @@
 | Epic | E03 Accounts and auth |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0028](AR-0028-email-and-password.md) |
+| Depends on | [AR-0028](done/AR-0028-email-and-password.md) |
 | Canon | [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) |
 | Branch | `feat-ar-0029-email-sending-and-verification` |
 | PR | |

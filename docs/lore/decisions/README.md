@@ -138,3 +138,4 @@ What this commits us to, enables, or rules out. Which canon docs it affects.
 | 0106 | [Claude merges tickets with nothing to walk](0106-self-merge-until-walkable.md) | Process | Accepted |
 | 0107 | [Development database on Atlas](0107-development-database-on-atlas.md) | Technical | Accepted |
 | 0108 | [First API deploy: Render free tier and Atlas access](0108-first-api-deploy.md) | Technical | Accepted |
+| 0109 | [Email sign-up that reveals nothing, and password handling](0109-email-sign-up-and-passwords.md) | Technical | Accepted |

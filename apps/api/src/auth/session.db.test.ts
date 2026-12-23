@@ -13,9 +13,12 @@ import { describe, expect, it } from 'vitest';
 import { REFRESH_COOKIE, refreshLifetimeSeconds } from './session.js';
 import { newAccountId, type PlayerAccount } from '../stores/accounts.js';
 import { hashRefreshToken, REFRESH_TOKENS } from '../stores/refresh-tokens.js';
+import { TTL_SAFE_CLOCK_START } from '../testing/clock.js';
 import { startTestApi, useTestApi, type TestApi } from '../testing/harness.js';
 
-const api = useTestApi();
+// Refresh tokens and rate-limit counters expire by TTL: keep them in the future so MongoDB never
+// deletes one mid-test.
+const api = useTestApi({ clockStart: TTL_SAFE_CLOCK_START });
 const DAY = 24 * 60 * 60 * 1000;
 const csrf = { [CSRF_HEADER]: CSRF_HEADER_VALUE };
 

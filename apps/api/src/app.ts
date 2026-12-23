@@ -16,11 +16,12 @@ import { requestContextMiddleware } from './http/request-context.js';
 import { securityHeaders } from './http/security-headers.js';
 import type { Logger } from './logging/logger.js';
 import { devToolsEnabled, gameRulesFor, type GameRules } from './game/rules.js';
-import { DEFAULT_LIMIT, DEV_CHECK_LIMIT } from './http/limits.js';
+import { DEFAULT_LIMIT, DEV_CHECK_LIMIT, SIGN_IN_LIMIT, SIGN_UP_LIMIT } from './http/limits.js';
 import { rateLimit } from './http/rate-limit.js';
 import { commandRoutes } from './routes/commands.js';
 import { authRoutes } from './routes/auth.js';
 import { devRoutes } from './routes/dev.js';
+import { emailPasswordRoutes } from './routes/email-password.js';
 import { viewRoutes } from './routes/views.js';
 import { healthRoutes } from './routes/health.js';
 import type { AccountStore } from './stores/accounts.js';
@@ -78,6 +79,14 @@ export function createApp(deps: AppDeps): Express {
   app.use('/galaxies', rateLimit(DEFAULT_LIMIT, limiter), requireAccount);
   app.use('/api/auth', rateLimit(DEFAULT_LIMIT, limiter));
   app.use(authRoutes({ ...session, accounts, requireAccount }));
+  app.use(
+    emailPasswordRoutes({
+      ...session,
+      accounts,
+      signUpLimit: rateLimit(SIGN_UP_LIMIT, limiter),
+      signInLimit: rateLimit(SIGN_IN_LIMIT, limiter),
+    }),
+  );
   app.use(commandRoutes({ galaxies, rules, serverNow }));
   app.use(viewRoutes({ galaxies, rules, serverNow }));
   if (devToolsEnabled(settings.appEnv)) {

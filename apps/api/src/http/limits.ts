@@ -12,6 +12,22 @@ export const DEFAULT_LIMIT = defineRateLimit({
   by: ['ip'],
 });
 
+/** Sign-in attempts, per IP and per email (AR-0028): slows password guessing. */
+export const SIGN_IN_LIMIT = defineRateLimit({
+  name: 'sign-in',
+  windowMs: tuning.engine.signInRateLimitWindow.value,
+  max: tuning.engine.signInRateLimitMax.value,
+  by: ['ip', 'email'],
+});
+
+/** Sign-ups, per IP and per email (AR-0028). */
+export const SIGN_UP_LIMIT = defineRateLimit({
+  name: 'sign-up',
+  windowMs: tuning.engine.signUpRateLimitWindow.value,
+  max: tuning.engine.signUpRateLimitMax.value,
+  by: ['ip', 'email'],
+});
+
 /** Local and test only: a low limit to see a 429 by hand (GET /dev/rate-limit-check). */
 export const DEV_CHECK_LIMIT = defineRateLimit({
   name: 'dev-check',

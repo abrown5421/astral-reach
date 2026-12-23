@@ -19,11 +19,17 @@ export {
   CSRF_HEADER,
   CSRF_HEADER_VALUE,
   DateOfBirthSchema,
+  EmailAddressSchema,
+  PasswordSchema,
   SessionResponseSchema,
+  SignInRequestSchema,
+  SignUpRequestSchema,
+  SignUpResponseSchema,
   TermsResponseSchema,
   TermsVersionSchema,
   type AgeGate,
   type SessionResponse,
+  type SignUpRequest,
 } from './auth.js';
 export {
   CommandResponseSchema,

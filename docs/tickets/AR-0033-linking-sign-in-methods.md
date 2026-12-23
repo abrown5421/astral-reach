@@ -6,7 +6,7 @@
 | Epic | E03 Accounts and auth |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0028](AR-0028-email-and-password.md), [AR-0031](AR-0031-google-sign-in.md), [AR-0032](AR-0032-discord-sign-in.md) |
+| Depends on | [AR-0028](done/AR-0028-email-and-password.md), [AR-0031](AR-0031-google-sign-in.md), [AR-0032](AR-0032-discord-sign-in.md) |
 | Canon | [0052](../lore/decisions/0052-authentication-and-accounts.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) |
 | Branch | `feat-ar-0033-linking-sign-in-methods` |
 | PR | |
