@@ -6,7 +6,7 @@
 | Epic | E03 Accounts and auth |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0025](done/AR-0025-access-tokens.md), [AR-0034](AR-0034-name-filter.md) |
+| Depends on | [AR-0025](done/AR-0025-access-tokens.md), [AR-0034](done/AR-0034-name-filter.md) |
 | Canon | [0052](../lore/decisions/0052-authentication-and-accounts.md) (profile) |
 | Branch | `feat-ar-0035-profile-and-settings` |
 | PR | |

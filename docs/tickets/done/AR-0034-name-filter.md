@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E03 Accounts and auth |
-| Status | In progress |
+| Status | Done |
 | Size | S |
 | Depends on | none |
-| Canon | [0087](../lore/decisions/0087-chat-safety.md) (86d, 86h), [CLAUDE.md](../../CLAUDE.md) architecture rule 12 |
+| Canon | [0087](../../lore/decisions/0087-chat-safety.md) (86d, 86h), [CLAUDE.md](../../../CLAUDE.md) architecture rule 12 |
 | Branch | `feat-ar-0034-name-filter` |
 | PR | |
 
@@ -25,9 +25,9 @@ Display names now, and chat, Commander, dominion, ship, colony and Process names
 
 ## Acceptance criteria
 
-- [ ] Blocked terms and their common evasions are refused.
-- [ ] The ordinary-word list passes.
-- [ ] The function is pure and has no dependencies.
+- [x] Blocked terms and their common evasions are refused.
+- [x] The ordinary-word list passes.
+- [x] The function is pure and has no dependencies.
 
 ## Test plan
 

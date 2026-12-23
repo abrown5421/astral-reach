@@ -6,7 +6,7 @@
 | Epic | E13 Exploring and surveying |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0134](AR-0134-survey-levels.md), [AR-0034](AR-0034-name-filter.md), [AR-0075](AR-0075-names-and-designations.md) |
+| Depends on | [AR-0134](AR-0134-survey-levels.md), [AR-0034](done/AR-0034-name-filter.md), [AR-0075](AR-0075-names-and-designations.md) |
 | Canon | [0054](../lore/decisions/0054-exploring-a-system.md) (8f, designations), [0100](../lore/decisions/0100-surveying-details.md) (S7), [0035](../lore/decisions/0035-ai-characterization.md) |
 | Branch | `feat-ar-0141-naming-bodies` |
 | PR | |
