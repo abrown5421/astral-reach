@@ -14,9 +14,11 @@ import { scryptSync } from 'node:crypto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { REFRESH_COOKIE } from '../auth/session.js';
 import { ACCOUNTS } from '../stores/accounts.js';
+import { TTL_SAFE_CLOCK_START } from '../testing/clock.js';
 import { useTestApi } from '../testing/harness.js';
 
-const api = useTestApi();
+// Rate-limit counters expire by TTL: keep them in the future so MongoDB never deletes one mid-test.
+const api = useTestApi({ clockStart: TTL_SAFE_CLOCK_START });
 const csrf = { [CSRF_HEADER]: CSRF_HEADER_VALUE };
 const PASSWORD = 'violet comets drift slowly';
 
@@ -126,7 +128,11 @@ describe('POST /api/auth/sign-up', () => {
 
   it('refuses a malformed email, and goes through the age gate', async () => {
     expect((await refusal(await signUp({ email: 'not-an-email' }), 400)).code).toBe('VALIDATION');
-    const minor = await refusal(await signUp({ dateOfBirth: '2015-01-01' }), 403);
+    // Ten years before the test clock's today: under age.
+    const tenYearsAgo = new Date(api().clock.now());
+    tenYearsAgo.setUTCFullYear(tenYearsAgo.getUTCFullYear() - 10);
+    const dateOfBirth = tenYearsAgo.toISOString().slice(0, 10);
+    const minor = await refusal(await signUp({ dateOfBirth }), 403);
     expect(minor.details).toEqual({ reason: 'AGE_GATE' });
   });
 

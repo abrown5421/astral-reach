@@ -157,6 +157,7 @@ Run them with `npx nx run api:test` (or `npm test` for every project).
   - **Locally:** the Atlas development cluster, through `MONGODB_URI` in the repo's `.env` ([0107](../../docs/lore/decisions/0107-development-database-on-atlas.md)). Set `MONGODB_TEST_URI` to use another server instead.
   - **In CI:** a `mongo:8.0` service container started for the `test` job, with `MONGODB_TEST_URI=mongodb://localhost:27017`. It's a standalone server, not a replica set, so tests that need transactions must say so (none do yet; galaxy saves use version checks, AR-0017).
 - **Isolation:** each test file (or `startTestApi()` call) gets its own `astral-reach-test-<random>` database, dropped when it closes. Nothing drops a database without that prefix. If a run is killed midway, leftover `astral-reach-test-*` databases are safe to delete in Atlas.
+- **TTL indexes:** MongoDB deletes expired documents by real time, and the default test clock (2026-01-01) is already past. A test whose documents expire through a TTL index (rate-limit counters, refresh tokens) starts at `TTL_SAFE_CLOCK_START` (2100-01-01), or MongoDB can delete them partway through. CI's MongoDB runs the TTL job more often, so this shows up there first.
 
 ### Writing an API test
 

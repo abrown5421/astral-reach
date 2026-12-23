@@ -7,6 +7,13 @@ import { createServerClock, type ServerNow } from '../clock.js';
 /** 2026-01-01T00:00:00Z: a fixed, readable start so test output is stable. */
 export const TEST_CLOCK_START = 1_767_225_600_000;
 
+/**
+ * 2100-01-01T00:00:00Z: for tests whose documents expire through a TTL index (rate-limit counters,
+ * refresh tokens). MongoDB's TTL monitor deletes by real time, so documents dated on the default
+ * clock (already past) can vanish mid-test; dated from here they never do.
+ */
+export const TTL_SAFE_CLOCK_START = 4_102_444_800_000;
+
 export interface TestClock {
   /** The time the app sees right now. */
   now(): number;
