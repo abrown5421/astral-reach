@@ -168,6 +168,7 @@ export function createApp(deps: AppDeps): Express {
         sameMachine: deps.sameMachine ?? loopbackOnly(),
         accounts,
         galaxies,
+        rules,
         devOutbox: deps.devOutbox,
         devClock,
       }),

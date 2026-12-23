@@ -6,6 +6,7 @@
 
 import {
   BASE_VIEW_PARTS,
+  DEV_ACTIONS,
   DEV_COMMAND_DEFINITIONS,
   DEV_TIMER_KINDS,
   DEV_VIEW_PARTS,
@@ -13,6 +14,7 @@ import {
   defineEventVisibility,
   defineTimerKinds,
   defineViewParts,
+  type ActionRegistry,
   type CommandRegistry,
   type EventVisibility,
   type TimerKinds,
@@ -24,6 +26,8 @@ export interface GameRules {
   readonly timerKinds: TimerKinds;
   readonly views: ViewRegistry;
   readonly eventVisibility: EventVisibility;
+  /** Dev actions (AR-0041): only with dev tools on; never part of `commands`. */
+  readonly devActions: ActionRegistry | undefined;
 }
 
 /** The rules the API plays by. With dev tools on (`settings.devTools`), the dev commands too. */
@@ -33,5 +37,6 @@ export function gameRulesFor(dev: boolean): GameRules {
     timerKinds: defineTimerKinds(dev ? { ...DEV_TIMER_KINDS } : {}),
     views: defineViewParts(dev ? { ...BASE_VIEW_PARTS, ...DEV_VIEW_PARTS } : BASE_VIEW_PARTS),
     eventVisibility: defineEventVisibility({}),
+    devActions: dev ? DEV_ACTIONS : undefined,
   });
 }

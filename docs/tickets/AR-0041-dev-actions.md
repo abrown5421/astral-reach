@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E04 Dev tools |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0039](done/AR-0039-dev-tools-guard.md), [AR-0009](done/AR-0009-command-framework.md) |
 | Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) dev tools |
@@ -42,5 +42,8 @@ Debug actions like granting materials or revealing the map change state, but the
 - Real debug actions (their epics).
 
 ## Notes
+
+The sim gains a general action framework (`actions/`) with channels; `dev` is the first, and AR-0037 adds `system` for account lifecycle changes. Commands and actions share one handler runner, and the API shares one galaxy write loop (`writeGalaxy`). The `dev` event concerns the Commander who sent the action, so it shows in their events.
+
 
 Dev actions are also scenario steps (AR-0042), so scenarios can set up states quickly.

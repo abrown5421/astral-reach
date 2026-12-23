@@ -2,15 +2,14 @@
 //
 //   validate → load the galaxy → advanceTo(serverNow) → applyCommand → save → respond
 //
-// Saves use optimistic concurrency (AR-0017). When another request saved first, the whole path
-// runs again from a fresh load, up to `tuning.engine.commandAttempts` times, then answers 409.
+// The load, advance, apply and save loop is `writeGalaxy` (game/galaxy-write.ts), shared with dev
+// and system actions: saves use optimistic concurrency, retried from a fresh load, then a 409.
 // The response is the acting Commander's view and the events they may perceive; a rule rejection
 // is a 422 and nothing is saved. Nothing is kept between requests (architecture rule 4).
 //
 // The acting Commander comes from galaxy-request.ts, shared with the read path (AR-0021).
 
 import {
-  advanceTo,
   applyCommand,
   eventsFor,
   tuning,
@@ -21,15 +20,11 @@ import {
 import { Router } from 'express';
 import { readSystemClock, type ServerNow } from '../clock.js';
 import type { GameRules } from '../game/rules.js';
-import { ApiError, rejectionError, storeError, validationError } from '../http/errors.js';
+import { writeGalaxy } from '../game/galaxy-write.js';
+import { ApiError, rejectionError, validationError } from '../http/errors.js';
 import { requestContext } from '../http/request-context.js';
-import type { GalaxyStore, GalaxyStoreError } from '../stores/galaxies.js';
-import {
-  actingCommander,
-  advanceTarget,
-  assertCommanderIn,
-  galaxyIdParam,
-} from './galaxy-request.js';
+import type { GalaxyStore } from '../stores/galaxies.js';
+import { actingCommander, galaxyIdParam } from './galaxy-request.js';
 
 export interface CommandRouteDeps {
   readonly galaxies: GalaxyStore<GalaxyState>;
@@ -46,7 +41,7 @@ function commandType(body: unknown, rules: GameRules): string | undefined {
 }
 
 export function commandRoutes(deps: CommandRouteDeps): Router {
-  const { galaxies, rules, serverNow } = deps;
+  const { rules } = deps;
   const router = Router();
 
   router.post('/api/galaxies/:galaxyId/commands', async (req, res) => {
@@ -75,58 +70,28 @@ export function commandRoutes(deps: CommandRouteDeps): Router {
         ...extra,
       });
 
-    const maxAttempts = tuning.engine.commandAttempts.value;
-    let conflict: GalaxyStoreError | undefined;
-    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-      const loaded = await galaxies.load(galaxyId);
-      if (!loaded.ok) throw storeError(loaded.error);
-      const state = loaded.state;
-      assertCommanderIn(state, commanderId);
-      const now = advanceTarget(state, serverNow());
-      const advanced = advanceTo(state, now, rules.timerKinds);
-      if (!advanced.ok) throw new ApiError('INTERNAL', advanced.error.message);
-
-      const result = applyCommand(rules.commands, advanced.state, command.data, {
-        now,
-        commanderId,
-      });
-      if (!result.ok) {
-        log('rejected', attempt, { rejection: result.rejection.code });
-        throw rejectionError(result.rejection);
-      }
-
-      const saved = await galaxies.save(result.state, state.stateVersion);
-      if (!saved.ok) {
-        if (saved.error.code === 'CONFLICT') {
-          conflict = saved.error;
-          continue;
-        }
-        throw storeError(saved.error);
-      }
-
-      const view = viewFor(saved.state, commanderId, now, rules.views);
-      if (!view.ok) throw new ApiError('INTERNAL', view.error.message);
-      const events = eventsFor(
-        [...advanced.events, ...result.events],
-        commanderId,
-        saved.state,
-        rules.eventVisibility,
+    let written;
+    try {
+      written = await writeGalaxy(deps, galaxyId, commanderId, (state, now) =>
+        applyCommand(rules.commands, state, command.data, { now, commanderId }),
       );
-      log('applied', attempt, { stateVersion: saved.state.stateVersion });
-      const response: CommandResponse = { view: view.view as CommandResponse['view'], events };
-      res.json(response);
-      return;
+    } catch (error) {
+      if (error instanceof ApiError && error.code === 'CONFLICT') {
+        log('conflict', tuning.engine.commandAttempts.value);
+      }
+      throw error;
+    }
+    if (!written.ok) {
+      log('rejected', written.attempts, { rejection: written.rejection.code });
+      throw rejectionError(written.rejection);
     }
 
-    log('conflict', maxAttempts);
-    throw storeError(
-      conflict ?? {
-        code: 'CONFLICT',
-        galaxyId,
-        expectedVersion: 0,
-        storedVersion: 0,
-      },
-    );
+    const view = viewFor(written.state, commanderId, written.now, rules.views);
+    if (!view.ok) throw new ApiError('INTERNAL', view.error.message);
+    const events = eventsFor(written.events, commanderId, written.state, rules.eventVisibility);
+    log('applied', written.attempts, { stateVersion: written.state.stateVersion });
+    const response: CommandResponse = { view: view.view as CommandResponse['view'], events };
+    res.json(response);
   });
 
   return router;
