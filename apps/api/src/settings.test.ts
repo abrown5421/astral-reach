@@ -84,7 +84,7 @@ describe('loadSettings', () => {
       'APP_ENV is required.',
       'MONGODB_URI is required.',
       'WEB_ORIGIN is required.',
-      'ACCESS_TOKEN_SIGNING_KEY is required.',
+      'ACCESS_TOKEN_SIGNING_KEY is required. Run `npm run auth:keygen` and add its ACCESS_TOKEN_SIGNING_KEY=… line to .env (or the Render dashboard).',
     ]);
     expect(problemsFor({ ...valid, APP_ENV: '' })).toEqual(['APP_ENV is required.']);
   });

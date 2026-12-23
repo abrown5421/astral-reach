@@ -53,6 +53,12 @@ export const SettingsSchema = z.object({
   ).optional(),
 });
 
+/** How to fill in a missing setting, where it isn't obvious. */
+const MISSING_HINTS: Readonly<Record<string, string>> = {
+  ACCESS_TOKEN_SIGNING_KEY:
+    'Run `npm run auth:keygen` and add its ACCESS_TOKEN_SIGNING_KEY=… line to .env (or the Render dashboard).',
+};
+
 /** Settings after validation, with names the rest of the API uses. */
 export interface Settings {
   readonly appEnv: AppEnv;
@@ -92,7 +98,9 @@ export function loadSettings(env: Environment): Settings {
     const problems = result.error.issues.map((issue) => {
       const name = issue.path.join('.') || '(settings)';
       const missing = issue.path.length === 1 && present[name] === undefined;
-      return missing ? `${name} is required.` : `${name}: ${issue.message}`;
+      if (!missing) return `${name}: ${issue.message}`;
+      const hint = MISSING_HINTS[name];
+      return hint === undefined ? `${name} is required.` : `${name} is required. ${hint}`;
     });
     throw new SettingsError(problems);
   }
