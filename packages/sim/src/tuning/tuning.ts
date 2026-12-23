@@ -68,6 +68,36 @@ export const tuning = defineTuning({
         'How long a refresh token is valid, in real milliseconds (30 days). Each refresh replaces it with a new one, so an active player stays signed in; 30 days without a visit signs them out.',
       source: { engine: 'AR-0026' },
     }),
+    signInRateLimitMax: entry({
+      schema: z.number().int().min(1),
+      value: 10,
+      unit: 'count',
+      description:
+        'Sign-in attempts (POST /api/auth/sign-in) allowed per window, counted separately for each client IP and each email address, before 429. Slows password guessing. Malformed requests do not count.',
+      source: { engine: 'AR-0028' },
+    }),
+    signInRateLimitWindow: entry({
+      schema: z.number().int().min(1000),
+      value: 15 * 60_000,
+      unit: 'realDuration',
+      description: 'The window (real milliseconds) the sign-in limit counts over.',
+      source: { engine: 'AR-0028' },
+    }),
+    signUpRateLimitMax: entry({
+      schema: z.number().int().min(1),
+      value: 10,
+      unit: 'count',
+      description:
+        'Sign-ups (POST /api/auth/sign-up) allowed per window, counted separately for each client IP and each email address, before 429. Only well-formed requests count, so a player who fumbles the password rules is not locked out; enough for a shared household or office IP.',
+      source: { engine: 'AR-0028' },
+    }),
+    signUpRateLimitWindow: entry({
+      schema: z.number().int().min(1000),
+      value: 60 * 60_000,
+      unit: 'realDuration',
+      description: 'The window (real milliseconds) the sign-up limit counts over.',
+      source: { engine: 'AR-0028' },
+    }),
     devRateLimitMax: entry({
       schema: z.number().int().min(1),
       value: 3,

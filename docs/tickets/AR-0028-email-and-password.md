@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E03 Accounts and auth |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0026](done/AR-0026-refresh-tokens.md), [AR-0027](done/AR-0027-age-gate-and-terms.md), [AR-0022](done/AR-0022-rate-limiting.md) |
-| Canon | [0052](../lore/decisions/0052-authentication-and-accounts.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) |
+| Canon | [0052](../lore/decisions/0052-authentication-and-accounts.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md), [0109](../lore/decisions/0109-email-sign-up-and-passwords.md) |
 | Branch | `feat-ar-0028-email-and-password` |
 | PR | |
 
@@ -48,5 +48,7 @@ Email and password is one of the three sign-in methods, with in-house hashing.
 - Two-factor sign-in (not at launch; see the board's Future list).
 
 ## Notes
+
+Sign-up answers the same 202 whether or not the email was free, and never signs in; the client calls sign-in straight after ([0109](../lore/decisions/0109-email-sign-up-and-passwords.md), chosen by the developer because requirements 1 and 5 can't both hold).
 
 Unverified accounts can sign in but can't join a galaxy until verified (enforced in E09, per 0052 85d).

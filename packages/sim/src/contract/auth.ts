@@ -62,3 +62,40 @@ export const AcceptTermsSchema = z.strictObject({
   termsVersion: TermsVersionSchema,
   acceptTerms: z.literal(true),
 });
+
+/** An email address as a player types it; the API trims and lowercases it. */
+export const EmailAddressSchema = z
+  .string()
+  .trim()
+  .max(254, 'Enter a valid email address.')
+  .pipe(z.email('Enter a valid email address.'));
+
+/**
+ * A password as sent. The API checks the rules (12 to 128 characters, not a common password, not
+ * built from the email or display name; AR-0028) and answers with a clear message; this only caps
+ * the size.
+ */
+export const PasswordSchema = z
+  .string()
+  .min(1, 'Enter a password.')
+  .max(1024, 'Use at most 128 characters.');
+
+/** `POST /api/auth/sign-up` (AR-0028): the account's details plus the age gate and Terms. */
+export const SignUpRequestSchema = AgeGateSchema.extend({
+  email: EmailAddressSchema,
+  password: PasswordSchema,
+  displayName: z.string().trim().min(1, 'Enter a display name.').max(100),
+});
+export type SignUpRequest = z.infer<typeof SignUpRequestSchema>;
+
+/**
+ * The sign-up answer, the same whether or not the email already had an account (0109). The app
+ * signs in next with the same email and password.
+ */
+export const SignUpResponseSchema = z.strictObject({ next: z.literal('sign-in') });
+
+/** `POST /api/auth/sign-in` (AR-0028). Answers a `SessionResponse`. */
+export const SignInRequestSchema = z.strictObject({
+  email: EmailAddressSchema,
+  password: PasswordSchema,
+});

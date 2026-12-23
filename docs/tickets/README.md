@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0028](AR-0028-email-and-password.md) — Email and password (E03)
 
 ### In review
 *(none)*
@@ -90,7 +90,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0028](AR-0028-email-and-password.md) — Email and password (E03)
 - [AR-0029](AR-0029-email-sending-and-verification.md) — Email sending and verification (E03)
 - [AR-0030](AR-0030-password-reset.md) — Password reset (E03)
 - [AR-0031](AR-0031-google-sign-in.md) — Google sign-in (E03)
