@@ -98,7 +98,7 @@ export function createApp(deps: AppDeps): Express {
   const limiter = { store: rateLimits, serverNow };
   const requireAccount = authenticate({ appEnv: settings.appEnv, tokens, accounts });
   const session = { tokens, refreshTokens, serverNow, termsVersion: settings.termsVersion };
-  app.use('/galaxies', rateLimit(DEFAULT_LIMIT, limiter), requireAccount);
+  app.use('/api/galaxies', rateLimit(DEFAULT_LIMIT, limiter), requireAccount);
   app.use('/api/auth', rateLimit(DEFAULT_LIMIT, limiter));
   app.use('/api/me', rateLimit(DEFAULT_LIMIT, limiter));
   app.use('/api/admin', rateLimit(DEFAULT_LIMIT, limiter));

@@ -235,7 +235,7 @@ describe('the default limit in the app', () => {
 
   it('covers the command and read paths, not health', async () => {
     const base = await overLimitApp();
-    const galaxy = `/galaxies/galaxy-${'a'.repeat(32)}`;
+    const galaxy = `/api/galaxies/galaxy-${'a'.repeat(32)}`;
     const view = await fetch(`${base}${galaxy}/view`, {
       headers: { [DEV_COMMANDER_HEADER]: 'commander-a' },
     });

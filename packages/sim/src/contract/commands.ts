@@ -1,4 +1,4 @@
-// The command endpoint's contract (AR-0020): `POST /galaxies/:galaxyId/commands` takes a command
+// The command endpoint's contract (AR-0020): `POST /api/galaxies/:galaxyId/commands` takes a command
 // (validated by the server's command registry) and answers with the acting Commander's view and
 // the events they may perceive. Rejections use the error response (contract/errors.ts).
 

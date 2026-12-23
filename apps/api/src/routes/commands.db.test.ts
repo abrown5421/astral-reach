@@ -35,7 +35,7 @@ async function newGalaxy(api: TestApi): Promise<GalaxyState> {
 }
 
 function send(api: TestApi, galaxyId: string, command: unknown, commanderId: string | null = A) {
-  return api.request(`/galaxies/${galaxyId}/commands`, {
+  return api.request(`/api/galaxies/${galaxyId}/commands`, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
@@ -66,7 +66,7 @@ async function storedVersion(api: TestApi, galaxyId: string): Promise<number> {
 
 const api = useTestApi();
 
-describe('POST /galaxies/:galaxyId/commands', () => {
+describe('POST /api/galaxies/:galaxyId/commands', () => {
   it('applies a valid command, saves it, and returns the view and events', async () => {
     const galaxy = await newGalaxy(api());
     const result = await ok(

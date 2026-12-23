@@ -41,11 +41,11 @@ function headers(commanderId: string | null): Record<string, string> {
 }
 
 function read(api: TestApi, galaxyId: string, commanderId: string | null = A) {
-  return api.request(`/galaxies/${galaxyId}/view`, { headers: headers(commanderId) });
+  return api.request(`/api/galaxies/${galaxyId}/view`, { headers: headers(commanderId) });
 }
 
 function send(api: TestApi, galaxyId: string, command: unknown, commanderId = A) {
-  return api.request(`/galaxies/${galaxyId}/commands`, {
+  return api.request(`/api/galaxies/${galaxyId}/commands`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', ...headers(commanderId) },
     body: JSON.stringify(command),
@@ -98,7 +98,7 @@ function countSaves() {
 
 const api = useTestApi();
 
-describe('GET /galaxies/:galaxyId/view', () => {
+describe('GET /api/galaxies/:galaxyId/view', () => {
   it("returns the acting Commander's view at server time", async () => {
     const galaxy = await newGalaxy(api());
     const { view, notes } = await viewOk(await read(api(), galaxy.galaxyId));

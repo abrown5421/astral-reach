@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | build |
 | Epic | E03 Accounts and auth |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | [AR-0026](done/AR-0026-refresh-tokens.md), [AR-0023](done/AR-0023-api-deploy.md) |
 | Canon | [0091](../lore/decisions/0091-no-custom-domain-yet.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) |
@@ -41,5 +41,8 @@ Without a custom domain (0091), the browser must reach the API through the web a
 - Buying a domain (not planned; 0091).
 
 ## Notes
+
+`/health` and `/ready` stay at the root: Render's health checker calls the service directly, and they aren't browser routes. Render's docs confirm a rewrite may point at a full URL; how it carries POST bodies and cookies can only be tested once the static site exists, so AR-0060 carries that check and 0091's fallback.
+
 
 If a domain is bought later, the same setup works on it unchanged.

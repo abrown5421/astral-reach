@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0038](AR-0038-same-origin-routing.md) — Same-origin routing (E03)
 
 ### In review
 *(none)*
@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0032](AR-0032-discord-sign-in.md) — Discord sign-in (E03)
 - [AR-0033](AR-0033-linking-sign-in-methods.md) — Linking sign-in methods (E03)
 - [AR-0037](AR-0037-account-deletion.md) — Account deletion (E03)
-- [AR-0038](AR-0038-same-origin-routing.md) — Same-origin routing (E03)
 - [AR-0039](AR-0039-dev-tools-guard.md) — Dev tools guard (E04)
 - [AR-0040](AR-0040-dev-clock.md) — Dev clock (E04)
 - [AR-0041](AR-0041-dev-actions.md) — Dev actions (E04)

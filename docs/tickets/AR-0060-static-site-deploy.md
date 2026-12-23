@@ -42,4 +42,7 @@ The web app deploys to a Render static site on push, reaching the API through th
 
 ## Notes
 
+AR-0038 prepared the `/api/*` rewrite rule (see the API README, "Same-origin routing"). Render's docs allow a full-URL rewrite destination but don't describe POST bodies, `Set-Cookie` or forwarded IPs, so this ticket's manual test confirms them: sign in, refresh the page, the session persists, and the API sees the client's IP (adjust `TRUST_PROXY_HOPS` if the rewrite adds a hop). If it fails, use 0091's fallback and open a ticket for it.
+
+
 Free tier before any launch (decided in E02 planning).
