@@ -6,7 +6,7 @@
 | Epic | E03 Accounts and auth |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0026](AR-0026-refresh-tokens.md), [AR-0023](done/AR-0023-api-deploy.md) |
+| Depends on | [AR-0026](done/AR-0026-refresh-tokens.md), [AR-0023](done/AR-0023-api-deploy.md) |
 | Canon | [0091](../lore/decisions/0091-no-custom-domain-yet.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) |
 | Branch | `build-ar-0038-same-origin-routing` |
 | PR | |

@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E03 Accounts and auth |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0025](done/AR-0025-access-tokens.md) |
-| Canon | [0052](../lore/decisions/0052-authentication-and-accounts.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md), [0091](../lore/decisions/0091-no-custom-domain-yet.md) |
+| Depends on | [AR-0025](AR-0025-access-tokens.md) |
+| Canon | [0052](../../lore/decisions/0052-authentication-and-accounts.md), [0053](../../lore/decisions/0053-in-house-auth-and-age-limit.md), [0091](../../lore/decisions/0091-no-custom-domain-yet.md) |
 | Branch | `feat-ar-0026-refresh-tokens` |
 | PR | |
 
@@ -25,15 +25,15 @@ Access tokens last 15 minutes. Refresh tokens keep a player signed in, are rotat
 6. `POST /api/auth/sign-out` revokes the current token; `POST /api/auth/sign-out-all` revokes every token for the account.
 7. Expired tokens are removed by an expiry index.
 8. A helper to revoke all of an account's tokens, for password changes, resets, bans and deletion.
-9. No auth state in memory: everything needed is in the token or MongoDB ([CLAUDE.md](../../CLAUDE.md) architecture rule 4).
+9. No auth state in memory: everything needed is in the token or MongoDB ([CLAUDE.md](../../../CLAUDE.md) architecture rule 4).
 
 ## Acceptance criteria
 
-- [ ] Refresh rotates and returns a new access token.
-- [ ] Reusing an old token revokes the family and gives 401.
-- [ ] Sign-out and sign-out-all work.
-- [ ] Cookie flags are as specified.
-- [ ] Refresh without the CSRF header fails.
+- [x] Refresh rotates and returns a new access token.
+- [x] Reusing an old token revokes the family and gives 401.
+- [x] Sign-out and sign-out-all work.
+- [x] Cookie flags are as specified.
+- [x] Refresh without the CSRF header fails.
 
 ## Test plan
 

@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0026](AR-0026-refresh-tokens.md) — Refresh tokens (E03)
+*(none)*
 
 ### In review
 *(none)*
@@ -433,6 +433,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0026](done/AR-0026-refresh-tokens.md) — Refresh tokens (E03)
 - [AR-0025](done/AR-0025-access-tokens.md) — Access tokens (E03)
 - [AR-0024](done/AR-0024-player-accounts.md) — Player Accounts (E03)
 - [AR-0023](done/AR-0023-api-deploy.md) — API deploy (E02)
