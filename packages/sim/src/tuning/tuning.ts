@@ -121,6 +121,21 @@ export const tuning = defineTuning({
       description: 'The window (real milliseconds) the resend-verification limit counts over.',
       source: { engine: 'AR-0029' },
     }),
+    deleteAccountRateLimitMax: entry({
+      schema: z.number().int().min(1),
+      value: 5,
+      unit: 'count',
+      description:
+        'Account deletion attempts (POST /api/me/delete, which checks the password) per account and per IP per window, before 429.',
+      source: { engine: 'AR-0037' },
+    }),
+    deleteAccountRateLimitWindow: entry({
+      schema: z.number().int().min(1000),
+      value: 15 * 60_000,
+      unit: 'realDuration',
+      description: 'The window (real milliseconds) the account deletion limit counts over.',
+      source: { engine: 'AR-0037' },
+    }),
     passwordResetTokenLifetime: entry({
       schema: z.number().int().min(60_000),
       value: 60 * 60_000,

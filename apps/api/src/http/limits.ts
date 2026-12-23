@@ -59,3 +59,11 @@ export const DEV_CHECK_LIMIT = defineRateLimit({
   max: tuning.engine.devRateLimitMax.value,
   by: ['ip'],
 });
+
+/** Account deletion, which checks the password: per account and per IP (AR-0037). */
+export const DELETE_ACCOUNT_LIMIT = defineRateLimit({
+  name: 'delete-account',
+  windowMs: tuning.engine.deleteAccountRateLimitWindow.value,
+  max: tuning.engine.deleteAccountRateLimitMax.value,
+  by: ['ip', 'account'],
+});

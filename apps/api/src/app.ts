@@ -22,6 +22,7 @@ import type { DevClockStore } from './stores/dev-clock.js';
 import {
   DEFAULT_LIMIT,
   DEV_CHECK_LIMIT,
+  DELETE_ACCOUNT_LIMIT,
   DISPLAY_NAME_CHANGE_LIMIT,
   REQUEST_RESET_LIMIT,
   RESEND_VERIFICATION_LIMIT,
@@ -117,16 +118,18 @@ export function createApp(deps: AppDeps): Express {
   app.use('/api/auth', rateLimit(DEFAULT_LIMIT, limiter));
   app.use('/api/me', rateLimit(DEFAULT_LIMIT, limiter));
   app.use('/api/admin', rateLimit(DEFAULT_LIMIT, limiter));
-  app.use(adminRoutes({ requireAccount }));
+  const closing = { accounts, refreshTokens, emailTokens, galaxies, rules, serverNow };
+  app.use(adminRoutes({ ...closing, requireAccount }));
   app.use(
     profileRoutes({
-      accounts,
+      ...closing,
       requireAccount,
       nameChangeLimit: rateLimit(DISPLAY_NAME_CHANGE_LIMIT, {
         ...limiter,
         accountOf: accountIdOfCaller,
       }),
       termsVersion: settings.termsVersion,
+      deleteLimit: rateLimit(DELETE_ACCOUNT_LIMIT, { ...limiter, accountOf: accountIdOfCaller }),
     }),
   );
   app.use(authRoutes({ ...session, accounts, requireAccount }));

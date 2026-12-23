@@ -5,18 +5,33 @@
 // - PATCH /api/me: change the display name (the shared rule: length, visible characters, the
 //   blocklist) and settings. Only a real name change counts against the per-account limit.
 //
-// Both need an access token. Other players see a Commander's name in each galaxy; whether this
+// - POST /api/me/delete (AR-0037): deletes the account for good, after the password again (see
+//   accounts/close-account.ts). The answer says it's final; the client asks first (E05).
+//
+// All need an access token. Other players see a Commander's name in each galaxy; whether this
 // account display name is shown to anyone else is for later views to decide.
 
-import { ProfileUpdateSchema, type ProfileResponse, type SignInMethod } from '@astral-reach/sim';
+import {
+  DeleteAccountRequestSchema,
+  ProfileUpdateSchema,
+  type AccountClosedResponse,
+  type ProfileResponse,
+  type SignInMethod,
+} from '@astral-reach/sim';
+import { closeAccount, type CloseAccountDeps } from '../accounts/close-account.js';
+import { verifyPassword } from '../auth/passwords.js';
+import { clearRefreshCookie } from '../auth/session.js';
+import { requestContext } from '../http/request-context.js';
 import { Router, type RequestHandler } from 'express';
 import { mustAcceptTerms } from '../auth/age-gate.js';
 import { callerOf } from '../auth/authenticate.js';
 import { ApiError, validationError } from '../http/errors.js';
 import type { AccountStore, PlayerAccount } from '../stores/accounts.js';
 
-export interface ProfileDeps {
+export interface ProfileDeps extends CloseAccountDeps {
   readonly accounts: AccountStore;
+  /** The deletion limit, per account and IP; runs after the body is checked. */
+  readonly deleteLimit: RequestHandler;
   readonly requireAccount: RequestHandler;
   /** The display name change limit, per account; runs after `requireAccount`. */
   readonly nameChangeLimit: RequestHandler;
@@ -90,6 +105,40 @@ export function profileRoutes(deps: ProfileDeps): Router {
       }
       account = reloaded;
     }
+  });
+
+  const validDeletion: RequestHandler = async (req, res, next) => {
+    const parsed = DeleteAccountRequestSchema.safeParse(req.body ?? {});
+    if (!parsed.success) throw validationError(parsed.error, 'Send { "password": "…" }.');
+    // Awaited, so a 429 from the limit reaches the error handler.
+    await deps.deleteLimit(req, res, next);
+  };
+
+  router.post('/api/me/delete', requireAccount, validDeletion, async (req, res) => {
+    const account = signedInAccount(res);
+    const { password } = DeleteAccountRequestSchema.parse(req.body);
+    const hash = account.identities.password?.hash;
+    if (hash === undefined) {
+      // Provider re-authentication arrives with Google and Discord sign-in (AR-0031, AR-0032).
+      throw new ApiError('NOT_ALLOWED', 'This account has no password to confirm with.', {
+        reason: 'NO_PASSWORD',
+      });
+    }
+    if (!(await verifyPassword(password, hash))) {
+      throw new ApiError('NOT_ALLOWED', 'That password is wrong.', { reason: 'WRONG_PASSWORD' });
+    }
+    const closed = await closeAccount(deps, requestContext(res).logger, account.accountId, {
+      reason: 'deleted-by-player',
+      by: null,
+    });
+    clearRefreshCookie(req, res);
+    const response: AccountClosedResponse = {
+      accountId: account.accountId,
+      status: 'deleted',
+      final: true,
+      ownerlessCommanders: closed.ownerlessCommanders,
+    };
+    res.json(response);
   });
 
   return router;

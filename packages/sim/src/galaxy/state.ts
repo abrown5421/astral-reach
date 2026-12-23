@@ -25,10 +25,20 @@ export const CommanderIdSchema = z.string().min(1);
 export const GalaxyIdSchema = z.string().regex(/^galaxy-[0-9a-f]{32}$/, 'Not a galaxy ID.');
 export type CommanderId = z.infer<typeof CommanderIdSchema>;
 
-/** A Commander in the galaxy. Placeholder shape: later epics extend it. */
-export const CommanderStateSchema = z.object({
+/** A Commander in version 1 of the galaxy document. */
+export const CommanderStateV1Schema = z.object({
   id: CommanderIdSchema,
   joinedAt: RealTimestampSchema,
+});
+
+/** A Commander in the galaxy. Placeholder shape: later epics extend it. */
+export const CommanderStateSchema = CommanderStateV1Schema.extend({
+  /**
+   * Set when the Commander's account was deleted or closed (AR-0037, decision 0112): the
+   * Commander stays in the galaxy with no owner, and E09 makes it dormant and subject to neglect
+   * decay. Absent while someone owns it.
+   */
+  ownerlessSince: RealTimestampSchema.optional(),
 });
 export type CommanderState = z.infer<typeof CommanderStateSchema>;
 
@@ -46,15 +56,22 @@ export const GalaxyStateV1Schema = versionedSchema(1, {
   /** The next sequence number: deterministic IDs and tie-breaking. Only ever grows. */
   sequence: z.number().int().min(0),
   /** Commanders in this galaxy, keyed by ID. */
-  commanders: z.record(CommanderIdSchema, CommanderStateSchema),
+  commanders: z.record(CommanderIdSchema, CommanderStateV1Schema),
   /** Player-caused changes to generated content, indexed by entity path, each in sequence order (AR-0008). */
   changes: ChangeIndexSchema,
   /** Pending timers, kept in resolution order: end time, then sequence (AR-0010). */
   timers: z.array(TimerSchema),
 });
 
+/** Version 2 (AR-0037): Commanders may be ownerless. Otherwise the same as version 1. */
+export const GalaxyStateV2Schema = GalaxyStateV1Schema.extend({
+  schemaVersion: z.literal(2),
+  /** Commanders in this galaxy, keyed by ID. */
+  commanders: z.record(CommanderIdSchema, CommanderStateSchema),
+});
+
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV1Schema;
+export const GalaxyStateSchema = GalaxyStateV2Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -69,7 +86,7 @@ export function createGalaxyState(
   now: number,
 ): GalaxyState {
   return GalaxyStateSchema.parse({
-    schemaVersion: 1,
+    schemaVersion: 2,
     generatorVersion,
     galaxyId: galaxyIdFor(seed),
     seed: [...seed],

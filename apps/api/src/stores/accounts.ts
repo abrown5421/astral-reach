@@ -72,6 +72,20 @@ export const PlayerAccountSchema = z.strictObject({
   status: AccountStatusSchema,
   commanders: AccountCommandersSchema,
   createdAt: RealTimestampSchema,
+  /**
+   * How the account ended (AR-0037), once its status is `deleted` or `closed`: by the player, or
+   * by an admin (`by`) with a reason. Added as an optional field, so every stored account stays
+   * valid; the schema is strict, so older code refuses an account with it rather than dropping it.
+   */
+  closure: z
+    .strictObject({
+      reason: z.enum(['deleted-by-player', 'underage', 'ban', 'other']),
+      at: RealTimestampSchema,
+      /** The admin who closed it; null when the player deleted it. */
+      by: AccountIdSchema.nullable(),
+      note: z.string().max(500).optional(),
+    })
+    .optional(),
 });
 export type PlayerAccount = z.infer<typeof PlayerAccountSchema>;
 

@@ -22,7 +22,7 @@ describe('a new galaxy state', () => {
   it('is valid and empty', () => {
     expect(GalaxyStateSchema.safeParse(state).success).toBe(true);
     expect(state).toEqual({
-      schemaVersion: 1,
+      schemaVersion: 2,
       generatorVersion: 1,
       galaxyId: galaxyIdFor(seed),
       seed: [...seed],
@@ -145,7 +145,7 @@ describe('the galaxy document type', () => {
     const state = createGalaxyState(seed, 1, NOW);
     expect(migrate(GALAXY_DOCUMENT, JSON.parse(JSON.stringify(state)))).toEqual({
       ok: true,
-      fromVersion: 1,
+      fromVersion: 2,
       value: state,
     });
   });

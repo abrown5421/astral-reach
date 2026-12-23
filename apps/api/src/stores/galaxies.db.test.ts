@@ -4,17 +4,13 @@
 import {
   createGalaxyState,
   CURRENT_GENERATOR_VERSION,
-  defineDocumentType,
-  GalaxyStateV1Schema,
-  migration,
   rootSeed,
   type GalaxyState,
 } from '@astral-reach/sim';
 import { describe, expect, it } from 'vitest';
-import { z } from 'zod';
 import { DocumentValidationError } from '../database/collection.js';
 import { useTestApi } from '../testing/harness.js';
-import { createGalaxyStore, GALAXIES, galaxiesCollection } from './galaxies.js';
+import { createGalaxyStore, GALAXIES } from './galaxies.js';
 
 const api = useTestApi();
 const store = () => createGalaxyStore(api().database.collection(GALAXIES));
@@ -150,39 +146,20 @@ describe('galaxy store', () => {
 });
 
 describe('galaxy store migration on read', () => {
-  // A stand-in version 2 that adds a field, so the store's migration path runs for real.
-  const GalaxyStateV2Schema = GalaxyStateV1Schema.extend({
-    schemaVersion: z.literal(2),
-    notes: z.array(z.string()),
-  });
-  const GALAXY_V2 = defineDocumentType({
-    name: 'galaxy',
-    currentVersion: 2,
-    current: GalaxyStateV2Schema,
-    versions: { 1: GalaxyStateV1Schema, 2: GalaxyStateV2Schema },
-    migrations: {
-      1: migration(GalaxyStateV1Schema, GalaxyStateV2Schema, (doc) => ({
-        ...doc,
-        schemaVersion: 2 as const,
-        notes: [],
-      })),
-    },
-  });
-  const v2Store = () => createGalaxyStore(api().database.collection(galaxiesCollection(GALAXY_V2)));
-
-  it('loads an old-format document migrated, and stores the new format on the next save', async () => {
-    const old = newGalaxy();
+  it('loads a version 1 galaxy migrated to version 2, and stores version 2 on the next save', async () => {
+    // Version 2 (AR-0037) only adds an optional field, so a version 1 galaxy is the same data.
+    const old = { ...newGalaxy(), schemaVersion: 1 };
     await raw().insertOne({ ...old });
 
-    const loaded = await v2Store().load(old.galaxyId);
-    expect(loaded.ok && loaded.state).toEqual({ ...old, schemaVersion: 2, notes: [] });
+    const loaded = await store().load(old.galaxyId);
+    expect(loaded.ok && loaded.state).toEqual({ ...old, schemaVersion: 2 });
     // Reading doesn't rewrite the document.
     expect((await raw().findOne({ galaxyId: old.galaxyId }))?.schemaVersion).toBe(1);
 
     if (!loaded.ok) throw new Error('expected the galaxy to load');
-    const saved = await v2Store().save({ ...loaded.state, notes: ['first'] }, 0);
+    const saved = await store().save(loaded.state, 0);
     expect(saved.ok).toBe(true);
     const stored = await raw().findOne({ galaxyId: old.galaxyId }, { projection: { _id: 0 } });
-    expect(stored).toEqual({ ...old, schemaVersion: 2, notes: ['first'], stateVersion: 1 });
+    expect(stored).toEqual({ ...old, schemaVersion: 2, stateVersion: 1 });
   });
 });

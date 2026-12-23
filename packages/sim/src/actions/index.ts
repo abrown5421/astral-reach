@@ -8,3 +8,4 @@ export {
   type ActionDefinition,
   type ActionRegistry,
 } from './framework.js';
+export { markCommanderOwnerless, SYSTEM_ACTIONS } from './system.js';
