@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E03 Accounts and auth |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0015](done/AR-0015-mongodb-layer.md) |
 | Canon | [0052](../lore/decisions/0052-authentication-and-accounts.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md), [glossary: Player Account](../lore/glossary.md) |

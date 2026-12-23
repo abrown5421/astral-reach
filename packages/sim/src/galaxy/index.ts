@@ -4,6 +4,7 @@ export {
   createGalaxyState,
   EntityIdSchema,
   galaxyIdFor,
+  GalaxyIdSchema,
   GalaxyStateSchema,
   GalaxyStateV1Schema,
   nextId,

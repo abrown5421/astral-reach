@@ -1,0 +1,216 @@
+// Player Accounts (AR-0024, 0052, 0053): the real person behind one or more Commanders. Every auth
+// feature stores its data here. The shared parts (IDs, roles, status, settings, Commander links)
+// come from the sim's contract; sign-in secrets live only in this stored form.
+//
+// - The account ID is the game's own (`account-<32 hex>`). Provider IDs (Google subject, Discord
+//   user ID) appear only under `identities`, and no game data is keyed on them (0052).
+// - Email is optional, stored trimmed and lowercased, and unique when present. Sign-in identities
+//   are unique across accounts. A deleted or closed account clears them, freeing them (AR-0037).
+// - At most one Commander per galaxy: a schema rule, kept under concurrency by the version check.
+// - Updates use optimistic concurrency (`version`), like galaxies: nothing is held in memory
+//   between requests (architecture rule 4).
+
+import { randomUUID } from 'node:crypto';
+import {
+  AccountCommandersSchema,
+  AccountIdSchema,
+  AccountRoleSchema,
+  AccountSettingsSchema,
+  AccountStatusSchema,
+  RealTimestampSchema,
+  type AccountCommander,
+} from '@astral-reach/sim';
+import { MongoServerError } from 'mongodb';
+import { z } from 'zod';
+import { defineCollection, type TypedCollection } from '../database/collection.js';
+
+/** Trims and lowercases an email, the form it's stored and looked up in. */
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+/** A new, random account ID. */
+export function newAccountId(): string {
+  return `account-${randomUUID().replaceAll('-', '')}`;
+}
+
+const EmailSchema = z
+  .email()
+  .max(254)
+  .refine((email) => email === normalizeEmail(email), 'Emails are stored trimmed and lowercased.');
+
+/**
+ * How the account signs in: at most one of each. Provider IDs are stored here and nowhere else.
+ * The password hash's format (scrypt with its salt and parameters) is AR-0028's.
+ */
+export const SignInIdentitiesSchema = z.strictObject({
+  password: z.strictObject({ hash: z.string().min(1), changedAt: RealTimestampSchema }).optional(),
+  google: z.strictObject({ subject: z.string().min(1), addedAt: RealTimestampSchema }).optional(),
+  discord: z.strictObject({ userId: z.string().min(1), addedAt: RealTimestampSchema }).optional(),
+});
+export type SignInIdentities = z.infer<typeof SignInIdentitiesSchema>;
+
+export const PlayerAccountSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  accountId: AccountIdSchema,
+  /** Incremented by every update; saves check it (optimistic concurrency). */
+  version: z.number().int().min(0),
+  /** Shown to others; filtered when set (AR-0034, AR-0035). Null once deleted. */
+  displayName: z.string().trim().min(1).max(100).nullable(),
+  email: EmailSchema.nullable(),
+  emailVerified: z.boolean(),
+  identities: SignInIdentitiesSchema,
+  /** Only the result of the age gate and when (0053); never the date of birth. */
+  ageCheck: z.strictObject({ result: z.literal('adult'), checkedAt: RealTimestampSchema }),
+  /** The Terms version last accepted, and when (AR-0027). */
+  terms: z.strictObject({ version: z.string().min(1), acceptedAt: RealTimestampSchema }),
+  roles: z
+    .array(AccountRoleSchema)
+    .min(1)
+    .refine((roles) => new Set(roles).size === roles.length, 'Roles are listed once each.'),
+  settings: AccountSettingsSchema,
+  status: AccountStatusSchema,
+  commanders: AccountCommandersSchema,
+  createdAt: RealTimestampSchema,
+});
+export type PlayerAccount = z.infer<typeof PlayerAccountSchema>;
+
+const present = { $exists: true } as const;
+
+export const ACCOUNTS = defineCollection({
+  name: 'accounts',
+  schema: PlayerAccountSchema,
+  indexes: [
+    { name: 'accountId_unique', key: { accountId: 1 }, unique: true },
+    {
+      name: 'email_unique',
+      key: { email: 1 },
+      unique: true,
+      partialFilterExpression: { email: { $type: 'string' } },
+    },
+    {
+      name: 'google_unique',
+      key: { 'identities.google.subject': 1 },
+      unique: true,
+      partialFilterExpression: { 'identities.google.subject': present },
+    },
+    {
+      name: 'discord_unique',
+      key: { 'identities.discord.userId': 1 },
+      unique: true,
+      partialFilterExpression: { 'identities.discord.userId': present },
+    },
+  ],
+});
+
+/** Which unique value another account already has. */
+export type TakenField = 'accountId' | 'email' | 'google' | 'discord';
+
+export type AccountStoreError =
+  | { readonly code: 'NOT_FOUND'; readonly accountId: string }
+  | { readonly code: 'ALREADY_EXISTS'; readonly field: TakenField }
+  | { readonly code: 'CONFLICT'; readonly accountId: string; readonly expectedVersion: number }
+  | { readonly code: 'COMMANDER_IN_GALAXY'; readonly accountId: string; readonly galaxyId: string };
+
+export type AccountResult =
+  | { readonly ok: true; readonly account: PlayerAccount }
+  | { readonly ok: false; readonly error: AccountStoreError };
+
+export interface AccountStore {
+  /** Stores a new account (version 0). Refused if its ID, email or an identity is taken. */
+  create(account: PlayerAccount): Promise<AccountResult>;
+  findById(accountId: string): Promise<PlayerAccount | null>;
+  /** Looks up by email in any case or spacing. */
+  findByEmail(email: string): Promise<PlayerAccount | null>;
+  findByIdentity(provider: 'google' | 'discord', id: string): Promise<PlayerAccount | null>;
+  /**
+   * Saves `account` if the stored version still equals `expectedVersion`, and increments it.
+   * Otherwise CONFLICT (reload and retry) or NOT_FOUND; ALREADY_EXISTS if a new email or
+   * identity is taken.
+   */
+  update(account: PlayerAccount, expectedVersion: number): Promise<AccountResult>;
+  /**
+   * Links a Commander to the account. COMMANDER_IN_GALAXY if it already has one in that galaxy;
+   * CONFLICT if the account changed meanwhile (retry).
+   */
+  addCommander(accountId: string, commander: AccountCommander): Promise<AccountResult>;
+}
+
+const TAKEN_BY_INDEX: Readonly<Record<string, TakenField>> = {
+  accountId: 'accountId',
+  email: 'email',
+  'identities.google.subject': 'google',
+  'identities.discord.userId': 'discord',
+};
+
+/** The field a duplicate-key error is about, or undefined for any other error. */
+function takenField(error: unknown): TakenField | undefined {
+  if (!(error instanceof MongoServerError) || error.code !== 11000) return undefined;
+  const pattern = (error as MongoServerError & { keyPattern?: Record<string, unknown> }).keyPattern;
+  const key = pattern === undefined ? undefined : Object.keys(pattern)[0];
+  return key === undefined ? undefined : TAKEN_BY_INDEX[key];
+}
+
+export function createAccountStore(collection: TypedCollection<PlayerAccount>): AccountStore {
+  const findById = (accountId: string) => collection.findOne({ accountId });
+
+  /** Runs a write, turning a duplicate-key error into ALREADY_EXISTS. */
+  async function guarded(write: () => Promise<AccountResult>): Promise<AccountResult> {
+    try {
+      return await write();
+    } catch (error) {
+      const field = takenField(error);
+      if (field === undefined) throw error;
+      return { ok: false, error: { code: 'ALREADY_EXISTS', field } };
+    }
+  }
+
+  const update: AccountStore['update'] = (account, expectedVersion) =>
+    guarded(async () => {
+      const saved: PlayerAccount = { ...account, version: expectedVersion + 1 };
+      const { matched } = await collection.replaceOne(
+        { accountId: account.accountId, version: expectedVersion },
+        saved,
+      );
+      if (matched) return { ok: true, account: saved };
+      const exists = (await findById(account.accountId)) !== null;
+      return {
+        ok: false,
+        error: exists
+          ? { code: 'CONFLICT', accountId: account.accountId, expectedVersion }
+          : { code: 'NOT_FOUND', accountId: account.accountId },
+      };
+    });
+
+  return {
+    create: (account) =>
+      guarded(async () => {
+        const created: PlayerAccount = { ...account, version: 0 };
+        await collection.insertOne(created);
+        return { ok: true, account: created };
+      }),
+    findById,
+    findByEmail: (email) => collection.findOne({ email: normalizeEmail(email) }),
+    findByIdentity: (provider, id) =>
+      collection.findOne(
+        provider === 'google'
+          ? { 'identities.google.subject': id }
+          : { 'identities.discord.userId': id },
+      ),
+    update,
+    async addCommander(accountId, commander) {
+      const account = await findById(accountId);
+      if (account === null) return { ok: false, error: { code: 'NOT_FOUND', accountId } };
+      if (account.commanders.some((c) => c.galaxyId === commander.galaxyId)) {
+        return {
+          ok: false,
+          error: { code: 'COMMANDER_IN_GALAXY', accountId, galaxyId: commander.galaxyId },
+        };
+      }
+      return update(
+        { ...account, commanders: [...account.commanders, commander] },
+        account.version,
+      );
+    },
+  };
+}

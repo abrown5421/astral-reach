@@ -4,14 +4,16 @@
 // Until auth (E03), local and test builds name the acting Commander with the X-Dev-Commander
 // header. Staging and production refuse it.
 
-import { DEV_COMMANDER_HEADER, DevCommanderIdSchema, type GalaxyState } from '@astral-reach/sim';
+import {
+  DEV_COMMANDER_HEADER,
+  DevCommanderIdSchema,
+  GalaxyIdSchema,
+  type GalaxyState,
+} from '@astral-reach/sim';
 import type { Request } from 'express';
-import { z } from 'zod';
 import { devToolsEnabled } from '../game/rules.js';
 import { ApiError, validationError } from '../http/errors.js';
 import type { AppEnv } from '../settings.js';
-
-const GalaxyIdSchema = z.string().regex(/^galaxy-[0-9a-f]{32}$/, 'Not a galaxy ID.');
 
 /** The `:galaxyId` path parameter, or a 400. */
 export function galaxyIdParam(req: Request): string {

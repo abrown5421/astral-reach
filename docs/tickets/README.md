@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0024](AR-0024-player-accounts.md) — Player Accounts (E03)
 
 ### In review
 *(none)*
@@ -90,7 +90,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0024](AR-0024-player-accounts.md) — Player Accounts (E03)
 - [AR-0025](AR-0025-access-tokens.md) — Access tokens (E03)
 - [AR-0026](AR-0026-refresh-tokens.md) — Refresh tokens (E03)
 - [AR-0027](AR-0027-age-gate-and-terms.md) — Age gate and Terms (E03)
