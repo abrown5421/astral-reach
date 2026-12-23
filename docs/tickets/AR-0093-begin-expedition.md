@@ -6,7 +6,7 @@
 | Epic | E09 Galaxy lifecycle |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0091](AR-0091-creating-galaxies.md), [AR-0092](AR-0092-commander-and-starting-state.md), [AR-0022](AR-0022-rate-limiting.md), [AR-0024](AR-0024-player-accounts.md) |
+| Depends on | [AR-0091](AR-0091-creating-galaxies.md), [AR-0092](AR-0092-commander-and-starting-state.md), [AR-0022](done/AR-0022-rate-limiting.md), [AR-0024](AR-0024-player-accounts.md) |
 | Canon | [0009](../lore/decisions/0009-galaxy-lifecycle-and-encounters.md), [0052](../lore/decisions/0052-authentication-and-accounts.md) (85c–85e), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md), [0096](../lore/decisions/0096-lifecycle-details.md) (Y2, Y4), [galaxy lifecycle](../lore/world/galaxy-lifecycle.md) |
 | Branch | `feat-ar-0093-begin-expedition` |
 | PR | |

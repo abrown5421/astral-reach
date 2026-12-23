@@ -651,6 +651,56 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Dev",
+      "description": "Dev-only routes (local and test). The API refuses them in staging and production.",
+      "item": [
+        {
+          "name": "Rate limited (429)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Use up the low dev limit (3 a minute per IP), so the request below is over it.",
+                  "const url = pm.variables.replaceIn('{{baseUrl}}/dev/rate-limit-check');",
+                  "for (let i = 0; i < 3; i++) pm.sendRequest(url, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('429 RATE_LIMITED with Retry-After', () => {",
+                  "  pm.response.to.have.status(429);",
+                  "  const { error } = pm.response.json();",
+                  "  pm.expect(error.code).to.eql('RATE_LIMITED');",
+                  "  pm.expect(error.details.limit).to.eql('dev-check');",
+                  "  const retryAfter = Number(pm.response.headers.get('Retry-After'));",
+                  "  pm.expect(retryAfter).to.be.within(1, 60);",
+                  "  pm.expect(error.details.retryAfterSeconds).to.eql(retryAfter);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dev/rate-limit-check",
+              "host": ["{{baseUrl}}"],
+              "path": ["dev", "rate-limit-check"]
+            },
+            "description": "The pre-request script sends 3 requests to use up the dev limit, so this one gets 429 with `Retry-After` (seconds until the minute window ends). Send it again after that many seconds to see 200 return for the first 3."
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "event": [

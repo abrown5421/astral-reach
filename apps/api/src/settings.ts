@@ -33,6 +33,9 @@ export const SettingsSchema = z.object({
     ),
   WEB_ORIGIN: OriginSchema,
   LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
+  // How many proxies in front of the API to trust for the client IP (X-Forwarded-For). Render's
+  // load balancer is one; the default is 1 in staging and production and 0 elsewhere.
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).optional(),
 });
 
 /** Settings after validation, with names the rest of the API uses. */
@@ -42,6 +45,8 @@ export interface Settings {
   readonly mongodbUri: string;
   readonly webOrigin: string;
   readonly logLevel: LogLevel;
+  /** Proxies trusted for the client IP (Express `trust proxy`); 0 means use the socket address. */
+  readonly trustProxyHops: number;
 }
 
 /** Thrown when settings are invalid. `problems` lists each bad setting by name, without values. */
@@ -72,12 +77,13 @@ export function loadSettings(env: Environment): Settings {
     });
     throw new SettingsError(problems);
   }
-  const { APP_ENV, PORT, MONGODB_URI, WEB_ORIGIN, LOG_LEVEL } = result.data;
+  const { APP_ENV, PORT, MONGODB_URI, WEB_ORIGIN, LOG_LEVEL, TRUST_PROXY_HOPS } = result.data;
   return Object.freeze({
     appEnv: APP_ENV,
     port: PORT,
     mongodbUri: MONGODB_URI,
     webOrigin: WEB_ORIGIN,
     logLevel: LOG_LEVEL,
+    trustProxyHops: TRUST_PROXY_HOPS ?? (APP_ENV === 'staging' || APP_ENV === 'production' ? 1 : 0),
   });
 }

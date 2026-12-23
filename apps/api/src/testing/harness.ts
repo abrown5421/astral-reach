@@ -8,7 +8,8 @@
 //   });
 //
 // Each file gets a fresh `astral-reach-test-<random>` database, dropped when the file finishes,
-// and its own server on a random port with APP_ENV=test.
+// and its own server on a random port with APP_ENV=test. A second instance can share the first
+// one's database (`sameDatabaseAs`) to test what two servers share, like rate-limit counters.
 
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -19,6 +20,7 @@ import { COLLECTIONS, openDatabase, type Database } from '../database/index.js';
 import { createMemoryLogger, type MemoryLogger } from '../logging/logger.js';
 import { listen, shutdown } from '../server.js';
 import { createGalaxyStore, GALAXIES, type GalaxyStore } from '../stores/galaxies.js';
+import { createRateLimitStore, RATE_LIMITS } from '../stores/rate-limits.js';
 import type { GalaxyState } from '@astral-reach/sim';
 import type { Settings } from '../settings.js';
 import { createTestClock, type TestClock } from './clock.js';
@@ -31,6 +33,8 @@ export interface TestApi {
   /** `http://127.0.0.1:<port>`. */
   readonly baseUrl: string;
   readonly settings: Settings;
+  /** The test database's name (`astral-reach-test-<random>`). */
+  readonly databaseName: string;
   readonly database: Database;
   readonly clock: TestClock;
   /** The galaxy store the app uses, for arranging galaxies. */
@@ -48,7 +52,7 @@ export interface TestApi {
     schema: S,
     options?: ExpectOptions,
   ): Promise<z.output<S>>;
-  /** Stops the server and drops the test database. */
+  /** Stops the server and drops the test database (unless it was shared from another instance). */
   close(): Promise<void>;
 }
 
@@ -62,6 +66,10 @@ export interface TestApiOptions {
   readonly clockStart?: number;
   /** Wraps the galaxy store the app uses (to delay or fail calls in concurrency tests). */
   readonly wrapGalaxies?: (store: GalaxyStore<GalaxyState>) => GalaxyStore<GalaxyState>;
+  /** Use this instance's database instead of a new one; it stays the owner and drops it. */
+  readonly sameDatabaseAs?: TestApi;
+  /** Settings to override, e.g. `trustProxyHops`. */
+  readonly settings?: Partial<Pick<Settings, 'trustProxyHops'>>;
 }
 
 /** Thrown when a response has the wrong status or a body that doesn't match its schema. */
@@ -101,7 +109,8 @@ export async function expectJson<S extends z.ZodType>(
 
 /** Starts the app on a random port against a fresh test database. Call `close()` when done. */
 export async function startTestApi(options: TestApiOptions = {}): Promise<TestApi> {
-  const databaseName = uniqueTestDatabaseName();
+  const owner = options.sameDatabaseAs === undefined;
+  const databaseName = options.sameDatabaseAs?.databaseName ?? uniqueTestDatabaseName();
   const mongodbUri = testMongoUri();
   const settings: Settings = Object.freeze({
     appEnv: 'test',
@@ -109,11 +118,14 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
     mongodbUri,
     webOrigin: TEST_WEB_ORIGIN,
     logLevel: 'debug',
+    trustProxyHops: 0,
+    ...options.settings,
   });
   const logger = createMemoryLogger();
   const database = openDatabase({ uri: mongodbUri, appEnv: 'test', databaseName, logger });
   const clock = createTestClock(options.clockStart);
   const galaxies = createGalaxyStore(database.collection(GALAXIES));
+  const rateLimits = createRateLimitStore(database.collection(RATE_LIMITS));
 
   let server: Server;
   try {
@@ -124,6 +136,7 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
       serverNow: clock.serverNow,
       logger,
       galaxies: options.wrapGalaxies ? options.wrapGalaxies(galaxies) : galaxies,
+      rateLimits,
     });
     server = await listen(app, 0);
   } catch (error) {
@@ -137,6 +150,7 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
   return {
     baseUrl,
     settings,
+    databaseName,
     database,
     clock,
     galaxies,
@@ -158,7 +172,7 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
       await shutdown(server, async () => {
         assertTestDatabase(databaseName);
         try {
-          await database.db.dropDatabase();
+          if (owner) await database.db.dropDatabase();
         } finally {
           await database.close();
         }

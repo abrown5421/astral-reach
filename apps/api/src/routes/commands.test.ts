@@ -10,7 +10,7 @@ import { gameRulesFor } from '../game/rules.js';
 import { createMemoryLogger } from '../logging/logger.js';
 import { listen } from '../server.js';
 import type { AppEnv } from '../settings.js';
-import { unusedGalaxyStore } from '../testing/stubs.js';
+import { uncountedRateLimits, unusedGalaxyStore } from '../testing/stubs.js';
 
 const servers: Server[] = [];
 afterEach(async () => {
@@ -25,12 +25,14 @@ async function start(appEnv: AppEnv) {
       mongodbUri: 'mongodb://unused',
       webOrigin: 'http://localhost:5173',
       logLevel: 'debug',
+      trustProxyHops: 0,
     },
     ping: async () => {},
     serverNow: () => 1_767_225_600_000,
     logger: createMemoryLogger(),
     // Never reached: the request is refused before any galaxy is loaded.
     galaxies: unusedGalaxyStore,
+    rateLimits: uncountedRateLimits,
   });
   const server = await listen(app, 0);
   servers.push(server);

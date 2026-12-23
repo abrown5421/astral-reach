@@ -90,6 +90,27 @@ describe('database (real MongoDB)', () => {
     expect(await database.db.collection('notes').countDocuments({ noteId: 'bad' })).toBe(0);
   });
 
+  it('increments atomically, inserting a validated document the first time', async () => {
+    const notes = database.collection(Note);
+    const first = await notes.incrementOne(
+      { noteId: 'i1' },
+      { likes: 1 },
+      { noteId: 'i1', body: 'new' },
+    );
+    expect(first).toEqual({ noteId: 'i1', body: 'new', likes: 1 });
+    // Already there: only the increment applies; onInsert is ignored.
+    const again = await notes.incrementOne(
+      { noteId: 'i1' },
+      { likes: 2 },
+      { noteId: 'i1', body: 'ignored' },
+    );
+    expect(again).toEqual({ noteId: 'i1', body: 'new', likes: 3 });
+    await expect(
+      notes.incrementOne({ noteId: 'i2' }, { likes: 1 }, { noteId: 'i2' }),
+    ).rejects.toThrow(DocumentValidationError);
+    expect(await notes.findOne({ noteId: 'i2' })).toBeNull();
+  });
+
   it('turns invalid stored data into a typed, logged error', async () => {
     await database.db.collection('notes').insertOne({ noteId: 'corrupt', body: 7, likes: 0 });
     const before = errors().length;

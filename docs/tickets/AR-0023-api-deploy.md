@@ -44,4 +44,6 @@ Main is always deployable and Render deploys it on push. Before launch, the free
 
 ## Notes
 
+- From AR-0022: check that `req.ip` is the real client IP behind Render with the default `TRUST_PROXY_HOPS=1` (rate limits key on it). If Render adds more than one proxy, set the hop count in the service's environment.
+
 Custom domains (needed for the refresh cookie, [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md)) are set up in E03 or E37; the deploy works on Render's default URL until then.

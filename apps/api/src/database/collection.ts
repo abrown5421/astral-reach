@@ -21,6 +21,11 @@ export interface IndexSpec {
   readonly key: Readonly<Record<string, 1 | -1>>;
   readonly unique?: boolean;
   readonly partialFilterExpression?: Document;
+  /**
+   * Makes it a TTL index: MongoDB deletes a document once the indexed date field is this many
+   * seconds in the past (its expiry monitor runs about once a minute).
+   */
+  readonly expireAfterSeconds?: number;
 }
 
 /** Collection schemas are Zod objects (strict ones recommended). */
@@ -145,6 +150,16 @@ export interface TypedCollection<T extends Document> {
     options?: { readonly upsert?: boolean },
   ): Promise<{ matched: boolean; upserted: boolean }>;
   deleteOne(filter: Filter<T>): Promise<{ deleted: boolean }>;
+  /**
+   * Atomically adds `increments` to the first match, or inserts `{ ...onInsert, ...increments }`
+   * if nothing matches, and returns the document after the update. The inserted document is
+   * validated whole before it is sent; the result is parsed like any read.
+   */
+  incrementOne(
+    filter: Filter<T>,
+    increments: { readonly [K in keyof T]?: number },
+    onInsert: Partial<T>,
+  ): Promise<T>;
 }
 
 export function typedCollection<S extends DocumentSchema>(
@@ -217,6 +232,21 @@ export function typedCollection<S extends DocumentSchema>(
     async deleteOne(filter) {
       const result = await collection.deleteOne(toFilter(filter));
       return { deleted: result.deletedCount > 0 };
+    },
+    async incrementOne(filter, increments, onInsert) {
+      const incremented = new Set(Object.keys(increments));
+      const inserted = Object.fromEntries(
+        Object.entries(validate({ ...onInsert, ...increments } as T)).filter(
+          ([field]) => !incremented.has(field),
+        ),
+      );
+      const raw = await collection.findOneAndUpdate(
+        toFilter(filter),
+        { $inc: { ...increments } as Document, $setOnInsert: inserted },
+        { upsert: true, returnDocument: 'after' },
+      );
+      if (raw === null) throw new Error(`incrementOne on "${name}" returned no document.`);
+      return read(raw);
     },
   };
 }

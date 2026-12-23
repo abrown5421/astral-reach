@@ -23,7 +23,7 @@ import {
   validationError,
 } from './errors.js';
 import { requestContextMiddleware } from './request-context.js';
-import { unusedGalaxyStore } from '../testing/stubs.js';
+import { uncountedRateLimits, unusedGalaxyStore } from '../testing/stubs.js';
 
 const servers: Server[] = [];
 afterEach(async () => {
@@ -212,11 +212,13 @@ describe('request IDs and access logs', () => {
         mongodbUri: 'mongodb://unused',
         webOrigin: 'http://localhost:5173',
         logLevel: 'debug',
+        trustProxyHops: 0,
       },
       ping: async () => {},
       serverNow: () => 0,
       logger,
       galaxies: unusedGalaxyStore,
+      rateLimits: uncountedRateLimits,
     });
     const server = await listen(created, 0);
     servers.push(server);

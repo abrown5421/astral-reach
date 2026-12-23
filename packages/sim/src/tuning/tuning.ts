@@ -34,6 +34,29 @@ export const tuning = defineTuning({
         'How many times the command path loads, applies and saves before giving up on a galaxy that keeps changing underneath it (409).',
       source: { engine: 'AR-0020' },
     }),
+    defaultRateLimitMax: entry({
+      schema: z.number().int().min(1),
+      value: 300,
+      unit: 'count',
+      description:
+        'The general rate limit on the command and read paths: requests one client IP may make per window before 429. Generous, since the client polls views; abuse protection, not pacing.',
+      source: { engine: 'AR-0022' },
+    }),
+    defaultRateLimitWindow: entry({
+      schema: z.number().int().min(1000),
+      value: 60_000,
+      unit: 'realDuration',
+      description: 'The window (real milliseconds) the general rate limit counts over.',
+      source: { engine: 'AR-0022' },
+    }),
+    devRateLimitMax: entry({
+      schema: z.number().int().min(1),
+      value: 3,
+      unit: 'count',
+      description:
+        'Local and test only: the deliberately low limit on GET /dev/rate-limit-check, so a 429 is easy to see (per IP, per default window).',
+      source: { engine: 'AR-0022' },
+    }),
   },
   lifecycle: {
     neglectGracePeriod: entry({

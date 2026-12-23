@@ -68,6 +68,9 @@ export function openDatabase(options: DatabaseOptions): Database {
             ...(index.partialFilterExpression === undefined
               ? {}
               : { partialFilterExpression: index.partialFilterExpression }),
+            ...(index.expireAfterSeconds === undefined
+              ? {}
+              : { expireAfterSeconds: index.expireAfterSeconds }),
           })),
         );
       }
