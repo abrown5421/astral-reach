@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E03 Accounts and auth |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0028](done/AR-0028-email-and-password.md) |
-| Canon | [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md), [0110](../lore/decisions/0110-email-provider-deferred.md) |
+| Depends on | [AR-0028](AR-0028-email-and-password.md) |
+| Canon | [0053](../../lore/decisions/0053-in-house-auth-and-age-limit.md), [0110](../../lore/decisions/0110-email-provider-deferred.md) |
 | Branch | `feat-ar-0029-email-sending-and-verification` |
 | PR | |
 
@@ -27,10 +27,10 @@ Verification and password resets need email. Local and test builds must never se
 
 ## Acceptance criteria
 
-- [ ] Verification works end to end through the dev outbox.
-- [ ] Tokens are single-use, expire and are stored hashed.
-- [ ] No real email is sent in `local` or `test`.
-- [ ] The provider is used only in `staging` and `production`.
+- [x] Verification works end to end through the dev outbox.
+- [x] Tokens are single-use, expire and are stored hashed.
+- [x] No real email is sent in `local` or `test`.
+- [x] The provider is used only in `staging` and `production`.
 
 ## Test plan
 
@@ -46,7 +46,7 @@ Verification and password resets need email. Local and test builds must never se
 
 ## Notes
 
-The gate (requirement 1) was settled by deferring the provider ([0110](../lore/decisions/0110-email-provider-deferred.md), the developer's choice): staging and production get a sender that sends nothing and logs a warning; a later ticket adds the provider once there's a domain. The acceptance criterion "the provider is used only in staging and production" becomes "the not-configured sender is used only in staging and production".
+The gate (requirement 1) was settled by deferring the provider ([0110](../../lore/decisions/0110-email-provider-deferred.md), the developer's choice): staging and production get a sender that sends nothing and logs a warning; a later ticket adds the provider once there's a domain. The acceptance criterion "the provider is used only in staging and production" becomes "the not-configured sender is used only in staging and production".
 
 
 If the project stays portfolio-only, the dev outbox may be all that's ever needed; the provider gate can wait until a deploy needs real mail.
