@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0030](AR-0030-password-reset.md) — Password reset (E03)
+*(none)*
 
 ### In review
 *(none)*
@@ -429,6 +429,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0030](done/AR-0030-password-reset.md) — Password reset (E03)
 - [AR-0029](done/AR-0029-email-sending-and-verification.md) — Email sending and verification (E03)
 - [AR-0028](done/AR-0028-email-and-password.md) — Email and password (E03)
 - [AR-0027](done/AR-0027-age-gate-and-terms.md) — Age gate and Terms (E03)
