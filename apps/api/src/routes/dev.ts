@@ -13,8 +13,21 @@
 // Every other dev route needs a signed-in account (or the dev Commander header):
 // - `GET /api/dev/rate-limit-check` sits behind a deliberately low limit (AR-0022) so a 429 and
 //   its `Retry-After` are easy to see in Postman.
+// - The dev clock (AR-0040): `GET /api/dev/clock` (real time, offset, server time, and with
+//   `?galaxyId=` that galaxy's game date), `POST /api/dev/clock/skip` (by game or real time; the
+//   offset only grows) and `POST /api/dev/clock/reset` (back to zero).
 
-import { AccountIdSchema, DisplayNameSchema } from '@astral-reach/sim';
+import {
+  AccountIdSchema,
+  DEV_CLOCK_MAX_SKIP_MS,
+  DevClockSkipRequestSchema,
+  DisplayNameSchema,
+  GalaxyIdSchema,
+  devClockSkipMs,
+  gameDateAt,
+  type DevClockResponse,
+  type GalaxyState,
+} from '@astral-reach/sim';
 import { Router, type RequestHandler } from 'express';
 import { z } from 'zod';
 import { passAgeGate } from '../auth/age-gate.js';
@@ -23,6 +36,9 @@ import type { OutboxMessage } from '../email/mailer.js';
 import { sessionResponse, startSession, type SessionDeps } from '../auth/session.js';
 import { ApiError, validationError } from '../http/errors.js';
 import { newAccountId, type AccountStore, type PlayerAccount } from '../stores/accounts.js';
+import { requestClockOffset } from '../clock.js';
+import type { DevClockStore } from '../stores/dev-clock.js';
+import type { GalaxyStore } from '../stores/galaxies.js';
 
 const DevTokenRequestSchema = z.strictObject({ accountId: AccountIdSchema });
 /** A dev sign-up: a display name, plus the age gate's fields (checked by `passAgeGate`). */
@@ -35,7 +51,11 @@ export interface DevRouteDeps extends SessionDeps {
   readonly sameMachine: RequestHandler;
   readonly accounts: AccountStore;
   readonly devOutbox: TypedCollection<OutboxMessage> | undefined;
+  readonly galaxies: GalaxyStore<GalaxyState>;
+  readonly devClock: DevClockStore | undefined;
 }
+
+const ClockQuerySchema = z.strictObject({ galaxyId: GalaxyIdSchema.optional() });
 
 const OutboxQuerySchema = z.strictObject({
   to: z.string().trim().toLowerCase().optional(),
@@ -65,6 +85,50 @@ export function devRoutes(deps: DevRouteDeps): Router {
 
   router.get('/rate-limit-check', requireAccount, checkLimit, (_req, res) => {
     res.json({ ok: true });
+  });
+
+  /** The clock as it stands with `offset` (which may have just changed in this request). */
+  async function clockResponse(offset: number, galaxyId?: string): Promise<DevClockResponse> {
+    const realTime = serverNow() - requestClockOffset();
+    const serverTime = realTime + offset;
+    let galaxy: DevClockResponse['galaxy'] = null;
+    if (galaxyId !== undefined) {
+      const loaded = await deps.galaxies.load(galaxyId);
+      if (!loaded.ok) throw new ApiError('NOT_FOUND', 'No galaxy with that ID.');
+      galaxy = { galaxyId, gameDate: gameDateAt(loaded.state.createdAt, serverTime) };
+    }
+    return { realTime, offset, serverTime, galaxy };
+  }
+
+  function clockStore(): DevClockStore {
+    if (deps.devClock === undefined) throw new ApiError('NOT_FOUND', 'No dev clock here.');
+    return deps.devClock;
+  }
+
+  router.get('/clock', requireAccount, async (req, res) => {
+    const parsed = ClockQuerySchema.safeParse(req.query);
+    if (!parsed.success) throw validationError(parsed.error);
+    res.json(await clockResponse(await clockStore().read(), parsed.data.galaxyId));
+  });
+
+  router.post('/clock/skip', requireAccount, async (req, res) => {
+    const parsed = DevClockSkipRequestSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      throw validationError(
+        parsed.error,
+        'Send { "game": { "months": 3 } } or { "real": { "hours": 6 } }.',
+      );
+    }
+    const ms = devClockSkipMs(parsed.data);
+    if (ms <= 0 || ms > DEV_CLOCK_MAX_SKIP_MS) {
+      throw new ApiError('VALIDATION', 'A skip moves the clock by up to 10 real years.');
+    }
+    res.json(await clockResponse(await clockStore().skip(ms)));
+  });
+
+  router.post('/clock/reset', requireAccount, async (_req, res) => {
+    await clockStore().reset();
+    res.json(await clockResponse(0));
   });
 
   router.post('/token', sameMachine, async (req, res) => {

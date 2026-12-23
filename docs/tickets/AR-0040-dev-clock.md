@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E04 Dev tools |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | [AR-0039](done/AR-0039-dev-tools-guard.md), [AR-0014](done/AR-0014-server-clock.md) |
 | Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) dev tools, [0002](../lore/decisions/0002-time-model.md), [0013](../lore/decisions/0013-time-scale.md) |
@@ -44,5 +44,8 @@ Testing timers means skipping time. The API adds a stored offset to server time 
 - The debug panel screen (E05).
 
 ## Notes
+
+The offset is read once per request by a middleware and carried through that request with Node's `AsyncLocalStorage`, so `serverNow` stays synchronous and nothing is kept between requests. `GET /api/dev/clock` shows a game date only for a named galaxy (`?galaxyId=`), since each galaxy has its own calendar (0104).
+
 
 Tests use the harness's own clock control (AR-0016) rather than this endpoint, so they can run in parallel.

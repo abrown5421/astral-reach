@@ -2,7 +2,7 @@
 // the system clock reads a fixed start, and the dev clock offset carries every move. Time only
 // moves forward, as it does for the dev clock.
 
-import { createServerClock, type ServerNow } from '../clock.js';
+import { createServerClock, requestClockOffset, type ServerNow } from '../clock.js';
 
 /** 2026-01-01T00:00:00Z: a fixed, readable start so test output is stable. */
 export const TEST_CLOCK_START = 1_767_225_600_000;
@@ -33,7 +33,8 @@ export function createTestClock(start: number = TEST_CLOCK_START): TestClock {
   const serverNow = createServerClock({
     appEnv: 'test',
     readSystemClock: () => start,
-    offset: () => offset,
+    // The test clock's own moves, plus the dev clock offset inside a request (AR-0040).
+    offset: () => offset + requestClockOffset(),
   });
   const clock: TestClock = {
     now: () => serverNow(),

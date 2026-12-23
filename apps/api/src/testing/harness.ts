@@ -25,6 +25,7 @@ import {
 } from '../stores/email-tokens.js';
 import { createMemoryLogger, type MemoryLogger } from '../logging/logger.js';
 import { listen, shutdown } from '../server.js';
+import { createDevClockStore, DEV_CLOCK } from '../stores/dev-clock.js';
 import { createGalaxyStore, GALAXIES, type GalaxyStore } from '../stores/galaxies.js';
 import { createRateLimitStore, RATE_LIMITS } from '../stores/rate-limits.js';
 import { ACCOUNTS, createAccountStore, type AccountStore } from '../stores/accounts.js';
@@ -155,6 +156,7 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
   const refreshTokens = createRefreshTokenStore(database.collection(REFRESH_TOKENS));
   const emailTokens = createEmailTokenStore(database.collection(EMAIL_TOKENS));
   const devOutbox = database.collection(DEV_OUTBOX);
+  const devClock = createDevClockStore(database.collection(DEV_CLOCK));
   const mailer = createOutboxMailer(devOutbox, { logger, serverNow: clock.serverNow });
   const tokens = createAccessTokens(
     signingKeys(settings.accessTokenSigningKey, settings.accessTokenPreviousKeys),
@@ -176,6 +178,7 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
       emailTokens,
       mailer,
       devOutbox,
+      devClock,
     });
     server = await listen(app, 0);
   } catch (error) {
