@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0045](AR-0045-dev-state-tools.md) — Dev state tools (E04)
+*(none)*
 
 ### In review
 *(none)*
@@ -416,6 +416,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0045](done/AR-0045-dev-state-tools.md) — Dev state tools (E04)
 - [AR-0044](done/AR-0044-sign-in-as-dev-accounts.md) — "Sign in as" for dev accounts (E04)
 - [AR-0043](done/AR-0043-loading-scenarios.md) — Loading scenarios (E04)
 - [AR-0046](done/AR-0046-scenario-library-check.md) — Scenario library check (E04)

@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E04 Dev tools |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0039](done/AR-0039-dev-tools-guard.md), [AR-0017](done/AR-0017-galaxy-store.md) |
-| Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) dev tools |
+| Depends on | [AR-0039](AR-0039-dev-tools-guard.md), [AR-0017](AR-0017-galaxy-store.md) |
+| Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../../CLAUDE.md) dev tools |
 | Branch | `feat-ar-0045-dev-state-tools` |
 | PR | |
 
