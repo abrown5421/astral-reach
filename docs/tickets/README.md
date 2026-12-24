@@ -93,7 +93,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0031](AR-0031-google-sign-in.md) — Google sign-in (E03)
 - [AR-0032](AR-0032-discord-sign-in.md) — Discord sign-in (E03)
 - [AR-0033](AR-0033-linking-sign-in-methods.md) — Linking sign-in methods (E03)
-- [AR-0044](AR-0044-sign-in-as-dev-accounts.md) — "Sign in as" for dev accounts (E04)
 - [AR-0045](AR-0045-dev-state-tools.md) — Dev state tools (E04)
 - [AR-0047](AR-0047-postman-collection.md) — Postman collection (E04)
 - [AR-0048](AR-0048-web-app-setup.md) — Web app setup (E05)
@@ -418,6 +417,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0044](done/AR-0044-sign-in-as-dev-accounts.md) — "Sign in as" for dev accounts (E04)
 - [AR-0043](done/AR-0043-loading-scenarios.md) — Loading scenarios (E04)
 - [AR-0046](done/AR-0046-scenario-library-check.md) — Scenario library check (E04)
 - [AR-0042](done/AR-0042-scenario-format-and-runner.md) — Scenario format and runner (E04)

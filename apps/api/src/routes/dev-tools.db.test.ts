@@ -13,7 +13,7 @@ const accountId = `account-${'1'.repeat(32)}`;
 describe('dev tools off', () => {
   it.each([
     ['POST', '/api/dev/token'],
-    ['POST', '/api/dev/sign-in'],
+    ['POST', '/api/dev/sign-in-as'],
     ['POST', '/api/dev/sign-up'],
     ['GET', '/api/dev/outbox'],
     ['GET', '/api/dev/scenarios'],

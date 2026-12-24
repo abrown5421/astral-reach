@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "generatorVersion": 1,
+  "name": "two-commanders",
+  "description": "Two Commanders (labels a and b) in one galaxy, each with a dev note of their own, for switching between them with sign-in-as.",
+  "seed": "two-commanders",
+  "steps": [
+    { "step": "add-commander", "label": "a" },
+    { "step": "add-commander", "label": "b" },
+    { "step": "command", "as": "a", "command": { "type": "dev-note", "text": "from a" } },
+    { "step": "command", "as": "b", "command": { "type": "dev-note", "text": "from b" } },
+    { "step": "expect", "as": "a", "view": { "parts": { "devNotes": { "notes": ["from a"] } } } },
+    { "step": "expect", "as": "b", "view": { "parts": { "devNotes": { "notes": ["from b"] } } } }
+  ]
+}

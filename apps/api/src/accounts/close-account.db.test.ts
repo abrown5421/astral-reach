@@ -59,14 +59,26 @@ async function player(overrides: Partial<PlayerAccount> = {}) {
     createdAt: now,
     ...overrides,
   };
-  const stored = await api().accounts.create(account);
+  // With no password, it can only be a dev account, signed in through the dev route (AR-0044);
+  // otherwise it signs in for real, with its email and password.
+  const dev = account.identities.password === undefined;
+  const stored = await api().accounts.create(
+    dev ? { ...account, email: null, dev: true } : account,
+  );
   if (!stored.ok) throw new Error(stored.error.code);
 
-  const signIn = await api().request('/api/dev/sign-in', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ accountId: account.accountId }),
-  });
+  const signIn = dev
+    ? await api().request('/api/dev/sign-in-as', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ accountId: account.accountId }),
+      })
+    : await api().request('/api/auth/sign-in', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...csrf },
+        body: JSON.stringify({ email: account.email, password: PASSWORD }),
+      });
+  expect(signIn.status).toBe(200);
   const { accessToken } = SessionResponseSchema.parse(await signIn.json());
   const refreshToken = signIn.headers
     .getSetCookie()

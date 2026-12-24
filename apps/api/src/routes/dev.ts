@@ -1,12 +1,15 @@
 // Dev-only routes (AR-0039, 0051), under `/api/dev`. Mounted only when dev tools are on
 // (`DEV_TOOLS`, local and test); otherwise these paths are 404 like any unknown route.
 //
-// The routes that hand out sessions answer only requests from this machine (decision 0111):
-// - `POST /api/dev/token` issues an access token for an existing, active account (AR-0025).
-// - `POST /api/dev/sign-in` starts a full session for one (AR-0026): the refresh cookie plus an
-//   access token. `npm run dev:galaxy` creates dev accounts.
-// - `POST /api/dev/sign-up` creates an account through the age gate and Terms (AR-0027) and signs
-//   it in.
+// The routes that hand out sessions answer only requests from this machine (decision 0111). They
+// are the only password-free sign-in in the codebase, and they sign in dev accounts only (decision
+// 0113): accounts flagged `dev`, which scenario loads (AR-0043), `npm run dev:galaxy` and dev
+// sign-up make. Any other account is refused (403 `NOT_A_DEV_ACCOUNT`), even locally.
+// - `POST /api/dev/sign-in-as` (AR-0044) starts a full session for a dev account, like a real sign-in:
+//   the refresh cookie plus an access token (AR-0025, AR-0026).
+// - `POST /api/dev/token` issues just an access token for one (AR-0025), handy in Postman.
+// - `POST /api/dev/sign-up` creates a dev account through the age gate and Terms (AR-0027) and
+//   signs it in.
 // - `GET /api/dev/outbox` reads the dev outbox (AR-0029): the emails local and test builds "send",
 //   newest first, with each link's token pulled out. Filter with `?to=` or `?messageId=`.
 //
@@ -101,12 +104,17 @@ function tokenOf(link: string | null): string | null {
 export function devRoutes(deps: DevRouteDeps): Router {
   const { checkLimit, accounts, serverNow, requireAccount, sameMachine } = deps;
 
-  /** The active account named in the body, or the matching error. */
-  async function activeAccount(body: unknown) {
+  /** The active dev account named in the body, or the matching error. */
+  async function devAccount(body: unknown) {
     const parsed = DevTokenRequestSchema.safeParse(body ?? {});
     if (!parsed.success) throw validationError(parsed.error, 'Send { "accountId": "account-…" }.');
     const account = await accounts.findById(parsed.data.accountId);
     if (account === null) throw new ApiError('NOT_FOUND', 'No account with that ID.');
+    if (account.dev !== true) {
+      throw new ApiError('NOT_ALLOWED', 'Only dev accounts sign in here.', {
+        reason: 'NOT_A_DEV_ACCOUNT',
+      });
+    }
     if (account.status !== 'active')
       throw new ApiError('NOT_ALLOWED', 'That account is not active.');
     return account;
@@ -291,12 +299,12 @@ export function devRoutes(deps: DevRouteDeps): Router {
   });
 
   router.post('/token', sameMachine, async (req, res) => {
-    const account = await activeAccount(req.body);
+    const account = await devAccount(req.body);
     res.json(await sessionResponse(account, deps));
   });
 
-  router.post('/sign-in', sameMachine, async (req, res) => {
-    const account = await activeAccount(req.body);
+  router.post('/sign-in-as', sameMachine, async (req, res) => {
+    const account = await devAccount(req.body);
     res.json(await startSession(req, res, account, deps));
   });
 
@@ -346,6 +354,7 @@ export function devRoutes(deps: DevRouteDeps): Router {
       status: 'active',
       commanders: [],
       createdAt: now,
+      dev: true,
     };
     const created = await accounts.create(account);
     if (!created.ok) throw new ApiError('CONFLICT', 'Could not create the account. Try again.');

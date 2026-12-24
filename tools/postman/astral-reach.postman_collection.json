@@ -1270,6 +1270,252 @@
       ]
     },
     {
+      "name": "Sign in as",
+      "description": "Sign in as (AR-0044): load the `two-commanders` scenario, then sign in as each of its Commanders in turn and read each view. Dev accounts only; local and test only, from this machine. Saves `twoGalaxyId`, `accountA` and `accountB`.",
+      "item": [
+        {
+          "name": "Load two-commanders",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with two dev accounts', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.environment.set('twoGalaxyId', body.galaxyId);",
+                  "  pm.environment.set('accountA', body.commanders.find((c) => c.label === 'a').accountId);",
+                  "  pm.environment.set('accountB', body.commanders.find((c) => c.label === 'b').accountId);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/dev/scenarios/two-commanders/load",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dev", "scenarios", "two-commanders", "load"]
+            },
+            "description": "Rebuilds the two-commanders galaxy with a dev account for a and b."
+          },
+          "response": []
+        },
+        {
+          "name": "Sign in as a",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with a session for a', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.accountId).to.eql(pm.environment.get('accountA'));",
+                  "  pm.environment.set('accessToken', body.accessToken);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"{{accountA}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/dev/sign-in-as",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dev", "sign-in-as"]
+            },
+            "description": "Signs in a's dev account without a password: a full session, like a real sign-in."
+          },
+          "response": []
+        },
+        {
+          "name": "View as a",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with only a\\'s note', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().view.parts.devNotes.notes).to.eql(['from a']);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/galaxies/{{twoGalaxyId}}/view",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "galaxies", "{{twoGalaxyId}}", "view"]
+            },
+            "description": "a's own view: each Commander sees only their note."
+          },
+          "response": []
+        },
+        {
+          "name": "Sign in as b",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with a session for b', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.accountId).to.eql(pm.environment.get('accountB'));",
+                  "  pm.environment.set('accessToken', body.accessToken);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"{{accountB}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/dev/sign-in-as",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dev", "sign-in-as"]
+            },
+            "description": "Signs in b's dev account without a password: a full session, like a real sign-in."
+          },
+          "response": []
+        },
+        {
+          "name": "View as b",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with only b\\'s note', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().view.parts.devNotes.notes).to.eql(['from b']);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/galaxies/{{twoGalaxyId}}/view",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "galaxies", "{{twoGalaxyId}}", "view"]
+            },
+            "description": "b's own view: each Commander sees only their note."
+          },
+          "response": []
+        },
+        {
+          "name": "Old dev sign-in path (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404: sign-in-as replaced it', () => {",
+                  "  pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"{{accountA}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/dev/sign-in",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dev", "sign-in"]
+            },
+            "description": "POST /api/dev/sign-in is gone; sign-in-as replaced it (decision 0113)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Auth",
       "description": "Access tokens (AR-0025). Until sign-in exists, `POST /api/dev/token` (local and test only) issues a token for a dev account; `npm run dev:galaxy` creates one per dev Commander, and the environment's `accountId` is commander-a's.",
       "item": [
@@ -1498,9 +1744,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/dev/sign-in",
+              "raw": "{{baseUrl}}/api/dev/sign-in-as",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "dev", "sign-in"]
+              "path": ["api", "dev", "sign-in-as"]
             },
             "description": "Starts a session for the dev account: the refresh cookie plus a 15-minute access token. Saves the token as both `{{refreshToken}}` and `{{firstRefreshToken}}`.",
             "body": {
@@ -1770,9 +2016,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/dev/sign-in",
+              "raw": "{{baseUrl}}/api/dev/sign-in-as",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "dev", "sign-in"]
+              "path": ["api", "dev", "sign-in-as"]
             },
             "description": "A new session for the sign-out steps.",
             "body": {

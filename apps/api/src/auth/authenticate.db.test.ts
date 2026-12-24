@@ -51,6 +51,8 @@ async function arrange(overrides: Partial<PlayerAccount> = {}) {
     status: 'active',
     commanders: [{ galaxyId: galaxy.galaxyId, commanderId: 'cmdr-a', joinedAt: now }],
     createdAt: now,
+    // A dev account, so `POST /api/dev/token` signs it in (AR-0044).
+    dev: true,
     ...overrides,
   };
   const stored = await api().accounts.create(account);
