@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E04 Dev tools |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0043](done/AR-0043-loading-scenarios.md), [AR-0026](done/AR-0026-refresh-tokens.md) |
-| Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) dev tools, [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) |
+| Depends on | [AR-0043](AR-0043-loading-scenarios.md), [AR-0026](AR-0026-refresh-tokens.md) |
+| Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../../CLAUDE.md) dev tools, [0053](../../lore/decisions/0053-in-house-auth-and-age-limit.md) |
 | Branch | `feat-ar-0044-sign-in-as-dev-accounts` |
 | PR | |
 
@@ -44,4 +44,4 @@ Testing two Commanders meeting means switching between them quickly. Dev account
 
 This is the only password-free sign-in in the codebase; keep it inside the dev router.
 
-Built with ([0113](../lore/decisions/0113-dev-accounts-and-password-free-sign-in.md)): `sign-in-as` replaces `POST /api/dev/sign-in`; `POST /api/dev/token` stays for Postman, and both take dev accounts only (403 `NOT_A_DEV_ACCOUNT` otherwise). Dev sign-up makes dev accounts, and email and password sign-in refuses them. A `two-commanders` scenario gives the walk two Commanders to switch between.
+Built with ([0113](../../lore/decisions/0113-dev-accounts-and-password-free-sign-in.md)): `sign-in-as` replaces `POST /api/dev/sign-in`; `POST /api/dev/token` stays for Postman, and both take dev accounts only (403 `NOT_A_DEV_ACCOUNT` otherwise). Dev sign-up makes dev accounts, and email and password sign-in refuses them. A `two-commanders` scenario gives the walk two Commanders to switch between.
