@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0050](done/AR-0050-base-ui-components.md), [AR-0003](done/AR-0003-game-time.md) |
 | Canon | [0002](../lore/decisions/0002-time-model.md), [0013](../lore/decisions/0013-time-scale.md), [0059](../lore/decisions/0059-combat.md) (ranges and unknowns), [0092](../lore/decisions/0092-web-client-conventions.md) |
@@ -46,3 +46,5 @@ The game shows timers, amounts, uncertain ranges and readouts everywhere. These 
 ## Notes
 
 Never compute the game-time ratio in the web app; always use the sim helpers.
+
+Built with: the timer runs on server time (the view's `computedAt` plus the time the browser says has passed since the view arrived), so a wrong browser clock can't shift it; `onDone` fires once per end time. Canon has no schema for uncertain values yet, so `Estimate` (exact, range, likely, unknown) is a web display type; event text comes in from the caller until the E06 templates. The widgets are in the gallery (`/dev/gallery`).

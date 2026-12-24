@@ -1,0 +1,20 @@
+.timer {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.real {
+  font-family: var(--font-family-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--font-size-lg);
+}
+
+.game {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.done .real {
+  color: var(--color-success);
+}

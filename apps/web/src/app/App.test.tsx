@@ -77,6 +77,7 @@ describe('App', () => {
       'Confirm dialog',
       'Notice and Toast',
       'Table',
+      'Game display widgets',
       'Loading, Empty and Error states',
     ]) {
       expect(sections).toContain(name);
