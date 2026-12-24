@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0368](AR-0368-trust-proxy-hops-for-render.md) — Trust proxy hops for Render (E02)
 
 ### In review
 *(none)*
@@ -413,7 +413,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0365](AR-0365-spend-alerts.md) — Spend alerts (E37)
 - [AR-0366](AR-0366-release-process.md) — Release process (E37)
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
-- [AR-0368](AR-0368-trust-proxy-hops-for-render.md) — Trust proxy hops for Render (E02)
 
 ### Done
 - [AR-0047](done/AR-0047-postman-collection.md) — Postman collection (E04)

@@ -39,9 +39,11 @@ services:
         value: '10000'
       - key: LOG_LEVEL
         value: info
-      # Render's load balancer adds one X-Forwarded-For entry; see the README to confirm.
+      # Render's proxies add three X-Forwarded-For entries to every public request, measured on
+      # 2026-12-24 from the access log's forwardedEntries (decision 0114; the README's Render setup
+      # says how to recheck it).
       - key: TRUST_PROXY_HOPS
-        value: '1'
+        value: '3'
       - key: NX_DAEMON
         value: 'false'
       # The Atlas connection string for the API's own database user. Set in the dashboard.
