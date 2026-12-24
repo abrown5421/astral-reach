@@ -6,7 +6,7 @@
 | Epic | E05 Web client shell |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0048](AR-0048-web-app-setup.md), [AR-0023](done/AR-0023-api-deploy.md), [AR-0038](AR-0038-same-origin-routing.md) |
+| Depends on | [AR-0048](AR-0048-web-app-setup.md), [AR-0023](done/AR-0023-api-deploy.md), [AR-0038](done/AR-0038-same-origin-routing.md) |
 | Canon | [0031](../lore/decisions/0031-hosting.md), [0091](../lore/decisions/0091-no-custom-domain-yet.md), [releases](../procedures/releases.md) |
 | Branch | `build-ar-0060-static-site-deploy` |
 | PR | |

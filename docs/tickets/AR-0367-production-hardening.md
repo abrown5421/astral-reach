@@ -6,7 +6,7 @@
 | Epic | E37 Launch readiness |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0039](AR-0039-dev-tools-guard.md), [AR-0038](AR-0038-same-origin-routing.md) |
+| Depends on | [AR-0039](AR-0039-dev-tools-guard.md), [AR-0038](done/AR-0038-same-origin-routing.md) |
 | Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [0091](../lore/decisions/0091-no-custom-domain-yet.md) |
 | Branch | `chore-ar-0367-production-hardening` |
 | PR | |
