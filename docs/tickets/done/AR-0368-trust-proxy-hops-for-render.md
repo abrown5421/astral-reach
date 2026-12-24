@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | fix |
 | Epic | E02 API and persistence |
-| Status | Backlog |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0023](done/AR-0023-api-deploy.md) |
-| Canon | [0108](../lore/decisions/0108-first-api-deploy.md), [0031](../lore/decisions/0031-hosting.md) |
+| Depends on | [AR-0023](AR-0023-api-deploy.md) |
+| Canon | [0108](../../lore/decisions/0108-first-api-deploy.md), [0114](../../lore/decisions/0114-trust-proxy-hops-on-render.md), [0031](../../lore/decisions/0031-hosting.md) |
 | Branch | `fix-ar-0368-trust-proxy-hops-for-render` |
 | PR | |
 
@@ -26,8 +26,8 @@ The blueprint sets `TRUST_PROXY_HOPS` to `'1'`, so the API takes a Render proxy'
 
 ## Acceptance criteria
 
-- [ ] `render.yaml` sets `TRUST_PROXY_HOPS` to `'3'`, and `npm run check:render` passes.
-- [ ] The README and the decision record give the measured count and how to recheck it.
+- [x] `render.yaml` sets `TRUST_PROXY_HOPS` to `'3'`, and `npm run check:render` passes.
+- [x] The README and the decision record give the measured count and how to recheck it.
 
 ## Test plan
 
@@ -44,3 +44,5 @@ The blueprint sets `TRUST_PROXY_HOPS` to `'1'`, so the API takes a Render proxy'
 ## Notes
 
 Too low a count lets all clients share one rate-limit key; too high lets a client pick its own address with a forged `X-Forwarded-For` header. If Render's routing changes, the count must be measured again.
+
+Built with: decision [0114](../../lore/decisions/0114-trust-proxy-hops-on-render.md). The README's Render setup now also lists `ACCESS_TOKEN_SIGNING_KEY` among the values entered when the blueprint is applied, and warns that a `sync: false` variable added later must be set by hand (the missing signing key had stopped every deploy since AR-0025).

@@ -143,3 +143,4 @@ What this commits us to, enables, or rules out. Which canon docs it affects.
 | 0111 | [Dev sign-in routes answer only this machine](0111-dev-sign-in-routes-loopback-only.md) | Technical | Accepted |
 | 0112 | [System actions mark Commanders ownerless](0112-system-actions-and-ownerless-commanders.md) | Technical | Accepted |
 | 0113 | [Dev accounts, and the only password-free sign-in](0113-dev-accounts-and-password-free-sign-in.md) | Technical | Accepted |
+| 0114 | [Trust proxy hops on Render: 3](0114-trust-proxy-hops-on-render.md) | Technical | Accepted |

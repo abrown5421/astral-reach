@@ -180,7 +180,7 @@ Without a custom domain (decision 0091), the browser reaches the API through the
 
 - `http/rate-limit.ts` (AR-0022): `defineRateLimit({ name, windowMs, max, by })` and the `rateLimit(limit, deps)` middleware. `by` lists the scopes counted: `ip`, `account`, and `email` (the request body's `email`, normalized; AR-0028). Each subject has its own counter, and any of them can refuse. Over the limit: 429 `RATE_LIMITED` with `Retry-After` (whole seconds until the window ends) and `details.limit`, and a `rate-limited` warning in the log (limit and scope, never the IP or email).
 - `http/limits.ts` holds the named limits; their numbers live in the tuning registry. `DEFAULT_LIMIT` (300 a minute per IP, `tuning.engine.defaultRateLimit*`) covers everything under `/api/galaxies`, so the command and read paths. `/api/auth` has it too, and sign-up and sign-in add their own (AR-0028, by IP and by email). Chat (E25) will add another; the account scope counts once E03 supplies the account.
-- **Client IP behind Render:** `req.ip` reads `X-Forwarded-For` only through `TRUST_PROXY_HOPS` trusted proxies (Express `trust proxy`). The default is 1 in staging and production (Render's load balancer adds the last entry) and 0 elsewhere (the socket address; the header is ignored). Entries before the trusted hop are client-supplied and never used, so a client can't pick its own IP. AR-0023 checks the value on Render.
+- **Client IP behind Render:** `req.ip` reads `X-Forwarded-For` only through `TRUST_PROXY_HOPS` trusted proxies (Express `trust proxy`). The default is 1 in staging and production and 0 elsewhere (the socket address; the header is ignored). Render's proxies add 3 entries, so `render.yaml` sets 3 ([0114](../../docs/lore/decisions/0114-trust-proxy-hops-on-render.md)). Entries before the trusted hops are client-supplied and never used, so a client can't pick its own IP.
 
 ## Commands, views and dev tools
 
@@ -206,7 +206,7 @@ Every variable is set on Render, never in the repo. Values marked _dashboard_ ar
 | `APP_ENV`                    | `production` (database `astral-reach-production`; dev tools off)                                                                  | `render.yaml`              |
 | `PORT`                       | `10000`, Render's default                                                                                                         | `render.yaml`              |
 | `LOG_LEVEL`                  | `info`                                                                                                                            | `render.yaml`              |
-| `TRUST_PROXY_HOPS`           | `1` (checked after the first deploy, below)                                                                                       | `render.yaml`              |
+| `TRUST_PROXY_HOPS`           | `3`: Render's proxies add three `X-Forwarded-For` entries (measured, below)                                                       | `render.yaml`              |
 | `NX_DAEMON`                  | `false`: no Nx background daemon during the build                                                                                 | `render.yaml`              |
 | `MONGODB_URI`                | The `astral-reach-api` user's SRV connection string (below)                                                                       | dashboard (secret)         |
 | `WEB_ORIGIN`                 | The web client's origin. Until the static site exists (E05), its planned Render URL, e.g. `https://astral-reach-web.onrender.com` | dashboard                  |
@@ -228,9 +228,11 @@ The project `astral-reach` and its free M0 cluster already exist ([0107](../../d
 ### Render setup
 
 1. In Render, **New → Blueprint**, connect the GitHub repo, and pick `main`. Render reads `render.yaml` and proposes `astral-reach-api`.
-2. When prompted, enter `MONGODB_URI` and `WEB_ORIGIN`, then **Apply**. The first deploy fails until Atlas allows Render's outbound ranges (Atlas setup step 3); add them, then **Manual Deploy → Deploy latest commit**.
+2. When prompted, enter `MONGODB_URI`, `WEB_ORIGIN` and `ACCESS_TOKEN_SIGNING_KEY`, then **Apply**. The first deploy fails until Atlas allows Render's outbound ranges (Atlas setup step 3); add them, then **Manual Deploy → Deploy latest commit**.
 3. Check the service's URL (`https://astral-reach-api.onrender.com` or similar): `/health` and `/ready` return 200. `/ready` proves Atlas is reachable.
-4. **Check `TRUST_PROXY_HOPS`.** Open the service's **Logs** and find a `request` line from your own request. Its `forwardedEntries` field counts the `X-Forwarded-For` entries the API received, never the addresses. With nothing in front of Render's load balancer it is `1`, matching the setting. If it's higher, set `TRUST_PROXY_HOPS` to that number in `render.yaml` (rate limits key on the client IP).
+4. **Check `TRUST_PROXY_HOPS`.** Open `/health` in a browser, then search the service's **Logs** for `forwardedEntries`: only public requests have it (Render's own health checks don't). It counts the `X-Forwarded-For` entries the API received, never the addresses. It was `3` on 2026-12-24, from a desktop connection and from mobile data ([0114](../../docs/lore/decisions/0114-trust-proxy-hops-on-render.md)). Check from mobile data too, since a VPN or work proxy adds an entry of its own. If Render's count changes, set `TRUST_PROXY_HOPS` to it in `render.yaml`: too low and every player shares one rate-limit key, too high and a client can pick its own IP.
+
+A `sync: false` variable added to `render.yaml` after the service exists isn't prompted for: add it by hand under the service's **Environment** before merging, or the deploy stops at startup with `… is required` (Render keeps serving the last good deploy).
 
 After that, every merge to `main` that touches the API (see `buildFilter` in `render.yaml`) deploys once CI passes.
 

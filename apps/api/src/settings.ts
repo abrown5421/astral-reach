@@ -41,8 +41,8 @@ export const SettingsSchema = z.object({
     ),
   WEB_ORIGIN: OriginSchema,
   LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
-  // How many proxies in front of the API to trust for the client IP (X-Forwarded-For). Render's
-  // load balancer is one; the default is 1 in staging and production and 0 elsewhere.
+  // How many proxies in front of the API to trust for the client IP (X-Forwarded-For). The default
+  // is 1 in staging and production and 0 elsewhere; Render needs 3, set in render.yaml (0114).
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).optional(),
   // The Ed25519 private key that signs access tokens, as a JWK with a `kid` (AR-0025).
   // `npm run auth:keygen` makes one. Secret: .env locally, the Render dashboard deployed.
