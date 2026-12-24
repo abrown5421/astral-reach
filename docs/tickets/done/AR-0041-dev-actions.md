@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E04 Dev tools |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0039](done/AR-0039-dev-tools-guard.md), [AR-0009](done/AR-0009-command-framework.md) |
-| Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) dev tools |
+| Depends on | [AR-0039](AR-0039-dev-tools-guard.md), [AR-0009](AR-0009-command-framework.md) |
+| Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../../CLAUDE.md) dev tools |
 | Branch | `feat-ar-0041-dev-actions` |
 | PR | |
 
@@ -25,9 +25,9 @@ Debug actions like granting materials or revealing the map change state, but the
 
 ## Acceptance criteria
 
-- [ ] A dev action changes state through the endpoint.
-- [ ] Sending a dev action to the normal command path is a validation error.
-- [ ] With dev tools off, the endpoint is 404.
+- [x] A dev action changes state through the endpoint.
+- [x] Sending a dev action to the normal command path is a validation error.
+- [x] With dev tools off, the endpoint is 404.
 
 ## Test plan
 

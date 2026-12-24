@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0041](AR-0041-dev-actions.md) — Dev actions (E04)
+*(none)*
 
 ### In review
 *(none)*
@@ -422,6 +422,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0041](done/AR-0041-dev-actions.md) — Dev actions (E04)
 - [AR-0040](done/AR-0040-dev-clock.md) — Dev clock (E04)
 - [AR-0039](done/AR-0039-dev-tools-guard.md) — Dev tools guard (E04)
 - [AR-0038](done/AR-0038-same-origin-routing.md) — Same-origin routing (E03)
