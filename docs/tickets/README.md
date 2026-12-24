@@ -93,7 +93,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0031](AR-0031-google-sign-in.md) — Google sign-in (E03)
 - [AR-0032](AR-0032-discord-sign-in.md) — Discord sign-in (E03)
 - [AR-0033](AR-0033-linking-sign-in-methods.md) — Linking sign-in methods (E03)
-- [AR-0037](AR-0037-account-deletion.md) — Account deletion (E03)
 - [AR-0042](AR-0042-scenario-format-and-runner.md) — Scenario format and runner (E04)
 - [AR-0043](AR-0043-loading-scenarios.md) — Loading scenarios (E04)
 - [AR-0044](AR-0044-sign-in-as-dev-accounts.md) — "Sign in as" for dev accounts (E04)
@@ -422,6 +421,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0037](done/AR-0037-account-deletion.md) — Account deletion (E03)
 - [AR-0041](done/AR-0041-dev-actions.md) — Dev actions (E04)
 - [AR-0040](done/AR-0040-dev-clock.md) — Dev clock (E04)
 - [AR-0039](done/AR-0039-dev-tools-guard.md) — Dev tools guard (E04)

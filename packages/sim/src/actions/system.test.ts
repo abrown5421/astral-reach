@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import { applyCommand, defineCommandRegistry } from '../commands/index.js';
+import { DEV_ACTIONS, DEV_COMMAND_DEFINITIONS } from '../dev/dev.js';
+import { createGalaxyState, GALAXY_DOCUMENT, type GalaxyState } from '../galaxy/index.js';
+import { rootSeed } from '../seed/index.js';
+import { migrate } from '../storage/index.js';
+import { applyAction } from './framework.js';
+import { SYSTEM_ACTIONS } from './system.js';
+
+const T0 = 1_767_225_600_000;
+
+function galaxy(): GalaxyState {
+  const state = createGalaxyState(rootSeed('system-actions'), 1, T0);
+  return { ...state, commanders: { a: { id: 'a', joinedAt: T0 }, b: { id: 'b', joinedAt: T0 } } };
+}
+
+const ownerless = { type: 'mark-commander-ownerless', commanderId: 'a' };
+
+describe('mark-commander-ownerless', () => {
+  it('marks the Commander ownerless, keeps it in the galaxy, and reports a system event', () => {
+    const result = applyAction(SYSTEM_ACTIONS, galaxy(), ownerless, { now: T0 + 5 });
+    if (!result.ok) throw new Error(result.rejection.message);
+    expect(result.state.commanders['a']).toEqual({ id: 'a', joinedAt: T0, ownerlessSince: T0 + 5 });
+    expect(result.state.commanders['b']).toEqual({ id: 'b', joinedAt: T0 });
+    expect(result.events.map((e) => [e.kind, e.data])).toEqual([
+      ['system', { action: 'mark-commander-ownerless', payload: { commanderId: 'a' } }],
+      ['commander-ownerless', { commanderId: 'a' }],
+    ]);
+  });
+
+  it('changes nothing for a Commander already ownerless, so a retry is safe', () => {
+    const once = applyAction(SYSTEM_ACTIONS, galaxy(), ownerless, { now: T0 + 5 });
+    if (!once.ok) throw new Error(once.rejection.message);
+    const twice = applyAction(SYSTEM_ACTIONS, once.state, ownerless, { now: T0 + 9 });
+    if (!twice.ok) throw new Error(twice.rejection.message);
+    expect(twice.state.commanders['a']?.ownerlessSince).toBe(T0 + 5);
+  });
+
+  it('refuses a Commander not in the galaxy', () => {
+    const result = applyAction(
+      SYSTEM_ACTIONS,
+      galaxy(),
+      { type: 'mark-commander-ownerless', commanderId: 'zed' },
+      { now: T0 },
+    );
+    expect(result.ok ? 'ok' : result.rejection.code).toBe('NOT_FOUND');
+  });
+
+  it('is never a command or a dev action', () => {
+    const asCommand = applyCommand(
+      defineCommandRegistry(DEV_COMMAND_DEFINITIONS),
+      galaxy(),
+      ownerless,
+      {
+        now: T0,
+        commanderId: 'a',
+      },
+    );
+    expect(asCommand.ok ? 'ok' : asCommand.rejection.code).toBe('UNKNOWN_COMMAND');
+    const asDev = applyAction(DEV_ACTIONS, galaxy(), ownerless, { now: T0 });
+    expect(asDev.ok ? 'ok' : asDev.rejection.code).toBe('UNKNOWN_COMMAND');
+  });
+});
+
+describe('galaxy document version 2', () => {
+  it('migrates a version 1 galaxy: every Commander stays owned', () => {
+    const v1 = { ...galaxy(), schemaVersion: 1 };
+    const migrated = migrate(GALAXY_DOCUMENT, v1);
+    if (!migrated.ok) throw new Error(migrated.error.message);
+    expect(migrated.fromVersion).toBe(1);
+    expect(migrated.value).toEqual({ ...v1, schemaVersion: 2 });
+  });
+});

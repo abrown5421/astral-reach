@@ -81,3 +81,13 @@ export {
   type DevClockResponse,
   type DevClockSkipRequest,
 } from './dev-clock.js';
+export {
+  AccountClosedResponseSchema,
+  CloseAccountRequestSchema,
+  CloseReasonSchema,
+  DeleteAccountRequestSchema,
+  type AccountClosedResponse,
+  type CloseAccountRequest,
+  type CloseReason,
+  type DeleteAccountRequest,
+} from './account-closure.js';
