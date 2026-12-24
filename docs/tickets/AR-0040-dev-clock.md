@@ -6,7 +6,7 @@
 | Epic | E04 Dev tools |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0039](AR-0039-dev-tools-guard.md), [AR-0014](done/AR-0014-server-clock.md) |
+| Depends on | [AR-0039](done/AR-0039-dev-tools-guard.md), [AR-0014](done/AR-0014-server-clock.md) |
 | Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) dev tools, [0002](../lore/decisions/0002-time-model.md), [0013](../lore/decisions/0013-time-scale.md) |
 | Branch | `feat-ar-0040-dev-clock` |
 | PR | |
