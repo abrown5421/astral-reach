@@ -21,5 +21,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
+    // Process stylesheets so `?raw` imports carry their text (the token checks read tokens.css).
+    css: true,
   },
 });

@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | [AR-0048](done/AR-0048-web-app-setup.md) |
 | Canon | [0092](../lore/decisions/0092-web-client-conventions.md) |
@@ -44,3 +44,5 @@ The calm, dark ship's-console look (0092) starts with shared tokens every compon
 ## Notes
 
 Meaning colors are always paired with an icon or label (no color-only meaning).
+
+Built with: the tokens live only in `tokens.css`; `contrast.ts` reads them from its text and declares the pairs (text and meaning colors on all four surfaces at 4.5:1, text on filled controls, outlines and the focus ring at 3:1). The enforcement is a test, not a lint rule: `styles.test.ts` fails on raw colors in component styles or `.tsx` and on a removed focus outline. The token page is at `/dev/tokens`, built only into dev builds.

@@ -53,6 +53,14 @@ describe('App', () => {
     expect(await screen.findByText("The API can't be reached (502).")).toBeDefined();
   });
 
+  it('shows the token reference page in dev builds', async () => {
+    vi.stubGlobal('fetch', answer(401, unauthenticated));
+    renderAt('/dev/tokens');
+    expect(await screen.findByRole('heading', { name: 'Design tokens' })).toBeDefined();
+    expect(screen.getAllByText(/^Pass \(/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/^Fail \(/)).toBeNull();
+  });
+
   it('shows a not-found page for unknown paths', () => {
     vi.stubGlobal('fetch', answer(401, unauthenticated));
     renderAt('/nowhere');
