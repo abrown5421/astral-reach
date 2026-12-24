@@ -78,3 +78,6 @@ jobs:
       - name: Render blueprint
         if: matrix.target == 'lint'
         run: npm run check:render
+      - name: Postman collection
+        if: matrix.target == 'lint'
+        run: npm run check:postman

@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0047](AR-0047-postman-collection.md) — Postman collection (E04)
 
 ### In review
 *(none)*
@@ -93,7 +93,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0031](AR-0031-google-sign-in.md) — Google sign-in (E03)
 - [AR-0032](AR-0032-discord-sign-in.md) — Discord sign-in (E03)
 - [AR-0033](AR-0033-linking-sign-in-methods.md) — Linking sign-in methods (E03)
-- [AR-0047](AR-0047-postman-collection.md) — Postman collection (E04)
 - [AR-0048](AR-0048-web-app-setup.md) — Web app setup (E05)
 - [AR-0049](AR-0049-design-tokens-and-base-styles.md) — Design tokens and base styles (E05)
 - [AR-0050](AR-0050-base-ui-components.md) — Base UI components (E05)

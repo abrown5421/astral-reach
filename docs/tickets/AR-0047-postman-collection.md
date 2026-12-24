@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | chore |
 | Epic | E04 Dev tools |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | [AR-0044](done/AR-0044-sign-in-as-dev-accounts.md) |
 | Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [development loop](../procedures/development-loop.md), [tickets: Definition of Done](../procedures/tickets.md) |
@@ -26,7 +26,7 @@ Every API ticket is tested by hand with Postman before approval, and the Definit
 ## Acceptance criteria
 
 - [ ] The collection imports cleanly and every request works against a local API.
-- [ ] No secrets are in the files.
+- [x] No secrets are in the files.
 
 ## Test plan
 
@@ -43,3 +43,5 @@ Every API ticket is tested by hand with Postman before approval, and the Definit
 ## Notes
 
 Every later API ticket adds its routes here as part of its Definition of Done.
+
+Built with: the collection is grouped into Start here (sign in, the common flow), Health, Auth, Galaxy and Dev tools, with each ticket's folder kept inside its area. Sign-in is explicit requests rather than a collection-wide pre-request script, so the session walks that replay old refresh tokens keep working. `npm run check:postman` (in CI's lint job) also checks that every route the API registers has a request, so the Definition of Done is enforced.
