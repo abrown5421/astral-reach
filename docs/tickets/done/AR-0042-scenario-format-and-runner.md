@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E04 Dev tools |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0041](done/AR-0041-dev-actions.md), [AR-0010](done/AR-0010-timer-engine.md) |
-| Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) dev tools, [0061](../lore/decisions/0061-no-unwinnable-states.md), [CLAUDE.md](../../CLAUDE.md) dev tools |
+| Depends on | [AR-0041](AR-0041-dev-actions.md), [AR-0010](AR-0010-timer-engine.md) |
+| Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../../CLAUDE.md) dev tools, [0061](../../lore/decisions/0061-no-unwinnable-states.md), [CLAUDE.md](../../../CLAUDE.md) dev tools |
 | Branch | `feat-ar-0042-scenario-format-and-runner` |
 | PR | |
 

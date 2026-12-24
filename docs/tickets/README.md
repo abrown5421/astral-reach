@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0042](AR-0042-scenario-format-and-runner.md) — Scenario format and runner (E04)
+*(none)*
 
 ### In review
 *(none)*
@@ -420,6 +420,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0042](done/AR-0042-scenario-format-and-runner.md) — Scenario format and runner (E04)
 - [AR-0037](done/AR-0037-account-deletion.md) — Account deletion (E03)
 - [AR-0041](done/AR-0041-dev-actions.md) — Dev actions (E04)
 - [AR-0040](done/AR-0040-dev-clock.md) — Dev clock (E04)
