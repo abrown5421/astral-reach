@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E04 Dev tools |
-| Status | Backlog |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0041](done/AR-0041-dev-actions.md), [AR-0010](done/AR-0010-timer-engine.md) |
-| Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) dev tools, [0061](../lore/decisions/0061-no-unwinnable-states.md), [CLAUDE.md](../../CLAUDE.md) dev tools |
+| Depends on | [AR-0041](AR-0041-dev-actions.md), [AR-0010](AR-0010-timer-engine.md) |
+| Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../../CLAUDE.md) dev tools, [0061](../../lore/decisions/0061-no-unwinnable-states.md), [CLAUDE.md](../../../CLAUDE.md) dev tools |
 | Branch | `feat-ar-0042-scenario-format-and-runner` |
 | PR | |
 
@@ -25,9 +25,9 @@ Any situation can be scripted as a seed plus commands plus time skips, because g
 
 ## Acceptance criteria
 
-- [ ] A sample scenario with each step type runs and produces the expected state.
-- [ ] Failures name the step.
-- [ ] Runs are deterministic.
+- [x] A sample scenario with each step type runs and produces the expected state.
+- [x] Failures name the step.
+- [x] Runs are deterministic.
 
 ## Test plan
 

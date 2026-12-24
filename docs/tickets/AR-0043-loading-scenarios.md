@@ -6,7 +6,7 @@
 | Epic | E04 Dev tools |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0040](done/AR-0040-dev-clock.md), [AR-0042](AR-0042-scenario-format-and-runner.md), [AR-0017](done/AR-0017-galaxy-store.md), [AR-0024](done/AR-0024-player-accounts.md) |
+| Depends on | [AR-0040](done/AR-0040-dev-clock.md), [AR-0042](done/AR-0042-scenario-format-and-runner.md), [AR-0017](done/AR-0017-galaxy-store.md), [AR-0024](done/AR-0024-player-accounts.md) |
 | Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) dev tools, [CLAUDE.md](../../CLAUDE.md) dev tools (browser walk) |
 | Branch | `feat-ar-0043-loading-scenarios` |
 | PR | |
