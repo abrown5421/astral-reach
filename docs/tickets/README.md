@@ -29,7 +29,7 @@ Listed in build order: each phase depends mainly on the ones before it. Epic IDs
 | Epic | Phase | Name | Goal | Canon | Tickets | Writing |
 |------|-------|------|------|-------|---------|---------|
 | E01 | A. Platform | **Sim foundations** | Seeded RNG, seed hierarchy, game time and the single time-ratio constant, the command framework, the lazy timer engine (`advanceTo`), versioning, the tuning module | [0002](../lore/decisions/0002-time-model.md), [0004](../lore/decisions/0004-seeded-generation.md), [0013](../lore/decisions/0013-time-scale.md), [0051](../lore/decisions/0051-dev-workflow-and-testing.md) | AR-0001 – AR-0012 | Written |
-| E02 | A. Platform | **API and persistence** | Express, MongoDB, the galaxy store, the one request path, optimistic concurrency, migrations, error handling | [0006](../lore/decisions/0006-tech-stack.md), [0031](../lore/decisions/0031-hosting.md), [0075](../lore/decisions/0075-nx-monorepo.md) | AR-0013 – AR-0023 | Written |
+| E02 | A. Platform | **API and persistence** | Express, MongoDB, the galaxy store, the one request path, optimistic concurrency, migrations, error handling | [0006](../lore/decisions/0006-tech-stack.md), [0031](../lore/decisions/0031-hosting.md), [0075](../lore/decisions/0075-nx-monorepo.md) | AR-0013 – AR-0023, AR-0368 | Written |
 | E03 | A. Platform | **Accounts and auth** | Email and password, Google and Discord, JWTs with rotated refresh tokens, the age gate, account deletion | [0052](../lore/decisions/0052-authentication-and-accounts.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) | AR-0024 – AR-0038 | Written |
 | E04 | A. Platform | **Dev tools** | Dev clock, scenarios, debug panel, production guard, Postman collection, Playwright harness | [0051](../lore/decisions/0051-dev-workflow-and-testing.md) | AR-0039 – AR-0047 | Written |
 | E05 | A. Platform | **Web client shell** | Vite, React and RTK; the HUD frame, module navigation, interface stages, sign-in screens, base UI parts, the debug panel screen, the Playwright harness | [0001](../lore/decisions/0001-browser-2d-client.md), [0066](../lore/decisions/0066-milestones.md) | AR-0048 – AR-0062 | Written |
@@ -413,6 +413,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0365](AR-0365-spend-alerts.md) — Spend alerts (E37)
 - [AR-0366](AR-0366-release-process.md) — Release process (E37)
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
+- [AR-0368](AR-0368-trust-proxy-hops-for-render.md) — Trust proxy hops for Render (E02)
 
 ### Done
 - [AR-0047](done/AR-0047-postman-collection.md) — Postman collection (E04)
