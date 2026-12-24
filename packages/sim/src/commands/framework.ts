@@ -174,26 +174,58 @@ export function applyCommand(
     return rejected('VALIDATION', `Invalid ${type} command.`, parsed.error.issues);
   }
 
+  return runHandler(state, {
+    label: type,
+    stream: 'command',
+    now: context.now,
+    defaultCommanderId: context.commanderId,
+    invoke: (input, rng) =>
+      definition.handle(input, parsed.data, {
+        now: context.now,
+        commanderId: context.commanderId,
+        rng,
+      }),
+  });
+}
+
+/** How {@link runHandler} runs one validated command or action. */
+export interface HandlerRun {
+  /** Names the command or action in error messages. */
+  readonly label: string;
+  /** The RNG stream's name: `command` for commands; each action channel has its own. */
+  readonly stream: string;
+  readonly now: number;
+  /** The Commander an event concerns when its handler doesn't say (null: no one in particular). */
+  readonly defaultCommanderId: string | null;
+  /** Calls the handler with the frozen input state and this call's random stream. */
+  readonly invoke: (input: GalaxyState, rng: Rng) => HandlerResult;
+  /** Events reported before the handler's own (actions add their channel's event). */
+  readonly leadingEvents?: readonly EventInput[];
+}
+
+/**
+ * Runs a validated handler (commands and actions, AR-0041): it takes one galaxy sequence number
+ * and a random stream derived from the seed, that stream name and the number; the input is
+ * frozen; the result's state and events are checked. The caller keeps its state on rejection.
+ */
+export function runHandler(state: GalaxyState, run: HandlerRun): CommandResult {
+  const { label, now } = run;
   const generator = GENERATORS.generatorFor(state.generatorVersion);
   if (!generator.ok) return rejected('HANDLER_ERROR', generator.error.message);
-  const commandSequence = state.sequence;
+  const sequence = state.sequence;
   const rng = generator.generator.rng(
-    generator.generator.seeds.stream(state.seed, 'command', String(commandSequence)),
+    generator.generator.seeds.stream(state.seed, run.stream, String(sequence)),
   );
 
   deepFreeze(state);
-  const input: GalaxyState = deepFreeze({ ...state, sequence: commandSequence + 1 });
+  const input: GalaxyState = deepFreeze({ ...state, sequence: sequence + 1 });
   let result: HandlerResult;
   try {
-    result = definition.handle(input, parsed.data, {
-      now: context.now,
-      commanderId: context.commanderId,
-      rng,
-    });
+    result = run.invoke(input, rng);
   } catch (error) {
     return rejected(
       'HANDLER_ERROR',
-      `The ${type} handler failed: ${error instanceof Error ? error.message : String(error)}`,
+      `The ${label} handler failed: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
   if ('rejected' in result) {
@@ -204,24 +236,24 @@ export function applyCommand(
   if (!checked.success) {
     return rejected(
       'HANDLER_ERROR',
-      `The ${type} handler returned an invalid state.`,
+      `The ${label} handler returned an invalid state.`,
       checked.error.issues,
     );
   }
-  const gameDate = gameDateAt(state.createdAt, context.now);
+  const gameDate = gameDateAt(state.createdAt, now);
   const events: GameEvent[] = [];
-  for (const event of result.events) {
+  for (const event of [...(run.leadingEvents ?? []), ...result.events]) {
     const full = GameEventSchema.safeParse({
       kind: event.kind,
       data: event.data ?? null,
-      at: context.now,
+      at: now,
       gameDate,
-      commanderId: event.commanderId === undefined ? context.commanderId : event.commanderId,
+      commanderId: event.commanderId === undefined ? run.defaultCommanderId : event.commanderId,
     });
     if (!full.success) {
       return rejected(
         'HANDLER_ERROR',
-        `The ${type} handler emitted an invalid event.`,
+        `The ${label} handler emitted an invalid event.`,
         full.error.issues,
       );
     }

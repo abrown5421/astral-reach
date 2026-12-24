@@ -12,8 +12,9 @@
 
 import { z } from 'zod';
 import { changeKind, defineChangeKinds, recordChange, viewEntity } from '../changes/index.js';
+import { defineAction, defineActionRegistry } from '../actions/index.js';
 import { defineCommand, reject } from '../commands/index.js';
-import type { GalaxyState } from '../galaxy/index.js';
+import { CommanderIdSchema, type GalaxyState } from '../galaxy/index.js';
 import { gameHours } from '../time/index.js';
 import { defineTimerKinds, scheduleTimer, timerKind } from '../timers/index.js';
 import { timerEndsAt } from '../timers/schema.js';
@@ -115,6 +116,27 @@ export const devSchedule = defineCommand(
 
 /** The dev commands, for registries in local and test builds. */
 export const DEV_COMMAND_DEFINITIONS = [devNote, devSchedule] as const;
+
+// Dev actions (AR-0041): debug changes sent through `POST /api/dev/galaxies/:id/actions`, never
+// through the command path. Later epics add real ones (grant materials, reveal the map, …).
+
+/** Adds a note to any Commander in the galaxy: no duplicate check, no acting Commander needed. */
+export const addDevNote = defineAction(
+  'add-dev-note',
+  { commanderId: CommanderIdSchema, text: z.string().trim().min(1).max(200) },
+  (state, { commanderId, text }, { now }) => {
+    if (!Object.hasOwn(state.commanders, commanderId)) {
+      return reject('NOT_FOUND', `No Commander ${commanderId} in this galaxy.`);
+    }
+    return {
+      state: addNote(state, commanderId, text, now),
+      events: [{ kind: 'dev-note-added', data: { text }, commanderId }],
+    };
+  },
+);
+
+/** The dev actions channel, for local and test builds only. */
+export const DEV_ACTIONS = defineActionRegistry('dev', [addDevNote]);
 
 export const DevNotesPartSchema = z.strictObject({
   notes: z.array(z.string()),

@@ -998,6 +998,107 @@
       ]
     },
     {
+      "name": "Dev actions",
+      "description": "Dev actions (AR-0041): debug changes with their own channel, never the command path. Run `npm run dev:galaxy` first. The built-in `add-dev-note` adds a note to any Commander; later epics add real ones (grant materials, reveal the map).",
+      "item": [
+        {
+          "name": "Run a dev action",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with the view and a dev event', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const { view, events } = pm.response.json();",
+                  "  pm.expect(view.parts.devNotes.notes).to.include('granted by a dev action');",
+                  "  const dev = events.find((e) => e.kind === 'dev');",
+                  "  pm.expect(dev.data.action).to.eql('add-dev-note');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Dev-Commander",
+                "value": "{{commanderId}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"add-dev-note\",\n  \"commanderId\": \"{{commanderId}}\",\n  \"text\": \"granted by a dev action\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/dev/galaxies/{{galaxyId}}/actions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dev", "galaxies", "{{galaxyId}}", "actions"]
+            },
+            "description": "POST /api/dev/galaxies/:galaxyId/actions: validate, load, advance to now, apply, save, and answer with the view and events, including a `dev` event naming the action."
+          },
+          "response": []
+        },
+        {
+          "name": "Send it as a command (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 UNKNOWN_COMMAND', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('UNKNOWN_COMMAND');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Dev-Commander",
+                "value": "{{commanderId}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"add-dev-note\",\n  \"commanderId\": \"{{commanderId}}\",\n  \"text\": \"granted by a dev action\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/commands",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "galaxies", "{{galaxyId}}", "commands"]
+            },
+            "description": "Dev actions live in their own registry: the command path doesn't know them."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Auth",
       "description": "Access tokens (AR-0025). Until sign-in exists, `POST /api/dev/token` (local and test only) issues a token for a dev account; `npm run dev:galaxy` creates one per dev Commander, and the environment's `accountId` is commander-a's.",
       "item": [
