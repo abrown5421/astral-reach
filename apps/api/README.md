@@ -236,7 +236,7 @@ After that, every merge to `main` that touches the API (see `buildFilter` in `re
 
 ## Postman
 
-The collection and a local environment live in [`tools/postman/`](../../tools/postman/README.md). Each API ticket adds its requests there.
+The collection and its local and Render environments live in [`tools/postman/`](../../tools/postman/README.md). Each API ticket adds its requests there; `npm run check:postman` (run in CI) fails if a route has none.
 
 ## Tests
 
