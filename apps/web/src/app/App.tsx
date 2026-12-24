@@ -2,6 +2,8 @@
 // Dev pages (under /dev) exist only in development builds.
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
+import { SessionRedirect, SIGN_IN_PATH } from '../auth/SessionRedirect';
+import { SignInPage } from '../auth/SignInPage';
 import { Home } from '../home/Home';
 
 // `import.meta.env.DEV` is replaced at build time, so production builds drop the dev pages entirely.
@@ -14,30 +16,34 @@ const GalleryPage = import.meta.env.DEV
 
 export function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      {TokensPage !== null && (
-        <Route
-          path="/dev/tokens"
-          element={
-            <Suspense fallback={null}>
-              <TokensPage />
-            </Suspense>
-          }
-        />
-      )}
-      {GalleryPage !== null && (
-        <Route
-          path="/dev/gallery"
-          element={
-            <Suspense fallback={null}>
-              <GalleryPage />
-            </Suspense>
-          }
-        />
-      )}
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+    <>
+      <SessionRedirect />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path={SIGN_IN_PATH} element={<SignInPage />} />
+        {TokensPage !== null && (
+          <Route
+            path="/dev/tokens"
+            element={
+              <Suspense fallback={null}>
+                <TokensPage />
+              </Suspense>
+            }
+          />
+        )}
+        {GalleryPage !== null && (
+          <Route
+            path="/dev/gallery"
+            element={
+              <Suspense fallback={null}>
+                <GalleryPage />
+              </Suspense>
+            }
+          />
+        )}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </>
   );
 }
 

@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0048](done/AR-0048-web-app-setup.md), [AR-0026](done/AR-0026-refresh-tokens.md), [AR-0018](done/AR-0018-error-format-and-logging.md) |
 | Canon | [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md), [0091](../lore/decisions/0091-no-custom-domain-yet.md), [0006](../lore/decisions/0006-tech-stack.md) |
@@ -46,3 +46,5 @@ Every screen talks to the API through RTK Query, with tokens handled in one plac
 ## Notes
 
 Holding the access token only in memory is why the silent refresh on load matters.
+
+Built with: the session is a Redux slice in memory; one refresh in flight per store; endpoints opt out of refreshing with `extraOptions: { skipRefresh: true }`. A refresh that fails while signed in ends the session as `session-ended` and `SessionRedirect` goes to `/sign-in` (a placeholder page until AR-0054); with no session to restore on load the player is just signed out. The dev-build check uses a `queryFn` that returns `INVALID_RESPONSE`, wired for the Commander view (`useCommanderViewQuery`).
