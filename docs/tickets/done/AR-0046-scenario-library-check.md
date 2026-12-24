@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | test |
 | Epic | E04 Dev tools |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0042](done/AR-0042-scenario-format-and-runner.md) |
-| Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) dev tools, [CLAUDE.md](../../CLAUDE.md) dev tools |
+| Depends on | [AR-0042](AR-0042-scenario-format-and-runner.md) |
+| Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../../CLAUDE.md) dev tools, [CLAUDE.md](../../../CLAUDE.md) dev tools |
 | Branch | `test-ar-0046-scenario-library-check` |
 | PR | |
 
