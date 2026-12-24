@@ -17,6 +17,8 @@ import { securityHeaders } from './http/security-headers.js';
 import type { Logger } from './logging/logger.js';
 import { gameRulesFor, type GameRules } from './game/rules.js';
 import { loopbackOnly } from './http/loopback.js';
+import { withClockOffset } from './clock.js';
+import type { DevClockStore } from './stores/dev-clock.js';
 import {
   DEFAULT_LIMIT,
   DEV_CHECK_LIMIT,
@@ -68,6 +70,8 @@ export interface AppDeps {
   readonly mailer: Mailer;
   /** The dev outbox collection, read by GET /api/dev/outbox (local and test only). */
   readonly devOutbox?: TypedCollection<OutboxMessage>;
+  /** The dev clock offset (AR-0040), local and test only. */
+  readonly devClock?: DevClockStore;
   /** Overrides the dev routes' same-machine check (tests); `loopbackOnly()` by default. */
   readonly sameMachine?: RequestHandler;
   /** Rate-limit counters (AR-0022), shared through the database. */
@@ -93,6 +97,14 @@ export function createApp(deps: AppDeps): Express {
 
   // First, so every response (even a refused one) carries a request ID and is logged.
   app.use(requestContextMiddleware(logger));
+  // The dev clock (AR-0040): read the stored offset once, for this request only.
+  const devClock = settings.devTools ? deps.devClock : undefined;
+  if (devClock !== undefined) {
+    app.use(async (_req, _res, next) => {
+      const offset = await devClock.read();
+      withClockOffset(offset, next);
+    });
+  }
   app.use(securityHeaders(settings.appEnv));
   app.use(cors(settings.webOrigin));
   app.use(express.json({ limit: tuning.engine.maxRequestBodyBytes.value }));
@@ -155,7 +167,9 @@ export function createApp(deps: AppDeps): Express {
         requireAccount,
         sameMachine: deps.sameMachine ?? loopbackOnly(),
         accounts,
+        galaxies,
         devOutbox: deps.devOutbox,
+        devClock,
       }),
     );
   }

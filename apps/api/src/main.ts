@@ -6,7 +6,8 @@
 // `.env` (`npm run api`); on Render, from its environment.
 
 import { createApp } from './app.js';
-import { createServerClock } from './clock.js';
+import { createServerClock, requestClockOffset } from './clock.js';
+import { createDevClockStore, DEV_CLOCK } from './stores/dev-clock.js';
 import { collectionsFor, databaseNameFor, openDatabase } from './database/index.js';
 import {
   createOutboxMailer,
@@ -58,8 +59,15 @@ async function main(logger: Logger, settings: Settings): Promise<void> {
       },
     );
   }
-  // The dev clock offset source arrives with E04; until then the clock is real time everywhere.
-  const serverNow = createServerClock({ appEnv: settings.appEnv });
+  // With dev tools on, the dev clock offset (AR-0040) is read once per request; staging and
+  // production never have one, so the clock is real time there.
+  const devClock = settings.devTools
+    ? createDevClockStore(database.collection(DEV_CLOCK))
+    : undefined;
+  const serverNow = createServerClock({
+    appEnv: settings.appEnv,
+    ...(devClock === undefined ? {} : { offset: requestClockOffset }),
+  });
   const galaxies = createGalaxyStore(database.collection(GALAXIES));
   const rateLimits = createRateLimitStore(database.collection(RATE_LIMITS));
   const accounts = createAccountStore(database.collection(ACCOUNTS));
@@ -82,6 +90,7 @@ async function main(logger: Logger, settings: Settings): Promise<void> {
     emailTokens,
     mailer,
     ...(devOutbox === undefined ? {} : { devOutbox }),
+    ...(devClock === undefined ? {} : { devClock }),
   });
   const server = await listen(app, settings.port);
   logger.info('API listening', { port: settings.port, appEnv: settings.appEnv });

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { ClockError, createServerClock, offsetAllowed, readSystemClock } from './clock.js';
+import {
+  ClockError,
+  createServerClock,
+  offsetAllowed,
+  readSystemClock,
+  requestClockOffset,
+  withClockOffset,
+} from './clock.js';
 import type { AppEnv } from './settings.js';
 
 const REAL = 1_766_000_000_000;
@@ -88,5 +95,26 @@ describe('offsetAllowed', () => {
     for (const [appEnv, expected] of Object.entries(allowed)) {
       expect(offsetAllowed(appEnv as AppEnv)).toBe(expected);
     }
+  });
+});
+
+describe('the per-request dev clock offset (AR-0040)', () => {
+  it('is zero outside a request and carries through async work inside one', async () => {
+    expect(requestClockOffset()).toBe(0);
+    const seen = await withClockOffset(5000, async () => {
+      await new Promise((resolve) => setTimeout(resolve, 1));
+      return requestClockOffset();
+    });
+    expect(seen).toBe(5000);
+    expect(requestClockOffset()).toBe(0);
+  });
+
+  it('keeps two concurrent requests apart', async () => {
+    const read = (offset: number) =>
+      withClockOffset(offset, async () => {
+        await new Promise((resolve) => setTimeout(resolve, offset === 1 ? 5 : 1));
+        return requestClockOffset();
+      });
+    expect(await Promise.all([read(1), read(2)])).toEqual([1, 2]);
   });
 });

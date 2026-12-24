@@ -708,6 +708,296 @@
       ]
     },
     {
+      "name": "Dev clock",
+      "description": "The dev clock (AR-0040): one stored offset added to server time in local and test builds. Run in order on the dev galaxy (`npm run dev:galaxy`). The last request resets the offset; galaxies already advanced past real time simply wait until it catches up.",
+      "item": [
+        {
+          "name": "Read the clock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with real time, offset, server time and the game date', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const clock = pm.response.json();",
+                  "  pm.expect(clock.serverTime).to.eql(clock.realTime + clock.offset);",
+                  "  pm.expect(clock.galaxy.gameDate).to.have.property('year');",
+                  "  pm.environment.set('clockOffset', clock.offset);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Dev-Commander",
+                "value": "{{commanderId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dev/clock?galaxyId={{galaxyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dev", "clock"],
+              "query": [
+                {
+                  "key": "galaxyId",
+                  "value": "{{galaxyId}}"
+                }
+              ]
+            },
+            "description": "GET /api/dev/clock?galaxyId=… : real time, the offset, server time, and the galaxy's game date at server time."
+          },
+          "response": []
+        },
+        {
+          "name": "Start a test timer (6 game hours)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Dev-Commander",
+                "value": "{{commanderId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/commands",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "galaxies", "{{galaxyId}}", "commands"]
+            },
+            "description": "A dev timer that ends 6 game hours from now (about a minute of real time).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"dev-schedule\",\n  \"label\": \"clock-walk\",\n  \"afterGameHours\": 6\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "View: timer still pending",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('the timer has not resolved yet', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const notes = pm.response.json().view.parts.devNotes.notes;",
+                  "  pm.expect(notes.filter((n) => n === 'timer: clock-walk').length).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Dev-Commander",
+                "value": "{{commanderId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/view",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "galaxies", "{{galaxyId}}", "view"]
+            },
+            "description": "Before the skip, the timer is pending."
+          },
+          "response": []
+        },
+        {
+          "name": "Skip 6 game hours",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200, the offset grew', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().offset).to.be.above(Number(pm.environment.get('clockOffset')));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Dev-Commander",
+                "value": "{{commanderId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dev/clock/skip",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dev", "clock", "skip"]
+            },
+            "description": "Game time converts through the single game speed constant. `{ \"real\": { \"hours\": 6 } }` skips real time instead.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"game\": { \"hours\": 6 }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "View: timer resolved",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('the timer resolved on this read', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const notes = pm.response.json().view.parts.devNotes.notes;",
+                  "  pm.expect(notes).to.include('timer: clock-walk');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Dev-Commander",
+                "value": "{{commanderId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/view",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "galaxies", "{{galaxyId}}", "view"]
+            },
+            "description": "The next read resolves timers that are now due."
+          },
+          "response": []
+        },
+        {
+          "name": "Skip backward (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('400', () => pm.response.to.have.status(400));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Dev-Commander",
+                "value": "{{commanderId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dev/clock/skip",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dev", "clock", "skip"]
+            },
+            "description": "The offset only grows; only reset sets it back.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"real\": { \"hours\": -1 }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reset the clock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200, offset 0', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().offset).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Dev-Commander",
+                "value": "{{commanderId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dev/clock/reset",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dev", "clock", "reset"]
+            },
+            "description": "Sets the offset back to zero.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Auth",
       "description": "Access tokens (AR-0025). Until sign-in exists, `POST /api/dev/token` (local and test only) issues a token for a dev account; `npm run dev:galaxy` creates one per dev Commander, and the environment's `accountId` is commander-a's.",
       "item": [

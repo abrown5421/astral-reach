@@ -5,6 +5,7 @@
 // Staging and production always use real time: the offset source is ignored there, so one clock
 // holds for everyone (shared-galaxy rule 1).
 
+import { AsyncLocalStorage } from 'node:async_hooks';
 import type { AppEnv } from './settings.js';
 
 /** Integer milliseconds since the Unix epoch, as the sim's RealTimestamp expects. */
@@ -35,6 +36,19 @@ export function offsetAllowed(appEnv: AppEnv): boolean {
 }
 
 export const readSystemClock = (): number => Date.now();
+
+// The dev clock (AR-0040): the stored offset is read once per request and carried through that
+// request's async work, so the clock stays a plain synchronous function and nothing is kept
+// between requests (architecture rule 4).
+const requestOffsets = new AsyncLocalStorage<{ readonly offset: number }>();
+
+/** The dev clock offset for the current request; 0 outside a request or with no dev clock. */
+export const requestClockOffset: ClockOffset = () => requestOffsets.getStore()?.offset ?? 0;
+
+/** Runs `fn` (and the async work it starts) with `offset` as the request's dev clock offset. */
+export function withClockOffset<T>(offset: number, fn: () => T): T {
+  return requestOffsets.run({ offset }, fn);
+}
 
 export function createServerClock(options: ServerClockOptions): ServerNow {
   const read = options.readSystemClock ?? readSystemClock;

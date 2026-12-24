@@ -4,7 +4,8 @@
 // (AR-0029) exists only where dev tools do.
 
 import { DEV_OUTBOX, usesDevOutbox } from '../email/mailer.js';
-import type { AppEnv } from '../settings.js';
+import { devToolsAllowed, type AppEnv } from '../settings.js';
+import { DEV_CLOCK } from '../stores/dev-clock.js';
 import { ACCOUNTS } from '../stores/accounts.js';
 import { EMAIL_TOKENS } from '../stores/email-tokens.js';
 import { GALAXIES } from '../stores/galaxies.js';
@@ -20,7 +21,11 @@ export const COLLECTIONS: readonly AnyCollectionDefinition[] = [
   REFRESH_TOKENS,
 ];
 
-/** The collections an environment uses: every one, plus the dev outbox in local and test. */
+/** The collections an environment uses: every one, plus the dev outbox and dev clock in local and test. */
 export function collectionsFor(appEnv: AppEnv): readonly AnyCollectionDefinition[] {
-  return usesDevOutbox(appEnv) ? [...COLLECTIONS, DEV_OUTBOX] : COLLECTIONS;
+  const dev = [
+    ...(usesDevOutbox(appEnv) ? [DEV_OUTBOX] : []),
+    ...(devToolsAllowed(appEnv) ? [DEV_CLOCK] : []),
+  ];
+  return [...COLLECTIONS, ...dev];
 }
