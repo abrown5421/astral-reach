@@ -1,0 +1,45 @@
+// The game rules (AR-0020, moved here by AR-0042): which commands, timer kinds, view parts, event
+// visibility rules and dev actions are registered. The API plays by them, and the scenario runner
+// builds state with them, so both always agree. Real game systems add theirs here as later epics
+// land.
+//
+// The dev system (dev/) is registered only when `dev` is on: local and test builds with dev tools
+// on (0051). Staging and production never accept a dev command or a dev action.
+
+import {
+  DEV_ACTIONS,
+  DEV_COMMAND_DEFINITIONS,
+  DEV_TIMER_KINDS,
+  DEV_VIEW_PARTS,
+} from '../dev/index.js';
+import type { ActionRegistry } from '../actions/index.js';
+import { defineCommandRegistry, type CommandRegistry } from '../commands/index.js';
+import { defineTimerKinds, type TimerKinds } from '../timers/index.js';
+import {
+  BASE_VIEW_PARTS,
+  defineEventVisibility,
+  defineViewParts,
+  type EventVisibility,
+  type ViewRegistry,
+} from '../views/index.js';
+
+export interface GameRules {
+  readonly commands: CommandRegistry;
+  readonly timerKinds: TimerKinds;
+  readonly views: ViewRegistry;
+  readonly eventVisibility: EventVisibility;
+  /** Dev actions (AR-0041): only with dev tools on; never part of `commands`. */
+  readonly devActions: ActionRegistry | undefined;
+}
+
+/** The rules the game plays by; with `dev`, the dev commands, timers, view parts and actions too. */
+export function gameRules(options: { readonly dev: boolean }): GameRules {
+  const { dev } = options;
+  return Object.freeze({
+    commands: defineCommandRegistry(dev ? DEV_COMMAND_DEFINITIONS : []),
+    timerKinds: defineTimerKinds(dev ? { ...DEV_TIMER_KINDS } : {}),
+    views: defineViewParts(dev ? { ...BASE_VIEW_PARTS, ...DEV_VIEW_PARTS } : BASE_VIEW_PARTS),
+    eventVisibility: defineEventVisibility({}),
+    devActions: dev ? DEV_ACTIONS : undefined,
+  });
+}
