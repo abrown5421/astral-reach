@@ -4,6 +4,7 @@ import js from '@eslint/js';
 import nx from '@nx/eslint-plugin';
 import tseslint from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';
+import reactHooks from 'eslint-plugin-react-hooks';
 
 const SIM_CLOCK = 'The sim never reads the clock: the time is passed in as an argument.';
 const SIM_RANDOM = 'Use the seeded Rng (createRng) for randomness.';
@@ -11,6 +12,8 @@ const SIM_TIMERS =
   'The sim has no real timers: use the lazy timer engine (scheduleTimer/advanceTo).';
 const SIM_HOST = 'The sim runs anywhere: no Node or browser APIs.';
 const SIM_IMPORTS = 'packages/sim imports only zod and its own files (relative paths).';
+const WEB_NO_SIM_STATE =
+  'The web app never runs the sim to change state: it shows views and sends commands (CLAUDE.md architecture rule 3).';
 const API_CLOCK =
   'Read the time through serverNow() (apps/api/src/clock.ts) so the dev clock applies (AR-0014).';
 
@@ -150,6 +153,37 @@ export default tseslint.config(
           selector: `Literal[value=${value}]`,
           message: `${value} encodes the game time scale or calendar: import it from time/constants.ts.`,
         })),
+      ],
+    },
+  },
+  {
+    // The web app (AR-0048): React hooks rules, and no sim function that changes game state. The
+    // one request path runs those on the API (CLAUDE.md architecture rule 3).
+    files: ['apps/web/**/*.ts', 'apps/web/**/*.tsx'],
+    plugins: { 'react-hooks': reactHooks },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@astral-reach/sim',
+              importNames: [
+                'applyCommand',
+                'applyAction',
+                'applyChanges',
+                'runHandler',
+                'advanceTo',
+                'scheduleTimer',
+                'cancelTimer',
+                'createGalaxyState',
+                'runScenario',
+              ],
+              message: WEB_NO_SIM_STATE,
+            },
+          ],
+        },
       ],
     },
   },

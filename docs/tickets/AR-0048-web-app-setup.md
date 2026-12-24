@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0038](done/AR-0038-same-origin-routing.md) |
 | Canon | [0001](../lore/decisions/0001-browser-2d-client.md), [0006](../lore/decisions/0006-tech-stack.md), [0092](../lore/decisions/0092-web-client-conventions.md), [0091](../lore/decisions/0091-no-custom-domain-yet.md) |
@@ -47,3 +47,5 @@ The browser client: React, Vite, Redux Toolkit and RTK Query, talking to the API
 ## Notes
 
 Keep the app's entry small; features live in folders by area (auth, hud, maps, dev).
+
+Built with: React 19, Redux Toolkit 2 with `react-redux`, React Router 8; dev only: `@vitejs/plugin-react`, React Testing Library with `@testing-library/user-event`, jsdom and `eslint-plugin-react-hooks`. The home page checks the connection with `GET /api/me` (an answer in the API's error shape proves `/api` reached it). Lint refuses the sim functions that change state in `apps/web`. `npm run web` starts it; `WEB_API_PROXY` points the forward at another local API.
