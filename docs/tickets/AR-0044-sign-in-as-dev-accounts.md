@@ -6,7 +6,7 @@
 | Epic | E04 Dev tools |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0043](AR-0043-loading-scenarios.md), [AR-0026](done/AR-0026-refresh-tokens.md) |
+| Depends on | [AR-0043](done/AR-0043-loading-scenarios.md), [AR-0026](done/AR-0026-refresh-tokens.md) |
 | Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) dev tools, [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) |
 | Branch | `feat-ar-0044-sign-in-as-dev-accounts` |
 | PR | |

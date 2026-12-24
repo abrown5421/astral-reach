@@ -73,6 +73,12 @@ export const PlayerAccountSchema = z.strictObject({
   commanders: AccountCommandersSchema,
   createdAt: RealTimestampSchema,
   /**
+   * A dev account (AR-0043): made by the dev tools for a scenario or dev galaxy Commander, with no
+   * password or provider. Only the dev routes sign it in (AR-0044); it never exists outside local
+   * and test databases. Optional, so every stored account stays valid.
+   */
+  dev: z.literal(true).optional(),
+  /**
    * How the account ended (AR-0037), once its status is `deleted` or `closed`: by the player, or
    * by an admin (`by`) with a reason. Added as an optional field, so every stored account stays
    * valid; the schema is strict, so older code refuses an account with it rather than dropping it.

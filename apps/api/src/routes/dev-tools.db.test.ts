@@ -16,6 +16,8 @@ describe('dev tools off', () => {
     ['POST', '/api/dev/sign-in'],
     ['POST', '/api/dev/sign-up'],
     ['GET', '/api/dev/outbox'],
+    ['GET', '/api/dev/scenarios'],
+    ['POST', '/api/dev/scenarios/fresh-start/load'],
     ['GET', '/api/dev/rate-limit-check'],
   ])('%s %s is 404', async (method, path) => {
     const response = await off().request(path, {

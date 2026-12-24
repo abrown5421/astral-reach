@@ -23,10 +23,14 @@ export const ScenarioNameSchema = z
   .max(60)
   .regex(KEBAB, 'Lowercase words joined by hyphens.');
 
-/** A Commander's label inside a scenario (`a`, `rival`, …): lowercase words joined by hyphens. */
+/**
+ * A Commander's label inside a scenario (`a`, `rival`, …): lowercase words joined by hyphens. At
+ * most 28 characters, so a dev account's display name (`Dev <label>`, AR-0043) stays within the
+ * display name limit.
+ */
 export const ScenarioLabelSchema = z
   .string()
-  .max(30)
+  .max(28)
   .regex(KEBAB, 'Lowercase words joined by hyphens.');
 
 /** The Commander ID a scenario label gets: `commander-<label>`. */

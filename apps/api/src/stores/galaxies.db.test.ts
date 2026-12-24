@@ -94,6 +94,21 @@ describe('galaxy store', () => {
     expect(loaded.ok && loaded.state).toEqual(saved.ok && saved.state);
   });
 
+  it('overwrites (dev tools): creates a missing galaxy, replaces one past its version', async () => {
+    const galaxy = newGalaxy();
+    expect(await store().overwrite(galaxy)).toEqual(galaxy);
+    const saved = await store().save(advanced(galaxy, 1000), 0);
+    expect(saved.ok).toBe(true);
+    const fresh = { ...newGalaxy(), galaxyId: galaxy.galaxyId, seed: galaxy.seed, stateVersion: 0 };
+    const replaced = await store().overwrite(fresh);
+    expect(replaced).toEqual({ ...fresh, stateVersion: 2 });
+    expect(await store().load(galaxy.galaxyId)).toEqual({ ok: true, state: replaced });
+    // A request that loaded the old galaxy can't save over the new one.
+    const stale = await store().save(advanced(galaxy, 5000), 1);
+    expect(stale.ok).toBe(false);
+    expect(await raw().countDocuments({ galaxyId: galaxy.galaxyId })).toBe(1);
+  });
+
   it('lets exactly one of two concurrent saves from the same version win', async () => {
     const galaxy = newGalaxy();
     await store().create(galaxy);

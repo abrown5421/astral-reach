@@ -6,6 +6,7 @@
 import { DEV_OUTBOX, usesDevOutbox } from '../email/mailer.js';
 import { devToolsAllowed, type AppEnv } from '../settings.js';
 import { DEV_CLOCK } from '../stores/dev-clock.js';
+import { DEV_SCENARIOS } from '../stores/dev-scenarios.js';
 import { ACCOUNTS } from '../stores/accounts.js';
 import { EMAIL_TOKENS } from '../stores/email-tokens.js';
 import { GALAXIES } from '../stores/galaxies.js';
@@ -25,7 +26,7 @@ export const COLLECTIONS: readonly AnyCollectionDefinition[] = [
 export function collectionsFor(appEnv: AppEnv): readonly AnyCollectionDefinition[] {
   const dev = [
     ...(usesDevOutbox(appEnv) ? [DEV_OUTBOX] : []),
-    ...(devToolsAllowed(appEnv) ? [DEV_CLOCK] : []),
+    ...(devToolsAllowed(appEnv) ? [DEV_CLOCK, DEV_SCENARIOS] : []),
   ];
   return [...COLLECTIONS, ...dev];
 }
