@@ -6,7 +6,7 @@
 | Epic | E05 Web client shell |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0054](AR-0054-sign-up-and-sign-in-screens.md), [AR-0030](done/AR-0030-password-reset.md), [AR-0033](AR-0033-linking-sign-in-methods.md), [AR-0035](done/AR-0035-profile-and-settings.md), [AR-0037](AR-0037-account-deletion.md) |
+| Depends on | [AR-0054](AR-0054-sign-up-and-sign-in-screens.md), [AR-0030](done/AR-0030-password-reset.md), [AR-0033](AR-0033-linking-sign-in-methods.md), [AR-0035](done/AR-0035-profile-and-settings.md), [AR-0037](done/AR-0037-account-deletion.md) |
 | Canon | [0052](../lore/decisions/0052-authentication-and-accounts.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) |
 | Branch | `feat-ar-0055-account-screens` |
 | PR | |

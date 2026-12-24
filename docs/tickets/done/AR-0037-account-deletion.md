@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E03 Accounts and auth |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0026](done/AR-0026-refresh-tokens.md), [AR-0036](done/AR-0036-roles-and-admin-guard.md) |
-| Canon | [0052](../lore/decisions/0052-authentication-and-accounts.md) (85h), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) |
+| Depends on | [AR-0026](AR-0026-refresh-tokens.md), [AR-0036](AR-0036-roles-and-admin-guard.md) |
+| Canon | [0052](../../lore/decisions/0052-authentication-and-accounts.md) (85h), [0053](../../lore/decisions/0053-in-house-auth-and-age-limit.md) |
 | Branch | `feat-ar-0037-account-deletion` |
 | PR | |
 
@@ -25,10 +25,10 @@ Players can delete their accounts. Personal data goes; their changes to galaxies
 
 ## Acceptance criteria
 
-- [ ] Personal data is gone and tokens stop working.
-- [ ] Commanders are marked ownerless and remain in their galaxies.
-- [ ] Admins can close accounts with a reason.
-- [ ] The freed email can make a new account.
+- [x] Personal data is gone and tokens stop working.
+- [x] Commanders are marked ownerless and remain in their galaxies.
+- [x] Admins can close accounts with a reason.
+- [x] The freed email can make a new account.
 
 ## Test plan
 
@@ -45,7 +45,7 @@ Players can delete their accounts. Personal data goes; their changes to galaxies
 
 ## Notes
 
-Decision [0112](../lore/decisions/0112-system-actions-and-ownerless-commanders.md): Commanders are marked ownerless by the `mark-commander-ownerless` system action (galaxy document version 2 adds `ownerlessSince`). Re-authentication is the password for now; accounts without one get 403 `NO_PASSWORD` until Google and Discord sign-in (AR-0031, AR-0032) add provider re-authentication.
+Decision [0112](../../lore/decisions/0112-system-actions-and-ownerless-commanders.md): Commanders are marked ownerless by the `mark-commander-ownerless` system action (galaxy document version 2 adds `ownerlessSince`). Re-authentication is the password for now; accounts without one get 403 `NO_PASSWORD` until Google and Discord sign-in (AR-0031, AR-0032) add provider re-authentication.
 
 
 Galaxy history that names the Commander keeps the Commander's in-galaxy name; only account-level personal data is removed.
