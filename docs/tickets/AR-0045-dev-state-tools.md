@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E04 Dev tools |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | [AR-0039](done/AR-0039-dev-tools-guard.md), [AR-0017](done/AR-0017-galaxy-store.md) |
 | Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) dev tools |
@@ -25,8 +25,8 @@ The debug panel needs to see raw state and reset galaxies.
 
 ## Acceptance criteria
 
-- [ ] Listing, raw state and reset work.
-- [ ] Raw state is only reachable through the dev router.
+- [x] Listing, raw state and reset work.
+- [x] Raw state is only reachable through the dev router.
 
 ## Test plan
 
@@ -43,3 +43,5 @@ The debug panel needs to see raw state and reset galaxies.
 ## Notes
 
 Raw state can be large; that's acceptable for a dev tool.
+
+Built with: a reset reloads the scenario placed so that it ends now (the dev clock is never moved, so the galaxy is never ahead of server time); with no scenario, the empty galaxy keeps its Commanders, so their accounts still work. The routes need a caller, like the dev clock.

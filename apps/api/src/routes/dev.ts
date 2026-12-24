@@ -29,6 +29,12 @@
 // - The dev clock (AR-0040): `GET /api/dev/clock` (real time, offset, server time, and with
 //   `?galaxyId=` that galaxy's game date), `POST /api/dev/clock/skip` (by game or real time; the
 //   offset only grows) and `POST /api/dev/clock/reset` (back to zero).
+// - State tools (AR-0045): `GET /api/dev/galaxies` lists every galaxy (ID, seed, generator
+//   version, Commander count, the scenario it came from); `GET /api/dev/galaxies/:galaxyId/state`
+//   is the raw state, unfiltered, advanced to now and not saved; `POST
+//   /api/dev/galaxies/:galaxyId/reset` reloads the galaxy from its scenario so that it ends now,
+//   or recreates it empty from its seed (keeping its Commanders) if it has none. Resetting never
+//   moves the dev clock.
 
 import {
   AccountIdSchema,
@@ -36,16 +42,21 @@ import {
   DevClockSkipRequestSchema,
   DisplayNameSchema,
   GalaxyIdSchema,
+  advanceTo,
   applyAction,
+  createGalaxyState,
   devClockSkipMs,
+  seedToHex,
   migrate,
-  runScenario,
   SCENARIO_DOCUMENT,
   eventsFor,
   viewFor,
   gameDateAt,
   type CommandResponse,
   type DevClockResponse,
+  type DevGalaxyListResponse,
+  type DevGalaxyResetResponse,
+  type DevGalaxyStateResponse,
   type GalaxyState,
   type ScenarioListResponse,
   type ScenarioLoadResponse,
@@ -56,16 +67,16 @@ import { passAgeGate } from '../auth/age-gate.js';
 import type { TypedCollection } from '../database/collection.js';
 import type { OutboxMessage } from '../email/mailer.js';
 import { sessionResponse, startSession, type SessionDeps } from '../auth/session.js';
-import { ApiError, rejectionError, validationError } from '../http/errors.js';
+import { ApiError, rejectionError, storeError, validationError } from '../http/errors.js';
 import { newAccountId, type AccountStore, type PlayerAccount } from '../stores/accounts.js';
 import { requestClockOffset } from '../clock.js';
 import type { DevClockStore } from '../stores/dev-clock.js';
 import { writeGalaxy } from '../game/galaxy-write.js';
 import type { GameRules } from '../game/rules.js';
-import { actingCommander, galaxyIdParam } from './galaxy-request.js';
+import { actingCommander, advanceTarget, galaxyIdParam } from './galaxy-request.js';
 import type { GalaxyStore } from '../stores/galaxies.js';
 import type { DevScenarioStore } from '../stores/dev-scenarios.js';
-import { ensureDevAccount } from '../dev/dev-accounts.js';
+import { installScenario, type InstallDeps } from '../dev/install-scenario.js';
 import type { ScenarioLibrary } from '../dev/scenario-library.js';
 
 const DevTokenRequestSchema = z.strictObject({ accountId: AccountIdSchema });
@@ -229,72 +240,113 @@ export function devRoutes(deps: DevRouteDeps): Router {
     res.json(response);
   });
 
-  router.post('/scenarios/:name/load', sameMachine, async (req, res) => {
+  /** What installing a scenario needs, or 404 if this app has no scenarios. */
+  function installDeps(): InstallDeps {
     const { library, loads } = scenarioStores();
+    const { galaxies, rules, termsVersion } = deps;
+    return { library, loads, galaxies, accounts, rules, termsVersion };
+  }
+
+  router.post('/scenarios/:name/load', sameMachine, async (req, res) => {
     const name = String(req.params.name);
-    const file = await library.read(name);
-    if (!file.ok) {
-      throw new ApiError(file.problem === 'NOT_FOUND' ? 'NOT_FOUND' : 'VALIDATION', file.message);
-    }
-    const startedAt = serverNow();
-    const run = runScenario(file.raw, startedAt, deps.rules);
-    if (!run.ok) {
-      throw new ApiError(
-        run.error.code === 'INVALID_SCENARIO' ? 'VALIDATION' : 'RULE_REJECTED',
-        run.error.message,
-        { scenarioError: run.error.code, step: run.error.step },
-      );
-    }
-    if (run.scenario.name !== name) {
-      throw new ApiError(
-        'VALIDATION',
-        `${name}.json says its name is ${run.scenario.name}; they must match.`,
-      );
-    }
-    if (run.skippedMs > DEV_CLOCK_MAX_SKIP_MS) {
-      throw new ApiError('VALIDATION', 'A scenario skips up to 10 real years in total.');
-    }
-    const galaxyId = run.state.galaxyId;
-    const replaced = (await deps.galaxies.load(galaxyId)).ok;
-    await deps.galaxies.overwrite(run.state);
-    const commanders: ScenarioLoadResponse['commanders'] = [];
-    for (const [label, commanderId] of Object.entries(run.commanders)) {
-      const account = await ensureDevAccount(accounts, {
-        galaxyId,
-        commanderId,
-        displayName: `Dev ${label}`,
-        now: startedAt,
-        termsVersion: deps.termsVersion,
-      });
-      commanders.push({
-        label,
-        commanderId,
-        accountId: account.accountId,
-        displayName: account.displayName ?? '',
-      });
-    }
-    await loads.record({
-      schemaVersion: 1,
-      galaxyId,
-      scenario: name,
-      loadedAt: startedAt,
-      commanders: commanders.map(({ label, commanderId, accountId }) => ({
-        label,
-        commanderId,
-        accountId,
-      })),
-    });
+    const { run, replaced, commanders } = await installScenario(
+      installDeps(),
+      name,
+      serverNow(),
+      'starts-now',
+    );
     if (run.skippedMs > 0) await clockStore().skip(run.skippedMs);
     const response: ScenarioLoadResponse = {
       scenario: name,
-      galaxyId,
+      galaxyId: run.state.galaxyId,
       replaced,
-      startedAt,
+      startedAt: run.state.createdAt,
       serverTime: run.now,
       skippedMs: run.skippedMs,
       gameDate: gameDateAt(run.state.createdAt, run.now),
       commanders,
     };
+    res.json(response);
+  });
+
+  router.get('/galaxies', requireAccount, async (_req, res) => {
+    const origins = new Map(
+      (await (deps.devScenarios?.all() ?? Promise.resolve([]))).map((load) => [
+        load.galaxyId,
+        load.scenario,
+      ]),
+    );
+    const response: DevGalaxyListResponse = {
+      galaxies: (await deps.galaxies.list()).map((state) => ({
+        galaxyId: state.galaxyId,
+        seed: seedToHex(state.seed),
+        generatorVersion: state.generatorVersion,
+        commanderCount: Object.keys(state.commanders).length,
+        scenario: origins.get(state.galaxyId) ?? null,
+        createdAt: state.createdAt,
+        advancedTo: state.advancedTo,
+        stateVersion: state.stateVersion,
+      })),
+    };
+    res.json(response);
+  });
+
+  /** A galaxy by the route's ID, or 404. */
+  async function loadGalaxy(galaxyId: string): Promise<GalaxyState> {
+    const loaded = await deps.galaxies.load(galaxyId);
+    if (!loaded.ok) throw storeError(loaded.error);
+    return loaded.state;
+  }
+
+  router.get('/galaxies/:galaxyId/state', requireAccount, async (req, res) => {
+    const state = await loadGalaxy(galaxyIdParam(req));
+    const now = advanceTarget(state, serverNow());
+    const advanced = advanceTo(state, now, deps.rules.timerKinds);
+    if (!advanced.ok) throw new ApiError('INTERNAL', advanced.error.message);
+    const response: DevGalaxyStateResponse = {
+      galaxyId: state.galaxyId,
+      serverTime: now,
+      state: advanced.state,
+    };
+    res.json(response);
+  });
+
+  router.post('/galaxies/:galaxyId/reset', requireAccount, async (req, res) => {
+    const state = await loadGalaxy(galaxyIdParam(req));
+    const now = serverNow();
+    const origin = await deps.devScenarios?.find(state.galaxyId);
+    let response: DevGalaxyResetResponse;
+    if (origin !== undefined && origin !== null) {
+      const { run, commanders } = await installScenario(
+        installDeps(),
+        origin.scenario,
+        now,
+        'ends-now',
+        state.galaxyId,
+      );
+      response = {
+        galaxyId: state.galaxyId,
+        scenario: origin.scenario,
+        createdAt: run.state.createdAt,
+        serverTime: run.now,
+        commanders: commanders.map(({ commanderId, accountId }) => ({ commanderId, accountId })),
+      };
+    } else {
+      // No scenario: an empty galaxy from the same seed and generator, with the same Commanders.
+      const ids = Object.keys(state.commanders);
+      const fresh: GalaxyState = {
+        ...createGalaxyState(state.seed, state.generatorVersion, now),
+        commanders: Object.fromEntries(ids.map((id) => [id, { id, joinedAt: now }])),
+      };
+      await deps.galaxies.overwrite(fresh);
+      response = {
+        galaxyId: state.galaxyId,
+        scenario: null,
+        createdAt: now,
+        serverTime: now,
+        commanders: ids.map((commanderId) => ({ commanderId, accountId: null })),
+      };
+    }
     res.json(response);
   });
 

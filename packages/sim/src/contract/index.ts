@@ -88,6 +88,14 @@ export {
   type ScenarioLoadResponse,
 } from './dev-scenarios.js';
 export {
+  DevGalaxyListResponseSchema,
+  DevGalaxyResetResponseSchema,
+  DevGalaxyStateResponseSchema,
+  type DevGalaxyListResponse,
+  type DevGalaxyResetResponse,
+  type DevGalaxyStateResponse,
+} from './dev-galaxies.js';
+export {
   AccountClosedResponseSchema,
   CloseAccountRequestSchema,
   CloseReasonSchema,

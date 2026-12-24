@@ -1516,6 +1516,202 @@
       ]
     },
     {
+      "name": "Dev state",
+      "description": "Dev state tools (AR-0045): run after the Scenarios folder (it sets `scenarioGalaxyId`, the fresh-start galaxy). List galaxies, change something with a dev action, see it in the raw state, reset the galaxy from its scenario, and see the change gone. Each request sends the dev Commander header.",
+      "item": [
+        {
+          "name": "List galaxies",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with the fresh-start galaxy and its scenario', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const g = pm.response.json().galaxies.find((x) => x.galaxyId === pm.environment.get('scenarioGalaxyId'));",
+                  "  pm.expect(g.scenario).to.eql('fresh-start');",
+                  "  pm.expect(g.commanderCount).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Dev-Commander",
+                "value": "{{commanderId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dev/galaxies",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dev", "galaxies"]
+            },
+            "description": "Every galaxy: ID, seed, generator version, Commander count and the scenario it came from."
+          },
+          "response": []
+        },
+        {
+          "name": "Change something (dev action)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Dev-Commander",
+                "value": "{{commanderId}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"add-dev-note\",\n  \"commanderId\": \"commander-a\",\n  \"text\": \"undone by the reset\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/dev/galaxies/{{scenarioGalaxyId}}/actions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dev", "galaxies", "{{scenarioGalaxyId}}", "actions"]
+            },
+            "description": "Adds a dev note to commander-a, so the reset has something to undo."
+          },
+          "response": []
+        },
+        {
+          "name": "Raw state (with the change)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with the note in the raw changes', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const { state } = pm.response.json();",
+                  "  pm.expect(state.changes['commander:commander-a']).to.have.length(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Dev-Commander",
+                "value": "{{commanderId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dev/galaxies/{{scenarioGalaxyId}}/state",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dev", "galaxies", "{{scenarioGalaxyId}}", "state"]
+            },
+            "description": "The raw GalaxyState, unfiltered, advanced to now and not saved."
+          },
+          "response": []
+        },
+        {
+          "name": "Reset the galaxy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200, reloaded from fresh-start, ending now', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.scenario).to.eql('fresh-start');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Dev-Commander",
+                "value": "{{commanderId}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/dev/galaxies/{{scenarioGalaxyId}}/reset",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dev", "galaxies", "{{scenarioGalaxyId}}", "reset"]
+            },
+            "description": "Reloads the galaxy from its scenario so it ends now; the dev clock is not touched."
+          },
+          "response": []
+        },
+        {
+          "name": "Raw state (after the reset)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with no changes left', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().state.changes).to.eql({});",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Dev-Commander",
+                "value": "{{commanderId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dev/galaxies/{{scenarioGalaxyId}}/state",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dev", "galaxies", "{{scenarioGalaxyId}}", "state"]
+            },
+            "description": "The change is gone."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Auth",
       "description": "Access tokens (AR-0025). Until sign-in exists, `POST /api/dev/token` (local and test only) issues a token for a dev account; `npm run dev:galaxy` creates one per dev Commander, and the environment's `accountId` is commander-a's.",
       "item": [
