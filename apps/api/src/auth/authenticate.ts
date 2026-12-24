@@ -8,9 +8,7 @@
 
 import { DEV_COMMANDER_HEADER, DevCommanderIdSchema } from '@astral-reach/sim';
 import type { Request, RequestHandler, Response } from 'express';
-import { devToolsEnabled } from '../game/rules.js';
 import { ApiError, validationError } from '../http/errors.js';
-import type { AppEnv } from '../settings.js';
 import type { AccountStore, PlayerAccount } from '../stores/accounts.js';
 import type { AccessTokens } from './tokens.js';
 
@@ -29,7 +27,8 @@ export function callerOf(res: Response): Caller {
 }
 
 export interface AuthenticateDeps {
-  readonly appEnv: AppEnv;
+  /** Dev tools on (`settings.devTools`): the dev Commander header is accepted. */
+  readonly devTools: boolean;
   readonly tokens: AccessTokens;
   readonly accounts: AccountStore;
 }
@@ -46,16 +45,13 @@ function bearerToken(req: Request): string | undefined {
 }
 
 export function authenticate(deps: AuthenticateDeps): RequestHandler {
-  const { appEnv, tokens, accounts } = deps;
-  const devAllowed = devToolsEnabled(appEnv);
+  const { tokens, accounts } = deps;
+  const devAllowed = deps.devTools;
 
   return async (req, res, next) => {
     const devHeader = req.get(DEV_COMMANDER_HEADER);
     if (devHeader !== undefined && !devAllowed) {
-      throw new ApiError(
-        'NOT_ALLOWED',
-        `${DEV_COMMANDER_HEADER} is refused outside local and test.`,
-      );
+      throw new ApiError('NOT_ALLOWED', `${DEV_COMMANDER_HEADER} is refused: dev tools are off.`);
     }
 
     let caller: Caller;

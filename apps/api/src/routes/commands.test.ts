@@ -9,7 +9,7 @@ import { createApp } from '../app.js';
 import { gameRulesFor } from '../game/rules.js';
 import { createMemoryLogger } from '../logging/logger.js';
 import { listen } from '../server.js';
-import type { AppEnv } from '../settings.js';
+import { devToolsAllowed, type AppEnv } from '../settings.js';
 import {
   uncountedRateLimits,
   unusedAccountStore,
@@ -34,6 +34,7 @@ async function start(appEnv: AppEnv) {
       webOrigin: 'http://localhost:5173',
       logLevel: 'debug',
       trustProxyHops: 0,
+      devTools: devToolsAllowed(appEnv),
       ...TEST_AUTH_SETTINGS,
     },
     ping: async () => {},
@@ -110,7 +111,7 @@ describe('outside local and test', () => {
         body,
       });
       expect(res.status).toBe(403);
-      const devToken = await fetch(`${base}/dev/token`, {
+      const devToken = await fetch(`${base}/api/dev/token`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ accountId: `account-${'1'.repeat(32)}` }),
@@ -121,13 +122,13 @@ describe('outside local and test', () => {
 
   it('registers no dev commands, timers or view parts', () => {
     for (const env of ['staging', 'production'] as const) {
-      const rules = gameRulesFor(env);
+      const rules = gameRulesFor(devToolsAllowed(env));
       expect(Object.keys(rules.commands.definitions)).toEqual([]);
       expect(Object.keys(rules.timerKinds)).toEqual([]);
       expect(Object.keys(rules.views.parts).sort()).toEqual(['galaxy', 'self']);
     }
     for (const env of ['local', 'test'] as const) {
-      expect(Object.keys(gameRulesFor(env).commands.definitions).sort()).toEqual([
+      expect(Object.keys(gameRulesFor(devToolsAllowed(env)).commands.definitions).sort()).toEqual([
         'dev-note',
         'dev-schedule',
       ]);

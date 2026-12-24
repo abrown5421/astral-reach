@@ -57,7 +57,7 @@ function refreshCookie(response: Response) {
 const cookieHeader = (token: string) => ({ cookie: `${REFRESH_COOKIE}=${token}` });
 
 async function signIn(target: TestApi, accountId: string, headers: Record<string, string> = {}) {
-  const response = await target.request('/dev/sign-in', {
+  const response = await target.request('/api/dev/sign-in', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'user-agent': 'Vitest Browser', ...headers },
     body: JSON.stringify({ accountId }),

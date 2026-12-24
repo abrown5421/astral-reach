@@ -13,7 +13,7 @@ const ADULT = '1990-04-02';
 const MINOR = '2010-09-17';
 
 function signUp(fields: Record<string, unknown>, headers: Record<string, string> = {}) {
-  return api().request('/dev/sign-up', {
+  return api().request('/api/dev/sign-up', {
     method: 'POST',
     headers: { 'content-type': 'application/json', ...headers },
     body: JSON.stringify({
@@ -123,7 +123,7 @@ describe('Terms', () => {
     if (!older.ok) throw new Error(older.error.code);
 
     const token = await api().post(
-      '/dev/token',
+      '/api/dev/token',
       { accountId: account.accountId },
       SessionResponseSchema,
     );

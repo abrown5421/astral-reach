@@ -18,7 +18,6 @@ import {
   type TimerKinds,
   type ViewRegistry,
 } from '@astral-reach/sim';
-import type { AppEnv } from '../settings.js';
 
 export interface GameRules {
   readonly commands: CommandRegistry;
@@ -27,13 +26,8 @@ export interface GameRules {
   readonly eventVisibility: EventVisibility;
 }
 
-/** Whether dev tools (dev commands, the dev Commander header) are available. */
-export function devToolsEnabled(appEnv: AppEnv): boolean {
-  return appEnv === 'local' || appEnv === 'test';
-}
-
-export function gameRulesFor(appEnv: AppEnv): GameRules {
-  const dev = devToolsEnabled(appEnv);
+/** The rules the API plays by. With dev tools on (`settings.devTools`), the dev commands too. */
+export function gameRulesFor(dev: boolean): GameRules {
   return Object.freeze({
     commands: defineCommandRegistry(dev ? DEV_COMMAND_DEFINITIONS : []),
     timerKinds: defineTimerKinds(dev ? { ...DEV_TIMER_KINDS } : {}),

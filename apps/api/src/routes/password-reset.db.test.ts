@@ -55,7 +55,7 @@ const reset = (token: string, password: string) =>
   post('/api/auth/reset-password', { token, password });
 
 async function resetToken(email: string) {
-  const response = await api().request(`/dev/outbox?to=${encodeURIComponent(email)}`);
+  const response = await api().request(`/api/dev/outbox?to=${encodeURIComponent(email)}`);
   const { messages } = (await response.json()) as {
     messages: { kind: string; token: string | null; link: string | null }[];
   };

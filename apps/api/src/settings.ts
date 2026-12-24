@@ -55,6 +55,9 @@ export const SettingsSchema = z.object({
   // The current Terms of Service version (AR-0027). Sign-up must accept it; raising it asks every
   // account to accept again at its next sign-in.
   TERMS_VERSION: TermsVersionSchema.default('1'),
+  // Dev tools (AR-0039, 0051): on by default in local and test, off in staging and production.
+  // Turning them on in staging or production stops the API at startup.
+  DEV_TOOLS: z.enum(['on', 'off']).optional(),
 });
 
 /** How to fill in a missing setting, where it isn't obvious. */
@@ -78,6 +81,13 @@ export interface Settings {
   readonly accessTokenPreviousKeys: readonly Ed25519PublicJwk[];
   /** The current Terms of Service version (AR-0027). */
   readonly termsVersion: string;
+  /** Whether dev tools are on (AR-0039): only ever true in local and test. */
+  readonly devTools: boolean;
+}
+
+/** Whether an environment may run dev tools at all (0051): local and test only. */
+export function devToolsAllowed(appEnv: AppEnv): boolean {
+  return appEnv === 'local' || appEnv === 'test';
 }
 
 /** Thrown when settings are invalid. `problems` lists each bad setting by name, without values. */
@@ -120,7 +130,13 @@ export function loadSettings(env: Environment): Settings {
     ACCESS_TOKEN_SIGNING_KEY,
     ACCESS_TOKEN_PREVIOUS_KEYS,
     TERMS_VERSION,
+    DEV_TOOLS,
   } = result.data;
+  if (DEV_TOOLS === 'on' && !devToolsAllowed(APP_ENV)) {
+    throw new SettingsError([
+      `DEV_TOOLS: dev tools are refused when APP_ENV is ${APP_ENV}. Remove DEV_TOOLS or set it to off.`,
+    ]);
+  }
   return Object.freeze({
     appEnv: APP_ENV,
     port: PORT,
@@ -131,5 +147,6 @@ export function loadSettings(env: Environment): Settings {
     accessTokenSigningKey: ACCESS_TOKEN_SIGNING_KEY,
     accessTokenPreviousKeys: ACCESS_TOKEN_PREVIOUS_KEYS ?? [],
     termsVersion: TERMS_VERSION,
+    devTools: DEV_TOOLS === undefined ? devToolsAllowed(APP_ENV) : DEV_TOOLS === 'on',
   });
 }

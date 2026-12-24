@@ -10,7 +10,9 @@ import { startTestApi, useTestApi, type TestApi } from '../testing/harness.js';
 const MAX = tuning.engine.devRateLimitMax.value;
 const WINDOW = tuning.engine.defaultRateLimitWindow.value;
 
-const check = (api: TestApi) => api.request('/dev/rate-limit-check');
+// Dev routes other than the sign-in ones need a caller; the dev Commander header is one.
+const check = (api: TestApi) =>
+  api.request('/api/dev/rate-limit-check', { headers: { 'x-dev-commander': 'commander-a' } });
 
 /** Moves the clock to the start of the next window, so each test begins with fresh counters. */
 function nextWindow(api: TestApi) {
@@ -20,7 +22,7 @@ function nextWindow(api: TestApi) {
 
 const api = useTestApi();
 
-describe('GET /dev/rate-limit-check', () => {
+describe('GET /api/dev/rate-limit-check', () => {
   it(`allows ${MAX} requests a window, then 429 with Retry-After`, async () => {
     nextWindow(api());
     api().clock.advance(20_000);

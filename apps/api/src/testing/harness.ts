@@ -91,8 +91,8 @@ export interface TestApiOptions {
   readonly wrapGalaxies?: (store: GalaxyStore<GalaxyState>) => GalaxyStore<GalaxyState>;
   /** Use this instance's database instead of a new one; it stays the owner and drops it. */
   readonly sameDatabaseAs?: TestApi;
-  /** Settings to override, e.g. `trustProxyHops` or `webOrigin`. */
-  readonly settings?: Partial<Pick<Settings, 'trustProxyHops' | 'webOrigin'>>;
+  /** Settings to override, e.g. `trustProxyHops`, `webOrigin` or `devTools`. */
+  readonly settings?: Partial<Pick<Settings, 'trustProxyHops' | 'webOrigin' | 'devTools'>>;
 }
 
 /** Thrown when a response has the wrong status or a body that doesn't match its schema. */
@@ -142,6 +142,7 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
     webOrigin: TEST_WEB_ORIGIN,
     logLevel: 'debug',
     trustProxyHops: 0,
+    devTools: true,
     ...TEST_AUTH_SETTINGS,
     ...options.settings,
   });

@@ -4,7 +4,7 @@
 // The API is stateless (architecture rule 4): nothing here keeps game state between requests or
 // runs background work. Everything a request needs is loaded, used and saved within it.
 
-import express, { type Express } from 'express';
+import express, { type Express, type RequestHandler } from 'express';
 import { tuning, type GalaxyState } from '@astral-reach/sim';
 import { authenticate } from './auth/authenticate.js';
 import { signingKeys } from './auth/keys.js';
@@ -15,7 +15,8 @@ import { errorHandler, notFound } from './http/errors.js';
 import { requestContextMiddleware } from './http/request-context.js';
 import { securityHeaders } from './http/security-headers.js';
 import type { Logger } from './logging/logger.js';
-import { devToolsEnabled, gameRulesFor, type GameRules } from './game/rules.js';
+import { gameRulesFor, type GameRules } from './game/rules.js';
+import { loopbackOnly } from './http/loopback.js';
 import {
   DEFAULT_LIMIT,
   DEV_CHECK_LIMIT,
@@ -65,8 +66,10 @@ export interface AppDeps {
   readonly emailTokens: EmailTokenStore;
   /** Sends email: the dev outbox in local and test, nothing yet elsewhere (0110). */
   readonly mailer: Mailer;
-  /** The dev outbox collection, read by GET /dev/outbox (local and test only). */
+  /** The dev outbox collection, read by GET /api/dev/outbox (local and test only). */
   readonly devOutbox?: TypedCollection<OutboxMessage>;
+  /** Overrides the dev routes' same-machine check (tests); `loopbackOnly()` by default. */
+  readonly sameMachine?: RequestHandler;
   /** Rate-limit counters (AR-0022), shared through the database. */
   readonly rateLimits: RateLimitStore;
   /** The registered game rules; defaults to the rules for `settings.appEnv`. */
@@ -80,7 +83,7 @@ export function createApp(deps: AppDeps): Express {
     signingKeys(settings.accessTokenSigningKey, settings.accessTokenPreviousKeys),
     serverNow,
   );
-  const rules = deps.rules ?? gameRulesFor(settings.appEnv);
+  const rules = deps.rules ?? gameRulesFor(settings.devTools);
 
   const app = express();
   app.disable('x-powered-by');
@@ -96,7 +99,7 @@ export function createApp(deps: AppDeps): Express {
 
   app.use(healthRoutes(ping));
   const limiter = { store: rateLimits, serverNow };
-  const requireAccount = authenticate({ appEnv: settings.appEnv, tokens, accounts });
+  const requireAccount = authenticate({ devTools: settings.devTools, tokens, accounts });
   const session = { tokens, refreshTokens, serverNow, termsVersion: settings.termsVersion };
   app.use('/api/galaxies', rateLimit(DEFAULT_LIMIT, limiter), requireAccount);
   app.use('/api/auth', rateLimit(DEFAULT_LIMIT, limiter));
@@ -143,11 +146,14 @@ export function createApp(deps: AppDeps): Express {
   );
   app.use(commandRoutes({ galaxies, rules, serverNow }));
   app.use(viewRoutes({ galaxies, rules, serverNow }));
-  if (devToolsEnabled(settings.appEnv)) {
+  if (settings.devTools) {
     app.use(
+      '/api/dev',
       devRoutes({
         ...session,
         checkLimit: rateLimit(DEV_CHECK_LIMIT, limiter),
+        requireAccount,
+        sameMachine: deps.sameMachine ?? loopbackOnly(),
         accounts,
         devOutbox: deps.devOutbox,
       }),
