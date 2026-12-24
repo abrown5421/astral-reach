@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | test |
 | Epic | E04 Dev tools |
-| Status | Backlog |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0042](done/AR-0042-scenario-format-and-runner.md) |
-| Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) dev tools, [CLAUDE.md](../../CLAUDE.md) dev tools |
+| Depends on | [AR-0042](AR-0042-scenario-format-and-runner.md) |
+| Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../../CLAUDE.md) dev tools, [CLAUDE.md](../../../CLAUDE.md) dev tools |
 | Branch | `test-ar-0046-scenario-library-check` |
 | PR | |
 
@@ -24,9 +24,9 @@ Building a feature includes writing a scenario that reaches it. A scenario that 
 
 ## Acceptance criteria
 
-- [ ] Every scenario loads in CI.
-- [ ] A deliberately broken scenario fails the test (checked once, then removed).
-- [ ] `fresh-start` exists and loads.
+- [x] Every scenario loads in CI.
+- [x] A deliberately broken scenario fails the test (checked once, then removed).
+- [x] `fresh-start` exists and loads.
 
 ## Test plan
 

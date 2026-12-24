@@ -7,7 +7,10 @@
   "targets": {
     "lint": { "command": "eslint packages/sim" },
     "typecheck": { "command": "tsc -p packages/sim/tsconfig.json --noEmit" },
-    "test": { "command": "vitest run --root packages/sim --passWithNoTests" },
+    "test": {
+      "command": "vitest run --root packages/sim --passWithNoTests",
+      "inputs": ["default", "^production", "{workspaceRoot}/scenarios/**/*"]
+    },
     "build": { "command": "tsc -p packages/sim/tsconfig.build.json" }
   }
 }
