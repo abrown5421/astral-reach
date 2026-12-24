@@ -20,7 +20,8 @@ export default defineConfig({
   build: { outDir: 'dist', emptyOutDir: true },
   test: {
     environment: 'jsdom',
-    setupFiles: ['./vitest.setup.ts'],
+    // React Testing Library unmounts after each test by itself when `afterEach` is a global.
+    globals: true,
     // Process stylesheets so `?raw` imports carry their text (the token checks read tokens.css).
     css: true,
   },

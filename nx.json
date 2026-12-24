@@ -7,8 +7,7 @@
       "default",
       "!{projectRoot}/**/*.test.ts",
       "!{projectRoot}/**/*.test.tsx",
-      "!{projectRoot}/vitest.config.ts",
-      "!{projectRoot}/vitest.setup.ts"
+      "!{projectRoot}/vitest.config.ts"
     ],
     "sharedGlobals": [
       "{workspaceRoot}/tsconfig.base.json",

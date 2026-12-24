@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0049](done/AR-0049-design-tokens-and-base-styles.md) |
 | Canon | [0092](../lore/decisions/0092-web-client-conventions.md), [0001](../lore/decisions/0001-browser-2d-client.md) |
@@ -43,3 +43,5 @@ Every screen is built from the same small set of components.
 ## Notes
 
 Keep the set small; add components only when two screens need the same thing.
+
+Built with: no new dependencies. The dialog is a portal with `role="alertdialog"`, Cancel focused first, Tab wrapping, Escape cancelling and focus returned to the opener. A busy button stays focusable (`aria-disabled`, `aria-busy`). Notices and toasts state their tone in words with their own icon; danger ones are alerts and danger toasts stay until dismissed. Small inline icons (`Icon`) draw in `currentColor`. The gallery is at `/dev/gallery`, built only into dev builds. Component tests now rely on React Testing Library's own cleanup (Vitest `globals: true`): the setup file from AR-0048 imported a separate copy of the library, so its cleanup never unmounted anything.

@@ -32,6 +32,12 @@ Plain CSS Modules with CSS variables as design tokens (0092); no component libra
 - Meaning colors always come with an icon or a label, never color alone.
 - **Token reference page:** <http://localhost:5173/dev/tokens> in dev builds shows every color and each pair's ratio. Dev pages under `/dev` are left out of production builds.
 
+## Components
+
+`src/ui/` holds the base components every screen is built from (AR-0050), imported from `../ui`: `Button` (primary, secondary, danger, ghost; disabled and busy), `TextField`, `NumberField`, `Select`, `Checkbox`, `Panel`, `Tabs`, `ConfirmDialog`, `Notice`, `ToastProvider` with `useToast`, `Table`, and `LoadingState`, `EmptyState`, `ErrorState`. Each works from the keyboard, is labeled for screen readers and uses only tokens; each has a test for both. Add a component only when two screens need it.
+
+**Component gallery:** <http://localhost:5173/dev/gallery> in dev builds shows every component in each state.
+
 ## Tests
 
 Component tests use Vitest with React Testing Library and jsdom (`*.test.tsx` next to the code). Tests stub `fetch`; nothing reaches a real API. `npx nx run web:test` runs them.

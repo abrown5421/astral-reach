@@ -6,6 +6,7 @@ import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router';
 import { App } from './app/App';
 import { makeStore } from './app/store';
+import { ToastProvider } from './ui';
 import './styles/global.css';
 
 const root = document.getElementById('root');
@@ -15,7 +16,9 @@ createRoot(root).render(
   <StrictMode>
     <Provider store={makeStore()}>
       <BrowserRouter>
-        <App />
+        <ToastProvider>
+          <App />
+        </ToastProvider>
       </BrowserRouter>
     </Provider>
   </StrictMode>,
