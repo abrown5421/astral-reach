@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0046](AR-0046-scenario-library-check.md) — Scenario library check (E04)
 
 ### In review
 *(none)*
@@ -96,7 +96,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0043](AR-0043-loading-scenarios.md) — Loading scenarios (E04)
 - [AR-0044](AR-0044-sign-in-as-dev-accounts.md) — "Sign in as" for dev accounts (E04)
 - [AR-0045](AR-0045-dev-state-tools.md) — Dev state tools (E04)
-- [AR-0046](AR-0046-scenario-library-check.md) — Scenario library check (E04)
 - [AR-0047](AR-0047-postman-collection.md) — Postman collection (E04)
 - [AR-0048](AR-0048-web-app-setup.md) — Web app setup (E05)
 - [AR-0049](AR-0049-design-tokens-and-base-styles.md) — Design tokens and base styles (E05)

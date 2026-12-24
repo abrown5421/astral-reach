@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "generatorVersion": 1,
+  "name": "fresh-start",
+  "description": "A new galaxy with one Commander (label a) at the start of the game. Later epics extend it or add their own scenarios.",
+  "seed": "fresh-start",
+  "steps": [
+    { "step": "add-commander", "label": "a" },
+    {
+      "step": "expect",
+      "state": { "commanders": { "commander-a": { "id": "commander-a" } }, "timers": [] }
+    }
+  ]
+}
