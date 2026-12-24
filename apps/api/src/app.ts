@@ -19,6 +19,8 @@ import { gameRulesFor, type GameRules } from './game/rules.js';
 import { loopbackOnly } from './http/loopback.js';
 import { withClockOffset } from './clock.js';
 import type { DevClockStore } from './stores/dev-clock.js';
+import type { DevScenarioStore } from './stores/dev-scenarios.js';
+import type { ScenarioLibrary } from './dev/scenario-library.js';
 import {
   DEFAULT_LIMIT,
   DEV_CHECK_LIMIT,
@@ -73,6 +75,10 @@ export interface AppDeps {
   readonly devOutbox?: TypedCollection<OutboxMessage>;
   /** The dev clock offset (AR-0040), local and test only. */
   readonly devClock?: DevClockStore;
+  /** The scenario files (AR-0043), dev tools only: the repo's `scenarios/` folder. */
+  readonly scenarios?: ScenarioLibrary;
+  /** Where scenario-loaded galaxies came from (AR-0043), dev tools only. */
+  readonly devScenarios?: DevScenarioStore;
   /** Overrides the dev routes' same-machine check (tests); `loopbackOnly()` by default. */
   readonly sameMachine?: RequestHandler;
   /** Rate-limit counters (AR-0022), shared through the database. */
@@ -174,6 +180,8 @@ export function createApp(deps: AppDeps): Express {
         rules,
         devOutbox: deps.devOutbox,
         devClock,
+        scenarios: deps.scenarios,
+        devScenarios: deps.devScenarios,
       }),
     );
   }

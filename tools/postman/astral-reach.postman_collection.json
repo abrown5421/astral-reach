@@ -1099,6 +1099,177 @@
       ]
     },
     {
+      "name": "Scenarios",
+      "description": "Scenarios (AR-0043): list the repo's scenario files and load one. Loading rebuilds its galaxy from the current server time, makes a dev account per Commander and skips the dev clock to the scenario's end. Local and test only, from this machine. Saves `scenarioGalaxyId` and `scenarioAccountId` (Commander `a`).",
+      "item": [
+        {
+          "name": "List scenarios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with fresh-start, valid', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const fresh = pm.response.json().scenarios.find((s) => s.name === 'fresh-start');",
+                  "  pm.expect(fresh.problem).to.eql(null);",
+                  "  pm.expect(fresh.description).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dev/scenarios",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dev", "scenarios"]
+            },
+            "description": "Every scenario file in the repo, each with its description or the reason it is not valid."
+          },
+          "response": []
+        },
+        {
+          "name": "Load fresh-start",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with the galaxy and a dev account for Commander a', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.scenario).to.eql('fresh-start');",
+                  "  const a = body.commanders.find((c) => c.label === 'a');",
+                  "  pm.expect(a.commanderId).to.eql('commander-a');",
+                  "  pm.expect(a.displayName).to.eql('Dev a');",
+                  "  pm.environment.set('scenarioGalaxyId', body.galaxyId);",
+                  "  pm.environment.set('scenarioAccountId', a.accountId);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/dev/scenarios/fresh-start/load",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dev", "scenarios", "fresh-start", "load"]
+            },
+            "description": "Runs the scenario from the current server time and saves its galaxy, replacing one with the same ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Load it again (replaced)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200, the same galaxy and account, replaced', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.replaced).to.eql(true);",
+                  "  pm.expect(body.galaxyId).to.eql(pm.environment.get('scenarioGalaxyId'));",
+                  "  pm.expect(body.commanders[0].accountId).to.eql(pm.environment.get('scenarioAccountId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/dev/scenarios/fresh-start/load",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dev", "scenarios", "fresh-start", "load"]
+            },
+            "description": "Loading twice replaces the galaxy rather than piling up galaxies; the dev accounts are reused."
+          },
+          "response": []
+        },
+        {
+          "name": "Load an unknown scenario (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 NOT_FOUND', () => {",
+                  "  pm.response.to.have.status(404);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/dev/scenarios/no-such-scenario/load",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dev", "scenarios", "no-such-scenario", "load"]
+            },
+            "description": "An unknown name is a 404."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Auth",
       "description": "Access tokens (AR-0025). Until sign-in exists, `POST /api/dev/token` (local and test only) issues a token for a dev account; `npm run dev:galaxy` creates one per dev Commander, and the environment's `accountId` is commander-a's.",
       "item": [

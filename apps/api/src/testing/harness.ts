@@ -26,6 +26,12 @@ import {
 import { createMemoryLogger, type MemoryLogger } from '../logging/logger.js';
 import { listen, shutdown } from '../server.js';
 import { createDevClockStore, DEV_CLOCK } from '../stores/dev-clock.js';
+import {
+  createDevScenarioStore,
+  DEV_SCENARIOS,
+  type DevScenarioStore,
+} from '../stores/dev-scenarios.js';
+import { memoryScenarioLibrary, type ScenarioLibrary } from '../dev/scenario-library.js';
 import { createGalaxyStore, GALAXIES, type GalaxyStore } from '../stores/galaxies.js';
 import { createRateLimitStore, RATE_LIMITS } from '../stores/rate-limits.js';
 import { ACCOUNTS, createAccountStore, type AccountStore } from '../stores/accounts.js';
@@ -55,6 +61,8 @@ export interface TestApi {
   readonly clock: TestClock;
   /** The galaxy store the app uses, for arranging galaxies. */
   readonly galaxies: GalaxyStore<GalaxyState>;
+  /** Where scenario-loaded galaxies came from (AR-0043). */
+  readonly devScenarios: DevScenarioStore;
   /** The account store the app uses, for arranging accounts. */
   readonly accounts: AccountStore;
   /** The refresh-token store the app uses. */
@@ -92,6 +100,8 @@ export interface TestApiOptions {
   readonly wrapGalaxies?: (store: GalaxyStore<GalaxyState>) => GalaxyStore<GalaxyState>;
   /** Use this instance's database instead of a new one; it stays the owner and drops it. */
   readonly sameDatabaseAs?: TestApi;
+  /** The scenario files the dev routes see (AR-0043); none by default. */
+  readonly scenarios?: ScenarioLibrary;
   /** Settings to override, e.g. `trustProxyHops`, `webOrigin` or `devTools`. */
   readonly settings?: Partial<Pick<Settings, 'trustProxyHops' | 'webOrigin' | 'devTools'>>;
 }
@@ -157,6 +167,7 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
   const emailTokens = createEmailTokenStore(database.collection(EMAIL_TOKENS));
   const devOutbox = database.collection(DEV_OUTBOX);
   const devClock = createDevClockStore(database.collection(DEV_CLOCK));
+  const devScenarios = createDevScenarioStore(database.collection(DEV_SCENARIOS));
   const mailer = createOutboxMailer(devOutbox, { logger, serverNow: clock.serverNow });
   const tokens = createAccessTokens(
     signingKeys(settings.accessTokenSigningKey, settings.accessTokenPreviousKeys),
@@ -179,6 +190,8 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
       mailer,
       devOutbox,
       devClock,
+      devScenarios,
+      scenarios: options.scenarios ?? memoryScenarioLibrary({}),
     });
     server = await listen(app, 0);
   } catch (error) {
@@ -196,6 +209,7 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
     database,
     clock,
     galaxies,
+    devScenarios,
     accounts,
     refreshTokens,
     emailTokens,

@@ -10,6 +10,13 @@
 // - `GET /api/dev/outbox` reads the dev outbox (AR-0029): the emails local and test builds "send",
 //   newest first, with each link's token pulled out. Filter with `?to=` or `?messageId=`.
 //
+// - Scenarios (AR-0043): `GET /api/dev/scenarios` lists the repo's scenario files (read from disk
+//   on every request), and `POST /api/dev/scenarios/:name/load` runs one from the current server
+//   time, saves its galaxy (replacing the one with the same ID), makes a dev account for each of
+//   its Commanders and skips the dev clock by the scenario's total skipped time, so server time
+//   matches the scenario's end. Loading makes accounts that sign in without a password, so these
+//   answer only this machine too.
+//
 // Every other dev route needs a signed-in account (or the dev Commander header):
 // - `GET /api/dev/rate-limit-check` sits behind a deliberately low limit (AR-0022) so a 429 and
 //   its `Retry-After` are easy to see in Postman.
@@ -28,12 +35,17 @@ import {
   GalaxyIdSchema,
   applyAction,
   devClockSkipMs,
+  migrate,
+  runScenario,
+  SCENARIO_DOCUMENT,
   eventsFor,
   viewFor,
   gameDateAt,
   type CommandResponse,
   type DevClockResponse,
   type GalaxyState,
+  type ScenarioListResponse,
+  type ScenarioLoadResponse,
 } from '@astral-reach/sim';
 import { Router, type RequestHandler } from 'express';
 import { z } from 'zod';
@@ -49,6 +61,9 @@ import { writeGalaxy } from '../game/galaxy-write.js';
 import type { GameRules } from '../game/rules.js';
 import { actingCommander, galaxyIdParam } from './galaxy-request.js';
 import type { GalaxyStore } from '../stores/galaxies.js';
+import type { DevScenarioStore } from '../stores/dev-scenarios.js';
+import { ensureDevAccount } from '../dev/dev-accounts.js';
+import type { ScenarioLibrary } from '../dev/scenario-library.js';
 
 const DevTokenRequestSchema = z.strictObject({ accountId: AccountIdSchema });
 /** A dev sign-up: a display name, plus the age gate's fields (checked by `passAgeGate`). */
@@ -64,6 +79,10 @@ export interface DevRouteDeps extends SessionDeps {
   readonly galaxies: GalaxyStore<GalaxyState>;
   readonly devClock: DevClockStore | undefined;
   readonly rules: GameRules;
+  /** The scenario files (AR-0043); the repo's `scenarios/` folder outside tests. */
+  readonly scenarios: ScenarioLibrary | undefined;
+  /** Where scenario-loaded galaxies came from (AR-0043). */
+  readonly devScenarios: DevScenarioStore | undefined;
 }
 
 const ClockQuerySchema = z.strictObject({ galaxyId: GalaxyIdSchema.optional() });
@@ -169,6 +188,105 @@ export function devRoutes(deps: DevRouteDeps): Router {
     if (!view.ok) throw new ApiError('INTERNAL', view.error.message);
     const events = eventsFor(written.events, commanderId, written.state, rules.eventVisibility);
     const response: CommandResponse = { view: view.view as CommandResponse['view'], events };
+    res.json(response);
+  });
+
+  function scenarioStores(): { library: ScenarioLibrary; loads: DevScenarioStore } {
+    if (deps.scenarios === undefined || deps.devScenarios === undefined) {
+      throw new ApiError('NOT_FOUND', 'No scenarios here.');
+    }
+    return { library: deps.scenarios, loads: deps.devScenarios };
+  }
+
+  router.get('/scenarios', sameMachine, async (_req, res) => {
+    const { library } = scenarioStores();
+    const scenarios: ScenarioListResponse['scenarios'] = [];
+    for (const name of await library.list()) {
+      const file = await library.read(name);
+      if (!file.ok) {
+        scenarios.push({ name, description: null, problem: file.message });
+        continue;
+      }
+      const checked = migrate(SCENARIO_DOCUMENT, file.raw);
+      if (!checked.ok) {
+        const issue = checked.error.issues?.[0];
+        const where =
+          issue === undefined ? '' : ` (at ${issue.path.join('.') || 'the top'}: ${issue.message})`;
+        scenarios.push({ name, description: null, problem: `${checked.error.message}${where}` });
+        continue;
+      }
+      scenarios.push({ name, description: checked.value.description, problem: null });
+    }
+    const response: ScenarioListResponse = { scenarios };
+    res.json(response);
+  });
+
+  router.post('/scenarios/:name/load', sameMachine, async (req, res) => {
+    const { library, loads } = scenarioStores();
+    const name = String(req.params.name);
+    const file = await library.read(name);
+    if (!file.ok) {
+      throw new ApiError(file.problem === 'NOT_FOUND' ? 'NOT_FOUND' : 'VALIDATION', file.message);
+    }
+    const startedAt = serverNow();
+    const run = runScenario(file.raw, startedAt, deps.rules);
+    if (!run.ok) {
+      throw new ApiError(
+        run.error.code === 'INVALID_SCENARIO' ? 'VALIDATION' : 'RULE_REJECTED',
+        run.error.message,
+        { scenarioError: run.error.code, step: run.error.step },
+      );
+    }
+    if (run.scenario.name !== name) {
+      throw new ApiError(
+        'VALIDATION',
+        `${name}.json says its name is ${run.scenario.name}; they must match.`,
+      );
+    }
+    if (run.skippedMs > DEV_CLOCK_MAX_SKIP_MS) {
+      throw new ApiError('VALIDATION', 'A scenario skips up to 10 real years in total.');
+    }
+    const galaxyId = run.state.galaxyId;
+    const replaced = (await deps.galaxies.load(galaxyId)).ok;
+    await deps.galaxies.overwrite(run.state);
+    const commanders: ScenarioLoadResponse['commanders'] = [];
+    for (const [label, commanderId] of Object.entries(run.commanders)) {
+      const account = await ensureDevAccount(accounts, {
+        galaxyId,
+        commanderId,
+        displayName: `Dev ${label}`,
+        now: startedAt,
+        termsVersion: deps.termsVersion,
+      });
+      commanders.push({
+        label,
+        commanderId,
+        accountId: account.accountId,
+        displayName: account.displayName ?? '',
+      });
+    }
+    await loads.record({
+      schemaVersion: 1,
+      galaxyId,
+      scenario: name,
+      loadedAt: startedAt,
+      commanders: commanders.map(({ label, commanderId, accountId }) => ({
+        label,
+        commanderId,
+        accountId,
+      })),
+    });
+    if (run.skippedMs > 0) await clockStore().skip(run.skippedMs);
+    const response: ScenarioLoadResponse = {
+      scenario: name,
+      galaxyId,
+      replaced,
+      startedAt,
+      serverTime: run.now,
+      skippedMs: run.skippedMs,
+      gameDate: gameDateAt(run.state.createdAt, run.now),
+      commanders,
+    };
     res.json(response);
   });
 

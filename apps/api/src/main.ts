@@ -8,6 +8,8 @@
 import { createApp } from './app.js';
 import { createServerClock, requestClockOffset } from './clock.js';
 import { createDevClockStore, DEV_CLOCK } from './stores/dev-clock.js';
+import { createDevScenarioStore, DEV_SCENARIOS } from './stores/dev-scenarios.js';
+import { fileScenarioLibrary, REPO_SCENARIOS_DIR } from './dev/scenario-library.js';
 import { collectionsFor, databaseNameFor, openDatabase } from './database/index.js';
 import {
   createOutboxMailer,
@@ -91,6 +93,12 @@ async function main(logger: Logger, settings: Settings): Promise<void> {
     mailer,
     ...(devOutbox === undefined ? {} : { devOutbox }),
     ...(devClock === undefined ? {} : { devClock }),
+    ...(settings.devTools
+      ? {
+          scenarios: fileScenarioLibrary(REPO_SCENARIOS_DIR),
+          devScenarios: createDevScenarioStore(database.collection(DEV_SCENARIOS)),
+        }
+      : {}),
   });
   const server = await listen(app, settings.port);
   logger.info('API listening', { port: settings.port, appEnv: settings.appEnv });

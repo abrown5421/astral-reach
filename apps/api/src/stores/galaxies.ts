@@ -68,6 +68,12 @@ export interface GalaxyStore<T extends GalaxyRecord> {
   save(state: T, expectedVersion: number): Promise<GalaxyStoreResult<T>>;
   /** Stores a new galaxy (E09, tests). */
   create(state: T): Promise<GalaxyStoreResult<T>>;
+  /**
+   * Dev tools only (AR-0043): replaces the galaxy outright, or creates it. Its `stateVersion`
+   * becomes one past the stored one, so a request that loaded the old galaxy gets a CONFLICT on
+   * save and retries against the new one. Never used by game requests.
+   */
+  overwrite(state: T): Promise<T>;
 }
 
 const DUPLICATE_KEY = 11000;
@@ -113,6 +119,26 @@ export function createGalaxyStore<T extends GalaxyRecord>(
         ok: false,
         error: { code: 'CONFLICT', galaxyId, expectedVersion, storedVersion: stored.stateVersion },
       };
+    },
+
+    async overwrite(state) {
+      for (;;) {
+        const stored = await galaxies.findOne(byId(state.galaxyId));
+        const next = { ...state, stateVersion: stored === null ? 0 : stored.stateVersion + 1 };
+        if (stored === null) {
+          try {
+            await galaxies.insertOne(next);
+            return next;
+          } catch (error) {
+            if (!(error instanceof MongoServerError && error.code === DUPLICATE_KEY)) throw error;
+            continue; // created meanwhile: replace that one
+          }
+        }
+        const filter = { galaxyId: state.galaxyId, stateVersion: stored.stateVersion } as Filter<T>;
+        const { matched } = await galaxies.replaceOne(filter, next);
+        if (matched) return next;
+        // Saved meanwhile: go again from the newer version.
+      }
     },
 
     async create(state) {
