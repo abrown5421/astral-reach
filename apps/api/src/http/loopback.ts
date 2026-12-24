@@ -1,5 +1,5 @@
 // Loopback-only routes (AR-0039, decision 0111). The dev routes that hand out sessions
-// (`/api/dev/token`, `sign-in`, `sign-up`, `outbox`) can't require a signed-in account, since
+// (`/api/dev/token`, `sign-in-as`, `sign-up`, `outbox`, and the scenario routes) can't require a signed-in account, since
 // they're how you get one. They answer only requests from this machine instead, so a local API on
 // a shared network isn't open to the other devices on it.
 //

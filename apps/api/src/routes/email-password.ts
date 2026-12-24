@@ -137,7 +137,14 @@ export function emailPasswordRoutes(deps: EmailPasswordDeps): Router {
       const { email, password } = SignInRequestSchema.parse(req.body);
       const account = await accounts.findByEmail(email);
       const stored = account?.identities.password?.hash;
-      if (account === null || stored === undefined || account.status !== 'active') {
+      // Dev accounts sign in only through the dev routes (AR-0044, decision 0113), even if one
+      // somehow had an email and a password.
+      if (
+        account === null ||
+        stored === undefined ||
+        account.status !== 'active' ||
+        account.dev === true
+      ) {
         await verifyNothing(password);
         throw invalidCredentials();
       }
