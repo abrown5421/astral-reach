@@ -18,6 +18,9 @@ describe('dev tools off', () => {
     ['GET', '/api/dev/outbox'],
     ['GET', '/api/dev/scenarios'],
     ['POST', '/api/dev/scenarios/fresh-start/load'],
+    ['GET', '/api/dev/galaxies'],
+    ['GET', `/api/dev/galaxies/galaxy-${'0'.repeat(32)}/state`],
+    ['POST', `/api/dev/galaxies/galaxy-${'0'.repeat(32)}/reset`],
     ['GET', '/api/dev/rate-limit-check'],
   ])('%s %s is 404', async (method, path) => {
     const response = await off().request(path, {

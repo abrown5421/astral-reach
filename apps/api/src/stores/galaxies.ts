@@ -74,6 +74,8 @@ export interface GalaxyStore<T extends GalaxyRecord> {
    * save and retries against the new one. Never used by game requests.
    */
   overwrite(state: T): Promise<T>;
+  /** Dev tools only (AR-0045): every galaxy, by ID. Loads them whole; fine for a dev database. */
+  list(): Promise<T[]>;
 }
 
 const DUPLICATE_KEY = 11000;
@@ -120,6 +122,8 @@ export function createGalaxyStore<T extends GalaxyRecord>(
         error: { code: 'CONFLICT', galaxyId, expectedVersion, storedVersion: stored.stateVersion },
       };
     },
+
+    list: () => galaxies.find({} as Filter<T>, { sort: { galaxyId: 1 } }),
 
     async overwrite(state) {
       for (;;) {

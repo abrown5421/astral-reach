@@ -17,6 +17,7 @@ export const unusedGalaxyStore: GalaxyStore<GalaxyState> = {
   save: unused('galaxies.save'),
   create: unused('galaxies.create'),
   overwrite: unused('galaxies.overwrite'),
+  list: unused('galaxies.list'),
 };
 
 /** Rate-limit counters for app tests without a database: every request is the first one. */
