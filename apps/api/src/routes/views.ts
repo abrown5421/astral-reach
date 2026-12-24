@@ -1,4 +1,4 @@
-// The read path (AR-0021): `GET /galaxies/:galaxyId/view` shows the galaxy advanced to now.
+// The read path (AR-0021): `GET /api/galaxies/:galaxyId/view` shows the galaxy advanced to now.
 //
 //   load the galaxy → advanceTo(serverNow) in memory → save only if a timer resolved → respond
 //
@@ -41,7 +41,7 @@ export function viewRoutes(deps: ViewRouteDeps): Router {
   const { galaxies, rules, serverNow } = deps;
   const router = Router();
 
-  router.get('/galaxies/:galaxyId/view', async (req, res) => {
+  router.get('/api/galaxies/:galaxyId/view', async (req, res) => {
     const started = readSystemClock();
     const { logger } = requestContext(res);
     const galaxyId = galaxyIdParam(req);

@@ -52,7 +52,7 @@ async function start(appEnv: AppEnv) {
   return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 }
 
-const path = `/galaxies/galaxy-${'a'.repeat(32)}/commands`;
+const path = `/api/galaxies/galaxy-${'a'.repeat(32)}/commands`;
 const body = JSON.stringify({ type: 'dev-note', text: 'hi' });
 
 describe('outside local and test', () => {
@@ -85,7 +85,7 @@ describe('outside local and test', () => {
     '%s refuses the dev header on the view too',
     async (env) => {
       const base = await start(env);
-      const view = `/galaxies/galaxy-${'a'.repeat(32)}/view`;
+      const view = `/api/galaxies/galaxy-${'a'.repeat(32)}/view`;
       const withHeader = await fetch(`${base}${view}`, {
         headers: { [DEV_COMMANDER_HEADER]: 'commander-a' },
       });

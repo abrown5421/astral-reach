@@ -62,7 +62,7 @@ async function arrange(overrides: Partial<PlayerAccount> = {}) {
 const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
 
 const view = (t: TestApi, galaxyId: string, headers: Record<string, string> = {}) =>
-  t.request(`/galaxies/${galaxyId}/view`, { headers });
+  t.request(`/api/galaxies/${galaxyId}/view`, { headers });
 
 async function refusal(response: Response, status: number) {
   const text = await response.text();
@@ -80,7 +80,7 @@ describe('with an access token', () => {
 
   it('sends commands as the token’s account', async () => {
     const { galaxyId, token } = await arrange();
-    const response = await api().request(`/galaxies/${galaxyId}/commands`, {
+    const response = await api().request(`/api/galaxies/${galaxyId}/commands`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', ...bearer(token) },
       body: JSON.stringify({ type: 'dev-note', text: 'from a token' }),

@@ -41,7 +41,7 @@ export const CommanderViewBodySchema = CommanderViewEnvelopeSchema.extend({
 export type CommanderViewBody = z.infer<typeof CommanderViewBodySchema>;
 
 /**
- * `GET /galaxies/:galaxyId/view` (AR-0021): the acting Commander's view, advanced to the time in
+ * `GET /api/galaxies/:galaxyId/view` (AR-0021): the acting Commander's view, advanced to the time in
  * `view.computedAt`.
  */
 export const ViewResponseSchema = z.strictObject({ view: CommanderViewBodySchema });

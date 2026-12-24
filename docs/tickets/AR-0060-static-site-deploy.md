@@ -6,7 +6,7 @@
 | Epic | E05 Web client shell |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0048](AR-0048-web-app-setup.md), [AR-0023](done/AR-0023-api-deploy.md), [AR-0038](AR-0038-same-origin-routing.md) |
+| Depends on | [AR-0048](AR-0048-web-app-setup.md), [AR-0023](done/AR-0023-api-deploy.md), [AR-0038](done/AR-0038-same-origin-routing.md) |
 | Canon | [0031](../lore/decisions/0031-hosting.md), [0091](../lore/decisions/0091-no-custom-domain-yet.md), [releases](../procedures/releases.md) |
 | Branch | `build-ar-0060-static-site-deploy` |
 | PR | |
@@ -41,5 +41,8 @@ The web app deploys to a Render static site on push, reaching the API through th
 - Custom domains (0091).
 
 ## Notes
+
+AR-0038 prepared the `/api/*` rewrite rule (see the API README, "Same-origin routing"). Render's docs allow a full-URL rewrite destination but don't describe POST bodies, `Set-Cookie` or forwarded IPs, so this ticket's manual test confirms them: sign in, refresh the page, the session persists, and the API sees the client's IP (adjust `TRUST_PROXY_HOPS` if the rewrite adds a hop). If it fails, use 0091's fallback and open a ticket for it.
+
 
 Free tier before any launch (decided in E02 planning).

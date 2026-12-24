@@ -91,8 +91,8 @@ export interface TestApiOptions {
   readonly wrapGalaxies?: (store: GalaxyStore<GalaxyState>) => GalaxyStore<GalaxyState>;
   /** Use this instance's database instead of a new one; it stays the owner and drops it. */
   readonly sameDatabaseAs?: TestApi;
-  /** Settings to override, e.g. `trustProxyHops`. */
-  readonly settings?: Partial<Pick<Settings, 'trustProxyHops'>>;
+  /** Settings to override, e.g. `trustProxyHops` or `webOrigin`. */
+  readonly settings?: Partial<Pick<Settings, 'trustProxyHops' | 'webOrigin'>>;
 }
 
 /** Thrown when a response has the wrong status or a body that doesn't match its schema. */

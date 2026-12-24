@@ -49,7 +49,7 @@ export function commandRoutes(deps: CommandRouteDeps): Router {
   const { galaxies, rules, serverNow } = deps;
   const router = Router();
 
-  router.post('/galaxies/:galaxyId/commands', async (req, res) => {
+  router.post('/api/galaxies/:galaxyId/commands', async (req, res) => {
     const started = readSystemClock();
     const { logger } = requestContext(res);
 

@@ -261,7 +261,7 @@
     },
     {
       "name": "Commands",
-      "description": "The command path (AR-0020): POST /galaxies/:galaxyId/commands. Create the local galaxy first with `npm run dev:galaxy` (its ID is the environment's galaxyId). Until auth (E03), X-Dev-Commander names the acting Commander; it works only in local and test. The dev commands (dev-note, dev-schedule) exist only in local and test.",
+      "description": "The command path (AR-0020): POST /api/galaxies/:galaxyId/commands. Create the local galaxy first with `npm run dev:galaxy` (its ID is the environment's galaxyId). Until auth (E03), X-Dev-Commander names the acting Commander; it works only in local and test. The dev commands (dev-note, dev-schedule) exist only in local and test.",
       "item": [
         {
           "name": "Dev note",
@@ -304,9 +304,9 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/galaxies/{{galaxyId}}/commands",
+              "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/commands",
               "host": ["{{baseUrl}}"],
-              "path": ["galaxies", "{{galaxyId}}", "commands"]
+              "path": ["api", "galaxies", "{{galaxyId}}", "commands"]
             },
             "description": "Adds a note to the acting Commander and returns their view and events."
           },
@@ -351,9 +351,9 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/galaxies/{{galaxyId}}/commands",
+              "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/commands",
               "host": ["{{baseUrl}}"],
-              "path": ["galaxies", "{{galaxyId}}", "commands"]
+              "path": ["api", "galaxies", "{{galaxyId}}", "commands"]
             },
             "description": "Schedules a dev timer 6 game hours ahead (about a real minute). Wait a minute, then send Dev note: the timer's note appears first."
           },
@@ -369,7 +369,7 @@
                 "exec": [
                   "// Make sure the note exists, so the request below is a duplicate.",
                   "pm.sendRequest({",
-                  "  url: pm.variables.replaceIn('{{baseUrl}}/galaxies/{{galaxyId}}/commands'),",
+                  "  url: pm.variables.replaceIn('{{baseUrl}}/api/galaxies/{{galaxyId}}/commands'),",
                   "  method: 'POST',",
                   "  header: { 'Content-Type': 'application/json', 'X-Dev-Commander': pm.variables.replaceIn('{{commanderId}}') },",
                   "  body: { mode: 'raw', raw: JSON.stringify({ type: 'dev-note', text: 'The same note twice' }) },",
@@ -414,9 +414,9 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/galaxies/{{galaxyId}}/commands",
+              "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/commands",
               "host": ["{{baseUrl}}"],
-              "path": ["galaxies", "{{galaxyId}}", "commands"]
+              "path": ["api", "galaxies", "{{galaxyId}}", "commands"]
             },
             "description": "The pre-request script sends the same note first, so this one is always a duplicate: a rule rejection, and nothing is saved."
           },
@@ -462,9 +462,9 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/galaxies/{{galaxyId}}/commands",
+              "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/commands",
               "host": ["{{baseUrl}}"],
-              "path": ["galaxies", "{{galaxyId}}", "commands"]
+              "path": ["api", "galaxies", "{{galaxyId}}", "commands"]
             },
             "description": "A command that fails its schema: 400 with the issues."
           },
@@ -508,9 +508,9 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/galaxies/{{galaxyId}}/commands",
+              "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/commands",
               "host": ["{{baseUrl}}"],
-              "path": ["galaxies", "{{galaxyId}}", "commands"]
+              "path": ["api", "galaxies", "{{galaxyId}}", "commands"]
             },
             "description": "A Commander who isn't in the galaxy is refused."
           },
@@ -520,7 +520,7 @@
     },
     {
       "name": "Views",
-      "description": "The read path (AR-0021): `GET /galaxies/:galaxyId/view` returns the acting Commander's view advanced to now. A read saves only when a timer resolved.",
+      "description": "The read path (AR-0021): `GET /api/galaxies/:galaxyId/view` returns the acting Commander's view advanced to now. A read saves only when a timer resolved.",
       "item": [
         {
           "name": "View",
@@ -551,9 +551,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/galaxies/{{galaxyId}}/view",
+              "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/view",
               "host": ["{{baseUrl}}"],
-              "path": ["galaxies", "{{galaxyId}}", "view"]
+              "path": ["api", "galaxies", "{{galaxyId}}", "view"]
             },
             "description": "The acting Commander's view. `view.computedAt` is the server time it was advanced to."
           },
@@ -571,7 +571,7 @@
                   "const label = `read-${Date.now()}`;",
                   "pm.variables.set('timerLabel', label);",
                   "pm.sendRequest({",
-                  "  url: pm.variables.replaceIn('{{baseUrl}}/galaxies/{{galaxyId}}/commands'),",
+                  "  url: pm.variables.replaceIn('{{baseUrl}}/api/galaxies/{{galaxyId}}/commands'),",
                   "  method: 'POST',",
                   "  header: { 'Content-Type': 'application/json', 'X-Dev-Commander': pm.variables.replaceIn('{{commanderId}}') },",
                   "  body: { mode: 'raw', raw: JSON.stringify({ type: 'dev-schedule', label, afterGameHours: 1 }) },",
@@ -609,9 +609,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/galaxies/{{galaxyId}}/view",
+              "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/view",
               "host": ["{{baseUrl}}"],
-              "path": ["galaxies", "{{galaxyId}}", "view"]
+              "path": ["api", "galaxies", "{{galaxyId}}", "view"]
             },
             "description": "The pre-request script schedules a 1 game hour dev timer (about 10 real seconds) and waits for it to end. Reading the view then resolves it: the note `timer: <label>` appears and the read saves it."
           },
@@ -642,9 +642,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/galaxies/{{galaxyId}}/view",
+              "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/view",
               "host": ["{{baseUrl}}"],
-              "path": ["galaxies", "{{galaxyId}}", "view"]
+              "path": ["api", "galaxies", "{{galaxyId}}", "view"]
             },
             "description": "A Commander who isn't in this galaxy can't read it."
           },
@@ -796,9 +796,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/galaxies/{{galaxyId}}/view",
+              "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/view",
               "host": ["{{baseUrl}}"],
-              "path": ["galaxies", "{{galaxyId}}", "view"]
+              "path": ["api", "galaxies", "{{galaxyId}}", "view"]
             },
             "description": "The read path with `Authorization: Bearer …`: the account acts as its Commander in this galaxy (commander-a)."
           },
@@ -824,9 +824,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/galaxies/{{galaxyId}}/view",
+              "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/view",
               "host": ["{{baseUrl}}"],
-              "path": ["galaxies", "{{galaxyId}}", "view"]
+              "path": ["api", "galaxies", "{{galaxyId}}", "view"]
             },
             "description": "No token and no dev header: 401."
           },
@@ -878,9 +878,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/galaxies/{{galaxyId}}/view",
+              "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/view",
               "host": ["{{baseUrl}}"],
-              "path": ["galaxies", "{{galaxyId}}", "view"]
+              "path": ["api", "galaxies", "{{galaxyId}}", "view"]
             },
             "description": "A token whose signature no longer matches: 401 with `details.reason` `INVALID`."
           },
