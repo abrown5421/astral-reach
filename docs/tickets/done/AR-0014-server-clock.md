@@ -45,4 +45,4 @@ The sim never reads the clock; the API passes in "now". It must come from exactl
 
 Keep the offset source an injected dependency so tests can control time without touching globals.
 
-At the developer's request (2026-12-22), this ticket also starts the Postman collection in `tools/postman/` with the Health folder and a local environment, so every API ticket from here on can keep it current (Definition of Done). [AR-0047](../AR-0047-postman-collection.md) completes it.
+At the developer's request (2026-12-22), this ticket also starts the Postman collection in `tools/postman/` with the Health folder and a local environment, so every API ticket from here on can keep it current (Definition of Done). [AR-0047](AR-0047-postman-collection.md) completes it.
