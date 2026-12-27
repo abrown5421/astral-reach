@@ -9,7 +9,7 @@
 | Depends on | none |
 | Canon | [0006](../../lore/decisions/0006-tech-stack.md), [0031](../../lore/decisions/0031-hosting.md), [0075](../../lore/decisions/0075-nx-monorepo.md), [CLAUDE.md](../../../CLAUDE.md) architecture rule 4 |
 | Branch | `feat-ar-0013-api-skeleton-and-config` |
-| PR | |
+| PR | [#16](https://github.com/abrown5421/astral-reach/pull/16) |
 
 ## Context
 

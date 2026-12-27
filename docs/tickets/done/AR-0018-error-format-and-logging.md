@@ -9,7 +9,7 @@
 | Depends on | [AR-0013](AR-0013-api-skeleton-and-config.md) |
 | Canon | [0006](../../lore/decisions/0006-tech-stack.md), [CLAUDE.md](../../../CLAUDE.md) architecture rule 8 |
 | Branch | `feat-ar-0018-error-format-and-logging` |
-| PR | |
+| PR | [#21](https://github.com/abrown5421/astral-reach/pull/21) |
 
 ## Context
 

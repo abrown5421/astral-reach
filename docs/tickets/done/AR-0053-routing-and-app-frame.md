@@ -9,7 +9,7 @@
 | Depends on | [AR-0050](AR-0050-base-ui-components.md), [AR-0052](AR-0052-api-client.md) |
 | Canon | [0092](../../lore/decisions/0092-web-client-conventions.md), [0052](../../lore/decisions/0052-authentication-and-accounts.md) |
 | Branch | `feat-ar-0053-routing-and-app-frame` |
-| PR | |
+| PR | [#58](https://github.com/abrown5421/astral-reach/pull/58) |
 
 ## Context
 

@@ -9,7 +9,7 @@
 | Depends on | [AR-0026](AR-0026-refresh-tokens.md), [AR-0036](AR-0036-roles-and-admin-guard.md) |
 | Canon | [0052](../../lore/decisions/0052-authentication-and-accounts.md) (85h), [0053](../../lore/decisions/0053-in-house-auth-and-age-limit.md) |
 | Branch | `feat-ar-0037-account-deletion` |
-| PR | |
+| PR | [#41](https://github.com/abrown5421/astral-reach/pull/41) |
 
 ## Context
 

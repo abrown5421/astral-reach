@@ -9,7 +9,7 @@
 | Depends on | [AR-0042](AR-0042-scenario-format-and-runner.md) |
 | Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../../CLAUDE.md) dev tools, [CLAUDE.md](../../../CLAUDE.md) dev tools |
 | Branch | `test-ar-0046-scenario-library-check` |
-| PR | |
+| PR | [#43](https://github.com/abrown5421/astral-reach/pull/43) |
 
 ## Context
 

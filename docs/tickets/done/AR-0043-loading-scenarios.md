@@ -9,7 +9,7 @@
 | Depends on | [AR-0040](AR-0040-dev-clock.md), [AR-0042](AR-0042-scenario-format-and-runner.md), [AR-0017](AR-0017-galaxy-store.md), [AR-0024](AR-0024-player-accounts.md) |
 | Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../../CLAUDE.md) dev tools, [CLAUDE.md](../../../CLAUDE.md) dev tools (browser walk) |
 | Branch | `feat-ar-0043-loading-scenarios` |
-| PR | |
+| PR | [#44](https://github.com/abrown5421/astral-reach/pull/44) |
 
 ## Context
 

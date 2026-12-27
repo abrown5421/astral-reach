@@ -9,7 +9,7 @@
 | Depends on | [AR-0044](AR-0044-sign-in-as-dev-accounts.md) |
 | Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md), [development loop](../../procedures/development-loop.md), [tickets: Definition of Done](../../procedures/tickets.md) |
 | Branch | `chore-ar-0047-postman-collection` |
-| PR | |
+| PR | [#47](https://github.com/abrown5421/astral-reach/pull/47) |
 
 ## Context
 

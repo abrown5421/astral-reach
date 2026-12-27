@@ -9,7 +9,7 @@
 | Depends on | [AR-0048](AR-0048-web-app-setup.md) |
 | Canon | [0092](../../lore/decisions/0092-web-client-conventions.md) |
 | Branch | `feat-ar-0049-design-tokens-and-base-styles` |
-| PR | |
+| PR | [#51](https://github.com/abrown5421/astral-reach/pull/51) |
 
 ## Context
 

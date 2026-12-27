@@ -9,7 +9,7 @@
 | Depends on | [AR-0043](AR-0043-loading-scenarios.md), [AR-0026](AR-0026-refresh-tokens.md) |
 | Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../../CLAUDE.md) dev tools, [0053](../../lore/decisions/0053-in-house-auth-and-age-limit.md) |
 | Branch | `feat-ar-0044-sign-in-as-dev-accounts` |
-| PR | |
+| PR | [#45](https://github.com/abrown5421/astral-reach/pull/45) |
 
 ## Context
 

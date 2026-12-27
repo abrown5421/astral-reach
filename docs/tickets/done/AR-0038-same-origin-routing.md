@@ -9,7 +9,7 @@
 | Depends on | [AR-0026](AR-0026-refresh-tokens.md), [AR-0023](AR-0023-api-deploy.md) |
 | Canon | [0091](../../lore/decisions/0091-no-custom-domain-yet.md), [0053](../../lore/decisions/0053-in-house-auth-and-age-limit.md) |
 | Branch | `build-ar-0038-same-origin-routing` |
-| PR | |
+| PR | [#37](https://github.com/abrown5421/astral-reach/pull/37) |
 
 ## Context
 

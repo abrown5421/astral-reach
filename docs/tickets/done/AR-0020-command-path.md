@@ -9,7 +9,7 @@
 | Depends on | [AR-0014](AR-0014-server-clock.md), [AR-0017](AR-0017-galaxy-store.md), [AR-0018](AR-0018-error-format-and-logging.md), [AR-0019](AR-0019-commander-views.md), [AR-0010](AR-0010-timer-engine.md) |
 | Canon | [0006](../../lore/decisions/0006-tech-stack.md), [0002](../../lore/decisions/0002-time-model.md), [0031](../../lore/decisions/0031-hosting.md), [CLAUDE.md](../../../CLAUDE.md) architecture rules 2, 3, 4, 7, 11 |
 | Branch | `feat-ar-0020-command-path` |
-| PR | |
+| PR | [#22](https://github.com/abrown5421/astral-reach/pull/22) |
 
 ## Context
 

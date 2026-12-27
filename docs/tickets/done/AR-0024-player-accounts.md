@@ -9,7 +9,7 @@
 | Depends on | [AR-0015](AR-0015-mongodb-layer.md) |
 | Canon | [0052](../../lore/decisions/0052-authentication-and-accounts.md), [0053](../../lore/decisions/0053-in-house-auth-and-age-limit.md), [glossary: Player Account](../../lore/glossary.md) |
 | Branch | `feat-ar-0024-player-accounts` |
-| PR | |
+| PR | [#26](https://github.com/abrown5421/astral-reach/pull/26) |
 
 ## Context
 

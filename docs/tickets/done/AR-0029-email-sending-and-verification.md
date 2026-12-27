@@ -9,7 +9,7 @@
 | Depends on | [AR-0028](AR-0028-email-and-password.md) |
 | Canon | [0053](../../lore/decisions/0053-in-house-auth-and-age-limit.md), [0110](../../lore/decisions/0110-email-provider-deferred.md) |
 | Branch | `feat-ar-0029-email-sending-and-verification` |
-| PR | |
+| PR | [#31](https://github.com/abrown5421/astral-reach/pull/31) |
 
 ## Context
 

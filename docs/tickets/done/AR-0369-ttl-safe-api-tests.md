@@ -9,7 +9,7 @@
 | Depends on | [AR-0038](AR-0038-same-origin-routing.md) |
 | Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md) |
 | Branch | `test-ar-0369-ttl-safe-api-tests` |
-| PR | |
+| PR | [#57](https://github.com/abrown5421/astral-reach/pull/57) |
 
 ## Context
 

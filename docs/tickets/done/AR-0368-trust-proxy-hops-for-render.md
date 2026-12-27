@@ -9,7 +9,7 @@
 | Depends on | [AR-0023](AR-0023-api-deploy.md) |
 | Canon | [0108](../../lore/decisions/0108-first-api-deploy.md), [0114](../../lore/decisions/0114-trust-proxy-hops-on-render.md), [0031](../../lore/decisions/0031-hosting.md) |
 | Branch | `fix-ar-0368-trust-proxy-hops-for-render` |
-| PR | |
+| PR | [#49](https://github.com/abrown5421/astral-reach/pull/49) |
 
 ## Context
 

@@ -9,7 +9,7 @@
 | Depends on | [AR-0008](AR-0008-change-overlay.md), [AR-0009](AR-0009-command-framework.md) |
 | Canon | [0005](../../lore/decisions/0005-shared-galaxy-pve.md), [0059](../../lore/decisions/0059-combat.md) (fog of war), [CLAUDE.md](../../../CLAUDE.md) architecture rules 1–3, shared-galaxy rule 2 |
 | Branch | `feat-ar-0019-commander-views` |
-| PR | |
+| PR | [#15](https://github.com/abrown5421/astral-reach/pull/15) |
 
 ## Context
 

@@ -9,7 +9,7 @@
 | Depends on | [AR-0015](AR-0015-mongodb-layer.md) |
 | Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../../CLAUDE.md) testing rules |
 | Branch | `test-ar-0016-api-test-harness` |
-| PR | |
+| PR | [#19](https://github.com/abrown5421/astral-reach/pull/19) |
 
 ## Context
 

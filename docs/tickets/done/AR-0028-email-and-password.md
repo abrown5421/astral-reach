@@ -9,7 +9,7 @@
 | Depends on | [AR-0026](AR-0026-refresh-tokens.md), [AR-0027](AR-0027-age-gate-and-terms.md), [AR-0022](AR-0022-rate-limiting.md) |
 | Canon | [0052](../../lore/decisions/0052-authentication-and-accounts.md), [0053](../../lore/decisions/0053-in-house-auth-and-age-limit.md), [0109](../../lore/decisions/0109-email-sign-up-and-passwords.md) |
 | Branch | `feat-ar-0028-email-and-password` |
-| PR | |
+| PR | [#30](https://github.com/abrown5421/astral-reach/pull/30) |
 
 ## Context
 

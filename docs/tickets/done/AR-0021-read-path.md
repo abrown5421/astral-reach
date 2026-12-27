@@ -9,7 +9,7 @@
 | Depends on | [AR-0020](AR-0020-command-path.md) |
 | Canon | [0002](../../lore/decisions/0002-time-model.md), [0031](../../lore/decisions/0031-hosting.md), [CLAUDE.md](../../../CLAUDE.md) architecture rules 4, 7, 11 |
 | Branch | `feat-ar-0021-read-path` |
-| PR | |
+| PR | [#23](https://github.com/abrown5421/astral-reach/pull/23) |
 
 ## Context
 

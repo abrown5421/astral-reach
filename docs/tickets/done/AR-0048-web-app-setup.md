@@ -9,7 +9,7 @@
 | Depends on | [AR-0038](AR-0038-same-origin-routing.md) |
 | Canon | [0001](../../lore/decisions/0001-browser-2d-client.md), [0006](../../lore/decisions/0006-tech-stack.md), [0092](../../lore/decisions/0092-web-client-conventions.md), [0091](../../lore/decisions/0091-no-custom-domain-yet.md) |
 | Branch | `feat-ar-0048-web-app-setup` |
-| PR | |
+| PR | [#50](https://github.com/abrown5421/astral-reach/pull/50) |
 
 ## Context
 

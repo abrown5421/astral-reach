@@ -9,7 +9,7 @@
 | Depends on | [AR-0003](AR-0003-game-time.md), [AR-0007](AR-0007-galaxy-state-model.md), [AR-0009](AR-0009-command-framework.md) |
 | Canon | [0002](../../lore/decisions/0002-time-model.md), [0013](../../lore/decisions/0013-time-scale.md), [CLAUDE.md](../../../CLAUDE.md) architecture rule 7 |
 | Branch | `feat-ar-0010-timer-engine` |
-| PR | |
+| PR | [#12](https://github.com/abrown5421/astral-reach/pull/12) |
 
 ## Context
 
