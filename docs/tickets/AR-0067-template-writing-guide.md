@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | docs |
 | Epic | E06 Text and templates |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | [AR-0064](done/AR-0064-template-engine.md) |
 | Canon | [0035](../lore/decisions/0035-ai-characterization.md), [0083](../lore/decisions/0083-ai-model-and-spending.md) (65e), [glossary](../lore/glossary.md) |
@@ -24,8 +24,8 @@ Template writing is real work: the game must read well without AI (0035). A guid
 
 ## Acceptance criteria
 
-- [ ] The guide exists, is linked, and includes a worked example.
-- [ ] The Definition of Done mentions it.
+- [x] The guide exists, is linked, and includes a worked example.
+- [x] The Definition of Done mentions it.
 
 ## Test plan
 
@@ -42,3 +42,5 @@ Template writing is real work: the game must read well without AI (0035). A guid
 ## Notes
 
 AI prompts in E33 should reuse the same tone rules so template and AI text read as one voice.
+
+Built with: `docs/procedures/writing-templates.md`, linked from the procedures README. It covers tone (the calm console voice), glossary terms, facts only (texts are shared, so write only from facts every reader may know), lengths per tier, minimum variants per tier, dark events, player-written names, a worked outbreak example rendered with the real engine, and the steps to ship a text type. The Definition of Done gains "features with prose include templates written to the template guide". New types in galaxies pinned to older template versions are tracked in AR-0373.
