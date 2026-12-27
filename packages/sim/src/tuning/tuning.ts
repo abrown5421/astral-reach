@@ -190,6 +190,30 @@ export const tuning = defineTuning({
         'The window (real milliseconds) the display name change limit counts over (a day).',
       source: { engine: 'AR-0035' },
     }),
+    viewRefreshInterval: entry({
+      schema: z.number().int().min(5_000),
+      value: 30_000,
+      unit: 'realDuration',
+      description:
+        'How often the web app fetches a fresh Commander view while its tab is visible (real milliseconds). Two requests a minute sit far inside the general rate limit.',
+      source: { engine: 'AR-0058' },
+    }),
+    viewRefreshMaxBackoff: entry({
+      schema: z.number().int().min(30_000),
+      value: 5 * 60_000,
+      unit: 'realDuration',
+      description:
+        'The longest the web app waits between view fetches while they keep failing; the wait doubles from the refresh interval up to this (real milliseconds). A longer Retry-After wins.',
+      source: { engine: 'AR-0058' },
+    }),
+    timerEndRefreshDelay: entry({
+      schema: z.number().int().min(0).max(30_000),
+      value: 1_500,
+      unit: 'realDuration',
+      description:
+        'How long after a visible timer reaches zero the web app fetches a fresh view (real milliseconds): a moment for the request to arrive after the end time on the server.',
+      source: { engine: 'AR-0058' },
+    }),
     devRateLimitMax: entry({
       schema: z.number().int().min(1),
       value: 3,

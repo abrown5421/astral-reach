@@ -5,6 +5,8 @@
 //   time), and the milestone (a placeholder until E11);
 // - the panel list ("Panels"), the selected panel, and the event feed.
 // Panels show by interface stage and unlocks (AR-0057, ./interface.ts); new ones are announced once.
+// The view refreshes on a timer, on focus and when a timer ends (AR-0058, ../galaxy/view-refresh.ts);
+// a failed refresh keeps the last view on screen and says so in the top bar.
 // Keyboard: 1–9 open the panels in order, ? lists the shortcuts. The web app never runs the sim to
 // change state; it shows views and sends commands (architecture rule 3).
 import { gameDateAt, GalaxyInfoPartSchema } from '@astral-reach/sim';
@@ -18,8 +20,9 @@ import { PATHS } from '../app/paths';
 import { asApiError } from '../auth/form-errors';
 import { selectFeed } from '../galaxy/feed';
 import { useCommanderViewQuery, type LoadedView } from '../galaxy/view-api';
+import { useViewRefresh, type ViewRefresh } from '../galaxy/view-refresh';
 import { Button, Dialog, LoadingState, Notice } from '../ui';
-import { EventList, GameDateDisplay, type EventItem } from '../widgets';
+import { EventList, GameDateDisplay, TimerDoneContext, type EventItem } from '../widgets';
 import { eventText } from './event-text';
 import { useHudInterface, type Announcement } from './interface';
 import { panelById, STAGES, type PanelDefinition } from './panels';
@@ -39,7 +42,8 @@ export function HudPage() {
       </Titled>
     );
   }
-  if (error !== undefined || data === undefined) {
+  // Once a view has loaded, a failed refresh keeps it (the top bar says so).
+  if (data === undefined) {
     const e = asApiError(error);
     return (
       <Titled title="Galaxy">
@@ -57,7 +61,7 @@ export function HudPage() {
       </Titled>
     );
   }
-  return <Hud galaxyId={galaxyId} panelId={panelId} loaded={data} />;
+  return <Hud galaxyId={galaxyId} panelId={panelId} loaded={data} refetch={refetch} />;
 }
 
 function Titled({ title, children }: { readonly title: string; readonly children: ReactNode }) {
@@ -69,12 +73,15 @@ function Hud({
   galaxyId,
   panelId,
   loaded,
+  refetch,
 }: {
   readonly galaxyId: string;
   readonly panelId: string | undefined;
   readonly loaded: LoadedView;
+  readonly refetch: Parameters<typeof useViewRefresh>[0];
 }) {
   const navigate = useNavigate();
+  const refresh = useViewRefresh(refetch);
   const [helpOpen, setHelpOpen] = useState(false);
   const ui = useHudInterface(galaxyId, loaded);
   const visible = ui.panels;
@@ -102,80 +109,83 @@ function Hud({
   }, [galaxyId, navigate, visible]);
 
   return (
-    <div className={styles.hud}>
-      <TopBar
-        galaxyId={galaxyId}
-        loaded={loaded}
-        stageName={STAGES[ui.stage].name}
-        onHelp={() => setHelpOpen(true)}
-      />
-      <nav className={styles.nav} aria-label="Panels">
-        <ul>
-          {visible.map((p, i) => (
-            <li key={p.id}>
-              <Link
-                to={hudPath(galaxyId, p.id)}
-                className={
-                  p.id === panel?.id ? `${styles.navLink} ${styles.active}` : styles.navLink
-                }
-                aria-current={p.id === panel?.id ? 'page' : undefined}
-                aria-keyshortcuts={i < 9 ? String(i + 1) : undefined}
-              >
-                <span>{p.name}</span>
-                {i < 9 && (
-                  <kbd className={styles.key} aria-hidden="true">
-                    {i + 1}
-                  </kbd>
-                )}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <main className={styles.main} aria-label={panel?.name ?? 'Panel'}>
-        {locked ? (
-          <Notice tone="warning" title="This panel isn't unlocked yet.">
-            <p>
-              <Link to={hudPath(galaxyId)}>Go to the Bridge</Link>
-            </p>
-          </Notice>
-        ) : panel === undefined ? (
-          <Notice tone="warning" title="There's no such panel.">
-            <p>
-              <Link to={hudPath(galaxyId)}>Go to the Bridge</Link>
-            </p>
-          </Notice>
-        ) : (
-          panel.render({ galaxyId, loaded })
-        )}
-      </main>
-      <Feed galaxyId={galaxyId} />
-      <UnlockNotice announcement={helpOpen ? null : ui.announcement} onClose={ui.acknowledge} />
-      <Dialog open={helpOpen} title="Keyboard shortcuts" onClose={() => setHelpOpen(false)}>
-        <dl className={styles.shortcuts}>
-          {visible.slice(0, 9).map((p, i) => (
-            <div key={p.id}>
+    <TimerDoneContext.Provider value={refresh.refreshSoon}>
+      <div className={styles.hud}>
+        <TopBar
+          galaxyId={galaxyId}
+          loaded={loaded}
+          stageName={STAGES[ui.stage].name}
+          refresh={refresh}
+          onHelp={() => setHelpOpen(true)}
+        />
+        <nav className={styles.nav} aria-label="Panels">
+          <ul>
+            {visible.map((p, i) => (
+              <li key={p.id}>
+                <Link
+                  to={hudPath(galaxyId, p.id)}
+                  className={
+                    p.id === panel?.id ? `${styles.navLink} ${styles.active}` : styles.navLink
+                  }
+                  aria-current={p.id === panel?.id ? 'page' : undefined}
+                  aria-keyshortcuts={i < 9 ? String(i + 1) : undefined}
+                >
+                  <span>{p.name}</span>
+                  {i < 9 && (
+                    <kbd className={styles.key} aria-hidden="true">
+                      {i + 1}
+                    </kbd>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <main className={styles.main} aria-label={panel?.name ?? 'Panel'}>
+          {locked ? (
+            <Notice tone="warning" title="This panel isn't unlocked yet.">
+              <p>
+                <Link to={hudPath(galaxyId)}>Go to the Bridge</Link>
+              </p>
+            </Notice>
+          ) : panel === undefined ? (
+            <Notice tone="warning" title="There's no such panel.">
+              <p>
+                <Link to={hudPath(galaxyId)}>Go to the Bridge</Link>
+              </p>
+            </Notice>
+          ) : (
+            panel.render({ galaxyId, loaded })
+          )}
+        </main>
+        <Feed galaxyId={galaxyId} />
+        <UnlockNotice announcement={helpOpen ? null : ui.announcement} onClose={ui.acknowledge} />
+        <Dialog open={helpOpen} title="Keyboard shortcuts" onClose={() => setHelpOpen(false)}>
+          <dl className={styles.shortcuts}>
+            {visible.slice(0, 9).map((p, i) => (
+              <div key={p.id}>
+                <dt>
+                  <kbd>{i + 1}</kbd>
+                </dt>
+                <dd>Open the {p.name}</dd>
+              </div>
+            ))}
+            <div>
               <dt>
-                <kbd>{i + 1}</kbd>
+                <kbd>?</kbd>
               </dt>
-              <dd>Open the {p.name}</dd>
+              <dd>Show these shortcuts</dd>
             </div>
-          ))}
-          <div>
-            <dt>
-              <kbd>?</kbd>
-            </dt>
-            <dd>Show these shortcuts</dd>
-          </div>
-          <div>
-            <dt>
-              <kbd>Esc</kbd>
-            </dt>
-            <dd>Close a dialog</dd>
-          </div>
-        </dl>
-      </Dialog>
-    </div>
+            <div>
+              <dt>
+                <kbd>Esc</kbd>
+              </dt>
+              <dd>Close a dialog</dd>
+            </div>
+          </dl>
+        </Dialog>
+      </div>
+    </TimerDoneContext.Provider>
   );
 }
 
@@ -206,11 +216,13 @@ function TopBar({
   galaxyId,
   loaded,
   stageName,
+  refresh,
   onHelp,
 }: {
   readonly galaxyId: string;
   readonly loaded: LoadedView;
   readonly stageName: string;
+  readonly refresh: ViewRefresh;
   readonly onHelp: () => void;
 }) {
   const profile = useProfileQuery(undefined);
@@ -253,11 +265,51 @@ function TopBar({
           <dt>Interface stage</dt>
           <dd>{stageName}</dd>
         </div>
+        <div>
+          <dt>View</dt>
+          <dd>
+            <ViewStatus loaded={loaded} refresh={refresh} />
+          </dd>
+        </div>
       </dl>
       <Button variant="ghost" onClick={onHelp} aria-keyshortcuts="?">
         Shortcuts
       </Button>
     </header>
+  );
+}
+
+const clockTime = new Intl.DateTimeFormat('en-US', {
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+});
+
+/** When the view on screen was computed, and whether a fresh one is on its way or failing. */
+function ViewStatus({
+  loaded,
+  refresh,
+}: {
+  readonly loaded: LoadedView;
+  readonly refresh: ViewRefresh;
+}) {
+  const asOf = loaded.view.computedAt;
+  // Both times read in server time: the retry is due by the browser's clock, so shift it.
+  const retryAt = refresh.retryAt === null ? null : refresh.retryAt + (asOf - loaded.receivedAt);
+  return (
+    <span className={styles.viewStatus} aria-busy={refresh.refreshing}>
+      <span>
+        As of <time dateTime={new Date(asOf).toISOString()}>{clockTime.format(asOf)}</time>
+      </span>
+      {refresh.refreshing ? (
+        <span className={styles.refreshing}>Refreshing…</span>
+      ) : refresh.failing !== null ? (
+        <span className={styles.refreshFailed} title={refresh.failing.message}>
+          {refresh.failing.status === 429 ? 'Busy' : "Couldn't refresh"}
+          {retryAt !== null && `; trying again at ${clockTime.format(retryAt)}`}
+        </span>
+      ) : null}
+    </span>
   );
 }
 

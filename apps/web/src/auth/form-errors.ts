@@ -15,6 +15,7 @@ export function asApiError(error: unknown): ApiError {
     message: e?.message ?? 'Something went wrong. Try again.',
     ...(e?.requestId !== undefined ? { requestId: e.requestId } : {}),
     ...(e?.details !== undefined ? { details: e.details } : {}),
+    ...(e?.retryAfterMs !== undefined ? { retryAfterMs: e.retryAfterMs } : {}),
   };
 }
 
