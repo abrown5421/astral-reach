@@ -6,7 +6,7 @@
 | Epic | E05 Web client shell |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0048](AR-0048-web-app-setup.md) |
+| Depends on | [AR-0048](done/AR-0048-web-app-setup.md) |
 | Canon | [0092](../lore/decisions/0092-web-client-conventions.md) |
 | Branch | `feat-ar-0049-design-tokens-and-base-styles` |
 | PR | |

@@ -4,6 +4,11 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@astral-reach/sim": "*"
+    "@astral-reach/sim": "*",
+    "@reduxjs/toolkit": "2.17.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-redux": "9.3.2",
+    "react-router": "8.5.5"
   }
 }

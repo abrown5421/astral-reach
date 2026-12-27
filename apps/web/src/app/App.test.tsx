@@ -1,0 +1,61 @@
+import { render, screen } from '@testing-library/react';
+import { Provider } from 'react-redux';
+import { MemoryRouter } from 'react-router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { App } from './App';
+import { makeStore } from './store';
+
+function renderAt(path: string) {
+  return render(
+    <Provider store={makeStore()}>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </Provider>,
+  );
+}
+
+function answer(status: number, body: unknown) {
+  return vi.fn<(input: RequestInfo | URL) => Promise<Response>>(async () =>
+    Response.json(body, { status }),
+  );
+}
+
+const unauthenticated = {
+  error: {
+    code: 'UNAUTHENTICATED',
+    message: 'Sign in first.',
+    requestId: '6b1f7a52-0c1e-4d3a-9a57-1f2b3c4d5e6f',
+  },
+};
+
+describe('App', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('reaches the API through /api and says nobody is signed in', async () => {
+    const fetch = answer(401, unauthenticated);
+    vi.stubGlobal('fetch', fetch);
+    renderAt('/');
+    expect(await screen.findByText('Connected to the API: not signed in.')).toBeDefined();
+    const request = fetch.mock.calls[0]?.[0] as Request;
+    expect(new URL(request.url).pathname).toBe('/api/me');
+  });
+
+  it('says signed in when the API answers', async () => {
+    vi.stubGlobal('fetch', answer(200, { accountId: 'a' }));
+    renderAt('/');
+    expect(await screen.findByText('Connected to the API: signed in.')).toBeDefined();
+  });
+
+  it('says the API is unreachable when the answer is not in its shape', async () => {
+    vi.stubGlobal('fetch', answer(502, 'Bad gateway'));
+    renderAt('/');
+    expect(await screen.findByText("The API can't be reached (502).")).toBeDefined();
+  });
+
+  it('shows a not-found page for unknown paths', () => {
+    vi.stubGlobal('fetch', answer(401, unauthenticated));
+    renderAt('/nowhere');
+    expect(screen.getByRole('heading', { name: 'Page not found' })).toBeDefined();
+  });
+});

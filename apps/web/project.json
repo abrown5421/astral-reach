@@ -7,7 +7,15 @@
   "targets": {
     "lint": { "command": "eslint apps/web" },
     "typecheck": { "command": "tsc -p apps/web/tsconfig.json --noEmit" },
-    "test": { "command": "vitest run --root apps/web --passWithNoTests" },
-    "build": { "command": "tsc -p apps/web/tsconfig.build.json" }
+    "test": {
+      "command": "vitest run --root apps/web --passWithNoTests",
+      "dependsOn": ["^build"]
+    },
+    "build": { "command": "vite build apps/web --logLevel warn" },
+    "serve": {
+      "command": "vite apps/web",
+      "dependsOn": ["^build"],
+      "continuous": true
+    }
   }
 }

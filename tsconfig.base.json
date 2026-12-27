@@ -19,8 +19,7 @@
     "sourceMap": true,
     "paths": {
       "@astral-reach/sim": ["./packages/sim/src/index.ts"],
-      "@astral-reach/api": ["./apps/api/src/main.ts"],
-      "@astral-reach/web": ["./apps/web/src/main.ts"]
+      "@astral-reach/api": ["./apps/api/src/main.ts"]
     }
   }
 }
