@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E06 Text and templates |
-| Status | Backlog |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0034](done/AR-0034-name-filter.md) |
-| Canon | [0035](../lore/decisions/0035-ai-characterization.md) (rules), [0083](../lore/decisions/0083-ai-model-and-spending.md) (65e), [0087](../lore/decisions/0087-chat-safety.md), [CLAUDE.md](../../CLAUDE.md) architecture rule 12 |
+| Depends on | [AR-0034](AR-0034-name-filter.md) |
+| Canon | [0035](../../lore/decisions/0035-ai-characterization.md) (rules), [0083](../../lore/decisions/0083-ai-model-and-spending.md) (65e), [0087](../../lore/decisions/0087-chat-safety.md), [CLAUDE.md](../../../CLAUDE.md) architecture rule 12 |
 | Branch | `feat-ar-0065-player-text-sanitizing` |
-| PR | |
+| PR | [#75](https://github.com/abrown5421/astral-reach/pull/75) |
 
 ## Context
 
@@ -24,10 +24,10 @@ Player-written text (Commander, dominion, ship and colony names and so on) appea
 
 ## Acceptance criteria
 
-- [ ] Control characters, markup and invisible characters are removed.
-- [ ] Limits hold.
-- [ ] Quoted text can't break out of its delimiters in tests with hostile inputs.
-- [ ] Clean text passes unchanged; running twice changes nothing.
+- [x] Control characters, markup and invisible characters are removed.
+- [x] Limits hold.
+- [x] Quoted text can't break out of its delimiters in tests with hostile inputs.
+- [x] Clean text passes unchanged; running twice changes nothing.
 
 ## Test plan
 
@@ -44,3 +44,5 @@ Player-written text (Commander, dominion, ship and colony names and so on) appea
 ## Notes
 
 Display escaping in React is automatic; this function is about content, not HTML escaping.
+
+Built with: `sanitizePlayerText` (NFKC, control characters to spaces, invisible and format characters removed, markup tags stripped, whitespace collapsed, per-kind limits; repeated until stable, so it is idempotent), `quotePlayerTextForPrompt` (a `<player_text kind="…">` data field with `&`, `<` and `>` escaped) and `screenPlayerText` (sanitize, then the blocklist), in `packages/sim/src/moderation/player-text.ts`.
