@@ -1,0 +1,21 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: var(--space-4) var(--space-6);
+}
+
+.header h1 {
+  margin: 0;
+  font-size: var(--font-size-lg, 1.25rem);
+}
+
+.header p {
+  margin: var(--space-1) 0 var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.mapArea {
+  flex: 1;
+  min-height: 0;
+}

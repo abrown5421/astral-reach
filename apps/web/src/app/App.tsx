@@ -21,6 +21,9 @@ import { PATHS } from './paths';
 const TokensPage = import.meta.env.DEV
   ? lazy(async () => ({ default: (await import('../dev/TokensPage')).TokensPage }))
   : null;
+const MapDemoPage = import.meta.env.DEV
+  ? lazy(async () => ({ default: (await import('../dev/MapDemoPage')).MapDemoPage }))
+  : null;
 const GalleryPage = import.meta.env.DEV
   ? lazy(async () => ({ default: (await import('../dev/GalleryPage')).GalleryPage }))
   : null;
@@ -65,6 +68,16 @@ export function App() {
             element={
               <Suspense fallback={null}>
                 <GalleryPage />
+              </Suspense>
+            }
+          />
+        )}
+        {MapDemoPage !== null && (
+          <Route
+            path="/dev/map"
+            element={
+              <Suspense fallback={null}>
+                <MapDemoPage />
               </Suspense>
             }
           />
