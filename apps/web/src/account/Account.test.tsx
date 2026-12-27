@@ -1,0 +1,216 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { makeStore } from '../app/store';
+import { apiError, fakeFetch, profile, session } from '../app/test-fetch';
+import { renderApp } from '../app/test-render';
+import { screenWidth } from '../app/test-screen';
+import { sessionEnded, sessionStarted } from '../auth/session';
+import { DELETE_PHRASE } from './AccountPage';
+
+function signedIn() {
+  const store = makeStore();
+  store.dispatch(sessionStarted(session('token-1')));
+  return store;
+}
+
+function signedOut() {
+  const store = makeStore();
+  store.dispatch(sessionEnded('none'));
+  return store;
+}
+
+const ok =
+  (body: unknown, status = 200) =>
+  () =>
+    Response.json(body, { status });
+
+describe('account screens', () => {
+  beforeEach(() => screenWidth(false));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('shows the profile and sign-in methods', async () => {
+    fakeFetch({ 'GET /api/me': ok(profile()) });
+    renderApp('/account', signedIn());
+    expect(await screen.findByRole('heading', { name: 'Account' })).toBeDefined();
+    expect(screen.getByText(/vale@example.com/).textContent).toContain('(verified)');
+    const methods = screen.getByRole('region', { name: 'Sign-in methods' });
+    expect(within(methods).getByText('Email and password')).toBeDefined();
+    expect(screen.queryByText('Verify your email address.')).toBeNull();
+  });
+
+  it('renames through the shared filter, then saves', async () => {
+    const api = fakeFetch({
+      'GET /api/me': ok(profile()),
+      'PATCH /api/me': ok(profile({ displayName: 'Commander Ash' })),
+    });
+    renderApp('/account', signedIn());
+    const field = await screen.findByLabelText('Display name', { exact: false });
+    await userEvent.clear(field);
+    await userEvent.type(field, 'Ab');
+    expect(screen.getByText('Use at least 3 characters.')).toBeDefined();
+    await userEvent.type(field, 'c Ash');
+    await userEvent.click(screen.getByRole('button', { name: 'Save display name' }));
+    expect(await screen.findByText('Display name saved.')).toBeDefined();
+    expect(await api.to('PATCH', '/api/me')[0]?.json()).toEqual({ displayName: 'Abc Ash' });
+  });
+
+  it('asks an unverified player to verify, on every signed-in page, and resends', async () => {
+    const api = fakeFetch({
+      'GET /api/me': ok(profile({ emailVerified: false })),
+      'POST /api/auth/resend-verification': ok({ emailVerified: false }, 202),
+    });
+    renderApp('/galaxies', signedIn());
+    expect(await screen.findByText('Verify your email address.')).toBeDefined();
+    await userEvent.click(screen.getByRole('button', { name: 'Send a new link' }));
+    expect(await screen.findByText('We sent a new link to vale@example.com.')).toBeDefined();
+    expect(api.to('POST', '/api/auth/resend-verification')).toHaveLength(1);
+  });
+
+  it('changes the password by sending a reset link', async () => {
+    const api = fakeFetch({
+      'GET /api/me': ok(profile()),
+      'POST /api/auth/request-reset': ok({ next: 'check-email' }, 202),
+    });
+    renderApp('/account', signedIn());
+    await userEvent.click(await screen.findByRole('button', { name: 'Change password' }));
+    expect(
+      await screen.findByText('We sent a link to vale@example.com to set a new password.'),
+    ).toBeDefined();
+    expect(await api.to('POST', '/api/auth/request-reset')[0]?.json()).toEqual({
+      email: 'vale@example.com',
+    });
+  });
+
+  it('signs out from the header', async () => {
+    const api = fakeFetch({
+      'GET /api/me': ok(profile()),
+      'POST /api/auth/sign-out': () => new Response(null, { status: 204 }),
+    });
+    const { store } = renderApp('/galaxies', signedIn());
+    await screen.findByRole('heading', { name: 'My galaxies' });
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeDefined();
+    expect(screen.getByText('You signed out.')).toBeDefined();
+    expect(store.getState().session.accessToken).toBeNull();
+    expect(api.to('POST', '/api/auth/sign-out')).toHaveLength(1);
+    // The signed-out player's data is forgotten.
+    expect(Object.keys(store.getState().api.queries)).toEqual([]);
+  });
+
+  it('resets the password from the link while signed in, then signs out', async () => {
+    fakeFetch({
+      'GET /api/me': ok(profile()),
+      'POST /api/auth/reset-password': ok({ next: 'sign-in' }),
+    });
+    const { store } = renderApp('/reset-password?token=t-2', signedIn());
+    await userEvent.type(
+      await screen.findByLabelText('New password', { exact: false }),
+      'orbital-lantern-quarry-91',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Set the password' }));
+    expect(await screen.findByRole('heading', { name: 'Password changed' })).toBeDefined();
+    expect(store.getState().session.status).toBe('signed-out');
+  });
+
+  it('signs out everywhere after confirming', async () => {
+    const api = fakeFetch({
+      'GET /api/me': ok(profile()),
+      'POST /api/auth/sign-out-all': ok({ revoked: 3 }),
+      'POST /api/auth/sign-out': () => new Response(null, { status: 204 }),
+    });
+    renderApp('/account', signedIn());
+    await userEvent.click(await screen.findByRole('button', { name: 'Sign out everywhere…' }));
+    const dialog = screen.getByRole('alertdialog', { name: 'Sign out everywhere?' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Sign out everywhere' }));
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeDefined();
+    expect(api.to('POST', '/api/auth/sign-out-all')).toHaveLength(1);
+    expect(api.to('POST', '/api/auth/sign-out')).toHaveLength(1);
+  });
+
+  it('deletes only with the password and the typed phrase', async () => {
+    let attempts = 0;
+    const api = fakeFetch({
+      'GET /api/me': ok(profile()),
+      'POST /api/me/delete': () =>
+        ++attempts === 1
+          ? apiError(403, 'WRONG_PASSWORD')
+          : Response.json({
+              accountId: profile().accountId,
+              status: 'deleted',
+              final: true,
+              ownerlessCommanders: 1,
+            }),
+    });
+    renderApp('/account', signedIn());
+    expect(await screen.findByText(/Your Commanders stay in their galaxies/)).toBeDefined();
+    await userEvent.click(screen.getByRole('button', { name: 'Delete my account…' }));
+    const go = screen.getByRole('button', { name: 'Delete my account for good' });
+    expect((go as HTMLButtonElement).disabled).toBe(true);
+    await userEvent.type(screen.getByLabelText('Password', { exact: false }), 'wrong one');
+    expect((go as HTMLButtonElement).disabled).toBe(true);
+    await userEvent.type(screen.getByLabelText(/to confirm/), DELETE_PHRASE);
+    expect((go as HTMLButtonElement).disabled).toBe(false);
+    await userEvent.click(go);
+    expect(await screen.findByText('That password is wrong.')).toBeDefined();
+    await userEvent.click(screen.getByRole('button', { name: 'Delete my account for good' }));
+    expect(await screen.findByText('Your account was deleted.')).toBeDefined();
+    expect(await api.to('POST', '/api/me/delete')[0]?.json()).toEqual({ password: 'wrong one' });
+  });
+
+  it('verifies the email from the link, signed out', async () => {
+    const api = fakeFetch({ 'POST /api/auth/verify-email': ok({ emailVerified: true }) });
+    renderApp('/verify-email?token=abc_DEF-123', signedOut());
+    expect(await screen.findByText('Your email address is verified.')).toBeDefined();
+    expect(api.to('POST', '/api/auth/verify-email')).toHaveLength(1);
+    expect(await api.to('POST', '/api/auth/verify-email')[0]?.json()).toEqual({
+      token: 'abc_DEF-123',
+    });
+  });
+
+  it('says when a verification link has expired', async () => {
+    fakeFetch({
+      'POST /api/auth/verify-email': () => apiError(400, 'VALIDATION', { reason: 'TOKEN_EXPIRED' }),
+    });
+    renderApp('/verify-email?token=old', signedOut());
+    expect(await screen.findByText(/This link has expired/)).toBeDefined();
+  });
+
+  it('asks for a reset link without saying whether the account exists', async () => {
+    fakeFetch({ 'POST /api/auth/request-reset': ok({ next: 'check-email' }, 202) });
+    renderApp('/reset-password', signedOut());
+    await userEvent.type(await screen.findByLabelText('Email', { exact: false }), 'x@example.com');
+    await userEvent.click(screen.getByRole('button', { name: 'Send the link' }));
+    expect(await screen.findByText(/If an account uses x@example.com/)).toBeDefined();
+  });
+
+  it('sets a new password from the link, checking the rules as typed', async () => {
+    const api = fakeFetch({ 'POST /api/auth/reset-password': ok({ next: 'sign-in' }) });
+    renderApp('/reset-password?token=t-1', signedOut());
+    const field = await screen.findByLabelText('New password', { exact: false });
+    await userEvent.type(field, 'short');
+    expect(screen.getByText('Use at least 12 characters.')).toBeDefined();
+    await userEvent.type(field, '-and-now-long-enough');
+    await userEvent.click(screen.getByRole('button', { name: 'Set the password' }));
+    expect(await screen.findByRole('heading', { name: 'Password changed' })).toBeDefined();
+    expect(await api.to('POST', '/api/auth/reset-password')[0]?.json()).toEqual({
+      token: 't-1',
+      password: 'short-and-now-long-enough',
+    });
+  });
+
+  it('offers a new link when the reset link is no longer valid', async () => {
+    fakeFetch({
+      'POST /api/auth/reset-password': () =>
+        apiError(400, 'VALIDATION', { reason: 'TOKEN_INVALID' }),
+    });
+    renderApp('/reset-password?token=used', signedOut());
+    await userEvent.type(
+      await screen.findByLabelText('New password', { exact: false }),
+      'orbital-lantern-quarry-91',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Set the password' }));
+    expect(await screen.findByText('This link is no longer valid.')).toBeDefined();
+    expect(screen.getByRole('link', { name: 'Send a new link' })).toBeDefined();
+  });
+});

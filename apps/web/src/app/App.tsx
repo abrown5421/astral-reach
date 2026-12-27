@@ -4,7 +4,10 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
 import { AccountPage } from '../account/AccountPage';
+import { ResetPasswordPage } from '../account/ResetPasswordPage';
+import { VerifyEmailPage } from '../account/VerifyEmailPage';
 import { HomeRedirect, RequireSession, RequireSignedOut } from '../auth/RequireSession';
+import { SessionCacheReset } from '../auth/SessionCacheReset';
 import { SignInPage } from '../auth/SignInPage';
 import { SignUpPage } from '../auth/SignUpPage';
 import { AppFrame, PublicFrame } from '../frame/AppFrame';
@@ -25,6 +28,7 @@ const GalleryPage = import.meta.env.DEV
 export function App() {
   return (
     <SmallScreenGate>
+      <SessionCacheReset />
       <Routes>
         <Route path={PATHS.home} element={<HomeRedirect />} />
         <Route element={<RequireSignedOut />}>
@@ -32,6 +36,11 @@ export function App() {
             <Route path={PATHS.signIn} element={<SignInPage />} />
             <Route path={PATHS.signUp} element={<SignUpPage />} />
           </Route>
+        </Route>
+        {/* The email links work signed in or out. */}
+        <Route element={<PublicFrame />}>
+          <Route path={PATHS.verifyEmail} element={<VerifyEmailPage />} />
+          <Route path={PATHS.resetPassword} element={<ResetPasswordPage />} />
         </Route>
         <Route element={<RequireSession />}>
           <Route element={<AppFrame />}>
