@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0048](AR-0048-web-app-setup.md) — Web app setup (E05)
+*(none)*
 
 ### In review
 *(none)*
@@ -414,6 +414,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0048](done/AR-0048-web-app-setup.md) — Web app setup (E05)
 - [AR-0368](done/AR-0368-trust-proxy-hops-for-render.md) — Trust proxy hops for Render (E02)
 - [AR-0047](done/AR-0047-postman-collection.md) — Postman collection (E04)
 - [AR-0045](done/AR-0045-dev-state-tools.md) — Dev state tools (E04)
