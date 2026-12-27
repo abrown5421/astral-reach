@@ -6,7 +6,7 @@
 | Epic | E21 Colonies and structures |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0210](AR-0210-holdings-and-hold-strength.md), [AR-0218](AR-0218-governors-and-policies.md), [AR-0059](AR-0059-map-foundation.md) |
+| Depends on | [AR-0210](AR-0210-holdings-and-hold-strength.md), [AR-0218](AR-0218-governors-and-policies.md), [AR-0059](done/AR-0059-map-foundation.md) |
 | Canon | [0045](../lore/decisions/0045-ship-to-civilization.md), [0066](../lore/decisions/0066-milestones.md) |
 | Branch | `feat-ar-0220-holdings-and-sector-map-ui` |
 | PR | |

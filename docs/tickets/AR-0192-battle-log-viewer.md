@@ -6,7 +6,7 @@
 | Epic | E18 Combat |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0190](AR-0190-battle-log.md), [AR-0059](AR-0059-map-foundation.md) |
+| Depends on | [AR-0190](AR-0190-battle-log.md), [AR-0059](done/AR-0059-map-foundation.md) |
 | Canon | [0089](../lore/decisions/0089-forces-and-battle-log.md), [0001](../lore/decisions/0001-browser-2d-client.md) |
 | Branch | `feat-ar-0192-battle-log-viewer` |
 | PR | |
