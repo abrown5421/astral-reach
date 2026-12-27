@@ -6,7 +6,7 @@
 | Epic | E23 Commander and succession |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0231](AR-0231-commander-record.md), [AR-0064](AR-0064-template-engine.md) |
+| Depends on | [AR-0231](AR-0231-commander-record.md), [AR-0064](done/AR-0064-template-engine.md) |
 | Canon | [0084](../lore/decisions/0084-succession-details.md), [0081](../lore/decisions/0081-commander-style.md) |
 | Branch | `feat-ar-0233-successor-bank-and-heir-designate` |
 | PR | |

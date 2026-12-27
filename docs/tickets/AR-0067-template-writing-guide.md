@@ -6,7 +6,7 @@
 | Epic | E06 Text and templates |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0064](AR-0064-template-engine.md) |
+| Depends on | [AR-0064](done/AR-0064-template-engine.md) |
 | Canon | [0035](../lore/decisions/0035-ai-characterization.md), [0083](../lore/decisions/0083-ai-model-and-spending.md) (65e), [glossary](../lore/glossary.md) |
 | Branch | `docs-ar-0067-template-writing-guide` |
 | PR | |
