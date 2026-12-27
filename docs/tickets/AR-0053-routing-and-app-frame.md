@@ -6,7 +6,7 @@
 | Epic | E05 Web client shell |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0050](done/AR-0050-base-ui-components.md), [AR-0052](AR-0052-api-client.md) |
+| Depends on | [AR-0050](done/AR-0050-base-ui-components.md), [AR-0052](done/AR-0052-api-client.md) |
 | Canon | [0092](../lore/decisions/0092-web-client-conventions.md), [0052](../lore/decisions/0052-authentication-and-accounts.md) |
 | Branch | `feat-ar-0053-routing-and-app-frame` |
 | PR | |

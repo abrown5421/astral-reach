@@ -21,6 +21,18 @@ The page says whether it reached the API ("Connected to the API: not signed in."
 | `src/<area>/`     | Features by area (auth, hud, maps, dev); each adds endpoints with `api.injectEndpoints`. |
 | `vite.config.ts`  | Vite and Vitest: the `/api` forward, jsdom for tests.                                    |
 
+## Talking to the API
+
+Every request goes through RTK Query and one base query (`src/app/base-query.ts`, AR-0052):
+
+- **The access token lives only in memory** (the `session` slice of the store), never in local or session storage. The refresh token is the httpOnly cookie the browser sends to `/api/auth` by itself.
+- **On a 401** the base query refreshes once (`POST /api/auth/refresh` with `X-Requested-With: astral-reach`) and retries. Requests that fail together share one refresh. If the refresh fails while signed in, the session ends and `SessionRedirect` sends the player to `/sign-in` (a placeholder until AR-0054). Endpoints where a 401 means something else (a wrong password) pass `extraOptions: { skipRefresh: true }`.
+- **On load** `restoreSession` refreshes silently, so a reload keeps the player signed in.
+- **Errors** reach screens as one `ApiError` (`src/app/api-error.ts`): the API's own code, message, details and request ID, parsed with the shared schema; anything else is `UNEXPECTED`, with the request ID from the `X-Request-Id` header when there is one. `isUnexpected` says when to show the request ID.
+- **Response checks:** in dev builds, key responses (the Commander view, `src/galaxy/view-api.ts`) are parsed with their Zod schema; a mismatch is an `INVALID_RESPONSE` error. Production builds skip it.
+
+New endpoints go in their area's folder with `api.injectEndpoints`.
+
 ## Styles
 
 Plain CSS Modules with CSS variables as design tokens (0092); no component library or CSS framework.

@@ -4,11 +4,13 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { ToastProvider } from '../ui';
+import { sessionStarted } from '../auth/session';
 import { makeStore } from './store';
+import { fakeFetch, session } from './test-fetch';
 
-function renderAt(path: string) {
+function renderAt(path: string, store = makeStore()) {
   return render(
-    <Provider store={makeStore()}>
+    <Provider store={store}>
       <MemoryRouter initialEntries={[path]}>
         <ToastProvider>
           <App />
@@ -90,6 +92,18 @@ describe('App', () => {
     );
     expect(screen.getByRole('table', { name: 'Ore in the hold' })).toBeDefined();
     expect(screen.getByText('The hold is empty.')).toBeDefined();
+  });
+
+  it('goes to sign-in when the session ends, saying why', async () => {
+    fakeFetch({
+      'GET /api/me': () => Response.json(unauthenticated, { status: 401 }),
+      'POST /api/auth/refresh': () => Response.json(unauthenticated, { status: 401 }),
+    });
+    const store = makeStore();
+    store.dispatch(sessionStarted(session('stale')));
+    renderAt('/', store);
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeDefined();
+    expect(screen.getByRole('status').textContent).toContain('Your session ended. Sign in again.');
   });
 
   it('shows a not-found page for unknown paths', () => {
