@@ -5,6 +5,7 @@ import { sessionEnded, sessionStarted } from '../auth/session';
 import { makeStore } from './store';
 import { apiError, fakeFetch, GALAXY_ID, profile, session } from './test-fetch';
 import { renderApp } from './test-render';
+import { screenWidth } from './test-screen';
 
 function signedIn() {
   const store = makeStore();
@@ -16,19 +17,6 @@ function signedOut() {
   const store = makeStore();
   store.dispatch(sessionEnded('none'));
   return store;
-}
-
-/** Makes `matchMedia` report a window narrower than 1280 pixels (or not). */
-function screenWidth(small: boolean) {
-  vi.stubGlobal(
-    'matchMedia',
-    vi.fn((query: string) => ({
-      matches: small,
-      media: query,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    })),
-  );
 }
 
 describe('App routes', () => {

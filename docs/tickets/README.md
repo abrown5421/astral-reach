@@ -93,7 +93,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0031](AR-0031-google-sign-in.md) — Google sign-in (E03)
 - [AR-0032](AR-0032-discord-sign-in.md) — Discord sign-in (E03)
 - [AR-0033](AR-0033-linking-sign-in-methods.md) — Linking sign-in methods (E03)
-- [AR-0054](AR-0054-sign-up-and-sign-in-screens.md) — Sign-up and sign-in screens (E05)
 - [AR-0055](AR-0055-account-screens.md) — Account screens (E05)
 - [AR-0056](AR-0056-hud-frame.md) — HUD frame (E05)
 - [AR-0057](AR-0057-interface-stages-and-panels.md) — Interface stages and panels (E05)
@@ -409,6 +408,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0054](done/AR-0054-sign-up-and-sign-in-screens.md) — Sign-up and sign-in screens (E05)
 - [AR-0053](done/AR-0053-routing-and-app-frame.md) — Routing and app frame (E05)
 - [AR-0369](done/AR-0369-ttl-safe-api-tests.md) — TTL-safe clocks in API tests (E02)
 - [AR-0052](done/AR-0052-api-client.md) — API client (E05)

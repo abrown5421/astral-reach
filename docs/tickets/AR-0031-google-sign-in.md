@@ -46,3 +46,5 @@ Google sign-in through standard OpenID Connect, implemented in the API with no p
 ## Notes
 
 Google projects in testing mode allow a limited list of test users, which suits the portfolio stage.
+
+AR-0054 shipped the sign-in and sign-up screens without social buttons while this provider is deferred: this ticket adds the "Continue with Google" button to both (`apps/web/src/auth/SignInPage.tsx`, `SignUpPage.tsx`), and a new identity goes through the same age and Terms step.

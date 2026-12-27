@@ -73,6 +73,7 @@ export {
   type ProfileResponse,
   type ProfileUpdate,
 } from './profile.js';
+export { PASSWORD_MAX, PASSWORD_MIN, passwordProblem, type PasswordContext } from './passwords.js';
 export {
   DEV_CLOCK_MAX_SKIP_MS,
   DevClockResponseSchema,

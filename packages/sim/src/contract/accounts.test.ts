@@ -6,6 +6,7 @@ import {
   AccountSettingsSchema,
   AccountStatusSchema,
 } from './accounts.js';
+import { passwordProblem } from './passwords.js';
 
 const galaxy = (c: string) => `galaxy-${c.repeat(32)}`;
 
@@ -34,5 +35,30 @@ describe('account contract', () => {
     expect(AccountStatusSchema.options).toEqual(['active', 'closed', 'deleted']);
     expect(AccountSettingsSchema.safeParse({}).success).toBe(true);
     expect(AccountSettingsSchema.safeParse({ unknown: true }).success).toBe(false);
+  });
+});
+
+describe('passwordProblem (shared rules)', () => {
+  it('accepts long passwords with no composition rules', () => {
+    expect(passwordProblem('purple elephants dance')).toBeUndefined();
+    expect(passwordProblem('🚀🚀🌕 to the moon')).toBeUndefined();
+  });
+
+  it('refuses short, long, repeated and personal passwords', () => {
+    expect(passwordProblem('elevenchars')).toBe('Use at least 12 characters.');
+    expect(passwordProblem('x'.repeat(129))).toBe('Use at most 128 characters.');
+    expect(passwordProblem('aaaaaaaaaaaaaa')).toBe("Don't use one character repeated.");
+    expect(passwordProblem('vale-orbit-2026-x', { email: 'Vale@example.com' })).toBe(
+      "Don't build the password from your email address.",
+    );
+    expect(passwordProblem('my commander ash!!', { displayName: 'Commander Ash' })).toBe(
+      "Don't build the password from your display name.",
+    );
+  });
+
+  it('asks the caller whether a password is common', () => {
+    expect(passwordProblem('Qwerty123456', {}, (lower) => lower === 'qwerty123456')).toBe(
+      'That password is too common. Choose another.',
+    );
   });
 });
