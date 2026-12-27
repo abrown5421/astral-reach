@@ -68,7 +68,7 @@ describe('viewFor', () => {
   const state = galaxy();
   const now = T0 + 2 * MS_PER_DAY;
 
-  it('builds the base view: galaxy info, own identity and the time it was computed for', () => {
+  it('builds the base view: galaxy info, own identity, interface and the time it was computed for', () => {
     const result = viewFor(state, A, now, VIEWS);
     expect(result).toEqual({
       ok: true,
@@ -80,6 +80,7 @@ describe('viewFor', () => {
         parts: {
           galaxy: { galaxyId: state.galaxyId, createdAt: T0, commanderCount: 2 },
           self: { id: A, joinedAt: T0 },
+          interface: { stage: 'vessel', unlocks: [] },
         },
       },
     });
@@ -90,6 +91,7 @@ describe('viewFor', () => {
     expect(result.ok && Object.keys(result.view.parts).sort()).toEqual([
       'flags',
       'galaxy',
+      'interface',
       'self',
       'vault',
     ]);

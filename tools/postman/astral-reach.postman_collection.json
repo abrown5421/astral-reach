@@ -4376,7 +4376,7 @@
         },
         {
           "name": "Dev actions",
-          "description": "Dev actions (AR-0041): debug changes with their own channel, never the command path. Run `npm run dev:galaxy` first. The built-in `add-dev-note` adds a note to any Commander; later epics add real ones (grant materials, reveal the map).",
+          "description": "Dev actions (AR-0041): debug changes with their own channel, never the command path. Run `npm run dev:galaxy` first. The built-in `add-dev-note` adds a note to any Commander, and `grant-dev-unlock` raises a Commander's interface stage or adds an unlock key (AR-0057); later epics add real ones (grant materials, reveal the map).",
           "item": [
             {
               "name": "Run a dev action",
@@ -4424,6 +4424,54 @@
                   "path": ["api", "dev", "galaxies", "{{galaxyId}}", "actions"]
                 },
                 "description": "POST /api/dev/galaxies/:galaxyId/actions: validate, load, advance to now, apply, save, and answer with the view and events, including a `dev` event naming the action."
+              },
+              "response": []
+            },
+            {
+              "name": "Grant a dev unlock",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 with the stage and unlock in the view', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const { view } = pm.response.json();",
+                      "  pm.expect(view.parts.interface.stage).to.eql('home-system');",
+                      "  pm.expect(view.parts.interface.unlocks).to.include('dev-panel');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{commanderId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"grant-dev-unlock\",\n  \"commanderId\": \"{{commanderId}}\",\n  \"stage\": \"home-system\",\n  \"unlock\": \"dev-panel\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/galaxies/{{galaxyId}}/actions",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{galaxyId}}", "actions"]
+                },
+                "description": "AR-0057: `grant-dev-unlock` raises the Commander's interface stage (stages only rise) and/or adds an unlock key, standing in for milestone unlocks until E11. The view's `interface` part shows both; the dev-only \"Dev panel\" in the HUD needs `dev-panel`."
               },
               "response": []
             },
