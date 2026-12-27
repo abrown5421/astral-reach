@@ -6,7 +6,7 @@
 | Epic | E05 Web client shell |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0049](AR-0049-design-tokens-and-base-styles.md) |
+| Depends on | [AR-0049](done/AR-0049-design-tokens-and-base-styles.md) |
 | Canon | [0092](../lore/decisions/0092-web-client-conventions.md), [0001](../lore/decisions/0001-browser-2d-client.md) |
 | Branch | `feat-ar-0050-base-ui-components` |
 | PR | |

@@ -21,6 +21,17 @@ The page says whether it reached the API ("Connected to the API: not signed in."
 | `src/<area>/`     | Features by area (auth, hud, maps, dev); each adds endpoints with `api.injectEndpoints`. |
 | `vite.config.ts`  | Vite and Vitest: the `/api` forward, jsdom for tests.                                    |
 
+## Styles
+
+Plain CSS Modules with CSS variables as design tokens (0092); no component library or CSS framework.
+
+- `src/styles/tokens.css` holds every token: background layers, text, borders, meaning colors (danger, warning, success, A.R.I., the Favor Tiers), spacing, type, radii, shadows and motion. It's the only file with raw colors.
+- `src/styles/global.css` sets the dark theme and base type, keeps focus visible everywhere (`:focus-visible`), and zeroes motion under `prefers-reduced-motion`.
+- Component styles are `Name.module.css` next to the component and use only tokens. `styles.test.ts` fails on a raw color (hex, `rgb()`, named) in any component style or `.tsx`, and on a removed focus outline.
+- `src/styles/contrast.ts` declares the color pairs the UI uses; the same test checks each meets WCAG AA (4.5:1 for text, 3:1 for outlines and the focus ring).
+- Meaning colors always come with an icon or a label, never color alone.
+- **Token reference page:** <http://localhost:5173/dev/tokens> in dev builds shows every color and each pair's ratio. Dev pages under `/dev` are left out of production builds.
+
 ## Tests
 
 Component tests use Vitest with React Testing Library and jsdom (`*.test.tsx` next to the code). Tests stub `fetch`; nothing reaches a real API. `npx nx run web:test` runs them.
