@@ -105,7 +105,7 @@ What this commits us to, enables, or rules out. Which canon docs it affects.
 | 0073 | [Regrowth](0073-regrowth.md) | Design + Lore | Accepted |
 | 0074 | [The master material list](0074-master-material-list.md) | Design + World | Accepted |
 | 0075 | [Nx monorepo](0075-nx-monorepo.md) | Technical | Accepted |
-| 0076 | [Version control, ticketing and the development loop](0076-version-control-and-ticketing.md) | Technical + Process | Accepted, completed by 0090, 0105, 0106 |
+| 0076 | [Version control, ticketing and the development loop](0076-version-control-and-ticketing.md) | Technical + Process | Accepted, completed by 0090, 0105, 0106, 0115 |
 | 0077 | [Trade between Commanders, and how trades are carried out](0077-trade.md) | Design + Lore | Accepted |
 | 0078 | [Puzzle layers for surveying, terraforming, genetics and medicine](0078-puzzle-layers.md) | Design | Accepted, completed by 0100 |
 | 0079 | [Internal factions](0079-internal-factions.md) | Design + Lore | Accepted, completed by 0099 |
@@ -135,7 +135,7 @@ What this commits us to, enables, or rules out. Which canon docs it affects.
 | 0103 | [Defaults chosen while writing E14–E37](0103-defaults-from-ticket-writing.md) | Design + Technical | Accepted |
 | 0104 | [The game calendar](0104-game-calendar.md) | Design + Technical | Accepted |
 | 0105 | [Done tickets move to docs/tickets/done/](0105-done-tickets-folder.md) | Process | Accepted |
-| 0106 | [Claude merges tickets with nothing to walk](0106-self-merge-until-walkable.md) | Process | Accepted |
+| 0106 | [Claude merges tickets with nothing to walk](0106-self-merge-until-walkable.md) | Process | Superseded by 0115 |
 | 0107 | [Development database on Atlas](0107-development-database-on-atlas.md) | Technical | Accepted |
 | 0108 | [First API deploy: Render free tier and Atlas access](0108-first-api-deploy.md) | Technical | Accepted |
 | 0109 | [Email sign-up that reveals nothing, and password handling](0109-email-sign-up-and-passwords.md) | Technical | Accepted |
@@ -144,3 +144,4 @@ What this commits us to, enables, or rules out. Which canon docs it affects.
 | 0112 | [System actions mark Commanders ownerless](0112-system-actions-and-ownerless-commanders.md) | Technical | Accepted |
 | 0113 | [Dev accounts, and the only password-free sign-in](0113-dev-accounts-and-password-free-sign-in.md) | Technical | Accepted |
 | 0114 | [Trust proxy hops on Render: 3](0114-trust-proxy-hops-on-render.md) | Technical | Accepted |
+| 0115 | [Claude finishes whole epics](0115-epic-track.md) | Process | Accepted |
