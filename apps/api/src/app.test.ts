@@ -10,6 +10,7 @@ import { createMemoryLogger } from './logging/logger.js';
 import { listen } from './server.js';
 import {
   uncountedRateLimits,
+  unusedTextStore,
   unusedAccountStore,
   unusedEmailTokens,
   unusedMailer,
@@ -30,6 +31,7 @@ function settings(appEnv: AppEnv = 'test'): Settings {
     logLevel: 'debug',
     trustProxyHops: 0,
     devTools: devToolsAllowed(appEnv),
+    aiText: false,
     ...TEST_AUTH_SETTINGS,
   };
 }
@@ -58,6 +60,7 @@ async function start(overrides: Partial<AppDeps> = {}): Promise<Started> {
     emailTokens: unusedEmailTokens,
     mailer: unusedMailer,
     rateLimits: uncountedRateLimits,
+    texts: unusedTextStore,
     logger,
     ...overrides,
   });

@@ -12,6 +12,7 @@ import { listen } from '../server.js';
 import { devToolsAllowed, type AppEnv } from '../settings.js';
 import {
   uncountedRateLimits,
+  unusedTextStore,
   unusedAccountStore,
   unusedEmailTokens,
   unusedMailer,
@@ -35,6 +36,7 @@ async function start(appEnv: AppEnv) {
       logLevel: 'debug',
       trustProxyHops: 0,
       devTools: devToolsAllowed(appEnv),
+      aiText: false,
       ...TEST_AUTH_SETTINGS,
     },
     ping: async () => {},
@@ -47,6 +49,7 @@ async function start(appEnv: AppEnv) {
     emailTokens: unusedEmailTokens,
     mailer: unusedMailer,
     rateLimits: uncountedRateLimits,
+    texts: unusedTextStore,
   });
   const server = await listen(app, 0);
   servers.push(server);

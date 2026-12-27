@@ -5,7 +5,7 @@
 // runs background work. Everything a request needs is loaded, used and saved within it.
 
 import express, { type Express, type RequestHandler } from 'express';
-import { tuning, type GalaxyState } from '@astral-reach/sim';
+import { tuning, type GalaxyState, type TemplateVersions } from '@astral-reach/sim';
 import { authenticate } from './auth/authenticate.js';
 import { signingKeys } from './auth/keys.js';
 import { createAccessTokens, type AccessTokens } from './auth/tokens.js';
@@ -41,6 +41,11 @@ import { passwordResetRoutes } from './routes/password-reset.js';
 import { profileRoutes } from './routes/profile.js';
 import { accountIdOfCaller, emailVerificationRoutes } from './routes/email-verification.js';
 import { viewRoutes } from './routes/views.js';
+import { textRoutes } from './routes/texts.js';
+import { NO_AI_WRITER, type AiTextWriter } from './text/ai-writer.js';
+import { longTextSourcesFor, type LongTextSources } from './text/long-texts.js';
+import { createTextService } from './text/text-service.js';
+import type { TextStore } from './stores/texts.js';
 import { healthRoutes } from './routes/health.js';
 import type { TypedCollection } from './database/collection.js';
 import type { Mailer, OutboxMessage } from './email/mailer.js';
@@ -85,6 +90,14 @@ export interface AppDeps {
   readonly rateLimits: RateLimitStore;
   /** The registered game rules; defaults to the rules for `settings.appEnv`. */
   readonly rules?: GameRules;
+  /** Stored text records (AR-0066): first reads and AI text. */
+  readonly texts: TextStore;
+  /** The AI writer hook (AR-0066); runs only with `settings.aiText`. Does nothing by default. */
+  readonly aiWriter?: AiTextWriter;
+  /** Template versions; the registered ones by default (tests pass their own). */
+  readonly templates?: TemplateVersions;
+  /** The long text players can open; by default the registered sources for `settings.devTools`. */
+  readonly longTexts?: LongTextSources;
 }
 
 export function createApp(deps: AppDeps): Express {
@@ -95,6 +108,12 @@ export function createApp(deps: AppDeps): Express {
     serverNow,
   );
   const rules = deps.rules ?? gameRulesFor(settings.devTools);
+  const textService = createTextService({
+    texts: deps.texts,
+    writer: settings.aiText ? (deps.aiWriter ?? NO_AI_WRITER) : NO_AI_WRITER,
+    ...(deps.templates === undefined ? {} : { templates: deps.templates }),
+  });
+  const longTexts = deps.longTexts ?? longTextSourcesFor(settings.devTools);
 
   const app = express();
   app.disable('x-powered-by');
@@ -165,8 +184,9 @@ export function createApp(deps: AppDeps): Express {
       signInLimit: rateLimit(SIGN_IN_LIMIT, limiter),
     }),
   );
-  app.use(commandRoutes({ galaxies, rules, serverNow }));
-  app.use(viewRoutes({ galaxies, rules, serverNow }));
+  app.use(commandRoutes({ galaxies, rules, serverNow, textService }));
+  app.use(viewRoutes({ galaxies, rules, serverNow, textService }));
+  app.use(textRoutes({ galaxies, accounts, rules, serverNow, textService, longTexts }));
   if (settings.devTools) {
     app.use(
       '/api/dev',
@@ -178,6 +198,7 @@ export function createApp(deps: AppDeps): Express {
         accounts,
         galaxies,
         rules,
+        textService,
         devOutbox: deps.devOutbox,
         devClock,
         scenarios: deps.scenarios,

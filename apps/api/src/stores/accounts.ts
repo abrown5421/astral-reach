@@ -120,6 +120,11 @@ export const ACCOUNTS = defineCollection({
       unique: true,
       partialFilterExpression: { 'identities.discord.userId': present },
     },
+    // Finding a Commander's owner, e.g. for their display name in text (AR-0066).
+    {
+      name: 'commander_lookup',
+      key: { 'commanders.galaxyId': 1, 'commanders.commanderId': 1 },
+    },
   ],
 });
 
@@ -143,6 +148,8 @@ export interface AccountStore {
   /** Looks up by email in any case or spacing. */
   findByEmail(email: string): Promise<PlayerAccount | null>;
   findByIdentity(provider: 'google' | 'discord', id: string): Promise<PlayerAccount | null>;
+  /** The account that owns a Commander, or null (an ownerless or dev-header Commander). */
+  findByCommander(galaxyId: string, commanderId: string): Promise<PlayerAccount | null>;
   /**
    * Saves `account` if the stored version still equals `expectedVersion`, and increments it.
    * Otherwise CONFLICT (reload and retry) or NOT_FOUND; ALREADY_EXISTS if a new email or
@@ -217,6 +224,8 @@ export function createAccountStore(collection: TypedCollection<PlayerAccount>): 
           ? { 'identities.google.subject': id }
           : { 'identities.discord.userId': id },
       ),
+    findByCommander: (galaxyId, commanderId) =>
+      collection.findOne({ commanders: { $elemMatch: { galaxyId, commanderId } } }),
     update,
     async addCommander(accountId, commander) {
       const account = await findById(accountId);

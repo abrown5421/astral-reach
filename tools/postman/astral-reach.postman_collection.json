@@ -4021,6 +4021,123 @@
               "response": []
             }
           ]
+        },
+        {
+          "name": "Texts",
+          "description": "Long text, fetched on open (AR-0066). Short text arrives inline with the view, in `view.texts`. Without AI every text is its template (`source: template`); the first fetch records the first read, and it never moves after.",
+          "item": [
+            {
+              "name": "Dev sample (first fetch)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 with the template text and its first read', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const { text } = pm.response.json();",
+                      "  pm.expect(text.slot).to.eql(`dev-sample:${pm.variables.get('commanderId')}`);",
+                      "  pm.expect(text.source).to.eql('template');",
+                      "  pm.expect(text.text).to.be.a('string').and.not.empty;",
+                      "  pm.expect(text.firstReadAt).to.be.a('number');",
+                      "  pm.collectionVariables.set('sampleFirstReadAt', String(text.firstReadAt));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{commanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/texts/dev-sample:{{commanderId}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{galaxyId}}", "texts", "dev-sample:{{commanderId}}"]
+                },
+                "description": "The dev-only sample text (dev tools on) about a Commander and their dev notes. Slots are `<text type>:<subject>`."
+              },
+              "response": []
+            },
+            {
+              "name": "Dev sample again (same first read)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, and the first read has not moved', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const { text } = pm.response.json();",
+                      "  pm.expect(String(text.firstReadAt)).to.eql(pm.collectionVariables.get('sampleFirstReadAt'));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{commanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/texts/dev-sample:{{commanderId}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{galaxyId}}", "texts", "dev-sample:{{commanderId}}"]
+                },
+                "description": "Fetch it again: the text is rebuilt from the same facts and seed, and `firstReadAt` stays the first fetch's."
+              },
+              "response": []
+            },
+            {
+              "name": "Unknown text type (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('404 NOT_FOUND', () => {",
+                      "  pm.response.to.have.status(404);",
+                      "  pm.expect(pm.response.json().error.code).to.eql('NOT_FOUND');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{commanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/texts/no-such-type:{{commanderId}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{galaxyId}}",
+                    "texts",
+                    "no-such-type:{{commanderId}}"
+                  ]
+                },
+                "description": "A slot whose text type no one can open."
+              },
+              "response": []
+            }
+          ]
         }
       ]
     },

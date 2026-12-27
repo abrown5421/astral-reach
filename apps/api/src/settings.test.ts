@@ -36,7 +36,20 @@ describe('loadSettings', () => {
       accessTokenPreviousKeys: [],
       termsVersion: '1',
       devTools: true,
+      aiText: false,
     });
+  });
+
+  it('turns AI text off by default in local and test, on in staging and production, and lets AI_TEXT choose', () => {
+    for (const env of ['local', 'test'] as const) {
+      expect(loadSettings({ ...valid, APP_ENV: env }).aiText).toBe(false);
+      expect(loadSettings({ ...valid, APP_ENV: env, AI_TEXT: 'on' }).aiText).toBe(true);
+    }
+    for (const env of ['staging', 'production'] as const) {
+      expect(loadSettings({ ...valid, APP_ENV: env, DEV_TOOLS: undefined }).aiText).toBe(true);
+      expect(loadSettings({ ...valid, APP_ENV: env, AI_TEXT: 'off' }).aiText).toBe(false);
+    }
+    expect(() => loadSettings({ ...valid, AI_TEXT: 'maybe' })).toThrow(/AI_TEXT/);
   });
 
   it('turns dev tools on by default only in local and test, and lets DEV_TOOLS=off turn them off', () => {

@@ -50,7 +50,6 @@ import {
   migrate,
   SCENARIO_DOCUMENT,
   eventsFor,
-  viewFor,
   gameDateAt,
   type CommandResponse,
   type DevClockResponse,
@@ -73,6 +72,9 @@ import { requestClockOffset } from '../clock.js';
 import type { DevClockStore } from '../stores/dev-clock.js';
 import { writeGalaxy } from '../game/galaxy-write.js';
 import type { GameRules } from '../game/rules.js';
+import { commanderViewBody } from '../game/view-body.js';
+import { requestContext } from '../http/request-context.js';
+import type { TextService } from '../text/text-service.js';
 import { actingCommander, advanceTarget, galaxyIdParam } from './galaxy-request.js';
 import type { GalaxyStore } from '../stores/galaxies.js';
 import type { DevScenarioStore } from '../stores/dev-scenarios.js';
@@ -93,6 +95,7 @@ export interface DevRouteDeps extends SessionDeps {
   readonly galaxies: GalaxyStore<GalaxyState>;
   readonly devClock: DevClockStore | undefined;
   readonly rules: GameRules;
+  readonly textService: TextService;
   /** The scenario files (AR-0043); the repo's `scenarios/` folder outside tests. */
   readonly scenarios: ScenarioLibrary | undefined;
   /** Where scenario-loaded galaxies came from (AR-0043). */
@@ -203,10 +206,16 @@ export function devRoutes(deps: DevRouteDeps): Router {
       (state, now) => applyAction(registry, state, parsed.data, { now, actorId: commanderId }),
     );
     if (!written.ok) throw rejectionError(written.rejection);
-    const view = viewFor(written.state, commanderId, written.now, rules.views);
-    if (!view.ok) throw new ApiError('INTERNAL', view.error.message);
+    const view = await commanderViewBody(
+      written.state,
+      commanderId,
+      written.now,
+      rules,
+      deps.textService,
+      requestContext(res).logger,
+    );
     const events = eventsFor(written.events, commanderId, written.state, rules.eventVisibility);
-    const response: CommandResponse = { view: view.view as CommandResponse['view'], events };
+    const response: CommandResponse = { view, events };
     res.json(response);
   });
 

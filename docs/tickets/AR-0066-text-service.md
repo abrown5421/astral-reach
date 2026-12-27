@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E06 Text and templates |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0063](done/AR-0063-text-types-and-text-slots.md), [AR-0064](done/AR-0064-template-engine.md), [AR-0017](done/AR-0017-galaxy-store.md) |
 | Canon | [0035](../lore/decisions/0035-ai-characterization.md), [0083](../lore/decisions/0083-ai-model-and-spending.md), [0093](../lore/decisions/0093-template-text-storage.md), [CLAUDE.md](../../CLAUDE.md) architecture rules 4, 6, 12 |
@@ -27,10 +27,10 @@ One place in the API resolves any text: stored AI text when it exists, template 
 
 ## Acceptance criteria
 
-- [ ] Without AI, every text resolves to its template.
-- [ ] With a stored AI record, the AI text is returned.
-- [ ] First reads are recorded once for inline and long text.
-- [ ] A failing hook still returns the template.
+- [x] Without AI, every text resolves to its template.
+- [x] With a stored AI record, the AI text is returned.
+- [x] First reads are recorded once for inline and long text.
+- [x] A failing hook still returns the template.
 
 ## Test plan
 
@@ -47,3 +47,5 @@ One place in the API resolves any text: stored AI text when it exists, template 
 ## Notes
 
 Commander views (AR-0019) call this service for inline text; keep the bulk path efficient (one query for all of a view's slots).
+
+Built with: `apps/api/src/text/text-service.ts`, the one resolver: one query for every slot in a request, then AI text if it's stored, otherwise the template with the galaxy's pinned version. First reads go into the new `texts` collection (`stores/texts.ts`) in at most two batched writes. `view.texts` carries the inline short text in views and command answers (the sim's `inlineTexts` rule; none are registered yet). `GET /api/galaxies/:galaxyId/texts/:slot` serves long text, with facts from `text/long-texts.ts`. The AI writer hook (`text/ai-writer.ts`) does nothing by default, is gated by the `AI_TEXT` setting (off in local and test), and if it throws, the template is shown. Typed collections now accept discriminated unions and `insertManyIfAbsent`.

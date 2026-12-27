@@ -17,6 +17,16 @@ const Note = defineCollection({
   ],
 });
 
+// Documents with several shapes (AR-0066): a discriminated union of strict objects.
+const Shape = defineCollection({
+  name: 'shapes',
+  schema: z.discriminatedUnion('kind', [
+    z.strictObject({ shapeId: z.string(), kind: z.literal('circle'), radius: z.number() }),
+    z.strictObject({ shapeId: z.string(), kind: z.literal('square'), side: z.number() }),
+  ]),
+  indexes: [{ name: 'shapeId_unique', key: { shapeId: 1 }, unique: true }],
+});
+
 describe('database (real MongoDB)', () => {
   const name = uniqueTestDatabaseName();
   const logger = createMemoryLogger();
@@ -30,7 +40,7 @@ describe('database (real MongoDB)', () => {
       databaseName: name,
       logger,
     });
-    await database.ensureIndexes([Note]);
+    await database.ensureIndexes([Note, Shape]);
   }, 60_000);
 
   afterAll(async () => {
@@ -142,5 +152,45 @@ describe('database (real MongoDB)', () => {
     expect((error as DocumentValidationError).code).toBe('INVALID_STORED_DOCUMENT');
     expect((error as DocumentValidationError).issues[0]).toMatch(/^body: /);
     expect(errors().length).toBe(before + 1);
+  });
+
+  it('stores union documents, validating updates against any one shape', async () => {
+    const shapes = database.collection(Shape);
+    await shapes.insertOne({ shapeId: 'c1', kind: 'circle', radius: 2 });
+    expect(await shapes.setOne({ shapeId: 'c1' }, { radius: 3 })).toEqual({
+      shapeId: 'c1',
+      kind: 'circle',
+      radius: 3,
+    });
+    await expect(
+      shapes.setOne({ shapeId: 'c1' }, { stray: 1 } as unknown as { radius: number }),
+    ).rejects.toThrow(DocumentValidationError);
+    await expect(
+      shapes.insertOne({ shapeId: 'bad', kind: 'square', radius: 1 } as unknown as {
+        shapeId: string;
+        kind: 'circle';
+        radius: number;
+      }),
+    ).rejects.toThrow(DocumentValidationError);
+  });
+
+  it('inserts only absent documents in one batch, even when inserts race', async () => {
+    const shapes = database.collection(Shape);
+    const byId = (shape: { shapeId: string }) => ({ shapeId: shape.shapeId });
+    expect(await shapes.insertManyIfAbsent([], byId)).toBe(0);
+    await shapes.insertOne({ shapeId: 's1', kind: 'square', side: 1 });
+    const batch = [
+      { shapeId: 's1', kind: 'square' as const, side: 99 },
+      { shapeId: 's2', kind: 'square' as const, side: 2 },
+    ];
+    expect(await shapes.insertManyIfAbsent(batch, byId)).toBe(1);
+    expect(await shapes.findOne({ shapeId: 's1' })).toMatchObject({ side: 1 });
+
+    const racing = [{ shapeId: 's3', kind: 'circle' as const, radius: 3 }];
+    const counts = await Promise.all(
+      Array.from({ length: 5 }, () => shapes.insertManyIfAbsent(racing, byId)),
+    );
+    expect(counts.reduce((a, b) => a + b, 0)).toBe(1);
+    expect(await shapes.find({ shapeId: 's3' })).toHaveLength(1);
   });
 });

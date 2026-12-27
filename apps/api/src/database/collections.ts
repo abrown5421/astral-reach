@@ -1,6 +1,6 @@
 // Every collection the API stores (AR-0015). Startup creates each one's declared indexes.
 // Stores add their collection here as they arrive: galaxies (AR-0017), rate limits (AR-0022),
-// accounts (AR-0024), refresh tokens (AR-0026) and email tokens (AR-0029). The dev outbox
+// accounts (AR-0024), refresh tokens (AR-0026), email tokens (AR-0029) and texts (AR-0066). The dev outbox
 // (AR-0029) exists only where dev tools do.
 
 import { DEV_OUTBOX, usesDevOutbox } from '../email/mailer.js';
@@ -12,6 +12,7 @@ import { EMAIL_TOKENS } from '../stores/email-tokens.js';
 import { GALAXIES } from '../stores/galaxies.js';
 import { RATE_LIMITS } from '../stores/rate-limits.js';
 import { REFRESH_TOKENS } from '../stores/refresh-tokens.js';
+import { TEXTS } from '../stores/texts.js';
 import type { AnyCollectionDefinition } from './collection.js';
 
 export const COLLECTIONS: readonly AnyCollectionDefinition[] = [
@@ -20,6 +21,7 @@ export const COLLECTIONS: readonly AnyCollectionDefinition[] = [
   GALAXIES,
   RATE_LIMITS,
   REFRESH_TOKENS,
+  TEXTS,
 ];
 
 /** The collections an environment uses: every one, plus the dev outbox and dev clock in local and test. */

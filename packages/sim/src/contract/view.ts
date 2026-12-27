@@ -4,6 +4,7 @@
 import { z } from 'zod';
 import { GameEventSchema } from '../commands/index.js';
 import { GameDateSchema, RealTimestampSchema } from '../time/index.js';
+import { InlineTextsSchema } from './text.js';
 
 /** The envelope every view has; the registered parts fill `parts`. */
 export const CommanderViewEnvelopeSchema = z.object({
@@ -33,10 +34,12 @@ export const VisibleEventsSchema = z.array(GameEventSchema);
 
 /**
  * A Commander's view as the API sends it. `parts` depends on the server's registered view parts;
- * check a part with its own schema (e.g. `GalaxyInfoPartSchema`).
+ * check a part with its own schema (e.g. `GalaxyInfoPartSchema`). `texts` holds the view's short
+ * text (AR-0066), keyed by the slot IDs parts refer to.
  */
 export const CommanderViewBodySchema = CommanderViewEnvelopeSchema.extend({
   parts: z.record(z.string(), z.unknown()),
+  texts: InlineTextsSchema,
 }).strict();
 export type CommanderViewBody = z.infer<typeof CommanderViewBodySchema>;
 

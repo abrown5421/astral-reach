@@ -24,6 +24,7 @@ import { ACCOUNTS, createAccountStore } from './stores/accounts.js';
 import { createRefreshTokenStore, REFRESH_TOKENS } from './stores/refresh-tokens.js';
 import { createGalaxyStore, GALAXIES } from './stores/galaxies.js';
 import { createRateLimitStore, RATE_LIMITS } from './stores/rate-limits.js';
+import { createTextStore, TEXTS } from './stores/texts.js';
 import { loadSettings, SettingsError, type Settings } from './settings.js';
 
 /** Before settings are read, log at info. */
@@ -80,6 +81,7 @@ async function main(logger: Logger, settings: Settings): Promise<void> {
   const accounts = createAccountStore(database.collection(ACCOUNTS));
   const refreshTokens = createRefreshTokenStore(database.collection(REFRESH_TOKENS));
   const emailTokens = createEmailTokenStore(database.collection(EMAIL_TOKENS));
+  const texts = createTextStore(database.collection(TEXTS));
   const devOutbox = usesDevOutbox(settings.appEnv) ? database.collection(DEV_OUTBOX) : undefined;
   const mailer =
     devOutbox === undefined
@@ -96,6 +98,7 @@ async function main(logger: Logger, settings: Settings): Promise<void> {
     refreshTokens,
     emailTokens,
     mailer,
+    texts,
     ...(devOutbox === undefined ? {} : { devOutbox }),
     ...(devClock === undefined ? {} : { devClock }),
     ...(settings.devTools

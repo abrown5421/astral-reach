@@ -7,6 +7,7 @@ import type { EmailTokenStore } from '../stores/email-tokens.js';
 import type { RefreshTokenStore } from '../stores/refresh-tokens.js';
 import type { GalaxyStore } from '../stores/galaxies.js';
 import type { RateLimitStore } from '../stores/rate-limits.js';
+import type { TextStore } from '../stores/texts.js';
 
 const unused = (what: string) => () =>
   Promise.reject(new Error(`${what} is not used in this test.`));
@@ -20,6 +21,12 @@ export const unusedGalaxyStore: GalaxyStore<GalaxyState> = {
   list: unused('galaxies.list'),
 };
 
+/** A text store for app tests that never resolve text: every call fails. */
+export const unusedTextStore: TextStore = {
+  findMany: unused('texts.findMany'),
+  recordFirstReads: unused('texts.recordFirstReads'),
+};
+
 /** Rate-limit counters for app tests without a database: every request is the first one. */
 export const uncountedRateLimits: RateLimitStore = { hit: async () => 1 };
 
@@ -29,6 +36,7 @@ export const unusedAccountStore: AccountStore = {
   findById: unused('accounts.findById'),
   findByEmail: unused('accounts.findByEmail'),
   findByIdentity: unused('accounts.findByIdentity'),
+  findByCommander: unused('accounts.findByCommander'),
   update: unused('accounts.update'),
   addCommander: unused('accounts.addCommander'),
 };

@@ -18,6 +18,7 @@ function view() {
     commanderId: 'commander-a',
     computedAt: START + 3_600_000,
     gameDate: GAME_DATE,
+    texts: {},
     parts: {
       galaxy: { galaxyId: GALAXY_ID, createdAt: START, commanderCount: 1 },
       self: { id: 'commander-a', joinedAt: START },

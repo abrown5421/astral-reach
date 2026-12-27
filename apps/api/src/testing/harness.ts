@@ -47,7 +47,10 @@ import {
 } from '../stores/refresh-tokens.js';
 import { signingKeys } from '../auth/keys.js';
 import { createAccessTokens, type AccessTokens } from '../auth/tokens.js';
-import type { GalaxyState } from '@astral-reach/sim';
+import type { GalaxyState, TemplateVersions } from '@astral-reach/sim';
+import type { GameRules } from '../game/rules.js';
+import { createTextStore, TEXTS, type TextStore } from '../stores/texts.js';
+import type { AiTextWriter } from '../text/ai-writer.js';
 import type { Settings } from '../settings.js';
 import { createTestClock, type TestClock } from './clock.js';
 import { assertTestDatabase, testMongoUri, uniqueTestDatabaseName } from './mongo.js';
@@ -70,6 +73,8 @@ export interface TestApi {
   readonly devScenarios: DevScenarioStore;
   /** The account store the app uses, for arranging accounts. */
   readonly accounts: AccountStore;
+  /** Stored text records (AR-0066). */
+  readonly texts: TextStore;
   /** The refresh-token store the app uses. */
   readonly refreshTokens: RefreshTokenStore;
   /** Email verification and reset tokens. */
@@ -107,8 +112,16 @@ export interface TestApiOptions {
   readonly sameDatabaseAs?: TestApi;
   /** The scenario files the dev routes see (AR-0043); none by default. */
   readonly scenarios?: ScenarioLibrary;
-  /** Settings to override, e.g. `trustProxyHops`, `webOrigin` or `devTools`. */
-  readonly settings?: Partial<Pick<Settings, 'trustProxyHops' | 'webOrigin' | 'devTools'>>;
+  /** Settings to override, e.g. `trustProxyHops`, `webOrigin`, `devTools` or `aiText`. */
+  readonly settings?: Partial<
+    Pick<Settings, 'trustProxyHops' | 'webOrigin' | 'devTools' | 'aiText'>
+  >;
+  /** The AI writer hook (AR-0066); runs only with `aiText` on. */
+  readonly aiWriter?: AiTextWriter;
+  /** The game rules the app plays by; the test rules by default. */
+  readonly rules?: GameRules;
+  /** Template versions (AR-0066); the registered ones by default. */
+  readonly templates?: TemplateVersions;
 }
 
 /** Thrown when a response has the wrong status or a body that doesn't match its schema. */
@@ -159,6 +172,7 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
     logLevel: 'debug',
     trustProxyHops: 0,
     devTools: true,
+    aiText: false,
     ...TEST_AUTH_SETTINGS,
     ...options.settings,
   });
@@ -170,6 +184,7 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
   const accounts = createAccountStore(database.collection(ACCOUNTS));
   const refreshTokens = createRefreshTokenStore(database.collection(REFRESH_TOKENS));
   const emailTokens = createEmailTokenStore(database.collection(EMAIL_TOKENS));
+  const texts = createTextStore(database.collection(TEXTS));
   const devOutbox = database.collection(DEV_OUTBOX);
   const devClock = createDevClockStore(database.collection(DEV_CLOCK));
   const devScenarios = createDevScenarioStore(database.collection(DEV_SCENARIOS));
@@ -197,6 +212,10 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
       devClock,
       devScenarios,
       scenarios: options.scenarios ?? memoryScenarioLibrary({}),
+      texts,
+      ...(options.aiWriter === undefined ? {} : { aiWriter: options.aiWriter }),
+      ...(options.rules === undefined ? {} : { rules: options.rules }),
+      ...(options.templates === undefined ? {} : { templates: options.templates }),
     });
     server = await listen(app, 0);
   } catch (error) {
@@ -216,6 +235,7 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
     galaxies,
     devScenarios,
     accounts,
+    texts,
     refreshTokens,
     emailTokens,
     tokens,

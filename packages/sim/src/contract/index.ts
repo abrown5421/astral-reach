@@ -118,3 +118,13 @@ export {
   type InterfaceStage,
   type UnlockKey,
 } from './interface.js';
+export {
+  InlineTextSchema,
+  InlineTextsSchema,
+  TEXT_SOURCES,
+  TextResponseSchema,
+  TextSourceSchema,
+  type InlineText,
+  type TextResponse,
+  type TextSource,
+} from './text.js';
