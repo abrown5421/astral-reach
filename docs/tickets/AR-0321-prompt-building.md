@@ -6,7 +6,7 @@
 | Epic | E33 AI writing layer |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0319](AR-0319-anthropic-client.md), [AR-0065](AR-0065-player-text-sanitizing.md) |
+| Depends on | [AR-0319](AR-0319-anthropic-client.md), [AR-0065](done/AR-0065-player-text-sanitizing.md) |
 | Canon | [0083](../lore/decisions/0083-ai-model-and-spending.md), [0035](../lore/decisions/0035-ai-characterization.md) |
 | Branch | `feat-ar-0321-prompt-building` |
 | PR | |
