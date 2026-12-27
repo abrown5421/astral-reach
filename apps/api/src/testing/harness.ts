@@ -10,6 +10,11 @@
 // Each file gets a fresh `astral-reach-test-<random>` database, dropped when the file finishes,
 // and its own server on a random port with APP_ENV=test. A second instance can share the first
 // one's database (`sameDatabaseAs`) to test what two servers share, like rate-limit counters.
+//
+// A test that relies on a document with a TTL index surviving (refresh tokens, email tokens,
+// rate-limit counters) must start at `TTL_SAFE_CLOCK_START`. MongoDB's TTL monitor deletes by
+// real time, so documents dated on the default clock (2026-01-01) are already expired, and the
+// rate-limit test speeds the monitor up to once a second for the whole server.
 
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';

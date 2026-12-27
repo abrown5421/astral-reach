@@ -8,6 +8,7 @@ import { createServer, request as forward, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { ProfileResponseSchema, SessionResponseSchema } from '@astral-reach/sim';
 import { afterAll, describe, expect, it } from 'vitest';
+import { TTL_SAFE_CLOCK_START } from '../testing/clock.js';
 import { useTestApi } from '../testing/harness.js';
 
 /** The web app's address: forwards `/api/*` to the API and serves "the app" for anything else. */
@@ -39,7 +40,8 @@ async function startWebOrigin(): Promise<{
 }
 
 const web = await startWebOrigin();
-const api = useTestApi({ settings: { webOrigin: web.origin } });
+// Refresh tokens expire through a TTL index, so the clock starts where they never look expired.
+const api = useTestApi({ clockStart: TTL_SAFE_CLOCK_START, settings: { webOrigin: web.origin } });
 afterAll(() => new Promise<void>((resolve) => web.server.close(() => resolve())));
 
 const browserHeaders = {
