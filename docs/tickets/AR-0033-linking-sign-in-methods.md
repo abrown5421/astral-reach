@@ -43,3 +43,5 @@ One account can sign in several ways. Linking is explicit and only while signed 
 ## Notes
 
 Linking a provider confirms its email; if it matches the account email, the account email counts as verified.
+
+AR-0055 built the account screens with email and password only: the Sign-in methods panel lists the methods and changes the password by emailed link. This ticket adds linking, unlinking (never the last method) and adding a password there (`apps/web/src/account/AccountPage.tsx`).

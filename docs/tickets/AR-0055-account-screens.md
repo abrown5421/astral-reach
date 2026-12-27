@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0054](done/AR-0054-sign-up-and-sign-in-screens.md), [AR-0030](done/AR-0030-password-reset.md), [AR-0033](AR-0033-linking-sign-in-methods.md), [AR-0035](done/AR-0035-profile-and-settings.md), [AR-0037](done/AR-0037-account-deletion.md) |
 | Canon | [0052](../lore/decisions/0052-authentication-and-accounts.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) |
@@ -27,9 +27,9 @@ The rest of the account: verifying email, resetting a password, the profile, lin
 
 ## Acceptance criteria
 
-- [ ] Each flow works end to end locally (emails through the dev outbox).
-- [ ] The last sign-in method can't be removed.
-- [ ] Deletion requires confirmation and re-authentication.
+- [x] Each flow works end to end locally (emails through the dev outbox).
+- [x] The last sign-in method can't be removed.
+- [x] Deletion requires confirmation and re-authentication.
 
 ## Test plan
 
@@ -46,3 +46,12 @@ The rest of the account: verifying email, resetting a password, the profile, lin
 ## Notes
 
 Deletion copy must match what AR-0037 actually does.
+
+Built with: email and password only. Linking, unlinking and adding a password wait for AR-0033 (deferred, now noted there), and there is no change-password route, so "Change password" sends the reset link to the account's email. The pages:
+- `/verify-email?token=` and `/reset-password` (request, or `?token=` to set a new password) work signed in or out;
+- the unverified-email notice, with "Send a new link", sits in the signed-in frame;
+- the account page has panels for Profile (display name through the shared filter; email and whether it's verified; "no account settings yet"), Sign-in methods, Sessions (sign out, sign out everywhere behind a confirm dialog) and Delete account (copy matches AR-0037; it needs the password and the typed phrase "delete my account").
+
+The header has a Sign out button, and sign-in says why the player is there ("You signed out.", "Your account was deleted."). The browser walk found two bugs, both fixed:
+- ending the session inside a mutation and resetting the RTK Query cache aborted that mutation, so a successful reset showed "can't be reached". Sessions now end in `onQueryStarted` after the request finishes, and `SessionCacheReset` forgets cached data after the change renders;
+- the API reports a bad or expired link as `VALIDATION` with `details.reason` `TOKEN_INVALID` or `TOKEN_EXPIRED`, not as an error code.

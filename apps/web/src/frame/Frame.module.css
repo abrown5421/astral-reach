@@ -56,3 +56,7 @@
 .narrow {
   max-width: 28rem;
 }
+
+.signOut {
+  margin-left: auto;
+}

@@ -45,6 +45,10 @@ export function SignInPage() {
       {signedOutReason === 'session-ended' && (
         <Notice tone="warning" title="Your session ended. Sign in again." />
       )}
+      {signedOutReason === 'signed-out' && <Notice tone="info" title="You signed out." />}
+      {signedOutReason === 'account-deleted' && (
+        <Notice tone="info" title="Your account was deleted." />
+      )}
       <form className={styles.form} onSubmit={(e) => void submit(e)} noValidate>
         {errors.form !== undefined && <Notice tone="danger" title={errors.form} />}
         <TextField

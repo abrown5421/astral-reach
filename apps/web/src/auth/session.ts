@@ -7,8 +7,11 @@ import type { SessionResponse } from '@astral-reach/sim';
 
 export type SessionStatus = 'unknown' | 'signed-in' | 'signed-out';
 
-/** Why the player is signed out: never signed in this visit, signed out, or the session ended. */
-export type SignedOutReason = 'none' | 'signed-out' | 'session-ended';
+/**
+ * Why the player is signed out: never signed in this visit, signed out, the session ended, or the
+ * account was deleted.
+ */
+export type SignedOutReason = 'none' | 'signed-out' | 'session-ended' | 'account-deleted';
 
 export interface SessionState {
   readonly status: SessionStatus;
