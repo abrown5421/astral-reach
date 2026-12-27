@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | test |
 | Epic | E02 API and persistence |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0038](done/AR-0038-same-origin-routing.md) |
-| Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md) |
+| Depends on | [AR-0038](AR-0038-same-origin-routing.md) |
+| Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md) |
 | Branch | `test-ar-0369-ttl-safe-api-tests` |
 | PR | |
 
