@@ -6,7 +6,7 @@
 | Epic | E30 Plunder and raids |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0294](AR-0294-raids.md), [AR-0295](AR-0295-conquest.md), [AR-0296](AR-0296-interception.md), [AR-0056](AR-0056-hud-frame.md) |
+| Depends on | [AR-0294](AR-0294-raids.md), [AR-0295](AR-0295-conquest.md), [AR-0296](AR-0296-interception.md), [AR-0056](done/AR-0056-hud-frame.md) |
 | Canon | [0072](../lore/decisions/0072-plunder-and-raids.md) |
 | Branch | `feat-ar-0299-attack-reports-ui` |
 | PR | |

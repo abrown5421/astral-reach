@@ -6,7 +6,7 @@
 | Epic | E05 Web client shell |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0056](AR-0056-hud-frame.md) |
+| Depends on | [AR-0056](done/AR-0056-hud-frame.md) |
 | Canon | [0045](../lore/decisions/0045-ship-to-civilization.md) (81f), [0066](../lore/decisions/0066-milestones.md) (interface stages), [glossary: Interface Stage](../lore/glossary.md) |
 | Branch | `feat-ar-0057-interface-stages-and-panels` |
 | PR | |

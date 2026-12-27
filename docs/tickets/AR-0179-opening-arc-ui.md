@@ -6,7 +6,7 @@
 | Epic | E17 The opening arc |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0174](AR-0174-diagnosis-and-repair-pool.md), [AR-0175](AR-0175-core-repairs.md), [AR-0176](AR-0176-pool-repairs.md), [AR-0178](AR-0178-drive-control-core-and-first-jump.md), [AR-0056](AR-0056-hud-frame.md) |
+| Depends on | [AR-0174](AR-0174-diagnosis-and-repair-pool.md), [AR-0175](AR-0175-core-repairs.md), [AR-0176](AR-0176-pool-repairs.md), [AR-0178](AR-0178-drive-control-core-and-first-jump.md), [AR-0056](done/AR-0056-hud-frame.md) |
 | Canon | [0021](../lore/decisions/0021-opening-arc.md), [0056](../lore/decisions/0056-jump-drive-repair.md) |
 | Branch | `feat-ar-0179-opening-arc-ui` |
 | PR | |

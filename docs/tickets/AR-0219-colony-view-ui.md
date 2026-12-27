@@ -6,7 +6,7 @@
 | Epic | E21 Colonies and structures |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0213](AR-0213-power-staffing-upkeep-and-damage.md), [AR-0214](AR-0214-build-grid-and-zoning.md), [AR-0215](AR-0215-needs-and-coverage.md), [AR-0216](AR-0216-education-and-death-care.md), [AR-0217](AR-0217-layouts.md), [AR-0056](AR-0056-hud-frame.md) |
+| Depends on | [AR-0213](AR-0213-power-staffing-upkeep-and-damage.md), [AR-0214](AR-0214-build-grid-and-zoning.md), [AR-0215](AR-0215-needs-and-coverage.md), [AR-0216](AR-0216-education-and-death-care.md), [AR-0217](AR-0217-layouts.md), [AR-0056](done/AR-0056-hud-frame.md) |
 | Canon | [0069](../lore/decisions/0069-structures-and-colony-building.md), [0070](../lore/decisions/0070-colony-simulation.md) |
 | Branch | `feat-ar-0219-colony-view-ui` |
 | PR | |

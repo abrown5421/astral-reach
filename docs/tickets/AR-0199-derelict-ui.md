@@ -6,7 +6,7 @@
 | Epic | E19 The derelict |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0196](AR-0196-ways-in.md), [AR-0197](AR-0197-boarding-and-salvage.md), [AR-0198](AR-0198-survivors-and-the-choice.md), [AR-0056](AR-0056-hud-frame.md) |
+| Depends on | [AR-0196](AR-0196-ways-in.md), [AR-0197](AR-0197-boarding-and-salvage.md), [AR-0198](AR-0198-survivors-and-the-choice.md), [AR-0056](done/AR-0056-hud-frame.md) |
 | Canon | [0057](../lore/decisions/0057-the-arrival-derelict.md) |
 | Branch | `feat-ar-0199-derelict-ui` |
 | PR | |

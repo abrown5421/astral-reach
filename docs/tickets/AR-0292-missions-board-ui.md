@@ -6,7 +6,7 @@
 | Epic | E29 Missions and contracts |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0287](AR-0287-contract-generation.md), [AR-0288](AR-0288-rewards-and-counter-offers.md), [AR-0289](AR-0289-contract-outcomes.md), [AR-0290](AR-0290-galactic-appeals.md), [AR-0291](AR-0291-requests.md), [AR-0056](AR-0056-hud-frame.md) |
+| Depends on | [AR-0287](AR-0287-contract-generation.md), [AR-0288](AR-0288-rewards-and-counter-offers.md), [AR-0289](AR-0289-contract-outcomes.md), [AR-0290](AR-0290-galactic-appeals.md), [AR-0291](AR-0291-requests.md), [AR-0056](done/AR-0056-hud-frame.md) |
 | Canon | [0071](../lore/decisions/0071-missions-and-contracts.md) |
 | Branch | `feat-ar-0292-missions-board-ui` |
 | PR | |

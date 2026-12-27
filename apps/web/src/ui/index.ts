@@ -14,7 +14,7 @@ export {
 } from './Field';
 export { Panel, type PanelProps } from './Panel';
 export { Tabs, type TabItem, type TabsProps } from './Tabs';
-export { ConfirmDialog, type ConfirmDialogProps } from './Dialog';
+export { ConfirmDialog, Dialog, type ConfirmDialogProps, type DialogProps } from './Dialog';
 export {
   Notice,
   ToastProvider,

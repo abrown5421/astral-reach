@@ -6,7 +6,7 @@
 | Epic | E32 Genetics |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0309](AR-0309-sequencing.md), [AR-0310](AR-0310-trait-interactions-and-test-cultures.md), [AR-0311](AR-0311-genome-designs-and-growing.md), [AR-0312](AR-0312-hybrids-control-and-escapes.md), [AR-0056](AR-0056-hud-frame.md) |
+| Depends on | [AR-0309](AR-0309-sequencing.md), [AR-0310](AR-0310-trait-interactions-and-test-cultures.md), [AR-0311](AR-0311-genome-designs-and-growing.md), [AR-0312](AR-0312-hybrids-control-and-escapes.md), [AR-0056](done/AR-0056-hud-frame.md) |
 | Canon | [0063](../lore/decisions/0063-genetics.md) |
 | Branch | `feat-ar-0317-genetics-ui` |
 | PR | |

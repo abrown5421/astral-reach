@@ -6,7 +6,7 @@
 | Epic | E22 Logistics |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0225](AR-0225-probes-and-route-puzzle.md), [AR-0226](AR-0226-supply-routes.md), [AR-0227](AR-0227-networks-and-stock-rules.md), [AR-0228](AR-0228-translocator.md), [AR-0056](AR-0056-hud-frame.md) |
+| Depends on | [AR-0225](AR-0225-probes-and-route-puzzle.md), [AR-0226](AR-0226-supply-routes.md), [AR-0227](AR-0227-networks-and-stock-rules.md), [AR-0228](AR-0228-translocator.md), [AR-0056](done/AR-0056-hud-frame.md) |
 | Canon | [0068](../lore/decisions/0068-logistics.md), [0098](../lore/decisions/0098-milestone-numbers-and-the-translocator.md) |
 | Branch | `feat-ar-0229-logistics-ui` |
 | PR | |

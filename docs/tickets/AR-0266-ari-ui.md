@@ -6,7 +6,7 @@
 | Epic | E26 A.R.I. |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0259](AR-0259-ari-stance-and-pledge.md), [AR-0260](AR-0260-ari-orders-and-contracts.md), [AR-0262](AR-0262-censure-and-warnings.md), [AR-0263](AR-0263-defection.md), [AR-0264](AR-0264-enforcement.md), [AR-0056](AR-0056-hud-frame.md) |
+| Depends on | [AR-0259](AR-0259-ari-stance-and-pledge.md), [AR-0260](AR-0260-ari-orders-and-contracts.md), [AR-0262](AR-0262-censure-and-warnings.md), [AR-0263](AR-0263-defection.md), [AR-0264](AR-0264-enforcement.md), [AR-0056](done/AR-0056-hud-frame.md) |
 | Canon | [0080](../lore/decisions/0080-the-line-of-defection.md) |
 | Branch | `feat-ar-0266-ari-ui` |
 | PR | |
