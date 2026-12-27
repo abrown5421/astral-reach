@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0053](done/AR-0053-routing-and-app-frame.md), [AR-0028](done/AR-0028-email-and-password.md), [AR-0031](AR-0031-google-sign-in.md), [AR-0032](AR-0032-discord-sign-in.md) |
-| Canon | [0052](../lore/decisions/0052-authentication-and-accounts.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) |
+| Depends on | [AR-0053](AR-0053-routing-and-app-frame.md), [AR-0028](AR-0028-email-and-password.md), [AR-0031](../AR-0031-google-sign-in.md), [AR-0032](../AR-0032-discord-sign-in.md) |
+| Canon | [0052](../../lore/decisions/0052-authentication-and-accounts.md), [0053](../../lore/decisions/0053-in-house-auth-and-age-limit.md) |
 | Branch | `feat-ar-0054-sign-up-and-sign-in-screens` |
 | PR | |
 
@@ -22,7 +22,7 @@ Players sign up and sign in with email and password, Google or Discord, passing 
 3. Social sign-up for a new identity goes through the same age and Terms step.
 4. Messages never reveal whether an account exists.
 5. Refused age: a neutral message; no retry path on that browser.
-6. Meets the accessibility baseline in [0092](../lore/decisions/0092-web-client-conventions.md): keyboard use with visible focus, WCAG AA contrast, reduced motion respected, no meaning by color alone.
+6. Meets the accessibility baseline in [0092](../../lore/decisions/0092-web-client-conventions.md): keyboard use with visible focus, WCAG AA contrast, reduced motion respected, no meaning by color alone.
 
 ## Acceptance criteria
 
