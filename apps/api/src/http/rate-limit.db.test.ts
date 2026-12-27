@@ -113,8 +113,11 @@ describe('expiry', () => {
     await admin.command({ setParameter: 1, ttlMonitorSleepSecs: 1 }).catch(() => undefined);
 
     const store = createRateLimitStore(api().database.collection(RATE_LIMITS));
+    // The window ends a few seconds from now (real time, which the TTL monitor uses), so the
+    // counter is still there for the first check and then expires (AR-0372).
     const ended = { limit: 'expiry', scope: 'ip' as const, subject: 'e'.repeat(32) };
-    await store.hit({ ...ended, windowStart: 0, windowEnd: WINDOW });
+    const windowEnd = readSystemClock() + 5_000;
+    await store.hit({ ...ended, windowStart: windowEnd - WINDOW, windowEnd });
     const collection = api().database.collection(RATE_LIMITS);
     expect(await collection.findOne({ limit: 'expiry' })).not.toBeNull();
 

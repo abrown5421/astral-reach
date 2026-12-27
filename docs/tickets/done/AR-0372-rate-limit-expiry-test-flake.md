@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | test |
 | Epic | E02 API and persistence |
-| Status | Backlog |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0369](done/AR-0369-ttl-safe-api-tests.md) |
-| Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md) |
+| Depends on | [AR-0369](AR-0369-ttl-safe-api-tests.md) |
+| Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md) |
 | Branch | `test-ar-0372-rate-limit-expiry-test-flake` |
-| PR | |
+| PR | [#73](https://github.com/abrown5421/astral-reach/pull/73) |
 
 ## Context
 
@@ -22,8 +22,8 @@
 
 ## Acceptance criteria
 
-- [ ] The test's first check can't race the TTL monitor.
-- [ ] `npx nx run api:test` passes, on the CI container (1 s monitor) and on Atlas (60 s monitor).
+- [x] The test's first check can't race the TTL monitor.
+- [x] `npx nx run api:test` passes, on the CI container (1 s monitor) and on Atlas (60 s monitor).
 
 ## Test plan
 
@@ -40,3 +40,5 @@
 ## Notes
 
 Found while shipping AR-0062.
+
+Built with: the expiry test's counter now has a window ending 5 s after it's written (real time), so it exists for the first check and then the TTL monitor deletes it; passed twice on Atlas (60 s monitor).

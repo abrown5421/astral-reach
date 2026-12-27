@@ -399,9 +399,9 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0365](AR-0365-spend-alerts.md) — Spend alerts (E37)
 - [AR-0366](AR-0366-release-process.md) — Release process (E37)
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
-- [AR-0372](AR-0372-rate-limit-expiry-test-flake.md) — Rate-limit expiry test flake (E02)
 
 ### Done
+- [AR-0372](done/AR-0372-rate-limit-expiry-test-flake.md) — Rate-limit expiry test flake (E02)
 - [AR-0371](done/AR-0371-debug-panel-shortcut-test-flake.md) — Debug panel shortcut test flake (E05)
 - [AR-0061](done/AR-0061-debug-panel-screen.md) — Debug panel screen (E05)
 - [AR-0060](done/AR-0060-static-site-deploy.md) — Static site deploy (E05)
