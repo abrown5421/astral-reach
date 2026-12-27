@@ -408,9 +408,9 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0365](AR-0365-spend-alerts.md) — Spend alerts (E37)
 - [AR-0366](AR-0366-release-process.md) — Release process (E37)
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
-- [AR-0369](AR-0369-ttl-safe-api-tests.md) — TTL-safe clocks in API tests (E02)
 
 ### Done
+- [AR-0369](done/AR-0369-ttl-safe-api-tests.md) — TTL-safe clocks in API tests (E02)
 - [AR-0052](done/AR-0052-api-client.md) — API client (E05)
 - [AR-0051](done/AR-0051-game-display-widgets.md) — Game display widgets (E05)
 - [AR-0050](done/AR-0050-base-ui-components.md) — Base UI components (E05)

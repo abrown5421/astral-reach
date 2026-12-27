@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | test |
 | Epic | E02 API and persistence |
-| Status | Backlog |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0038](done/AR-0038-same-origin-routing.md) |
-| Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md) |
+| Depends on | [AR-0038](AR-0038-same-origin-routing.md) |
+| Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md) |
 | Branch | `test-ar-0369-ttl-safe-api-tests` |
 | PR | |
 
@@ -23,8 +23,8 @@ CI failed once on PR #50 in `apps/api/src/routes/same-origin.db.test.ts`: the re
 
 ## Acceptance criteria
 
-- [ ] No API test depends on a TTL-indexed document dated in the real past.
-- [ ] `npx nx run api:test` passes.
+- [x] No API test depends on a TTL-indexed document dated in the real past.
+- [x] `npx nx run api:test` passes.
 
 ## Test plan
 
@@ -41,3 +41,5 @@ CI failed once on PR #50 in `apps/api/src/routes/same-origin.db.test.ts`: the re
 ## Notes
 
 Found while merging E05 (PR #50).
+
+Built with: the cause was worse than the default clock alone. `rate-limit.db.test.ts` sets `ttlMonitorSleepSecs: 1` on the CI MongoDB server to see a counter deleted, which makes the TTL monitor sweep every second for every test file running in parallel. `same-origin.db.test.ts` and `rate-limit.db.test.ts` now start at `TTL_SAFE_CLOCK_START` (every other test that issues tokens already did), and the harness comment says when a test needs it.

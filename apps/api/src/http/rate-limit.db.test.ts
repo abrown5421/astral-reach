@@ -5,6 +5,7 @@ import { ErrorResponseSchema, tuning } from '@astral-reach/sim';
 import { describe, expect, it } from 'vitest';
 import { readSystemClock } from '../clock.js';
 import { RATE_LIMITS, createRateLimitStore } from '../stores/rate-limits.js';
+import { TTL_SAFE_CLOCK_START } from '../testing/clock.js';
 import { startTestApi, useTestApi, type TestApi } from '../testing/harness.js';
 
 const MAX = tuning.engine.devRateLimitMax.value;
@@ -20,7 +21,9 @@ function nextWindow(api: TestApi) {
   api.clock.set(now - (now % WINDOW) + WINDOW);
 }
 
-const api = useTestApi();
+// Counters expire through a TTL index, and the deletion test below speeds up the TTL monitor for
+// the whole server, so the clock starts where counters never look expired.
+const api = useTestApi({ clockStart: TTL_SAFE_CLOCK_START });
 
 describe('GET /api/dev/rate-limit-check', () => {
   it(`allows ${MAX} requests a window, then 429 with Retry-After`, async () => {
@@ -78,9 +81,12 @@ describe('GET /api/dev/rate-limit-check', () => {
 
 describe('two instances, one database', () => {
   it('share their counters', async () => {
-    const first = await startTestApi();
+    const first = await startTestApi({ clockStart: TTL_SAFE_CLOCK_START });
     try {
-      const second = await startTestApi({ sameDatabaseAs: first });
+      const second = await startTestApi({
+        clockStart: TTL_SAFE_CLOCK_START,
+        sameDatabaseAs: first,
+      });
       try {
         second.clock.set(first.clock.now());
         const statuses: number[] = [];
