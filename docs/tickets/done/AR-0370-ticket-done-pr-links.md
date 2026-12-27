@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | fix |
 | Epic | E04 Dev tools |
-| Status | In progress |
+| Status | Done |
 | Size | S |
 | Depends on | |
-| Canon | [0076](../lore/decisions/0076-version-control-and-ticketing.md), [0105](../lore/decisions/0105-done-tickets-folder.md) |
+| Canon | [0076](../../lore/decisions/0076-version-control-and-ticketing.md), [0105](../../lore/decisions/0105-done-tickets-folder.md) |
 | Branch | `fix-ar-0370-ticket-done-pr-links` |
-| PR | |
+| PR | [#61](https://github.com/abrown5421/astral-reach/pull/61) |
 
 ## Context
 
