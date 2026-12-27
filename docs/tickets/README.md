@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0053](AR-0053-routing-and-app-frame.md) — Routing and app frame (E05)
+*(none)*
 
 ### In review
 *(none)*
@@ -409,6 +409,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0053](done/AR-0053-routing-and-app-frame.md) — Routing and app frame (E05)
 - [AR-0369](done/AR-0369-ttl-safe-api-tests.md) — TTL-safe clocks in API tests (E02)
 - [AR-0052](done/AR-0052-api-client.md) — API client (E05)
 - [AR-0051](done/AR-0051-game-display-widgets.md) — Game display widgets (E05)
