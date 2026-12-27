@@ -161,3 +161,11 @@ export function applyAction(
     invoke: (input, rng) => definition.handle(input, parsed.data, { now: context.now, rng }),
   });
 }
+
+/**
+ * An action's fields as JSON Schema (AR-0061): the debug panel builds its forms from this, so a new
+ * dev action gets a form without web changes.
+ */
+export function actionJsonSchema(definition: ActionDefinition): Record<string, unknown> {
+  return z.toJSONSchema(definition.schema, { unrepresentable: 'any' }) as Record<string, unknown>;
+}

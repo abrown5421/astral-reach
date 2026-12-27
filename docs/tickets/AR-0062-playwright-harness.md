@@ -6,7 +6,7 @@
 | Epic | E05 Web client shell |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0061](AR-0061-debug-panel-screen.md) |
+| Depends on | [AR-0061](done/AR-0061-debug-panel-screen.md) |
 | Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) testing rules |
 | Branch | `test-ar-0062-playwright-harness` |
 | PR | |

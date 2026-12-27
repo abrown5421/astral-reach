@@ -75,6 +75,16 @@ Plain CSS Modules with CSS variables as design tokens (0092); no component libra
 
 Game-time conversions always go through the sim's time helpers; the web app never uses the time-scale ratio itself.
 
+## Debug panel
+
+Development builds have a debug panel on every screen (AR-0061, [0051](../../docs/lore/decisions/0051-dev-workflow-and-testing.md)): press the backquote key (`) or the "Debug" corner button. It talks to the dev routes under `/api/dev`, which only local and test APIs serve.
+
+- Scenarios: load one, then sign in as one of its Commanders. Signed-out tools work too, so walks start here.
+- Sign in as: the galaxy's dev accounts the panel has seen (remembered in the browser from scenario loads and resets), or any dev account ID.
+- Galaxy: the one in the address bar, or picked from the dev galaxies. Then the clock (offset, server time, game date; skip 1 hour, 6 hours, 1 day or a custom amount of game or real time; reset), dev actions (a form for each registered dev action, built from its schema with `actionJsonSchema`), the raw galaxy state as collapsible JSON, and a galaxy reset (confirmed first).
+
+`App.tsx` imports it lazily behind `import.meta.env.DEV`, so production builds leave it out. The `build` target runs `tools/check-web-bundle.mjs` after `vite build`, and fails if the output contains the panel's text or the dev API's paths.
+
 ## Tests
 
 Component tests use Vitest with React Testing Library and jsdom (`*.test.tsx` next to the code). Tests stub `fetch`; nothing reaches a real API. `npx nx run web:test` runs them.
@@ -91,4 +101,4 @@ The web app is the `astral-reach-web` static site in [`render.yaml`](../../rende
 
 ## Targets
 
-`lint`, `typecheck` (`tsc --noEmit`), `test` and `build` (`vite build` to `apps/web/dist`), plus `serve` (`npm run web`).
+`lint`, `typecheck` (`tsc --noEmit`), `test` and `build` (`vite build` to `apps/web/dist`, then the dev-code check above), plus `serve` (`npm run web`).
