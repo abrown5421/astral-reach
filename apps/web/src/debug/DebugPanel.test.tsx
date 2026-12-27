@@ -75,8 +75,14 @@ describe('the debug panel', () => {
     fakeFetch(routes());
     renderApp(`/galaxy/${GALAXY_ID}`, signedIn());
     await screen.findByRole('button', { name: /^Debug/ });
-    fireEvent.keyDown(window, { key: '`' });
-    const panel = screen.getByRole('complementary', { name: 'Debug panel' });
+    // The panel adds its key listener in an effect, which can run after the button appears
+    // (AR-0371): press until it opens, checking first so a press never closes it again.
+    const panel = await waitFor(() => {
+      if (screen.queryByRole('complementary', { name: 'Debug panel' }) === null) {
+        fireEvent.keyDown(window, { key: '`' });
+      }
+      return screen.getByRole('complementary', { name: 'Debug panel' });
+    });
     const field = within(panel).getByLabelText('Dev account ID');
     fireEvent.keyDown(field, { key: '`' });
     expect(screen.getByRole('complementary', { name: 'Debug panel' })).toBeDefined();

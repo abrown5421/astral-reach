@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | fix |
 | Epic | E05 Web client shell |
-| Status | Backlog |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0061](done/AR-0061-debug-panel-screen.md) |
-| Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md) |
+| Depends on | [AR-0061](AR-0061-debug-panel-screen.md) |
+| Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md) |
 | Branch | `fix-ar-0371-debug-panel-shortcut-test-flake` |
-| PR | |
+| PR | [#71](https://github.com/abrown5421/astral-reach/pull/71) |
 
 ## Context
 
@@ -22,8 +22,8 @@ The debug panel test "opens and closes with the backquote key, but not while typ
 
 ## Acceptance criteria
 
-- [ ] The test no longer depends on when the effect runs: it passes when the listener is attached late.
-- [ ] `npx nx run web:test` passes.
+- [x] The test no longer depends on when the effect runs: it passes when the listener is attached late.
+- [x] `npx nx run web:test` passes.
 
 ## Test plan
 
@@ -40,3 +40,5 @@ The debug panel test "opens and closes with the backquote key, but not while typ
 ## Notes
 
 Found while shipping AR-0062.
+
+Built with: the backquote test presses until the panel opens (checking first, so a press never closes it), so a late effect no longer matters; checked by attaching the listener 300 ms late, where the old test fails and the new one passes.
