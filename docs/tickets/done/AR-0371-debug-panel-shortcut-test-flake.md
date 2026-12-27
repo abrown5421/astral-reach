@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | fix |
 | Epic | E05 Web client shell |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0061](done/AR-0061-debug-panel-screen.md) |
-| Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md) |
+| Depends on | [AR-0061](AR-0061-debug-panel-screen.md) |
+| Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md) |
 | Branch | `fix-ar-0371-debug-panel-shortcut-test-flake` |
-| PR | |
+| PR | [#71](https://github.com/abrown5421/astral-reach/pull/71) |
 
 ## Context
 
