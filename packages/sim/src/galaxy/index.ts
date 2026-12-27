@@ -9,6 +9,7 @@ export {
   GalaxyStateSchema,
   GalaxyStateV1Schema,
   GalaxyStateV2Schema,
+  GalaxyStateV3Schema,
   nextId,
   type CommanderId,
   type CommanderState,

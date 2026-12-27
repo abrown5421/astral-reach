@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { withoutKey } from '../testing/without-key.js';
 import { applyCommand, defineCommandRegistry } from '../commands/index.js';
 import { DEV_ACTIONS, DEV_COMMAND_DEFINITIONS } from '../dev/dev.js';
 import { createGalaxyState, GALAXY_DOCUMENT, type GalaxyState } from '../galaxy/index.js';
@@ -64,10 +65,12 @@ describe('mark-commander-ownerless', () => {
 
 describe('galaxy document version 2', () => {
   it('migrates a version 1 galaxy: every Commander stays owned', () => {
-    const v1 = { ...galaxy(), schemaVersion: 1 };
+    const current = withoutKey(galaxy(), 'templateVersion');
+    const v1 = { ...current, schemaVersion: 1 };
     const migrated = migrate(GALAXY_DOCUMENT, v1);
     if (!migrated.ok) throw new Error(migrated.error.message);
     expect(migrated.fromVersion).toBe(1);
-    expect(migrated.value).toEqual({ ...v1, schemaVersion: 2 });
+    // Through version 2 (owned Commanders) to the current version 3 (AR-0063: template version 1).
+    expect(migrated.value).toEqual({ ...current, schemaVersion: 3, templateVersion: 1 });
   });
 });

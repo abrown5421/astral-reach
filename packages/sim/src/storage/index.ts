@@ -2,8 +2,10 @@ export {
   GeneratorVersionSchema,
   SchemaVersionSchema,
   StoredDocumentBaseSchema,
+  TemplateVersionSchema,
   versionedSchema,
   type GeneratorVersion,
+  type TemplateVersion,
   type StoredDocumentBase,
 } from './document.js';
 export {

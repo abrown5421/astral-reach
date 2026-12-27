@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { withoutKey } from '../testing/without-key.js';
 import { DOCUMENT_TYPES } from '../documents.js';
 import { CURRENT_GENERATOR_VERSION, GENERATORS } from '../generators/index.js';
 import { rootSeed } from '../seed/index.js';
 import { checkMigrationChain, migrate } from '../storage/index.js';
+import { CURRENT_TEMPLATE_VERSION } from '../text/index.js';
 import {
   createGalaxyState,
   EntityIdSchema,
@@ -22,8 +24,9 @@ describe('a new galaxy state', () => {
   it('is valid and empty', () => {
     expect(GalaxyStateSchema.safeParse(state).success).toBe(true);
     expect(state).toEqual({
-      schemaVersion: 2,
+      schemaVersion: 3,
       generatorVersion: 1,
+      templateVersion: CURRENT_TEMPLATE_VERSION,
       galaxyId: galaxyIdFor(seed),
       seed: [...seed],
       createdAt: NOW,
@@ -78,6 +81,7 @@ describe('what is stored', () => {
         'seed',
         'sequence',
         'stateVersion',
+        'templateVersion',
         'timers',
       ].sort(),
     );
@@ -145,8 +149,31 @@ describe('the galaxy document type', () => {
     const state = createGalaxyState(seed, 1, NOW);
     expect(migrate(GALAXY_DOCUMENT, JSON.parse(JSON.stringify(state)))).toEqual({
       ok: true,
-      fromVersion: 2,
+      fromVersion: 3,
       value: state,
     });
+  });
+
+  it('migrates a version 2 galaxy to version 3, pinning template version 1 (AR-0063)', () => {
+    const v2 = withoutKey(createGalaxyState(seed, 1, NOW), 'templateVersion');
+    const migrated = migrate(GALAXY_DOCUMENT, { ...v2, schemaVersion: 2 });
+    expect(migrated).toEqual({
+      ok: true,
+      fromVersion: 2,
+      value: { ...v2, schemaVersion: 3, templateVersion: 1 },
+    });
+  });
+});
+
+describe('the pinned template version (AR-0063, 0093)', () => {
+  it('is the current one for a new galaxy, or the one given', () => {
+    expect(createGalaxyState(seed, 1, NOW).templateVersion).toBe(CURRENT_TEMPLATE_VERSION);
+    expect(createGalaxyState(seed, 1, NOW, 7).templateVersion).toBe(7);
+  });
+
+  it('must be a positive whole number', () => {
+    for (const bad of [0, -1, 1.5, '1']) {
+      expect(() => createGalaxyState(seed, 1, NOW, bad as number)).toThrow();
+    }
   });
 });

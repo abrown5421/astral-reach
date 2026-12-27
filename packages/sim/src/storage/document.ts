@@ -11,6 +11,13 @@ export const SchemaVersionSchema = z.number().int().min(1);
 export const GeneratorVersionSchema = z.number().int().min(1);
 export type GeneratorVersion = z.infer<typeof GeneratorVersionSchema>;
 
+/**
+ * The template version a galaxy renders its text with: 1, 2, 3, ... Pinned at creation like the
+ * generator version, so a template change never alters text players have already read (0093).
+ */
+export const TemplateVersionSchema = z.number().int().min(1);
+export type TemplateVersion = z.infer<typeof TemplateVersionSchema>;
+
 /** Fields every stored document has. Document types extend it, usually through {@link versionedSchema}. */
 export const StoredDocumentBaseSchema = z.object({
   schemaVersion: SchemaVersionSchema,
