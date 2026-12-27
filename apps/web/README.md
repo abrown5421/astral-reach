@@ -38,6 +38,18 @@ Plain CSS Modules with CSS variables as design tokens (0092); no component libra
 
 **Component gallery:** <http://localhost:5173/dev/gallery> in dev builds shows every component in each state.
 
+## Game display widgets
+
+`src/widgets/` (AR-0051) shows game values the same way everywhere:
+
+- `Timer`: real time left and its game-time equivalent, ticking each second. It counts on **server time**: the view's `computedAt` (`asOf`) plus how long the browser says has passed since the view arrived (`receivedAt`), so a wrong browser clock can't end a timer early or late. At zero it calls `onDone` once (AR-0058 refetches the view).
+- `GameDateDisplay`: "Year 3, month 4, day 12, 14:00" (0104: numbered months, 24-hour days).
+- `Amount`: one rounding rule for every amount (whole numbers from 100 up, otherwise at most one decimal; grouped thousands), with a unit symbol ("kg") or words with a singular ("Medpac"/"Medpacs").
+- `Range`: an `Estimate` that's exact, a span ("3–5 frigates"), a best guess ("likely frigates") or unknown. Uncertain values are italic and spoken in words.
+- `EventList`: readouts and events, newest first, with game date, a tone icon and text (written elsewhere, E06).
+
+Game-time conversions always go through the sim's time helpers; the web app never uses the time-scale ratio itself.
+
 ## Tests
 
 Component tests use Vitest with React Testing Library and jsdom (`*.test.tsx` next to the code). Tests stub `fetch`; nothing reaches a real API. `npx nx run web:test` runs them.

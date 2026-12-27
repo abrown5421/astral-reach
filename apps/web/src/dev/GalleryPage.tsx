@@ -16,7 +16,10 @@ import {
   TextField,
   useToast,
 } from '../ui';
+import { Amount, EventList, GameDateDisplay, Range, Timer } from '../widgets';
 import styles from './GalleryPage.module.css';
+
+const MINUTE = 60_000;
 
 interface Ore {
   readonly name: string;
@@ -38,6 +41,11 @@ export function GalleryPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const toast = useToast();
+  // A pretend view that arrived when the page opened: its server time is the browser's.
+  const [view] = useState(() => {
+    const now = Date.now();
+    return { asOf: now, receivedAt: now };
+  });
 
   return (
     <main className={styles.page}>
@@ -204,6 +212,70 @@ export function GalleryPage() {
           rowKey={() => ''}
           empty="The hold is empty."
         />
+      </section>
+
+      <section className={styles.section}>
+        <h2>Game display widgets</h2>
+        <div className={styles.row}>
+          <Timer
+            label="Survey of Tarsis II"
+            endsAt={view.asOf + 2 * MINUTE + 5_000}
+            {...view}
+            onDone={() => toast({ tone: 'success', title: 'The survey timer reached zero.' })}
+          />
+          <Timer label="Jump" endsAt={view.asOf + 2 * 24 * 60 * MINUTE} {...view} />
+          <Timer label="Finished repair" endsAt={view.asOf - 1} {...view} />
+        </div>
+        <div className={styles.column}>
+          <span>
+            Game date:{' '}
+            <GameDateDisplay date={{ year: 3, month: 4, day: 12, hour: 14, dayOfYear: 102 }} />
+          </span>
+          <span>
+            Amounts: <Amount value={24.96} unit="kg" />,{' '}
+            <Amount value={1} unit={{ one: 'Medpac', other: 'Medpacs' }} />,{' '}
+            <Amount value={1250} unit="A.R.I. Credits" />
+          </span>
+          <span>
+            Ranges: <Range estimate={{ kind: 'exact', value: 4 }} unit="kg" />,{' '}
+            <Range
+              estimate={{ kind: 'range', min: 3, max: 5 }}
+              unit={{ one: 'frigate', other: 'frigates' }}
+            />
+            , <Range estimate={{ kind: 'likely', guess: 'frigates' }} />,{' '}
+            <Range estimate={{ kind: 'unknown' }} />
+          </span>
+        </div>
+        <Panel title="Readouts">
+          <EventList
+            label="Readouts"
+            events={[
+              {
+                id: 'e1',
+                kind: 'survey-started',
+                at: view.asOf - 3 * MINUTE,
+                gameDate: { year: 3, month: 4, day: 10, hour: 2, dayOfYear: 100 },
+                text: 'Survey of Tarsis II started.',
+              },
+              {
+                id: 'e2',
+                kind: 'nt8-low',
+                at: view.asOf - 2 * MINUTE,
+                gameDate: { year: 3, month: 4, day: 11, hour: 9, dayOfYear: 101 },
+                text: 'NT-8 is low.',
+                tone: 'warning',
+              },
+              {
+                id: 'e3',
+                kind: 'survey-finished',
+                at: view.asOf - MINUTE,
+                gameDate: { year: 3, month: 4, day: 12, hour: 14, dayOfYear: 102 },
+                text: 'Survey of Tarsis II finished.',
+                tone: 'success',
+              },
+            ]}
+          />
+        </Panel>
       </section>
 
       <section className={styles.section}>

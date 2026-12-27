@@ -1,0 +1,9 @@
+.amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.estimate {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
