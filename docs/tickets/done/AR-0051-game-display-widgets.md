@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0050](done/AR-0050-base-ui-components.md), [AR-0003](done/AR-0003-game-time.md) |
-| Canon | [0002](../lore/decisions/0002-time-model.md), [0013](../lore/decisions/0013-time-scale.md), [0059](../lore/decisions/0059-combat.md) (ranges and unknowns), [0092](../lore/decisions/0092-web-client-conventions.md) |
+| Depends on | [AR-0050](AR-0050-base-ui-components.md), [AR-0003](AR-0003-game-time.md) |
+| Canon | [0002](../../lore/decisions/0002-time-model.md), [0013](../../lore/decisions/0013-time-scale.md), [0059](../../lore/decisions/0059-combat.md) (ranges and unknowns), [0092](../../lore/decisions/0092-web-client-conventions.md) |
 | Branch | `feat-ar-0051-game-display-widgets` |
 | PR | |
 
@@ -22,14 +22,14 @@ The game shows timers, amounts, uncertain ranges and readouts everywhere. These 
 3. Amount with unit (materials, NT behaviors, population), with consistent rounding.
 4. Range display for uncertain values ("3–5", "likely frigates", unknowns), as fog of war and survey estimates need.
 5. Readout and event list: a list of typed events with time, icon and text.
-6. UI text uses glossary terms exactly ([glossary](../lore/glossary.md)).
-7. Meets the accessibility baseline in [0092](../lore/decisions/0092-web-client-conventions.md): keyboard use with visible focus, WCAG AA contrast, reduced motion respected, no meaning by color alone.
+6. UI text uses glossary terms exactly ([glossary](../../lore/glossary.md)).
+7. Meets the accessibility baseline in [0092](../../lore/decisions/0092-web-client-conventions.md): keyboard use with visible focus, WCAG AA contrast, reduced motion respected, no meaning by color alone.
 
 ## Acceptance criteria
 
-- [ ] Timers count down correctly from a fixed "as of" time in tests.
-- [ ] Ranges and unknowns render as specified.
-- [ ] Events render with time and text.
+- [x] Timers count down correctly from a fixed "as of" time in tests.
+- [x] Ranges and unknowns render as specified.
+- [x] Events render with time and text.
 
 ## Test plan
 

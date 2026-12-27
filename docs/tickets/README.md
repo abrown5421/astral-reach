@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0051](AR-0051-game-display-widgets.md) — Game display widgets (E05)
+*(none)*
 
 ### In review
 *(none)*
@@ -411,6 +411,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0051](done/AR-0051-game-display-widgets.md) — Game display widgets (E05)
 - [AR-0050](done/AR-0050-base-ui-components.md) — Base UI components (E05)
 - [AR-0049](done/AR-0049-design-tokens-and-base-styles.md) — Design tokens and base styles (E05)
 - [AR-0048](done/AR-0048-web-app-setup.md) — Web app setup (E05)
