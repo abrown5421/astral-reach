@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0048](done/AR-0048-web-app-setup.md), [AR-0026](done/AR-0026-refresh-tokens.md), [AR-0018](done/AR-0018-error-format-and-logging.md) |
-| Canon | [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md), [0091](../lore/decisions/0091-no-custom-domain-yet.md), [0006](../lore/decisions/0006-tech-stack.md) |
+| Depends on | [AR-0048](AR-0048-web-app-setup.md), [AR-0026](AR-0026-refresh-tokens.md), [AR-0018](AR-0018-error-format-and-logging.md) |
+| Canon | [0053](../../lore/decisions/0053-in-house-auth-and-age-limit.md), [0091](../../lore/decisions/0091-no-custom-domain-yet.md), [0006](../../lore/decisions/0006-tech-stack.md) |
 | Branch | `feat-ar-0052-api-client` |
 | PR | |
 
@@ -26,10 +26,10 @@ Every screen talks to the API through RTK Query, with tokens handled in one plac
 
 ## Acceptance criteria
 
-- [ ] Expired tokens refresh transparently.
-- [ ] Many parallel 401s cause one refresh.
-- [ ] A failed refresh signs the player out.
-- [ ] A reload keeps the session.
+- [x] Expired tokens refresh transparently.
+- [x] Many parallel 401s cause one refresh.
+- [x] A failed refresh signs the player out.
+- [x] A reload keeps the session.
 
 ## Test plan
 
