@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0060](AR-0060-static-site-deploy.md) — Static site deploy (E05)
+*(none)*
 
 ### In review
 *(none)*
@@ -402,6 +402,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0060](done/AR-0060-static-site-deploy.md) — Static site deploy (E05)
 - [AR-0059](done/AR-0059-map-foundation.md) — Map foundation (E05)
 - [AR-0058](done/AR-0058-keeping-the-view-fresh.md) — Keeping the view fresh (E05)
 - [AR-0057](done/AR-0057-interface-stages-and-panels.md) — Interface stages and panels (E05)
