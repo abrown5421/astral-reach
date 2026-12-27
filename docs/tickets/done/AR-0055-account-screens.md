@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0054](done/AR-0054-sign-up-and-sign-in-screens.md), [AR-0030](done/AR-0030-password-reset.md), [AR-0033](AR-0033-linking-sign-in-methods.md), [AR-0035](done/AR-0035-profile-and-settings.md), [AR-0037](done/AR-0037-account-deletion.md) |
-| Canon | [0052](../lore/decisions/0052-authentication-and-accounts.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) |
+| Depends on | [AR-0054](AR-0054-sign-up-and-sign-in-screens.md), [AR-0030](AR-0030-password-reset.md), [AR-0033](../AR-0033-linking-sign-in-methods.md), [AR-0035](AR-0035-profile-and-settings.md), [AR-0037](AR-0037-account-deletion.md) |
+| Canon | [0052](../../lore/decisions/0052-authentication-and-accounts.md), [0053](../../lore/decisions/0053-in-house-auth-and-age-limit.md) |
 | Branch | `feat-ar-0055-account-screens` |
-| PR | |
+| PR | [#62](https://github.com/abrown5421/astral-reach/pull/62) |
 
 ## Context
 
@@ -23,7 +23,7 @@ The rest of the account: verifying email, resetting a password, the profile, lin
 4. Sign-in methods: link Google or Discord, add or change a password, unlink (never the last method).
 5. Sign out, and sign out everywhere.
 6. Delete account: explains what's deleted and what stays (Commanders become dormant, history remains), requires re-authentication and a typed confirmation.
-7. Meets the accessibility baseline in [0092](../lore/decisions/0092-web-client-conventions.md): keyboard use with visible focus, WCAG AA contrast, reduced motion respected, no meaning by color alone.
+7. Meets the accessibility baseline in [0092](../../lore/decisions/0092-web-client-conventions.md): keyboard use with visible focus, WCAG AA contrast, reduced motion respected, no meaning by color alone.
 
 ## Acceptance criteria
 
