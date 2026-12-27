@@ -161,13 +161,17 @@ describe('galaxy store', () => {
 });
 
 describe('galaxy store migration on read', () => {
-  it('loads a version 1 galaxy migrated to version 2, and stores version 2 on the next save', async () => {
-    // Version 2 (AR-0037) only adds an optional field, so a version 1 galaxy is the same data.
-    const old = { ...newGalaxy(), schemaVersion: 1 };
+  it('loads a version 1 galaxy migrated to the current version, and stores it on the next save', async () => {
+    // Version 2 (AR-0037) only adds an optional field; version 3 (AR-0063) pins template version 1.
+    const current = newGalaxy();
+    const old = Object.fromEntries(
+      Object.entries({ ...current, schemaVersion: 1 }).filter(([key]) => key !== 'templateVersion'),
+    ) as Omit<typeof current, 'templateVersion' | 'schemaVersion'> & { schemaVersion: number };
+    const upgraded = { ...old, schemaVersion: 3, templateVersion: 1 };
     await raw().insertOne({ ...old });
 
     const loaded = await store().load(old.galaxyId);
-    expect(loaded.ok && loaded.state).toEqual({ ...old, schemaVersion: 2 });
+    expect(loaded.ok && loaded.state).toEqual(upgraded);
     // Reading doesn't rewrite the document.
     expect((await raw().findOne({ galaxyId: old.galaxyId }))?.schemaVersion).toBe(1);
 
@@ -175,6 +179,6 @@ describe('galaxy store migration on read', () => {
     const saved = await store().save(loaded.state, 0);
     expect(saved.ok).toBe(true);
     const stored = await raw().findOne({ galaxyId: old.galaxyId }, { projection: { _id: 0 } });
-    expect(stored).toEqual({ ...old, schemaVersion: 2, stateVersion: 1 });
+    expect(stored).toEqual({ ...upgraded, stateVersion: 1 });
   });
 });

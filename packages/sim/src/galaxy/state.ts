@@ -11,7 +11,13 @@ import { ChangeIndexSchema } from '../changes/schema.js';
 import { SeedSchema, seedToHex } from '../seed/index.js';
 import { TimerSchema } from '../timers/schema.js';
 import type { Seed } from '../rng/index.js';
-import { versionedSchema, type GeneratorVersion } from '../storage/index.js';
+import {
+  TemplateVersionSchema,
+  versionedSchema,
+  type GeneratorVersion,
+  type TemplateVersion,
+} from '../storage/index.js';
+import { CURRENT_TEMPLATE_VERSION } from '../text/version.js';
 import { RealTimestampSchema } from '../time/index.js';
 
 /** A deterministic ID: a lowercase prefix and a sequence number, e.g. `timer-42`. */
@@ -70,8 +76,17 @@ export const GalaxyStateV2Schema = GalaxyStateV1Schema.extend({
   commanders: z.record(CommanderIdSchema, CommanderStateSchema),
 });
 
+/**
+ * Version 3 (AR-0063): the galaxy pins the template version its text renders with (0093), next to
+ * its generator version. Otherwise the same as version 2.
+ */
+export const GalaxyStateV3Schema = GalaxyStateV2Schema.extend({
+  schemaVersion: z.literal(3),
+  templateVersion: TemplateVersionSchema,
+});
+
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV2Schema;
+export const GalaxyStateSchema = GalaxyStateV3Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -79,15 +94,20 @@ export function galaxyIdFor(seed: Seed): string {
   return `galaxy-${seedToHex(seed)}`;
 }
 
-/** A new, empty galaxy state. `now` (epoch ms) is passed in; the sim never reads the clock. */
+/**
+ * A new, empty galaxy state. `now` (epoch ms) is passed in; the sim never reads the clock. It pins
+ * the current template version unless given another.
+ */
 export function createGalaxyState(
   seed: Seed,
   generatorVersion: GeneratorVersion,
   now: number,
+  templateVersion: TemplateVersion = CURRENT_TEMPLATE_VERSION,
 ): GalaxyState {
   return GalaxyStateSchema.parse({
-    schemaVersion: 2,
+    schemaVersion: 3,
     generatorVersion,
+    templateVersion,
     galaxyId: galaxyIdFor(seed),
     seed: [...seed],
     createdAt: now,

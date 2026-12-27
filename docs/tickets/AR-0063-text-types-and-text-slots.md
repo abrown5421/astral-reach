@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E06 Text and templates |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0005](done/AR-0005-versioned-documents-and-migrations.md), [AR-0007](done/AR-0007-galaxy-state-model.md) |
 | Canon | [0035](../lore/decisions/0035-ai-characterization.md), [0083](../lore/decisions/0083-ai-model-and-spending.md), [0093](../lore/decisions/0093-template-text-storage.md), [CLAUDE.md](../../CLAUDE.md) architecture rule 12 |
@@ -25,10 +25,10 @@ Every generated thing with prose has seeded facts and a text slot that holds tem
 
 ## Acceptance criteria
 
-- [ ] Text types validate their facts with their schemas.
-- [ ] Slot keys are stable and identical for every Commander.
-- [ ] Text records validate and contain no template text.
-- [ ] New galaxies record a template version.
+- [x] Text types validate their facts with their schemas.
+- [x] Slot keys are stable and identical for every Commander.
+- [x] Text records validate and contain no template text.
+- [x] New galaxies record a template version.
 
 ## Test plan
 
@@ -46,3 +46,5 @@ Every generated thing with prose has seeded facts and a text slot that holds tem
 ## Notes
 
 Keep the type list open: each feature that writes prose registers its own text type.
+
+Built with: a `text/` module in the sim: `defineTextType` (tier, delivery, length limit, facts schema), `checkFacts` and `defineTextTypeRegistry`; slots (`textSlot`, `textSlotId` / `parseTextSlotId`, `<text type>:<subject ID>`); the versioned `TEXT_DOCUMENT` record with statuses `template`, `waiting-for-ai` and `ai`; and galaxy state version 3 with `templateVersion` (migration 2 → 3 pins version 1). Glossary entries for Text Type, Text Slot and Template Version.

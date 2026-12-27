@@ -22,3 +22,4 @@ export * from './dev/index.js';
 export * from './rules/index.js';
 export * from './scenarios/index.js';
 export * from './moderation/index.js';
+export * from './text/index.js';

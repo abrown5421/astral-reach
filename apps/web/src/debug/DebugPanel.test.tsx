@@ -226,8 +226,9 @@ describe('the debug panel', () => {
 
   it('shows the raw galaxy state and resets the galaxy after confirming', async () => {
     const state = {
-      schemaVersion: 2,
+      schemaVersion: 3,
       generatorVersion: CURRENT_GENERATOR_VERSION,
+      templateVersion: 1,
       galaxyId: GALAXY_ID,
       seed: [1, 2, 3, 4],
       createdAt: START,
