@@ -1,6 +1,6 @@
 # 0106 — Claude merges tickets with nothing to walk
 
-Status: Accepted
+Status: Superseded by [0115](0115-epic-track.md)
 Date: 2026-12-22
 Area: Process
 Builds on: [0076](0076-version-control-and-ticketing.md) (the development loop), [0105](0105-done-tickets-folder.md)
