@@ -6,7 +6,7 @@
 | Epic | E05 Web client shell |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0056](AR-0056-hud-frame.md) |
+| Depends on | [AR-0056](done/AR-0056-hud-frame.md) |
 | Canon | [0002](../lore/decisions/0002-time-model.md), [0012](../lore/decisions/0012-commander-communication.md) (polling), [0036](../lore/decisions/0036-quick-resolutions-batch-1.md) (no notifications) |
 | Branch | `feat-ar-0058-keeping-the-view-fresh` |
 | PR | |

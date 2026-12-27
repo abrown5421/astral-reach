@@ -6,7 +6,7 @@
 | Epic | E24 Encounters and diplomacy |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0241](AR-0241-first-contact.md), [AR-0242](AR-0242-relationship-states.md), [AR-0243](AR-0243-treaties.md), [AR-0244](AR-0244-war-declaration.md), [AR-0056](AR-0056-hud-frame.md) |
+| Depends on | [AR-0241](AR-0241-first-contact.md), [AR-0242](AR-0242-relationship-states.md), [AR-0243](AR-0243-treaties.md), [AR-0244](AR-0244-war-declaration.md), [AR-0056](done/AR-0056-hud-frame.md) |
 | Canon | [0009](../lore/decisions/0009-galaxy-lifecycle-and-encounters.md) |
 | Branch | `feat-ar-0247-diplomacy-ui` |
 | PR | |

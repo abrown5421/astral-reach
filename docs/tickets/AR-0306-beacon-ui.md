@@ -6,7 +6,7 @@
 | Epic | E31 Distress beacons |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0301](AR-0301-beacon-range-and-broadcast.md), [AR-0302](AR-0302-responders-and-prices.md), [AR-0304](AR-0304-false-beacons.md), [AR-0056](AR-0056-hud-frame.md) |
+| Depends on | [AR-0301](AR-0301-beacon-range-and-broadcast.md), [AR-0302](AR-0302-responders-and-prices.md), [AR-0304](AR-0304-false-beacons.md), [AR-0056](done/AR-0056-hud-frame.md) |
 | Canon | [0086](../lore/decisions/0086-distress-beacons.md) |
 | Branch | `feat-ar-0306-beacon-ui` |
 | PR | |

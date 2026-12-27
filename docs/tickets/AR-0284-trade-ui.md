@@ -6,7 +6,7 @@
 | Epic | E28 Trade and currency |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0278](AR-0278-offers-and-counters.md), [AR-0279](AR-0279-delivery-and-escrow.md), [AR-0280](AR-0280-standing-agreements.md), [AR-0281](AR-0281-trade-hubs.md), [AR-0282](AR-0282-dominions-currencies-and-the-mint.md), [AR-0283](AR-0283-artifact-trades-and-gifts.md), [AR-0056](AR-0056-hud-frame.md) |
+| Depends on | [AR-0278](AR-0278-offers-and-counters.md), [AR-0279](AR-0279-delivery-and-escrow.md), [AR-0280](AR-0280-standing-agreements.md), [AR-0281](AR-0281-trade-hubs.md), [AR-0282](AR-0282-dominions-currencies-and-the-mint.md), [AR-0283](AR-0283-artifact-trades-and-gifts.md), [AR-0056](done/AR-0056-hud-frame.md) |
 | Canon | [0077](../lore/decisions/0077-trade.md) |
 | Branch | `feat-ar-0284-trade-ui` |
 | PR | |

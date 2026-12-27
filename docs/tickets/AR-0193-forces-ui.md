@@ -6,7 +6,7 @@
 | Epic | E18 Combat |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0182](AR-0182-hulls-modules-and-designs.md), [AR-0184](AR-0184-ground-units-and-kits.md), [AR-0186](AR-0186-crew-upkeep-and-readiness.md), [AR-0189](AR-0189-engagements.md), [AR-0056](AR-0056-hud-frame.md) |
+| Depends on | [AR-0182](AR-0182-hulls-modules-and-designs.md), [AR-0184](AR-0184-ground-units-and-kits.md), [AR-0186](AR-0186-crew-upkeep-and-readiness.md), [AR-0189](AR-0189-engagements.md), [AR-0056](done/AR-0056-hud-frame.md) |
 | Canon | [0089](../lore/decisions/0089-forces-and-battle-log.md), [0059](../lore/decisions/0059-combat.md) |
 | Branch | `feat-ar-0193-forces-ui` |
 | PR | |

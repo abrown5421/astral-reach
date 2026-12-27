@@ -6,7 +6,7 @@
 | Epic | E09 Galaxy lifecycle |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0096](AR-0096-activity-tracking.md), [AR-0056](AR-0056-hud-frame.md) |
+| Depends on | [AR-0096](AR-0096-activity-tracking.md), [AR-0056](done/AR-0056-hud-frame.md) |
 | Canon | [0096](../lore/decisions/0096-lifecycle-details.md) (Y7), [0036](../lore/decisions/0036-quick-resolutions-batch-1.md) |
 | Branch | `feat-ar-0098-while-you-were-away-report` |
 | PR | |

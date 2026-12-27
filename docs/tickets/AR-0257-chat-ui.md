@@ -6,7 +6,7 @@
 | Epic | E25 Chat and safety |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0250](AR-0250-chat-messaging.md), [AR-0251](AR-0251-hails.md), [AR-0252](AR-0252-player-controls.md), [AR-0253](AR-0253-filters.md), [AR-0254](AR-0254-reports-and-auto-mute.md), [AR-0056](AR-0056-hud-frame.md) |
+| Depends on | [AR-0250](AR-0250-chat-messaging.md), [AR-0251](AR-0251-hails.md), [AR-0252](AR-0252-player-controls.md), [AR-0253](AR-0253-filters.md), [AR-0254](AR-0254-reports-and-auto-mute.md), [AR-0056](done/AR-0056-hud-frame.md) |
 | Canon | [0087](../lore/decisions/0087-chat-safety.md) |
 | Branch | `feat-ar-0257-chat-ui` |
 | PR | |

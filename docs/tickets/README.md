@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0056](AR-0056-hud-frame.md) — HUD frame (E05)
+*(none)*
 
 ### In review
 *(none)*
@@ -406,6 +406,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0056](done/AR-0056-hud-frame.md) — HUD frame (E05)
 - [AR-0055](done/AR-0055-account-screens.md) — Account screens (E05)
 - [AR-0370](done/AR-0370-ticket-done-pr-links.md) — Ticket completion records the PR link (E04)
 - [AR-0054](done/AR-0054-sign-up-and-sign-in-screens.md) — Sign-up and sign-in screens (E05)

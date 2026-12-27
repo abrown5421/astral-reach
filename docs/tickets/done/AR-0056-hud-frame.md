@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0051](done/AR-0051-game-display-widgets.md), [AR-0053](done/AR-0053-routing-and-app-frame.md), [AR-0021](done/AR-0021-read-path.md) |
-| Canon | [0001](../lore/decisions/0001-browser-2d-client.md), [0045](../lore/decisions/0045-ship-to-civilization.md) (one HUD frame), [0092](../lore/decisions/0092-web-client-conventions.md) |
+| Depends on | [AR-0051](AR-0051-game-display-widgets.md), [AR-0053](AR-0053-routing-and-app-frame.md), [AR-0021](AR-0021-read-path.md) |
+| Canon | [0001](../../lore/decisions/0001-browser-2d-client.md), [0045](../../lore/decisions/0045-ship-to-civilization.md) (one HUD frame), [0092](../../lore/decisions/0092-web-client-conventions.md) |
 | Branch | `feat-ar-0056-hud-frame` |
-| PR | |
+| PR | [#63](https://github.com/abrown5421/astral-reach/pull/63) |
 
 ## Context
 
@@ -23,9 +23,9 @@ One HUD frame for the whole game: panels and map levels are added as the civiliz
 4. Main area showing the selected panel.
 5. An event and report feed from the view's events, using AR-0051.
 6. Keyboard shortcuts for switching panels, listed in a help dialog.
-7. UI text uses glossary terms exactly ([glossary](../lore/glossary.md)).
-8. Meets the accessibility baseline in [0092](../lore/decisions/0092-web-client-conventions.md): keyboard use with visible focus, WCAG AA contrast, reduced motion respected, no meaning by color alone.
-9. The web app never runs the sim to change state; it only shows views and sends commands ([CLAUDE.md](../../CLAUDE.md) architecture rule 3).
+7. UI text uses glossary terms exactly ([glossary](../../lore/glossary.md)).
+8. Meets the accessibility baseline in [0092](../../lore/decisions/0092-web-client-conventions.md): keyboard use with visible focus, WCAG AA contrast, reduced motion respected, no meaning by color alone.
+9. The web app never runs the sim to change state; it only shows views and sends commands ([CLAUDE.md](../../../CLAUDE.md) architecture rule 3).
 
 ## Acceptance criteria
 
