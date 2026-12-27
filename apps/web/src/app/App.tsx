@@ -1,10 +1,17 @@
-// The app's routes (AR-0048). Screens arrive with later E05 tickets, each in its area's folder.
+// The app's routes (AR-0048, AR-0053). The signed-out area (sign-in, sign-up), the signed-in area
+// (my galaxies, the account) in the app frame, and the HUD for one galaxy with its own frame.
 // Dev pages (under /dev) exist only in development builds.
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
-import { SessionRedirect, SIGN_IN_PATH } from '../auth/SessionRedirect';
-import { SignInPage } from '../auth/SignInPage';
-import { Home } from '../home/Home';
+import { AccountPage } from '../account/AccountPage';
+import { HomeRedirect, RequireSession, RequireSignedOut } from '../auth/RequireSession';
+import { SignInPage, SignUpPage } from '../auth/SignInPage';
+import { AppFrame, PublicFrame } from '../frame/AppFrame';
+import { SmallScreenGate } from '../frame/SmallScreenNotice';
+import { MyGalaxies } from '../galaxies/MyGalaxies';
+import { HudPage } from '../hud/HudPage';
+import { NotFound } from './NotFound';
+import { PATHS } from './paths';
 
 // `import.meta.env.DEV` is replaced at build time, so production builds drop the dev pages entirely.
 const TokensPage = import.meta.env.DEV
@@ -16,11 +23,22 @@ const GalleryPage = import.meta.env.DEV
 
 export function App() {
   return (
-    <>
-      <SessionRedirect />
+    <SmallScreenGate>
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path={SIGN_IN_PATH} element={<SignInPage />} />
+        <Route path={PATHS.home} element={<HomeRedirect />} />
+        <Route element={<RequireSignedOut />}>
+          <Route element={<PublicFrame />}>
+            <Route path={PATHS.signIn} element={<SignInPage />} />
+            <Route path={PATHS.signUp} element={<SignUpPage />} />
+          </Route>
+        </Route>
+        <Route element={<RequireSession />}>
+          <Route element={<AppFrame />}>
+            <Route path={PATHS.galaxies} element={<MyGalaxies />} />
+            <Route path={PATHS.account} element={<AccountPage />} />
+          </Route>
+          <Route path="/galaxy/:galaxyId" element={<HudPage />} />
+        </Route>
         {TokensPage !== null && (
           <Route
             path="/dev/tokens"
@@ -43,14 +61,6 @@ export function App() {
         )}
         <Route path="*" element={<NotFound />} />
       </Routes>
-    </>
-  );
-}
-
-function NotFound() {
-  return (
-    <main>
-      <h1>Page not found</h1>
-    </main>
+    </SmallScreenGate>
   );
 }
