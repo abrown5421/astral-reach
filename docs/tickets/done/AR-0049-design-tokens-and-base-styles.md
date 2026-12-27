@@ -4,10 +4,10 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0048](done/AR-0048-web-app-setup.md) |
-| Canon | [0092](../lore/decisions/0092-web-client-conventions.md) |
+| Depends on | [AR-0048](AR-0048-web-app-setup.md) |
+| Canon | [0092](../../lore/decisions/0092-web-client-conventions.md) |
 | Branch | `feat-ar-0049-design-tokens-and-base-styles` |
 | PR | |
 
@@ -21,13 +21,13 @@ The calm, dark ship's-console look (0092) starts with shared tokens every compon
 2. A global stylesheet: base typography (system font stack), dark theme, visible focus rings, and a reduced-motion rule that removes non-essential animation.
 3. CSS Modules for component styles, using only tokens (no raw colors in components; a lint rule or review checklist enforces it).
 4. A token reference page in the dev build showing colors with their contrast ratios.
-5. Meets the accessibility baseline in [0092](../lore/decisions/0092-web-client-conventions.md): keyboard use with visible focus, WCAG AA contrast, reduced motion respected, no meaning by color alone.
+5. Meets the accessibility baseline in [0092](../../lore/decisions/0092-web-client-conventions.md): keyboard use with visible focus, WCAG AA contrast, reduced motion respected, no meaning by color alone.
 
 ## Acceptance criteria
 
-- [ ] Text and key UI colors meet WCAG AA on their backgrounds (checked by a small test over the token pairs).
-- [ ] Focus is visible everywhere.
-- [ ] Reduced motion disables animations.
+- [x] Text and key UI colors meet WCAG AA on their backgrounds (checked by a small test over the token pairs).
+- [x] Focus is visible everywhere.
+- [x] Reduced motion disables animations.
 
 ## Test plan
 
