@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0056](done/AR-0056-hud-frame.md) |
-| Canon | [0002](../lore/decisions/0002-time-model.md), [0012](../lore/decisions/0012-commander-communication.md) (polling), [0036](../lore/decisions/0036-quick-resolutions-batch-1.md) (no notifications) |
+| Depends on | [AR-0056](AR-0056-hud-frame.md) |
+| Canon | [0002](../../lore/decisions/0002-time-model.md), [0012](../../lore/decisions/0012-commander-communication.md) (polling), [0036](../../lore/decisions/0036-quick-resolutions-batch-1.md) (no notifications) |
 | Branch | `feat-ar-0058-keeping-the-view-fresh` |
-| PR | |
+| PR | [#65](https://github.com/abrown5421/astral-reach/pull/65) |
 
 ## Context
 
