@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0056](done/AR-0056-hud-frame.md), [AR-0040](done/AR-0040-dev-clock.md), [AR-0041](done/AR-0041-dev-actions.md), [AR-0043](done/AR-0043-loading-scenarios.md), [AR-0044](done/AR-0044-sign-in-as-dev-accounts.md), [AR-0045](done/AR-0045-dev-state-tools.md) |
-| Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) dev tools |
+| Depends on | [AR-0056](AR-0056-hud-frame.md), [AR-0040](AR-0040-dev-clock.md), [AR-0041](AR-0041-dev-actions.md), [AR-0043](AR-0043-loading-scenarios.md), [AR-0044](AR-0044-sign-in-as-dev-accounts.md), [AR-0045](AR-0045-dev-state-tools.md) |
+| Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../../CLAUDE.md) dev tools |
 | Branch | `feat-ar-0061-debug-panel-screen` |
-| PR | |
+| PR | [#68](https://github.com/abrown5421/astral-reach/pull/68) |
 
 ## Context
 
