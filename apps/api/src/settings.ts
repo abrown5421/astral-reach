@@ -58,6 +58,9 @@ export const SettingsSchema = z.object({
   // Dev tools (AR-0039, 0051): on by default in local and test, off in staging and production.
   // Turning them on in staging or production stops the API at startup.
   DEV_TOOLS: z.enum(['on', 'off']).optional(),
+  // AI text (AR-0066, 0083 65f): off by default in local and test, where templates are used; on by
+  // default in staging and production. Until E33 the AI writer does nothing either way.
+  AI_TEXT: z.enum(['on', 'off']).optional(),
   // A throwaway database instead of astral-reach-<APP_ENV> (AR-0062): the browser tests start the
   // API on a fresh one and drop it afterward. Test only, and only names the drop guard accepts.
   DATABASE_NAME: z
@@ -92,6 +95,8 @@ export interface Settings {
   readonly termsVersion: string;
   /** Whether dev tools are on (AR-0039): only ever true in local and test. */
   readonly devTools: boolean;
+  /** Whether the AI writer hook runs (AR-0066); off means templates only. */
+  readonly aiText: boolean;
   /** A throwaway test database in place of astral-reach-<APP_ENV> (AR-0062); test only. */
   readonly databaseName?: string;
 }
@@ -99,6 +104,11 @@ export interface Settings {
 /** Whether an environment may run dev tools at all (0051): local and test only. */
 export function devToolsAllowed(appEnv: AppEnv): boolean {
   return appEnv === 'local' || appEnv === 'test';
+}
+
+/** Whether AI text is on when AI_TEXT is unset (0083 65f): off in local and test. */
+export function aiTextByDefault(appEnv: AppEnv): boolean {
+  return !devToolsAllowed(appEnv);
 }
 
 /** Thrown when settings are invalid. `problems` lists each bad setting by name, without values. */
@@ -142,6 +152,7 @@ export function loadSettings(env: Environment): Settings {
     ACCESS_TOKEN_PREVIOUS_KEYS,
     TERMS_VERSION,
     DEV_TOOLS,
+    AI_TEXT,
     DATABASE_NAME,
   } = result.data;
   if (DEV_TOOLS === 'on' && !devToolsAllowed(APP_ENV)) {
@@ -165,6 +176,7 @@ export function loadSettings(env: Environment): Settings {
     accessTokenPreviousKeys: ACCESS_TOKEN_PREVIOUS_KEYS ?? [],
     termsVersion: TERMS_VERSION,
     devTools: DEV_TOOLS === undefined ? devToolsAllowed(APP_ENV) : DEV_TOOLS === 'on',
+    aiText: AI_TEXT === undefined ? aiTextByDefault(APP_ENV) : AI_TEXT === 'on',
     ...(DATABASE_NAME === undefined ? {} : { databaseName: DATABASE_NAME }),
   });
 }

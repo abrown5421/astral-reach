@@ -6,7 +6,7 @@
 | Epic | E33 AI writing layer |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0320](AR-0320-batch-submission.md), [AR-0066](AR-0066-text-service.md) |
+| Depends on | [AR-0320](AR-0320-batch-submission.md), [AR-0066](done/AR-0066-text-service.md) |
 | Canon | [0083](../lore/decisions/0083-ai-model-and-spending.md), [0093](../lore/decisions/0093-template-text-storage.md) |
 | Branch | `feat-ar-0324-text-store-and-upgrades` |
 | PR | |

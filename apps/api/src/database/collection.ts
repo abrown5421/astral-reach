@@ -11,7 +11,13 @@
 // format, and writes always store the current format.
 
 import { migrate, type DocumentType } from '@astral-reach/sim';
-import type { Collection, Document, Filter, Sort } from 'mongodb';
+import {
+  MongoBulkWriteError,
+  type Collection,
+  type Document,
+  type Filter,
+  type Sort,
+} from 'mongodb';
 import type { z } from 'zod';
 import type { Logger } from '../logging/logger.js';
 
@@ -28,8 +34,16 @@ export interface IndexSpec {
   readonly expireAfterSeconds?: number;
 }
 
-/** Collection schemas are Zod objects (strict ones recommended). */
-export type DocumentSchema = z.ZodObject;
+/**
+ * Collection schemas are Zod objects (strict ones recommended), or a discriminated union of them
+ * for documents with several shapes (text records, AR-0066).
+ */
+export type DocumentSchema = z.ZodObject | z.ZodDiscriminatedUnion<readonly z.ZodObject[]>;
+
+/** The object schemas a document may match: the schema itself, or each option of a union. */
+function objectSchemasOf(schema: DocumentSchema): readonly z.ZodObject[] {
+  return 'options' in schema ? schema.options : [schema];
+}
 
 export interface CollectionDefinition<S extends DocumentSchema> {
   readonly kind: 'collection';
@@ -132,6 +146,15 @@ function describeIssues(issues: readonly z.core.$ZodIssue[]): string[] {
   });
 }
 
+const DUPLICATE_KEY = 11000;
+
+/** Whether every failure in a bulk write was a unique-index clash. */
+function onlyDuplicateKeys(error: MongoBulkWriteError): boolean {
+  const { writeErrors } = error;
+  const failures = Array.isArray(writeErrors) ? writeErrors : [writeErrors];
+  return failures.length > 0 && failures.every((failure) => failure.code === DUPLICATE_KEY);
+}
+
 export interface FindOptions {
   readonly sort?: Sort;
   readonly limit?: number;
@@ -143,6 +166,15 @@ export interface TypedCollection<T extends Document> {
   findOne(filter: Filter<T>): Promise<T | null>;
   find(filter: Filter<T>, options?: FindOptions): Promise<T[]>;
   insertOne(document: T): Promise<void>;
+  /**
+   * Inserts each document whose `filterOf` match doesn't exist yet, in one batched write, and
+   * leaves existing matches untouched. Returns how many were inserted. A document another request
+   * inserted at the same moment (a unique-index clash) counts as already there.
+   */
+  insertManyIfAbsent(
+    documents: readonly T[],
+    filterOf: (document: T) => Filter<T>,
+  ): Promise<number>;
   /** Replaces the first match. `matched` is false if nothing matched (and nothing was written). */
   replaceOne(
     filter: Filter<T>,
@@ -176,18 +208,19 @@ export function typedCollection<S extends DocumentSchema>(
 ): TypedCollection<z.output<S>> {
   type T = z.output<S>;
   const { name, schema, documentType } = definition;
-  const keepsId = '_id' in schema.shape;
+  const objects = objectSchemasOf(schema);
+  const keepsId = objects.some((object) => '_id' in object.shape);
 
   /** Parses (or migrates) a stored document: the value, or the issues that stop it. */
   const parseStored = (candidate: unknown): { value: T } | { issues: string[] } => {
     if (documentType === undefined) {
       const result = schema.safeParse(candidate);
       return result.success
-        ? { value: result.data }
+        ? { value: result.data as T }
         : { issues: describeIssues(result.error.issues) };
     }
     const result = migrate(documentType, candidate);
-    if (result.ok) return { value: result.value };
+    if (result.ok) return { value: result.value as T };
     const { code, message, issues = [] } = result.error;
     return { issues: [`${code}: ${message}`, ...describeIssues(issues)] };
   };
@@ -214,11 +247,15 @@ export function typedCollection<S extends DocumentSchema>(
 
   const toFilter = (filter: Filter<T>) => filter as Filter<Document>;
 
-  /** Validates a partial update against the schema's fields. */
+  /** Validates a partial update against the schema's fields (any one shape's, for a union). */
   const validateFields = (fields: Partial<T>): Document => {
-    const result = schema.partial().strict().safeParse(fields);
-    if (result.success) return { ...result.data };
-    throw new DocumentValidationError(name, 'write', describeIssues(result.error.issues));
+    let issues: string[] = [];
+    for (const object of objects) {
+      const result = object.partial().strict().safeParse(fields);
+      if (result.success) return { ...result.data };
+      if (issues.length === 0) issues = describeIssues(result.error.issues);
+    }
+    throw new DocumentValidationError(name, 'write', issues);
   };
 
   return {
@@ -236,6 +273,26 @@ export function typedCollection<S extends DocumentSchema>(
     },
     async insertOne(document) {
       await collection.insertOne(validate(document));
+    },
+    async insertManyIfAbsent(documents, filterOf) {
+      if (documents.length === 0) return 0;
+      const operations = documents.map((document) => ({
+        updateOne: {
+          filter: toFilter(filterOf(document)),
+          update: { $setOnInsert: validate(document) },
+          upsert: true,
+        },
+      }));
+      try {
+        const result = await collection.bulkWrite(operations, { ordered: false });
+        return result.upsertedCount;
+      } catch (error) {
+        // Concurrent upserts of the same key: the loser's insert fails on the unique index.
+        if (error instanceof MongoBulkWriteError && onlyDuplicateKeys(error)) {
+          return error.result.upsertedCount;
+        }
+        throw error;
+      }
     },
     async replaceOne(filter, document, options = {}) {
       const result = await collection.replaceOne(toFilter(filter), validate(document), {

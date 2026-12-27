@@ -198,6 +198,7 @@ describe('the API client', () => {
       computedAt: 1_767_225_600_000,
       gameDate: { year: 1, month: 1, day: 1, hour: 0, dayOfYear: 1 },
       parts: { galaxy: {} },
+      texts: {},
     };
 
     // `GET /view` answers `{ view }` (ViewResponseSchema).

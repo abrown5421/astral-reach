@@ -1,5 +1,5 @@
 // The game rules (AR-0020, moved here by AR-0042): which commands, timer kinds, view parts, event
-// visibility rules and dev actions are registered. The API plays by them, and the scenario runner
+// visibility rules, inline texts and dev actions are registered. The API plays by them, and the scenario runner
 // builds state with them, so both always agree. Real game systems add theirs here as later epics
 // land.
 //
@@ -14,6 +14,7 @@ import {
 } from '../dev/index.js';
 import type { ActionRegistry } from '../actions/index.js';
 import { defineCommandRegistry, type CommandRegistry } from '../commands/index.js';
+import { defineInlineTexts, type InlineTexts } from '../text/index.js';
 import { defineTimerKinds, type TimerKinds } from '../timers/index.js';
 import {
   BASE_VIEW_PARTS,
@@ -28,6 +29,8 @@ export interface GameRules {
   readonly timerKinds: TimerKinds;
   readonly views: ViewRegistry;
   readonly eventVisibility: EventVisibility;
+  /** The short texts each view includes (AR-0066); the API resolves them with the view. */
+  readonly inlineTexts: InlineTexts;
   /** Dev actions (AR-0041): only with dev tools on; never part of `commands`. */
   readonly devActions: ActionRegistry | undefined;
 }
@@ -40,6 +43,7 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
     timerKinds: defineTimerKinds(dev ? { ...DEV_TIMER_KINDS } : {}),
     views: defineViewParts(dev ? { ...BASE_VIEW_PARTS, ...DEV_VIEW_PARTS } : BASE_VIEW_PARTS),
     eventVisibility: defineEventVisibility({}),
+    inlineTexts: defineInlineTexts([]),
     devActions: dev ? DEV_ACTIONS : undefined,
   });
 }

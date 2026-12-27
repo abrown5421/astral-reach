@@ -3,8 +3,13 @@ import { withoutKey } from '../testing/without-key.js';
 import { z } from 'zod';
 import { DOCUMENT_TYPES } from '../documents.js';
 import { checkMigrationChain, migrate } from '../storage/index.js';
+import { createGalaxyState } from '../galaxy/index.js';
+import { CURRENT_GENERATOR_VERSION } from '../generators/registry.js';
+import { rootSeed } from '../seed/index.js';
+import { gameRules } from '../rules/index.js';
 import {
   checkFacts,
+  defineInlineTexts,
   defineTextType,
   defineTextTypeRegistry,
   parseTextSlotId,
@@ -14,6 +19,7 @@ import {
   textSlotId,
   TextRecordSchema,
   TextSlotKeySchema,
+  textRequest,
 } from './index.js';
 
 const GALAXY = `galaxy-${'a'.repeat(32)}`;
@@ -181,5 +187,43 @@ describe('text records', () => {
     expect(DOCUMENT_TYPES).toContain(TEXT_DOCUMENT);
     expect(checkMigrationChain(TEXT_DOCUMENT)).toEqual([]);
     expect(migrate(TEXT_DOCUMENT, written)).toEqual({ ok: true, fromVersion: 1, value: written });
+  });
+});
+
+describe('text requests and inline texts', () => {
+  const state = createGalaxyState(rootSeed('inline-texts'), CURRENT_GENERATOR_VERSION, NOW);
+
+  it('build a request for a text type and subject', () => {
+    expect(textRequest(eventLine, 'subject-1', { kind: 'arrival' })).toEqual({
+      slot: { textType: 'event', subjectId: 'subject-1' },
+      type: eventLine,
+      facts: { kind: 'arrival' },
+    });
+  });
+
+  it('combine sources in order, for the Commander and time asked', () => {
+    const inline = defineInlineTexts([
+      (_state, commanderId) => [textRequest(eventLine, commanderId, { kind: 'first' })],
+      (_state, commanderId, now) => [
+        textRequest(eventLine, `${commanderId}-${now}`, { kind: 'second' }),
+      ],
+    ]);
+    expect(inline(state, 'cmdr', NOW).map((request) => textSlotId(request.slot))).toEqual([
+      'event:cmdr',
+      `event:cmdr-${NOW}`,
+    ]);
+  });
+
+  it('refuse long text: it is fetched on open, never inline', () => {
+    const inline = defineInlineTexts([
+      () => [textRequest(enclaveProfile, 'e1', { name: 'E', population: 1, spacefaring: false })],
+    ]);
+    expect(() => inline(state, 'cmdr', NOW)).toThrow(/long text/);
+  });
+
+  it('are none in the game rules yet', () => {
+    for (const dev of [false, true]) {
+      expect(gameRules({ dev }).inlineTexts(state, 'cmdr', NOW)).toEqual([]);
+    }
   });
 });

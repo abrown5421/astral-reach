@@ -6,7 +6,7 @@
 | Epic | E33 AI writing layer |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0066](AR-0066-text-service.md) |
+| Depends on | [AR-0066](done/AR-0066-text-service.md) |
 | Canon | [0083](../lore/decisions/0083-ai-model-and-spending.md), [0101](../lore/decisions/0101-finishing-the-tickets-and-defaults.md), [0103](../lore/decisions/0103-defaults-from-ticket-writing.md) |
 | Branch | `feat-ar-0319-anthropic-client` |
 | PR | |

@@ -13,7 +13,6 @@ import {
   applyCommand,
   eventsFor,
   tuning,
-  viewFor,
   type CommandResponse,
   type GalaxyState,
 } from '@astral-reach/sim';
@@ -21,15 +20,18 @@ import { Router } from 'express';
 import { readSystemClock, type ServerNow } from '../clock.js';
 import type { GameRules } from '../game/rules.js';
 import { writeGalaxy } from '../game/galaxy-write.js';
+import { commanderViewBody } from '../game/view-body.js';
 import { ApiError, rejectionError, validationError } from '../http/errors.js';
 import { requestContext } from '../http/request-context.js';
 import type { GalaxyStore } from '../stores/galaxies.js';
+import type { TextService } from '../text/text-service.js';
 import { actingCommander, galaxyIdParam } from './galaxy-request.js';
 
 export interface CommandRouteDeps {
   readonly galaxies: GalaxyStore<GalaxyState>;
   readonly rules: GameRules;
   readonly serverNow: ServerNow;
+  readonly textService: TextService;
 }
 
 /** The command type, if the body names one the registry knows. */
@@ -86,11 +88,17 @@ export function commandRoutes(deps: CommandRouteDeps): Router {
       throw rejectionError(written.rejection);
     }
 
-    const view = viewFor(written.state, commanderId, written.now, rules.views);
-    if (!view.ok) throw new ApiError('INTERNAL', view.error.message);
+    const view = await commanderViewBody(
+      written.state,
+      commanderId,
+      written.now,
+      rules,
+      deps.textService,
+      logger,
+    );
     const events = eventsFor(written.events, commanderId, written.state, rules.eventVisibility);
     log('applied', written.attempts, { stateVersion: written.state.stateVersion });
-    const response: CommandResponse = { view: view.view as CommandResponse['view'], events };
+    const response: CommandResponse = { view, events };
     res.json(response);
   });
 

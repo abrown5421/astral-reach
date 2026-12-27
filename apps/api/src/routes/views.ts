@@ -2,25 +2,23 @@
 //
 //   load the galaxy → advanceTo(serverNow) in memory → save only if a timer resolved → respond
 //
+// The view's inline short text is resolved with it, and its first reads recorded (AR-0066).
+//
 // A read that resolved nothing writes nothing. A read that resolved timers tries to save them with
 // the loaded version; on a conflict it skips the save and still answers with the view it computed.
 // That's safe because resolution is deterministic (AR-0011): whoever saved first holds the same
 // results, so two readers (or a reader and a command) never fail because of each other.
 // Nothing is kept between requests and nothing runs in the background (architecture rule 4).
 
-import {
-  advanceTo,
-  timerEndsAt,
-  viewFor,
-  type GalaxyState,
-  type ViewResponse,
-} from '@astral-reach/sim';
+import { advanceTo, timerEndsAt, type GalaxyState, type ViewResponse } from '@astral-reach/sim';
 import { Router } from 'express';
 import { readSystemClock, type ServerNow } from '../clock.js';
 import type { GameRules } from '../game/rules.js';
+import { commanderViewBody } from '../game/view-body.js';
 import { ApiError, storeError } from '../http/errors.js';
 import { requestContext } from '../http/request-context.js';
 import type { GalaxyStore } from '../stores/galaxies.js';
+import type { TextService } from '../text/text-service.js';
 import {
   actingCommander,
   advanceTarget,
@@ -32,13 +30,14 @@ export interface ViewRouteDeps {
   readonly galaxies: GalaxyStore<GalaxyState>;
   readonly rules: GameRules;
   readonly serverNow: ServerNow;
+  readonly textService: TextService;
 }
 
 /** What the read did with the advanced state. */
 type SaveOutcome = 'none' | 'saved' | 'skipped';
 
 export function viewRoutes(deps: ViewRouteDeps): Router {
-  const { galaxies, rules, serverNow } = deps;
+  const { galaxies, rules, serverNow, textService } = deps;
   const router = Router();
 
   router.get('/api/galaxies/:galaxyId/view', async (req, res) => {
@@ -65,8 +64,14 @@ export function viewRoutes(deps: ViewRouteDeps): Router {
       else throw storeError(saved.error);
     }
 
-    const view = viewFor(advanced.state, commanderId, now, rules.views);
-    if (!view.ok) throw new ApiError('INTERNAL', view.error.message);
+    const view = await commanderViewBody(
+      advanced.state,
+      commanderId,
+      now,
+      rules,
+      textService,
+      logger,
+    );
     logger.info('view', {
       galaxyId,
       commanderId,
@@ -74,7 +79,7 @@ export function viewRoutes(deps: ViewRouteDeps): Router {
       save,
       durationMs: readSystemClock() - started,
     });
-    const response: ViewResponse = { view: view.view as ViewResponse['view'] };
+    const response: ViewResponse = { view };
     res.json(response);
   });
 

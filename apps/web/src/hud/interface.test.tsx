@@ -18,6 +18,7 @@ function view(ui: { stage: string; unlocks: string[] }) {
     commanderId: 'commander-a',
     computedAt: START + 3_600_000,
     gameDate: { year: 1, month: 1, day: 16, hour: 5, dayOfYear: 16 },
+    texts: {},
     parts: {
       galaxy: { galaxyId: GALAXY_ID, createdAt: START, commanderCount: 1 },
       self: { id: 'commander-a', joinedAt: START },

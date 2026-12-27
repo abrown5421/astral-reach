@@ -16,6 +16,7 @@ import {
   unusedGalaxyStore,
   unusedMailer,
   unusedRefreshTokens,
+  unusedTextStore,
 } from '../testing/stubs.js';
 import { errorHandler } from './errors.js';
 import { DEFAULT_LIMIT } from './limits.js';
@@ -218,6 +219,7 @@ describe('the default limit in the app', () => {
         logLevel: 'debug',
         trustProxyHops: 0,
         devTools: true,
+        aiText: false,
         ...TEST_AUTH_SETTINGS,
       },
       ping: async () => {},
@@ -230,6 +232,7 @@ describe('the default limit in the app', () => {
       emailTokens: unusedEmailTokens,
       mailer: unusedMailer,
       rateLimits: store,
+      texts: unusedTextStore,
     });
     return serve(app);
   }
