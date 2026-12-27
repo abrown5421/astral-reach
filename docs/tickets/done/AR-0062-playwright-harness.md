@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | test |
 | Epic | E05 Web client shell |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0061](done/AR-0061-debug-panel-screen.md) |
-| Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) testing rules |
+| Depends on | [AR-0061](AR-0061-debug-panel-screen.md) |
+| Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../../CLAUDE.md) testing rules |
 | Branch | `test-ar-0062-playwright-harness` |
-| PR | |
+| PR | [#69](https://github.com/abrown5421/astral-reach/pull/69) |
 
 ## Context
 
