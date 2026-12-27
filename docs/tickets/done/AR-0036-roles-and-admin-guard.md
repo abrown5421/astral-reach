@@ -9,7 +9,7 @@
 | Depends on | [AR-0025](AR-0025-access-tokens.md) |
 | Canon | [0087](../../lore/decisions/0087-chat-safety.md) (86e), [0051](../../lore/decisions/0051-dev-workflow-and-testing.md) |
 | Branch | `feat-ar-0036-roles-and-admin-guard` |
-| PR | |
+| PR | [#36](https://github.com/abrown5421/astral-reach/pull/36) |
 
 ## Context
 

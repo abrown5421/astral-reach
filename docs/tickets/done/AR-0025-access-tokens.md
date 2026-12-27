@@ -9,7 +9,7 @@
 | Depends on | [AR-0024](AR-0024-player-accounts.md), [AR-0020](AR-0020-command-path.md) |
 | Canon | [0052](../../lore/decisions/0052-authentication-and-accounts.md), [0053](../../lore/decisions/0053-in-house-auth-and-age-limit.md), [CLAUDE.md](../../../CLAUDE.md) architecture rule 4 |
 | Branch | `feat-ar-0025-access-tokens` |
-| PR | |
+| PR | [#27](https://github.com/abrown5421/astral-reach/pull/27) |
 
 ## Context
 

@@ -9,7 +9,7 @@
 | Depends on | none |
 | Canon | [0075](../../lore/decisions/0075-nx-monorepo.md), [CLAUDE.md](../../../CLAUDE.md) architecture rules 1 and 5 |
 | Branch | `chore-ar-0012-sim-purity-guard` |
-| PR | |
+| PR | [#14](https://github.com/abrown5421/astral-reach/pull/14) |
 
 ## Context
 

@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0370](AR-0370-ticket-done-pr-links.md) — Ticket completion records the PR link (E04)
 
 ### In review
 *(none)*
@@ -406,7 +406,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0365](AR-0365-spend-alerts.md) — Spend alerts (E37)
 - [AR-0366](AR-0366-release-process.md) — Release process (E37)
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
-- [AR-0370](AR-0370-ticket-done-pr-links.md) — Ticket completion records the PR link (E04)
 
 ### Done
 - [AR-0054](done/AR-0054-sign-up-and-sign-in-screens.md) — Sign-up and sign-in screens (E05)

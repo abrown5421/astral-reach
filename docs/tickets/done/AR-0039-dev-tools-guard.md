@@ -9,7 +9,7 @@
 | Depends on | [AR-0013](AR-0013-api-skeleton-and-config.md) |
 | Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../../CLAUDE.md) dev tools, shared-galaxy rule 1 |
 | Branch | `feat-ar-0039-dev-tools-guard` |
-| PR | |
+| PR | [#38](https://github.com/abrown5421/astral-reach/pull/38) |
 
 ## Context
 

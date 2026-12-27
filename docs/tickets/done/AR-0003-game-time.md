@@ -9,7 +9,7 @@
 | Depends on | none |
 | Canon | [0002](../../lore/decisions/0002-time-model.md), [0013](../../lore/decisions/0013-time-scale.md), [CLAUDE.md](../../../CLAUDE.md) architecture rule 10 |
 | Branch | `feat-ar-0003-game-time` |
-| PR | |
+| PR | [#4](https://github.com/abrown5421/astral-reach/pull/4) |
 
 ## Context
 

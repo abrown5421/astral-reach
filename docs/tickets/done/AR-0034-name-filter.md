@@ -9,7 +9,7 @@
 | Depends on | none |
 | Canon | [0087](../../lore/decisions/0087-chat-safety.md) (86d, 86h), [CLAUDE.md](../../../CLAUDE.md) architecture rule 12 |
 | Branch | `feat-ar-0034-name-filter` |
-| PR | |
+| PR | [#34](https://github.com/abrown5421/astral-reach/pull/34) |
 
 ## Context
 

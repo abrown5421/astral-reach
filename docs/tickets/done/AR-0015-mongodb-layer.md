@@ -9,7 +9,7 @@
 | Depends on | [AR-0013](AR-0013-api-skeleton-and-config.md) |
 | Canon | [0006](../../lore/decisions/0006-tech-stack.md), [0031](../../lore/decisions/0031-hosting.md), [CLAUDE.md](../../../CLAUDE.md) architecture rules 8 and 9 |
 | Branch | `feat-ar-0015-mongodb-layer` |
-| PR | |
+| PR | [#18](https://github.com/abrown5421/astral-reach/pull/18) |
 
 ## Context
 

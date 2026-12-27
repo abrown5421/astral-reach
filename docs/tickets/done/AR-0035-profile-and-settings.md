@@ -9,7 +9,7 @@
 | Depends on | [AR-0025](AR-0025-access-tokens.md), [AR-0034](AR-0034-name-filter.md) |
 | Canon | [0052](../../lore/decisions/0052-authentication-and-accounts.md) (profile) |
 | Branch | `feat-ar-0035-profile-and-settings` |
-| PR | |
+| PR | [#35](https://github.com/abrown5421/astral-reach/pull/35) |
 
 ## Context
 

@@ -9,7 +9,7 @@
 | Depends on | [AR-0013](AR-0013-api-skeleton-and-config.md), [AR-0015](AR-0015-mongodb-layer.md) |
 | Canon | [0031](../../lore/decisions/0031-hosting.md), [0051](../../lore/decisions/0051-dev-workflow-and-testing.md), [releases](../../procedures/releases.md) |
 | Branch | `build-ar-0023-api-deploy` |
-| PR | |
+| PR | [#25](https://github.com/abrown5421/astral-reach/pull/25) |
 
 ## Context
 

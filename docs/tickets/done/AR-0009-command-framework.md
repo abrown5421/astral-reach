@@ -9,7 +9,7 @@
 | Depends on | [AR-0007](AR-0007-galaxy-state-model.md) |
 | Canon | [0006](../../lore/decisions/0006-tech-stack.md), [CLAUDE.md](../../../CLAUDE.md) architecture rules 2, 3, 8 |
 | Branch | `feat-ar-0009-command-framework` |
-| PR | |
+| PR | [#11](https://github.com/abrown5421/astral-reach/pull/11) |
 
 ## Context
 

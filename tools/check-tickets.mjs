@@ -1,5 +1,6 @@
 // Checks docs/tickets and docs/tickets/done: template sections, canon links, dependencies (exist,
-// no cycles), branch names, broken links, that Done tickets (and only they) live in done/, and that
+// no cycles), branch names, broken links, that Done tickets (and only they) live in done/ and link
+// their PR, and that
 // the board lists every ticket. Run in CI and locally.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
@@ -44,6 +45,11 @@ for (const [id, file] of Object.entries(files)) {
   const inDone = dirname(file) === DONE_DIR;
   if (done && !inDone) errors.push(`${file}: Done tickets belong in ${DONE_DIR}`);
   if (!done && inDone) errors.push(`${file}: only Done tickets belong in ${DONE_DIR}`);
+  if (
+    done &&
+    !/^\| PR \| \[#(\d+)\]\(https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\1\) \|$/m.test(text)
+  )
+    errors.push(`${file}: Done tickets link their PR (npm run ticket:done -- ${id} --pr <number>)`);
   const canon = field(text, 'Canon') ?? '';
   if (!canon.includes('lore/') && !canon.includes('CLAUDE')) errors.push(`${file}: no canon link`);
   deps[id] = (field(text, 'Depends on') ?? '').match(/AR-\d{4}/g) ?? [];

@@ -9,7 +9,7 @@
 | Depends on | [AR-0039](AR-0039-dev-tools-guard.md), [AR-0009](AR-0009-command-framework.md) |
 | Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../../CLAUDE.md) dev tools |
 | Branch | `feat-ar-0041-dev-actions` |
-| PR | |
+| PR | [#40](https://github.com/abrown5421/astral-reach/pull/40) |
 
 ## Context
 

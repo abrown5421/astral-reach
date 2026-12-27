@@ -9,7 +9,7 @@
 | Depends on | none |
 | Canon | [0090](../../lore/decisions/0090-ticket-writing-process.md) (T2), [CLAUDE.md](../../../CLAUDE.md) architecture rule 8 |
 | Branch | `feat-ar-0004-tuning-module` |
-| PR | |
+| PR | [#5](https://github.com/abrown5421/astral-reach/pull/5) |
 
 ## Context
 

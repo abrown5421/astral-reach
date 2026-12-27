@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | fix |
 | Epic | E04 Dev tools |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | |
 | Canon | [0076](../lore/decisions/0076-version-control-and-ticketing.md), [0105](../lore/decisions/0105-done-tickets-folder.md) |
@@ -23,9 +23,9 @@
 
 ## Acceptance criteria
 
-- [ ] Completing a ticket writes `| PR | [#N](https://github.com/abrown5421/astral-reach/pull/N) |`.
-- [ ] Done tickets link their PRs.
-- [ ] `npm run check:tickets` passes.
+- [x] Completing a ticket writes `| PR | [#N](https://github.com/abrown5421/astral-reach/pull/N) |`.
+- [x] Done tickets link their PRs.
+- [x] `npm run check:tickets` passes.
 
 ## Test plan
 
@@ -43,3 +43,5 @@
 ## Notes
 
 Found while merging E05.
+
+Built with: the PR row pattern is now `^\| PR \|.*\|$` and the tool fails if a ticket has no PR row. `check:tickets` refuses a Done ticket without a link to its PR. Backfill: 49 links matched by branch name or PR title among merged PRs; AR-0034 and AR-0036 each matched two PRs (#33 was a stacking mishap during that batch), so they take the PR whose squash commit landed on main. All 53 links were then checked against the `(#N)` in main's squash commit subjects. This ticket's own link was written by the fixed tool.

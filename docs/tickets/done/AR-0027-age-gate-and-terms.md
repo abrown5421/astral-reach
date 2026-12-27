@@ -9,7 +9,7 @@
 | Depends on | [AR-0024](AR-0024-player-accounts.md) |
 | Canon | [0053](../../lore/decisions/0053-in-house-auth-and-age-limit.md) |
 | Branch | `feat-ar-0027-age-gate-and-terms` |
-| PR | |
+| PR | [#29](https://github.com/abrown5421/astral-reach/pull/29) |
 
 ## Context
 

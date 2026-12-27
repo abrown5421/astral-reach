@@ -9,7 +9,7 @@
 | Depends on | [AR-0053](AR-0053-routing-and-app-frame.md), [AR-0028](AR-0028-email-and-password.md), [AR-0031](../AR-0031-google-sign-in.md), [AR-0032](../AR-0032-discord-sign-in.md) |
 | Canon | [0052](../../lore/decisions/0052-authentication-and-accounts.md), [0053](../../lore/decisions/0053-in-house-auth-and-age-limit.md) |
 | Branch | `feat-ar-0054-sign-up-and-sign-in-screens` |
-| PR | |
+| PR | [#59](https://github.com/abrown5421/astral-reach/pull/59) |
 
 ## Context
 

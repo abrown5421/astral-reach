@@ -60,9 +60,12 @@ function rewriteLinks(text, fromDir, toDir) {
 
 // 1. The ticket itself: status, PR, criteria, and its own links (it moves one folder down).
 let ticket = readFileSync(oldPath, 'utf8');
+// The PR row is empty (`| PR | |`) until now; match it however it's filled.
+const PR_ROW = /^\| PR \|.*\|$/m;
+if (!PR_ROW.test(ticket)) fail(`${oldPath} has no PR row.`);
 ticket = ticket
   .replace(/^\| Status \| .* \|$/m, '| Status | Done |')
-  .replace(/^\| PR \| .* \|$/m, `| PR | [#${pr}](${prUrl}) |`)
+  .replace(PR_ROW, `| PR | [#${pr}](${prUrl}) |`)
   .replace(/^- \[ \] /gm, '- [x] ');
 ticket = rewriteLinks(ticket, TICKETS, DONE);
 writeFileSync(oldPath, ticket);

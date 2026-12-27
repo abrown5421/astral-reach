@@ -9,7 +9,7 @@
 | Depends on | none |
 | Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../../CLAUDE.md) architecture rules 8–9 |
 | Branch | `feat-ar-0005-versioned-documents-and-migrations` |
-| PR | |
+| PR | [#6](https://github.com/abrown5421/astral-reach/pull/6) |
 
 ## Context
 
