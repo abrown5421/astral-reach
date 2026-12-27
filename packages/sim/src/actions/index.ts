@@ -1,5 +1,6 @@
 export {
   ActionChannelSchema,
+  actionJsonSchema,
   applyAction,
   defineAction,
   defineActionRegistry,

@@ -3,7 +3,13 @@ import { applyCommand, defineCommandRegistry } from '../commands/index.js';
 import { DEV_ACTIONS, DEV_COMMAND_DEFINITIONS, devNotesOf } from '../dev/dev.js';
 import { createGalaxyState, type GalaxyState } from '../galaxy/index.js';
 import { rootSeed } from '../seed/index.js';
-import { applyAction, defineAction, defineActionRegistry } from './framework.js';
+import {
+  actionJsonSchema,
+  applyAction,
+  defineAction,
+  defineActionRegistry,
+  type ActionDefinition,
+} from './framework.js';
 
 const T0 = 1_767_225_600_000;
 
@@ -103,5 +109,23 @@ describe('applyAction', () => {
     const one = defineAction('one', {}, (state) => ({ state, events: [] }));
     expect(() => defineActionRegistry('dev', [one, one])).toThrow(/registered twice/);
     expect(() => defineAction('Bad_Name', {}, (state) => ({ state, events: [] }))).toThrow();
+  });
+});
+
+describe('actionJsonSchema', () => {
+  it('describes each dev action as JSON Schema, for generated forms', () => {
+    const note = actionJsonSchema(DEV_ACTIONS.definitions['add-dev-note'] as ActionDefinition);
+    expect(note).toMatchObject({
+      type: 'object',
+      properties: { type: { const: 'add-dev-note' }, text: { type: 'string', maxLength: 200 } },
+      required: expect.arrayContaining(['type', 'commanderId', 'text']),
+    });
+    const unlock = actionJsonSchema(
+      DEV_ACTIONS.definitions['grant-dev-unlock'] as ActionDefinition,
+    );
+    expect(unlock).toMatchObject({
+      properties: { stage: { enum: ['vessel', 'home-system', 'sector', 'galactic'] } },
+    });
+    expect((unlock as { required: string[] }).required).not.toContain('stage');
   });
 });

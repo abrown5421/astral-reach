@@ -35,6 +35,8 @@ export const viewApi = api.injectEndpoints({
         if ('error' in checked) return checked;
         return { data: { view: checked.data.view, receivedAt: Date.now() } };
       },
+      // The debug panel (AR-0061) invalidates it after moving the clock or resetting the galaxy.
+      providesTags: (_result, _error, galaxyId) => [{ type: 'View', id: galaxyId }, 'View'],
     }),
     sendCommand: build.mutation<
       { view: CommanderViewBody; events: GameEvent[] },

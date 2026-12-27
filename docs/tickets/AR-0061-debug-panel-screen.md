@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0056](done/AR-0056-hud-frame.md), [AR-0040](done/AR-0040-dev-clock.md), [AR-0041](done/AR-0041-dev-actions.md), [AR-0043](done/AR-0043-loading-scenarios.md), [AR-0044](done/AR-0044-sign-in-as-dev-accounts.md), [AR-0045](done/AR-0045-dev-state-tools.md) |
 | Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) dev tools |
@@ -27,8 +27,8 @@ The debug panel: view state, skip time, load scenarios, switch Commanders, reset
 
 ## Acceptance criteria
 
-- [ ] Each tool works locally.
-- [ ] A production build contains none of the panel's code (checked in CI by searching the build output).
+- [x] Each tool works locally.
+- [x] A production build contains none of the panel's code (checked in CI by searching the build output).
 
 ## Test plan
 
@@ -45,3 +45,5 @@ The debug panel: view state, skip time, load scenarios, switch Commanders, reset
 ## Notes
 
 This is where browser walks start, so keep it fast to reach (a keyboard shortcut).
+
+Built with: a lazy, dev-only `DebugPanel` (backquote or the corner button) in `apps/web/src/debug/`, with its RTK Query endpoints for the `/api/dev` routes; action forms built from each dev action's schema through the new sim helper `actionJsonSchema` (`z.toJSONSchema`); dev accounts remembered per galaxy in the browser; and `tools/check-web-bundle.mjs`, which the web build runs on its output. Walked in headless Edge: load `fresh-start`, sign in as its Commander, skip 6 hours, run `add-dev-note`, view the raw state, reset; no console errors.

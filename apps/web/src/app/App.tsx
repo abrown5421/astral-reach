@@ -24,6 +24,10 @@ const TokensPage = import.meta.env.DEV
 const MapDemoPage = import.meta.env.DEV
   ? lazy(async () => ({ default: (await import('../dev/MapDemoPage')).MapDemoPage }))
   : null;
+// The debug panel (AR-0061) is a separate chunk that production builds leave out entirely.
+const DebugPanel = import.meta.env.DEV
+  ? lazy(async () => ({ default: (await import('../debug/DebugPanel')).DebugPanel }))
+  : null;
 const GalleryPage = import.meta.env.DEV
   ? lazy(async () => ({ default: (await import('../dev/GalleryPage')).GalleryPage }))
   : null;
@@ -32,6 +36,11 @@ export function App() {
   return (
     <SmallScreenGate>
       <SessionCacheReset />
+      {DebugPanel !== null && (
+        <Suspense fallback={null}>
+          <DebugPanel />
+        </Suspense>
+      )}
       <Routes>
         <Route path={PATHS.home} element={<HomeRedirect />} />
         <Route element={<RequireSignedOut />}>
