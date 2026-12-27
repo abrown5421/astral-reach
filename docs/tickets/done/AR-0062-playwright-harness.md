@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | test |
 | Epic | E05 Web client shell |
-| Status | Backlog |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0061](done/AR-0061-debug-panel-screen.md) |
-| Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../CLAUDE.md) testing rules |
+| Depends on | [AR-0061](AR-0061-debug-panel-screen.md) |
+| Canon | [0051](../../lore/decisions/0051-dev-workflow-and-testing.md), [CLAUDE.md](../../../CLAUDE.md) testing rules |
 | Branch | `test-ar-0062-playwright-harness` |
-| PR | |
+| PR | [#69](https://github.com/abrown5421/astral-reach/pull/69) |
 
 ## Context
 
@@ -25,8 +25,8 @@ Playwright covers a small set of key browser flows, usually starting from a scen
 
 ## Acceptance criteria
 
-- [ ] The first test passes locally and in CI.
-- [ ] Failures keep traces.
+- [x] The first test passes locally and in CI.
+- [x] Failures keep traces.
 
 ## Test plan
 
@@ -43,3 +43,5 @@ Playwright covers a small set of key browser flows, usually starting from a scen
 ## Notes
 
 Keep the suite small; most behavior is tested in the sim.
+
+Built with: the `web-e2e` Nx project (`npm run e2e`): Playwright 1.66.1 with Chromium; `webServer` starts the built API on port 3021 (`APP_ENV=test`, dev tools, a per-run signing key, a fresh `astral-reach-test-e2e-*` database through the new test-only `DATABASE_NAME` setting) and the web dev server on 5183; setup sweeps databases left by runs that stopped early and teardown drops the run's own; helpers in `tests/dev.ts`; traces and screenshots kept on failure and uploaded by the new CI `e2e` job (MongoDB service container).

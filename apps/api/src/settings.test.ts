@@ -60,6 +60,24 @@ describe('loadSettings', () => {
     expect(problemsFor({ ...valid, DEV_TOOLS: 'yes' })[0]).toMatch(/^DEV_TOOLS: /);
   });
 
+  it('uses a throwaway DATABASE_NAME only in test, and only astral-reach-test-* names', () => {
+    expect(loadSettings({ ...valid, APP_ENV: 'test' }).databaseName).toBeUndefined();
+    const name = 'astral-reach-test-e2e-1a2b3c4d';
+    expect(loadSettings({ ...valid, APP_ENV: 'test', DATABASE_NAME: name }).databaseName).toBe(
+      name,
+    );
+    for (const env of ['local', 'staging', 'production'] as const) {
+      expect(problemsFor({ ...valid, APP_ENV: env, DATABASE_NAME: name })).toEqual([
+        `DATABASE_NAME: only APP_ENV test may use another database (APP_ENV is ${env}).`,
+      ]);
+    }
+    for (const bad of ['astral-reach-local', 'astral-reach-test', 'Astral-Reach-Test-x']) {
+      expect(problemsFor({ ...valid, APP_ENV: 'test', DATABASE_NAME: bad })[0]).toMatch(
+        /^DATABASE_NAME: Must be a throwaway test database/,
+      );
+    }
+  });
+
   it('trusts one proxy hop by default only in staging and production', () => {
     expect(loadSettings({ ...valid, APP_ENV: 'local' }).trustProxyHops).toBe(0);
     expect(loadSettings({ ...valid, APP_ENV: 'test' }).trustProxyHops).toBe(0);

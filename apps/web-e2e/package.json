@@ -1,0 +1,9 @@
+{
+  "name": "@astral-reach/web-e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "mongodb": "8.0.0"
+  }
+}
