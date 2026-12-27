@@ -10,6 +10,7 @@ import {
   GalaxyInfoPartSchema,
   SelfPartSchema,
 } from '../contract/view.js';
+import { InterfacePartSchema, STARTING_INTERFACE } from '../contract/interface.js';
 import type { GalaxyState } from '../galaxy/index.js';
 import { gameDateAt, RealTimestampSchema } from '../time/index.js';
 
@@ -51,7 +52,10 @@ export function defineViewParts<const Parts extends PartsShape>(parts: Parts): V
   return Object.freeze({ parts: Object.freeze({ ...parts }), schema });
 }
 
-/** The parts every view has: galaxy information and the Commander's own identity. Systems add more. */
+/**
+ * The parts every view has: galaxy information, the Commander's own identity and their interface
+ * (stage and unlocks; a placeholder until milestones grant them in E11). Systems add more.
+ */
 export const BASE_VIEW_PARTS = {
   galaxy: viewPart(GalaxyInfoPartSchema, (state) => ({
     galaxyId: state.galaxyId,
@@ -63,6 +67,10 @@ export const BASE_VIEW_PARTS = {
     if (!self) throw new Error('not in galaxy');
     return { id: self.id, joinedAt: self.joinedAt };
   }),
+  interface: viewPart(InterfacePartSchema, () => ({
+    stage: STARTING_INTERFACE.stage,
+    unlocks: [...STARTING_INTERFACE.unlocks],
+  })),
 } as const;
 
 export const VIEWS = defineViewParts(BASE_VIEW_PARTS);

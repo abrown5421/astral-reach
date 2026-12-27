@@ -4,10 +4,11 @@
 // - a top bar: the Commander, the galaxy, the game date and real time (both counting on server
 //   time), and the milestone (a placeholder until E11);
 // - the panel list ("Panels"), the selected panel, and the event feed.
+// Panels show by interface stage and unlocks (AR-0057, ./interface.ts); new ones are announced once.
 // Keyboard: 1–9 open the panels in order, ? lists the shortcuts. The web app never runs the sim to
 // change state; it shows views and sends commands (architecture rule 3).
 import { gameDateAt, GalaxyInfoPartSchema } from '@astral-reach/sim';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useSelector } from 'react-redux';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useProfileQuery } from '../account/profile-api';
@@ -20,7 +21,8 @@ import { useCommanderViewQuery, type LoadedView } from '../galaxy/view-api';
 import { Button, Dialog, LoadingState, Notice } from '../ui';
 import { EventList, GameDateDisplay, type EventItem } from '../widgets';
 import { eventText } from './event-text';
-import { PANELS, panelById } from './panels';
+import { useHudInterface, type Announcement } from './interface';
+import { panelById, STAGES, type PanelDefinition } from './panels';
 import styles from './Hud.module.css';
 
 export function hudPath(galaxyId: string, panelId?: string): string {
@@ -30,26 +32,37 @@ export function hudPath(galaxyId: string, panelId?: string): string {
 export function HudPage() {
   const { galaxyId = '', panelId } = useParams();
   const { data, error, isLoading, refetch } = useCommanderViewQuery(galaxyId);
-  usePageTitle(`${panelById(panelId)?.name ?? 'Panel not found'} · Galaxy`);
-
-  if (isLoading) return <LoadingState label="Loading your Commander's view…" />;
+  if (isLoading) {
+    return (
+      <Titled title="Galaxy">
+        <LoadingState label="Loading your Commander's view…" />
+      </Titled>
+    );
+  }
   if (error !== undefined || data === undefined) {
     const e = asApiError(error);
     return (
-      <main className={styles.message}>
-        <h1>Galaxy {galaxyId}</h1>
-        {e.status === 404 || e.status === 403 ? (
-          <Notice tone="warning" title="You have no Commander in this galaxy." />
-        ) : (
-          <ApiErrorState error={error} onRetry={() => void refetch()} />
-        )}
-        <p>
-          <Link to={PATHS.galaxies}>Back to my galaxies</Link>
-        </p>
-      </main>
+      <Titled title="Galaxy">
+        <main className={styles.message}>
+          <h1>Galaxy {galaxyId}</h1>
+          {e.status === 404 || e.status === 403 ? (
+            <Notice tone="warning" title="You have no Commander in this galaxy." />
+          ) : (
+            <ApiErrorState error={error} onRetry={() => void refetch()} />
+          )}
+          <p>
+            <Link to={PATHS.galaxies}>Back to my galaxies</Link>
+          </p>
+        </main>
+      </Titled>
     );
   }
   return <Hud galaxyId={galaxyId} panelId={panelId} loaded={data} />;
+}
+
+function Titled({ title, children }: { readonly title: string; readonly children: ReactNode }) {
+  usePageTitle(title);
+  return children;
 }
 
 function Hud({
@@ -63,7 +76,11 @@ function Hud({
 }) {
   const navigate = useNavigate();
   const [helpOpen, setHelpOpen] = useState(false);
-  const panel = panelById(panelId);
+  const ui = useHudInterface(galaxyId, loaded);
+  const visible = ui.panels;
+  const panel = panelById(panelId, visible);
+  const locked = panel === undefined && panelById(panelId) !== undefined;
+  usePageTitle(`${panel?.name ?? (locked ? 'Locked panel' : 'Panel not found')} · Galaxy`);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -74,7 +91,7 @@ function Hud({
         return;
       }
       const index = Number(event.key) - 1;
-      const target = Number.isInteger(index) && index >= 0 ? PANELS[index] : undefined;
+      const target = Number.isInteger(index) && index >= 0 ? visible[index] : undefined;
       if (target !== undefined) {
         event.preventDefault();
         void navigate(hudPath(galaxyId, target.id));
@@ -82,14 +99,19 @@ function Hud({
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [galaxyId, navigate]);
+  }, [galaxyId, navigate, visible]);
 
   return (
     <div className={styles.hud}>
-      <TopBar galaxyId={galaxyId} loaded={loaded} onHelp={() => setHelpOpen(true)} />
+      <TopBar
+        galaxyId={galaxyId}
+        loaded={loaded}
+        stageName={STAGES[ui.stage].name}
+        onHelp={() => setHelpOpen(true)}
+      />
       <nav className={styles.nav} aria-label="Panels">
         <ul>
-          {PANELS.map((p, i) => (
+          {visible.map((p, i) => (
             <li key={p.id}>
               <Link
                 to={hudPath(galaxyId, p.id)}
@@ -111,7 +133,13 @@ function Hud({
         </ul>
       </nav>
       <main className={styles.main} aria-label={panel?.name ?? 'Panel'}>
-        {panel === undefined ? (
+        {locked ? (
+          <Notice tone="warning" title="This panel isn't unlocked yet.">
+            <p>
+              <Link to={hudPath(galaxyId)}>Go to the Bridge</Link>
+            </p>
+          </Notice>
+        ) : panel === undefined ? (
           <Notice tone="warning" title="There's no such panel.">
             <p>
               <Link to={hudPath(galaxyId)}>Go to the Bridge</Link>
@@ -122,9 +150,10 @@ function Hud({
         )}
       </main>
       <Feed galaxyId={galaxyId} />
+      <UnlockNotice announcement={helpOpen ? null : ui.announcement} onClose={ui.acknowledge} />
       <Dialog open={helpOpen} title="Keyboard shortcuts" onClose={() => setHelpOpen(false)}>
         <dl className={styles.shortcuts}>
-          {PANELS.slice(0, 9).map((p, i) => (
+          {visible.slice(0, 9).map((p, i) => (
             <div key={p.id}>
               <dt>
                 <kbd>{i + 1}</kbd>
@@ -176,10 +205,12 @@ const realTime = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-
 function TopBar({
   galaxyId,
   loaded,
+  stageName,
   onHelp,
 }: {
   readonly galaxyId: string;
   readonly loaded: LoadedView;
+  readonly stageName: string;
   readonly onHelp: () => void;
 }) {
   const profile = useProfileQuery(undefined);
@@ -218,6 +249,10 @@ function TopBar({
           {/* Every Commander starts at milestone 1; E11 tracks the rest. */}
           <dd>Expedition</dd>
         </div>
+        <div>
+          <dt>Interface stage</dt>
+          <dd>{stageName}</dd>
+        </div>
       </dl>
       <Button variant="ghost" onClick={onHelp} aria-keyshortcuts="?">
         Shortcuts
@@ -247,7 +282,45 @@ function Feed({ galaxyId }: { readonly galaxyId: string }) {
       <h2 id="hud-feed-title" className={styles.feedTitle}>
         Events
       </h2>
-      <EventList label="Events" events={items} empty="Nothing has happened since you arrived." />
+      {/* The heading above already names the feed, so the empty state is plain text. */}
+      {items.length === 0 ? (
+        <p className={styles.feedEmpty}>Nothing has happened since you arrived.</p>
+      ) : (
+        <EventList label="Events" events={items} />
+      )}
     </aside>
+  );
+}
+
+/** The one-time notice for a newly reached interface stage or newly unlocked panels. */
+function UnlockNotice({
+  announcement,
+  onClose,
+}: {
+  readonly announcement: Announcement | null;
+  readonly onClose: () => void;
+}) {
+  const title =
+    announcement === null
+      ? ''
+      : announcement.stage !== null
+        ? `${STAGES[announcement.stage].name} stage reached`
+        : announcement.panels.length === 1
+          ? `New panel: ${(announcement.panels[0] as PanelDefinition).name}`
+          : 'New panels';
+  return (
+    <Dialog open={announcement !== null} title={title} closeLabel="Continue" onClose={onClose}>
+      {announcement?.stage != null && <p>{STAGES[announcement.stage].intro}</p>}
+      {announcement !== null && announcement.panels.length > 0 && (
+        <dl className={styles.unlocks}>
+          {announcement.panels.map((p) => (
+            <div key={p.id}>
+              <dt>{p.name}</dt>
+              <dd>{p.intro}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </Dialog>
   );
 }

@@ -7,11 +7,28 @@
 // - `dev-schedule`: schedules a timer that adds a note when it fires, so tests can show timers
 //   resolving before a command applies.
 // - The `devNotes` view part shows a Commander their notes and pending dev timers.
+// - The `grant-dev-unlock` dev action raises a Commander's interface stage or adds an unlock key,
+//   and the dev `interface` view part (replacing the base one) adds those grants, so the HUD's
+//   panels and unlock notices can be tried before milestones exist (AR-0057).
 //
 // Notes live as changes on the Commander's own entity (`commander:<id>`), so they are private.
 
 import { z } from 'zod';
-import { changeKind, defineChangeKinds, recordChange, viewEntity } from '../changes/index.js';
+import {
+  changeKind,
+  defineChangeKinds,
+  entityPath,
+  recordChange,
+  viewEntity,
+} from '../changes/index.js';
+import {
+  InterfacePartSchema,
+  InterfaceStageSchema,
+  laterStage,
+  STARTING_INTERFACE,
+  UnlockKeySchema,
+  type InterfacePart,
+} from '../contract/interface.js';
 import { defineAction, defineActionRegistry } from '../actions/index.js';
 import { defineCommand, reject } from '../commands/index.js';
 import { CommanderIdSchema, type GalaxyState } from '../galaxy/index.js';
@@ -27,7 +44,24 @@ interface DevNotesEntity {
   readonly notes: readonly string[];
 }
 
+/** The entity that holds a Commander's dev interface grants. */
+export const devInterfaceEntity = (commanderId: string): string =>
+  entityPath(['commander', commanderId], ['interface', 'dev']);
+
 export const DEV_CHANGE_KINDS = defineChangeKinds({
+  'dev-unlock': changeKind(
+    z.object({ stage: InterfaceStageSchema.optional(), unlock: UnlockKeySchema.optional() }),
+    (entity, { stage, unlock }) => {
+      const current = entity as InterfacePart;
+      return {
+        stage: stage === undefined ? current.stage : laterStage(current.stage, stage),
+        unlocks:
+          unlock === undefined || current.unlocks.includes(unlock)
+            ? current.unlocks
+            : [...current.unlocks, unlock],
+      };
+    },
+  ),
   'dev-note': changeKind(z.object({ text: z.string() }), (entity, { text }) => ({
     notes: [...(entity as DevNotesEntity).notes, text],
   })),
@@ -135,15 +169,62 @@ export const addDevNote = defineAction(
   },
 );
 
+/** A Commander's interface with their dev grants applied. */
+export function devInterfaceOf(state: GalaxyState, commanderId: string): InterfacePart {
+  const viewed = viewEntity<InterfacePart>(
+    state,
+    devInterfaceEntity(commanderId),
+    STARTING_INTERFACE,
+    DEV_CHANGE_KINDS,
+  );
+  if (!viewed.ok) throw new Error(viewed.error.message);
+  return viewed.value;
+}
+
+/** Raises a Commander's interface stage or adds an unlock key: stand-ins for milestone unlocks. */
+export const grantDevUnlock = defineAction(
+  'grant-dev-unlock',
+  {
+    commanderId: CommanderIdSchema,
+    stage: InterfaceStageSchema.optional(),
+    unlock: UnlockKeySchema.optional(),
+  },
+  (state, { commanderId, stage, unlock }, { now }) => {
+    if (!Object.hasOwn(state.commanders, commanderId)) {
+      return reject('NOT_FOUND', `No Commander ${commanderId} in this galaxy.`);
+    }
+    if (stage === undefined && unlock === undefined) {
+      return reject('VALIDATION', 'Name a stage, an unlock key, or both.');
+    }
+    const data = {
+      ...(stage === undefined ? {} : { stage }),
+      ...(unlock === undefined ? {} : { unlock }),
+    };
+    const recorded = recordChange(
+      state,
+      { entity: devInterfaceEntity(commanderId), kind: 'dev-unlock', data },
+      now,
+      DEV_CHANGE_KINDS,
+    );
+    if (!recorded.ok) return reject('INVALID_CONTEXT', recorded.error.message);
+    return { state: recorded.value.state, events: [] };
+  },
+);
+
 /** The dev actions channel, for local and test builds only. */
-export const DEV_ACTIONS = defineActionRegistry('dev', [addDevNote]);
+export const DEV_ACTIONS = defineActionRegistry('dev', [addDevNote, grantDevUnlock]);
 
 export const DevNotesPartSchema = z.strictObject({
   notes: z.array(z.string()),
   pendingTimers: z.array(z.strictObject({ label: z.string(), endsAt: z.number().int() })),
 });
 
+/** Dev view parts. `interface` replaces the base part in dev builds, adding the dev grants. */
 export const DEV_VIEW_PARTS = {
+  interface: viewPart(InterfacePartSchema, (state, commanderId) => {
+    const { stage, unlocks } = devInterfaceOf(state, commanderId);
+    return { stage, unlocks: [...unlocks] };
+  }),
   devNotes: viewPart(DevNotesPartSchema, (state, commanderId) => ({
     notes: [...devNotesOf(state, commanderId)],
     pendingTimers: state.timers

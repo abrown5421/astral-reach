@@ -1,8 +1,12 @@
-// The HUD's panels (AR-0056). Each panel declares its ID (the URL part), its name, and what it
-// shows; the HUD lists them in this order, numbered for the keyboard shortcuts. Real panels arrive
-// with their epics; AR-0057 adds interface stages and unlocks. Names use glossary terms.
+// The HUD's panels (AR-0056, AR-0057; 0045 81f). Each panel declares its ID (the URL part), its
+// name, the interface stage it belongs to, the unlock key it needs (none for the starting panels),
+// a line introducing it when it unlocks, and what it shows. The HUD lists the panels the Commander
+// has unlocked in this order, numbered for the keyboard shortcuts. Real panels arrive with their
+// epics. Names use glossary terms; the UI says "Panels" because "Module" means ship parts.
+import type { InterfaceStage } from '@astral-reach/sim';
 import type { ReactNode } from 'react';
 import type { LoadedView } from '../galaxy/view-api';
+import { Panel } from '../ui';
 import { BridgePanel } from './BridgePanel';
 
 export interface PanelContext {
@@ -13,15 +17,73 @@ export interface PanelContext {
 export interface PanelDefinition {
   readonly id: string;
   readonly name: string;
+  readonly stage: InterfaceStage;
+  /** The unlock key the Commander needs; null for panels every Commander has from the start. */
+  readonly unlock: string | null;
+  /** Shown once, when the panel unlocks. */
+  readonly intro: string;
   readonly render: (context: PanelContext) => ReactNode;
 }
 
-export const PANELS: readonly PanelDefinition[] = [
-  { id: 'bridge', name: 'Bridge', render: (context) => <BridgePanel {...context} /> },
+/** The interface stages as the glossary names them, with a line introducing each. */
+export const STAGES: Readonly<Record<InterfaceStage, { name: string; intro: string }>> = {
+  vessel: {
+    name: 'Vessel',
+    intro: 'The ship itself: the Bridge, the system map, the departments and their tasks.',
+  },
+  'home-system': {
+    name: 'Home System',
+    intro: 'Your home world: its colony, Farming and the first structures.',
+  },
+  sector: {
+    name: 'Sector',
+    intro: 'Beyond the home world: the sector map, holdings, governors, supply routes and fleets.',
+  },
+  galactic: {
+    name: 'Galactic',
+    intro: 'The whole galaxy: its map, policies, diplomacy and large-scale logistics.',
+  },
+};
+
+const GAME_PANELS: readonly PanelDefinition[] = [
+  {
+    id: 'bridge',
+    name: 'Bridge',
+    stage: 'vessel',
+    unlock: null,
+    intro: 'The command center of the expedition.',
+    render: (context) => <BridgePanel {...context} />,
+  },
 ];
+
+/**
+ * A stand-in panel for trying unlocks before milestones exist: development builds only, unlocked
+ * with the `grant-dev-unlock` dev action (`dev-panel`).
+ */
+const DEV_PANELS: readonly PanelDefinition[] = [
+  {
+    id: 'dev-panel',
+    name: 'Dev panel',
+    stage: 'vessel',
+    unlock: 'dev-panel',
+    intro: 'A stand-in panel for trying unlocks (development builds only).',
+    render: () => (
+      <Panel title="Dev panel (development builds only)">
+        <p>Unlocked with the grant-dev-unlock dev action.</p>
+      </Panel>
+    ),
+  },
+];
+
+export const PANELS: readonly PanelDefinition[] = import.meta.env.DEV
+  ? [...GAME_PANELS, ...DEV_PANELS]
+  : GAME_PANELS;
 
 export const DEFAULT_PANEL = 'bridge';
 
-export function panelById(id: string | undefined): PanelDefinition | undefined {
-  return PANELS.find((panel) => panel.id === (id ?? DEFAULT_PANEL));
+export function panelById(
+  id: string | undefined,
+  panels: readonly PanelDefinition[] = PANELS,
+): PanelDefinition | undefined {
+  return panels.find((panel) => panel.id === (id ?? DEFAULT_PANEL));
 }

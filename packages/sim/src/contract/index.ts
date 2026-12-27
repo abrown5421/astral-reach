@@ -106,3 +106,15 @@ export {
   type CloseReason,
   type DeleteAccountRequest,
 } from './account-closure.js';
+export {
+  INTERFACE_STAGES,
+  InterfacePartSchema,
+  InterfaceStageSchema,
+  laterStage,
+  stageReached,
+  STARTING_INTERFACE,
+  UnlockKeySchema,
+  type InterfacePart,
+  type InterfaceStage,
+  type UnlockKey,
+} from './interface.js';

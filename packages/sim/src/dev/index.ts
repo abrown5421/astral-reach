@@ -8,6 +8,9 @@ export {
   devNote,
   devNotesEntity,
   devNotesOf,
+  devInterfaceEntity,
+  devInterfaceOf,
+  grantDevUnlock,
   DevNotesPartSchema,
   devSchedule,
 } from './dev.js';

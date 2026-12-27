@@ -3,7 +3,7 @@
 
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { DEV_COMMANDER_HEADER, ErrorResponseSchema } from '@astral-reach/sim';
+import { BASE_VIEW_PARTS, DEV_COMMANDER_HEADER, ErrorResponseSchema } from '@astral-reach/sim';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createApp } from '../app.js';
 import { gameRulesFor } from '../game/rules.js';
@@ -125,7 +125,8 @@ describe('outside local and test', () => {
       const rules = gameRulesFor(devToolsAllowed(env));
       expect(Object.keys(rules.commands.definitions)).toEqual([]);
       expect(Object.keys(rules.timerKinds)).toEqual([]);
-      expect(Object.keys(rules.views.parts).sort()).toEqual(['galaxy', 'self']);
+      expect(Object.keys(rules.views.parts).sort()).toEqual(['galaxy', 'interface', 'self']);
+      expect(rules.views.parts['interface']).toBe(BASE_VIEW_PARTS.interface);
     }
     for (const env of ['local', 'test'] as const) {
       expect(Object.keys(gameRulesFor(devToolsAllowed(env)).commands.definitions).sort()).toEqual([

@@ -176,3 +176,23 @@
   margin: 0 0 var(--space-3);
   font-size: var(--font-size-md);
 }
+
+.unlocks {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.unlocks dt {
+  font-weight: 600;
+}
+
+.unlocks dd {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.feedEmpty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
