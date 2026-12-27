@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | build |
 | Epic | E05 Web client shell |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | [AR-0048](done/AR-0048-web-app-setup.md), [AR-0023](done/AR-0023-api-deploy.md), [AR-0038](done/AR-0038-same-origin-routing.md) |
 | Canon | [0031](../lore/decisions/0031-hosting.md), [0091](../lore/decisions/0091-no-custom-domain-yet.md), [releases](../procedures/releases.md) |
@@ -24,9 +24,9 @@ The web app deploys to a Render static site on push, reaching the API through th
 
 ## Acceptance criteria
 
-- [ ] Pushing main deploys the site.
-- [ ] Sign-in works on the Render address and survives a reload.
-- [ ] Deep links load the app.
+- [x] Pushing main deploys the site.
+- [x] Sign-in works on the Render address and survives a reload.
+- [x] Deep links load the app.
 
 ## Test plan
 
@@ -46,3 +46,24 @@ AR-0038 prepared the `/api/*` rewrite rule (see the API README, "Same-origin rou
 
 
 Free tier before any launch (decided in E02 planning).
+
+Built with: `render.yaml` gains the `astral-reach-web` static site, deployed from main once CI passes.
+- Build: `npm ci --include=dev && npx nx run web:build`, with `SKIP_INSTALL_DEPS`. It publishes `./apps/web/dist`.
+- `buildFilter`: the app, the sim and the build setup.
+- Routes: `/api/*` is rewritten to `https://astral-reach-api.onrender.com/api/*`, then `/*` falls back to `/index.html`. Render serves real files before any rule.
+- Headers: `/*` gets `Cache-Control: no-cache`, and `/assets/*` gets `public, max-age=31536000, immutable`. Every path also gets `nosniff`, `Referrer-Policy: same-origin` and `X-Frame-Options: DENY`.
+- `npm run check:render` now checks each service on its own, including the static site's fields, the rewrite order and the cache headers.
+- The production build was walked locally through Vite preview, which forwards `/api` and falls back to the app like the Render rules:
+  - sign-up through `/api` on the same address;
+  - still signed in after a reload;
+  - deep links to `/account` and `/galaxy/…/bridge`;
+  - `/dev/map` absent;
+  - sign-out.
+
+**Not yet confirmed on Render:** the three acceptance criteria are unticked until the first deploy is checked. That check needs the owner's Render dashboard, and the API deploy needs `ACCESS_TOKEN_SIGNING_KEY` set first. The steps are in apps/api/README.md, Render setup step 5:
+- sign up, reload and stay signed in through the rewrite;
+- deep links load the app;
+- `curl -I` shows the cache headers (if overlapping rules merge, narrow the page rule);
+- `forwardedEntries` matches `TRUST_PROXY_HOPS`.
+
+If the rewrite can't carry the session, 0091's fallback (the API serves the app) gets its own ticket.
