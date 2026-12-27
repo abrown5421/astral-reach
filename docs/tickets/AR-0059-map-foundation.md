@@ -6,7 +6,7 @@
 | Epic | E05 Web client shell |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0050](AR-0050-base-ui-components.md) |
+| Depends on | [AR-0050](done/AR-0050-base-ui-components.md) |
 | Canon | [0001](../lore/decisions/0001-browser-2d-client.md), [0092](../lore/decisions/0092-web-client-conventions.md) |
 | Branch | `feat-ar-0059-map-foundation` |
 | PR | |

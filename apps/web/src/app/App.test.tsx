@@ -3,13 +3,16 @@ import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
+import { ToastProvider } from '../ui';
 import { makeStore } from './store';
 
 function renderAt(path: string) {
   return render(
     <Provider store={makeStore()}>
       <MemoryRouter initialEntries={[path]}>
-        <App />
+        <ToastProvider>
+          <App />
+        </ToastProvider>
       </MemoryRouter>
     </Provider>,
   );
@@ -59,6 +62,33 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'Design tokens' })).toBeDefined();
     expect(screen.getAllByText(/^Pass \(/).length).toBeGreaterThan(0);
     expect(screen.queryByText(/^Fail \(/)).toBeNull();
+  });
+
+  it('shows every component in the gallery in dev builds', async () => {
+    vi.stubGlobal('fetch', answer(401, unauthenticated));
+    renderAt('/dev/gallery');
+    expect(await screen.findByRole('heading', { name: 'Component gallery' })).toBeDefined();
+    const sections = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    for (const name of [
+      'Button',
+      'Fields',
+      'Panel',
+      'Tabs',
+      'Confirm dialog',
+      'Notice and Toast',
+      'Table',
+      'Loading, Empty and Error states',
+    ]) {
+      expect(sections).toContain(name);
+    }
+    expect(screen.getByRole('button', { name: 'Launching…' }).getAttribute('aria-busy')).toBe(
+      'true',
+    );
+    expect(screen.getByRole('textbox', { name: 'Fleet name' }).getAttribute('aria-invalid')).toBe(
+      'true',
+    );
+    expect(screen.getByRole('table', { name: 'Ore in the hold' })).toBeDefined();
+    expect(screen.getByText('The hold is empty.')).toBeDefined();
   });
 
   it('shows a not-found page for unknown paths', () => {

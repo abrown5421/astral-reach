@@ -8,6 +8,9 @@ import { Home } from '../home/Home';
 const TokensPage = import.meta.env.DEV
   ? lazy(async () => ({ default: (await import('../dev/TokensPage')).TokensPage }))
   : null;
+const GalleryPage = import.meta.env.DEV
+  ? lazy(async () => ({ default: (await import('../dev/GalleryPage')).GalleryPage }))
+  : null;
 
 export function App() {
   return (
@@ -19,6 +22,16 @@ export function App() {
           element={
             <Suspense fallback={null}>
               <TokensPage />
+            </Suspense>
+          }
+        />
+      )}
+      {GalleryPage !== null && (
+        <Route
+          path="/dev/gallery"
+          element={
+            <Suspense fallback={null}>
+              <GalleryPage />
             </Suspense>
           }
         />
