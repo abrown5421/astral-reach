@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0063](AR-0063-text-types-and-text-slots.md) — Text types and text slots (E06)
+*(none)*
 
 ### In review
 *(none)*
@@ -399,6 +399,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0063](done/AR-0063-text-types-and-text-slots.md) — Text types and text slots (E06)
 - [AR-0062](done/AR-0062-playwright-harness.md) — Playwright harness (E05)
 - [AR-0372](done/AR-0372-rate-limit-expiry-test-flake.md) — Rate-limit expiry test flake (E02)
 - [AR-0371](done/AR-0371-debug-panel-shortcut-test-flake.md) — Debug panel shortcut test flake (E05)
