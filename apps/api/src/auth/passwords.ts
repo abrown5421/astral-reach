@@ -11,6 +11,7 @@ import {
   timingSafeEqual,
   type ScryptOptions,
 } from 'node:crypto';
+import { passwordProblem as sharedPasswordProblem, type PasswordContext } from '@astral-reach/sim';
 import { COMMON_PASSWORDS } from './common-passwords.js';
 
 export interface ScryptParams {
@@ -106,39 +107,16 @@ export async function verifyNothing(password: string): Promise<false> {
   return false;
 }
 
-export const PASSWORD_MIN = 12;
-export const PASSWORD_MAX = 128;
+export { PASSWORD_MAX, PASSWORD_MIN, type PasswordContext } from '@astral-reach/sim';
 const COMMON = new Set(COMMON_PASSWORDS);
 
-/** What the password might be built from, to refuse passwords that contain it. */
-export interface PasswordContext {
-  readonly email?: string | undefined;
-  readonly displayName?: string | null | undefined;
-}
-
 /**
- * Why a password is refused, as a message for the player, or undefined if it's acceptable.
- * 12 to 128 characters and no composition rules (0109); refused if common, one repeated character,
- * or built from the email's name or the display name.
+ * Why a password is refused, as a message for the player, or undefined if it's acceptable: the
+ * shared rules (`@astral-reach/sim`) plus the common-password list, which only the API holds.
  */
 export function passwordProblem(
   password: string,
   context: PasswordContext = {},
 ): string | undefined {
-  const normalized = password.normalize('NFKC');
-  const length = [...normalized].length;
-  if (length < PASSWORD_MIN) return `Use at least ${PASSWORD_MIN} characters.`;
-  if (length > PASSWORD_MAX) return `Use at most ${PASSWORD_MAX} characters.`;
-  const lower = normalized.toLowerCase();
-  if (COMMON.has(lower)) return 'That password is too common. Choose another.';
-  if (new Set(lower).size === 1) return "Don't use one character repeated.";
-  const emailName = context.email?.split('@')[0]?.toLowerCase() ?? '';
-  if (emailName.length >= 4 && lower.includes(emailName)) {
-    return "Don't build the password from your email address.";
-  }
-  const name = context.displayName?.trim().toLowerCase() ?? '';
-  if (name.length >= 4 && lower.includes(name)) {
-    return "Don't build the password from your display name.";
-  }
-  return undefined;
+  return sharedPasswordProblem(password, context, (lower) => COMMON.has(lower));
 }

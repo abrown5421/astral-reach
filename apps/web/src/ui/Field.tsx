@@ -186,11 +186,12 @@ export interface CheckboxProps {
   readonly checked: boolean;
   readonly onChange: (checked: boolean) => void;
   readonly hint?: string | undefined;
+  readonly error?: string | undefined;
   readonly disabled?: boolean;
 }
 
-export function Checkbox({ label, checked, onChange, hint, disabled }: CheckboxProps) {
-  const { id, hintId, describedBy } = useFieldIds(hint);
+export function Checkbox({ label, checked, onChange, hint, error, disabled }: CheckboxProps) {
+  const { id, hintId, errorId, describedBy } = useFieldIds(hint, error);
   return (
     <div className={styles.field}>
       <div className={styles.checkboxRow}>
@@ -202,12 +203,19 @@ export function Checkbox({ label, checked, onChange, hint, disabled }: CheckboxP
           disabled={disabled}
           onChange={(event) => onChange(event.target.checked)}
           aria-describedby={describedBy}
+          aria-invalid={error === undefined ? undefined : true}
         />
         <label htmlFor={id}>{label}</label>
       </div>
       {hint !== undefined && (
         <span id={hintId} className={styles.hint}>
           {hint}
+        </span>
+      )}
+      {error !== undefined && (
+        <span id={errorId} className={styles.error}>
+          <Icon name="danger" />
+          {error}
         </span>
       )}
     </div>

@@ -33,6 +33,9 @@ const raw = fetchBaseQuery({
   baseUrl: apiBaseUrl(),
   credentials: 'same-origin',
   prepareHeaders: (headers, { getState, arg }) => {
+    // Every request carries the CSRF header: the routes that set or use the refresh cookie
+    // (sign-up, sign-in, refresh, sign-out) refuse requests without it (AR-0026).
+    headers.set(CSRF_HEADER, CSRF_HEADER_VALUE);
     // The refresh authenticates with its cookie alone.
     const url = typeof arg === 'string' ? arg : arg.url;
     const token = (getState() as State).session.accessToken;

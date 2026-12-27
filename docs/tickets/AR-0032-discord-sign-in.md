@@ -46,3 +46,5 @@ Discord sign-in through OAuth 2.0, implemented in the API with no SDK.
 ## Notes
 
 Request only the scopes needed to read the user's ID and verified email.
+
+AR-0054 shipped the sign-in and sign-up screens without social buttons while this provider is deferred: this ticket adds the "Continue with Discord" button to both (`apps/web/src/auth/SignInPage.tsx`, `SignUpPage.tsx`), and a new identity goes through the same age and Terms step.

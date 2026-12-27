@@ -46,6 +46,13 @@ describe('the API client', () => {
     expect(sessionStorage.length).toBe(0);
   });
 
+  it('sends the CSRF header with every request (sign-up and sign-in need it)', async () => {
+    const { to } = fakeFetch({ 'GET /api/me': me });
+    const store = signedInStore('fresh');
+    await store.dispatch(probeApi.endpoints.probeNoRefresh.initiate('me'));
+    expect(to('GET', '/api/me')[0]?.headers.get(CSRF_HEADER)).toBe(CSRF_HEADER_VALUE);
+  });
+
   it('refreshes an expired token once, with the CSRF header, and retries', async () => {
     const { to } = fakeFetch({
       'GET /api/me': me,

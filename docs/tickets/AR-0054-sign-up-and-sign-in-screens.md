@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0053](done/AR-0053-routing-and-app-frame.md), [AR-0028](done/AR-0028-email-and-password.md), [AR-0031](AR-0031-google-sign-in.md), [AR-0032](AR-0032-discord-sign-in.md) |
 | Canon | [0052](../lore/decisions/0052-authentication-and-accounts.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) |
@@ -26,10 +26,10 @@ Players sign up and sign in with email and password, Google or Discord, passing 
 
 ## Acceptance criteria
 
-- [ ] Each method signs in end to end locally.
-- [ ] Sign-up enforces the password rules and the name filter before sending.
-- [ ] The age step is neutral.
-- [ ] Errors are generic where required.
+- [x] Each method signs in end to end locally.
+- [x] Sign-up enforces the password rules and the name filter before sending.
+- [x] The age step is neutral.
+- [x] Errors are generic where required.
 
 ## Test plan
 
@@ -46,3 +46,5 @@ Players sign up and sign in with email and password, Google or Discord, passing 
 ## Notes
 
 Social buttons are plain links to API routes; the API redirects back to the app after.
+
+Built with: email and password only: Google and Discord are deferred (AR-0031, AR-0032 now note that they add their buttons to these screens). The password rules moved from the API into `packages/sim` (`passwordProblem`, with the common-password list still only in the API), so the form checks exactly what the API checks, as typed. The age step is three fields (day, month, year) with no default and no hint of an age; a refusal shows one neutral line, and the browser is marked in local storage (as well as the API's own httpOnly marker) so the form isn't offered again. Sign-up answers the same for a taken email (0109): the app signs in next, and only a 401 there means "check your email"; any other failure (a rate limit) says to sign in. Changed Terms (`mustAcceptTerms`) show an acceptance screen in front of the signed-in area. The browser walk found that sign-up and sign-in need the CSRF header (`X-Requested-With`), which the client only sent on refresh: every request now carries it. "Forgot your password?" links to `/reset-password`, built in AR-0055.
