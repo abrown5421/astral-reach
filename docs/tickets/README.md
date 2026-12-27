@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0067](AR-0067-template-writing-guide.md) — Template writing guide (E06)
+*(none)*
 
 ### In review
 *(none)*
@@ -395,6 +395,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0067](done/AR-0067-template-writing-guide.md) — Template writing guide (E06)
 - [AR-0373](done/AR-0373-new-text-types-in-pinned-galaxies.md) — New text types in pinned galaxies (E06)
 - [AR-0375](done/AR-0375-replaced-galaxies-keep-old-texts.md) — Replaced galaxies keep old texts (E06)
 - [AR-0374](done/AR-0374-postman-texts-walk.md) — Postman texts walk (E06)
