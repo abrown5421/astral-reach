@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0051](done/AR-0051-game-display-widgets.md), [AR-0053](done/AR-0053-routing-and-app-frame.md), [AR-0021](done/AR-0021-read-path.md) |
 | Canon | [0001](../lore/decisions/0001-browser-2d-client.md), [0045](../lore/decisions/0045-ship-to-civilization.md) (one HUD frame), [0092](../lore/decisions/0092-web-client-conventions.md) |
@@ -29,9 +29,9 @@ One HUD frame for the whole game: panels and map levels are added as the civiliz
 
 ## Acceptance criteria
 
-- [ ] The HUD loads a Commander view and shows the top bar, navigation, panel area and feed.
-- [ ] Panels switch by mouse and keyboard.
-- [ ] The feed shows events.
+- [x] The HUD loads a Commander view and shows the top bar, navigation, panel area and feed.
+- [x] Panels switch by mouse and keyboard.
+- [x] The feed shows events.
 
 ## Test plan
 
@@ -48,3 +48,10 @@ One HUD frame for the whole game: panels and map levels are added as the civiliz
 ## Notes
 
 Start with one placeholder "Bridge" panel so the frame has something to show.
+
+Built with: The HUD lives at `/galaxy/:galaxyId/:panelId?` with its own frame: a top bar (My galaxies, Commander, galaxy short ID, game date, real time, milestone, Shortcuts), a Panels nav (number keys 1–9, `?` for the shortcut list), the panel area and an Events feed. The Bridge is the only panel so far; AR-0057 adds the registry's stages and unlocks. The UI says "Panels" because the glossary uses "Module" for ship parts.
+- Fixed an AR-0052 bug: the view endpoint returns `{ view }`, and the client expected a bare view. `commanderView` now returns `{ view, receivedAt }` so the clock can count on from the server's time.
+- New `sendCommand` mutation: posts a command, updates the cached view, and adds the returned events to the feed.
+- The feed is per visit (newest first, 100 at most, cleared on sign-out), because the view carries no events. A stored event history would need an API change.
+- The Dialog gained a generic `Dialog` next to `ConfirmDialog`, sharing focus trapping.
+- Dev builds show a dev notes panel on the Bridge that sends the `dev-note` command, so the feed can be walked.

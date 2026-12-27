@@ -200,23 +200,26 @@ describe('the API client', () => {
       parts: { galaxy: {} },
     };
 
+    // `GET /view` answers `{ view }` (ViewResponseSchema).
     it('passes a view that matches its schema', async () => {
-      fakeFetch({ 'GET /api/galaxies/galaxy-1/view': () => Response.json(view) });
+      fakeFetch({ 'GET /api/galaxies/galaxy-1/view': () => Response.json({ view }) });
       const result = await signedInStore().dispatch(
         viewApi.endpoints.commanderView.initiate('galaxy-1'),
       );
-      expect(result.data).toEqual(view);
+      expect(result.data?.view).toEqual(view);
+      expect(typeof result.data?.receivedAt).toBe('number');
     });
 
     it('fails a view that doesn’t, in development builds', async () => {
       fakeFetch({
-        'GET /api/galaxies/galaxy-1/view': () => Response.json({ ...view, computedAt: 'soon' }),
+        'GET /api/galaxies/galaxy-1/view': () =>
+          Response.json({ view: { ...view, computedAt: 'soon' } }),
       });
       const result = await signedInStore().dispatch(
         viewApi.endpoints.commanderView.initiate('galaxy-1'),
       );
       expect(result.error).toMatchObject({ code: 'INVALID_RESPONSE' });
-      expect((result.error as { message: string }).message).toMatch(/computedAt/);
+      expect((result.error as { message: string }).message).toMatch(/view\.computedAt/);
     });
 
     it('skips the check in production builds', () => {
