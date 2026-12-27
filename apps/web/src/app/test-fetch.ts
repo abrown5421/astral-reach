@@ -40,3 +40,20 @@ export function fakeFetch(routes: Record<string, Handler>) {
     requests.filter((r) => r.method === method && new URL(r.url).pathname === path);
   return { fetch, requests, to };
 }
+
+export const GALAXY_ID = `galaxy-${'b'.repeat(32)}`;
+
+/** A profile as `GET /api/me` answers it. */
+export function profile(overrides: Record<string, unknown> = {}) {
+  return {
+    accountId: ACCOUNT_ID,
+    displayName: 'Commander Vale',
+    email: 'vale@example.com',
+    emailVerified: true,
+    signInMethods: ['password'],
+    settings: {},
+    commanders: [{ galaxyId: GALAXY_ID, commanderId: 'commander-a', joinedAt: 1_767_225_600_000 }],
+    mustAcceptTerms: false,
+    ...overrides,
+  };
+}

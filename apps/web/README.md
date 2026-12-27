@@ -7,9 +7,22 @@ The browser client ([0001](../../docs/lore/decisions/0001-browser-2d-client.md),
 1. Start the API: `npm run api` (port 3000 by default).
 2. Start the web app: `npm run web`, then open <http://localhost:5173>.
 
-The page says whether it reached the API ("Connected to the API: not signed in." until the sign-in screens exist).
+`/` goes to sign-in, or to "My galaxies" once signed in.
 
 **The browser talks to one site** ([0091](../../docs/lore/decisions/0091-no-custom-domain-yet.md)): the app calls the API at `/api` on its own address. Locally the Vite dev server forwards `/api` to `http://localhost:3000`, so the refresh cookie is first-party. To use an API on another port, set `WEB_API_PROXY` in the shell, e.g. `WEB_API_PROXY=http://localhost:3011 npm run web`. On Render the static site's rewrite does the same (AR-0060).
+
+## Screens and routes
+
+| Path                   | Screen                                                    | Area                                           |
+| ---------------------- | --------------------------------------------------------- | ---------------------------------------------- |
+| `/`                    | Redirects to sign-in or my galaxies                       |                                                |
+| `/sign-in`, `/sign-up` | Sign-in and sign-up (AR-0054)                             | Signed out (`RequireSignedOut`, `PublicFrame`) |
+| `/galaxies`            | My galaxies: the account's Commanders, from `GET /api/me` | Signed in (`RequireSession`, `AppFrame`)       |
+| `/account`             | The account (AR-0055)                                     | Signed in, `AppFrame`                          |
+| `/galaxy/:galaxyId`    | The HUD (AR-0056)                                         | Signed in, its own frame                       |
+| anything else          | Page not found                                            |                                                |
+
+Paths live in `src/app/paths.ts`. A signed-out player sent to sign-in carries `{from}` in the location state, and sign-in returns there (`returnPath` accepts only paths inside the app). Each screen sets its page title with `usePageTitle`. Below 1280 pixels wide, `SmallScreenGate` shows a notice with "Continue anyway" (remembered for the tab).
 
 ## Layout
 
@@ -26,7 +39,7 @@ The page says whether it reached the API ("Connected to the API: not signed in."
 Every request goes through RTK Query and one base query (`src/app/base-query.ts`, AR-0052):
 
 - **The access token lives only in memory** (the `session` slice of the store), never in local or session storage. The refresh token is the httpOnly cookie the browser sends to `/api/auth` by itself.
-- **On a 401** the base query refreshes once (`POST /api/auth/refresh` with `X-Requested-With: astral-reach`) and retries. Requests that fail together share one refresh. If the refresh fails while signed in, the session ends and `SessionRedirect` sends the player to `/sign-in` (a placeholder until AR-0054). Endpoints where a 401 means something else (a wrong password) pass `extraOptions: { skipRefresh: true }`.
+- **On a 401** the base query refreshes once (`POST /api/auth/refresh` with `X-Requested-With: astral-reach`) and retries. Requests that fail together share one refresh. If the refresh fails while signed in, the session ends and the signed-in area's guard (`RequireSession`) sends the player to `/sign-in`, which brings them back afterward. Endpoints where a 401 means something else (a wrong password) pass `extraOptions: { skipRefresh: true }`.
 - **On load** `restoreSession` refreshes silently, so a reload keeps the player signed in.
 - **Errors** reach screens as one `ApiError` (`src/app/api-error.ts`): the API's own code, message, details and request ID, parsed with the shared schema; anything else is `UNEXPECTED`, with the request ID from the `X-Request-Id` header when there is one. `isUnexpected` says when to show the request ID.
 - **Response checks:** in dev builds, key responses (the Commander view, `src/galaxy/view-api.ts`) are parsed with their Zod schema; a mismatch is an `INVALID_RESPONSE` error. Production builds skip it.

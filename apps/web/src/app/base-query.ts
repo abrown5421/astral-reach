@@ -3,7 +3,7 @@
 // - calls `/api` on the app's own address (0091), with the access token from memory;
 // - on a 401, refreshes once (POST /api/auth/refresh with the CSRF header, AR-0026), stores the new
 //   token and retries the request; requests that fail together share one refresh;
-// - if the refresh fails, ends the session, and the app goes to sign-in (SessionRedirect);
+// - if the refresh fails, ends the session, and the app goes to sign-in (RequireSession);
 // - turns every failure into an `ApiError` (api-error.ts).
 //
 // Endpoints that can 401 for other reasons (a wrong password) pass `extraOptions: { skipRefresh:

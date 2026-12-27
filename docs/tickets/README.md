@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0053](AR-0053-routing-and-app-frame.md) — Routing and app frame (E05)
 
 ### In review
 *(none)*
@@ -93,7 +93,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0031](AR-0031-google-sign-in.md) — Google sign-in (E03)
 - [AR-0032](AR-0032-discord-sign-in.md) — Discord sign-in (E03)
 - [AR-0033](AR-0033-linking-sign-in-methods.md) — Linking sign-in methods (E03)
-- [AR-0053](AR-0053-routing-and-app-frame.md) — Routing and app frame (E05)
 - [AR-0054](AR-0054-sign-up-and-sign-in-screens.md) — Sign-up and sign-in screens (E05)
 - [AR-0055](AR-0055-account-screens.md) — Account screens (E05)
 - [AR-0056](AR-0056-hud-frame.md) — HUD frame (E05)
