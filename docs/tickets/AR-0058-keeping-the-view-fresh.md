@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | [AR-0056](done/AR-0056-hud-frame.md) |
 | Canon | [0002](../lore/decisions/0002-time-model.md), [0012](../lore/decisions/0012-commander-communication.md) (polling), [0036](../lore/decisions/0036-quick-resolutions-batch-1.md) (no notifications) |
@@ -24,9 +24,9 @@ There are no push updates or notifications; the game shows what happened when th
 
 ## Acceptance criteria
 
-- [ ] Polling pauses when hidden and resumes on focus.
-- [ ] A timer ending triggers a refetch.
-- [ ] Errors back off.
+- [x] Polling pauses when hidden and resumes on focus.
+- [x] A timer ending triggers a refetch.
+- [x] Errors back off.
 
 ## Test plan
 
@@ -43,3 +43,16 @@ There are no push updates or notifications; the game shows what happened when th
 ## Notes
 
 Keep the interval modest; the API rate limit (AR-0022) must comfortably allow it.
+
+Built with: `galaxy/view-refresh.ts` (`useViewRefresh`) fetches a fresh view in these cases:
+- every `viewRefreshInterval` (30 s, an engine setting) while the tab is visible, and nothing while it's hidden;
+- when the tab becomes visible or the window regains focus, unless it fetched within 5 s;
+- `timerEndRefreshDelay` (1.5 s) after any Timer inside the HUD reaches zero (`TimerDoneContext`).
+
+Failures back off: the wait doubles from the interval up to `viewRefreshMaxBackoff` (5 min). A longer `Retry-After` wins (`ApiError.retryAfterMs`). Focus doesn't cut a backoff short.
+
+The top bar shows "As of" (the view's server time), "Refreshing…" while a fetch is in flight, and "Couldn't refresh" or "Busy" with the server-time retry.
+
+Also fixed: a failed refresh used to replace the HUD with the error screen. Now the last view stays.
+
+Events that happen between views (a timer firing) still don't reach the feed, because views carry no events. That was noted on AR-0056.

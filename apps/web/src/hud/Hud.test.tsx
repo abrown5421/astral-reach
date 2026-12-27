@@ -127,4 +127,35 @@ describe('the HUD', () => {
     await userEvent.type(screen.getByLabelText('Note'), '?');
     expect(screen.queryByRole('dialog')).toBeNull();
   });
+
+  it('keeps the view when a refresh fails, says so, and waits as Retry-After asks', async () => {
+    let calls = 0;
+    fakeFetch({
+      [VIEW_PATH]: () => {
+        calls++;
+        if (calls === 1) return Response.json({ view: view() });
+        const busy = apiError(429, 'RATE_LIMITED');
+        busy.headers.set('Retry-After', '120');
+        return busy;
+      },
+      'GET /api/me': () => Response.json(profile()),
+    });
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      renderApp(`/galaxy/${GALAXY_ID}`, signedIn());
+      const [bar] = await screen.findAllByRole('banner');
+      if (bar === undefined) throw new Error('no top bar');
+      expect(within(bar).getByText(/^As of/)).toBeDefined();
+      await act(() => vi.advanceTimersByTimeAsync(30_000));
+      expect(calls).toBe(2);
+      expect(screen.getByRole('heading', { name: 'Bridge' })).toBeDefined();
+      expect(within(bar).getByText(/^Busy; trying again at/)).toBeDefined();
+      await act(() => vi.advanceTimersByTimeAsync(119_000));
+      expect(calls).toBe(2);
+      await act(() => vi.advanceTimersByTimeAsync(1_000));
+      expect(calls).toBe(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

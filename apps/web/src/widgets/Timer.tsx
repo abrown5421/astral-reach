@@ -3,11 +3,14 @@
 // The server's clock decides when timers end (0002), so the countdown runs on server time: the
 // view's `asOf` (its computedAt) is server time at the moment the view arrived (`receivedAt`, the
 // browser's clock then), and the browser's clock only measures how much has passed since. A wrong
-// browser clock can't make a timer end early or late. At zero it calls `onDone` once, which
-// AR-0058 uses to fetch a fresh view.
-import { useEffect, useRef, useState } from 'react';
+// browser clock can't make a timer end early or late. At zero it calls `onDone` once, and tells
+// the nearest `TimerDoneContext` (the HUD fetches a fresh view then, AR-0058).
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { formatGameSpan, formatRealRemaining, remainingAt } from './format';
 import styles from './Timer.module.css';
+
+/** Called once whenever a Timer inside it reaches zero. */
+export const TimerDoneContext = createContext<(() => void) | null>(null);
 
 export interface TimerProps {
   /** What the timer is for, spoken with it: "Survey of Tarsis II". */
@@ -28,6 +31,7 @@ export function Timer({ label, endsAt, asOf, receivedAt, onDone, clock = Date.no
   const [now, setNow] = useState(serverNow);
   const remaining = remainingAt(endsAt, now);
   const doneFor = useRef<number | null>(null);
+  const notify = useContext(TimerDoneContext);
 
   useEffect(() => {
     if (remaining.done) return;
@@ -39,7 +43,8 @@ export function Timer({ label, endsAt, asOf, receivedAt, onDone, clock = Date.no
     if (!remaining.done || doneFor.current === endsAt) return;
     doneFor.current = endsAt;
     onDone?.();
-  }, [remaining.done, endsAt, onDone]);
+    notify?.();
+  }, [remaining.done, endsAt, onDone, notify]);
 
   const real = remaining.done ? 'Done' : formatRealRemaining(remaining);
   const game = remaining.done
