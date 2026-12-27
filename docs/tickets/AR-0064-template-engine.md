@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E06 Text and templates |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0063](done/AR-0063-text-types-and-text-slots.md), [AR-0002](done/AR-0002-seed-hierarchy.md) |
 | Canon | [0035](../lore/decisions/0035-ai-characterization.md), [0083](../lore/decisions/0083-ai-model-and-spending.md), [0093](../lore/decisions/0093-template-text-storage.md), [0004](../lore/decisions/0004-seeded-generation.md), [CLAUDE.md](../../CLAUDE.md) architecture rule 12 |
@@ -28,11 +28,11 @@ The game must read well on templates alone (0035). Template text is generated on
 
 ## Acceptance criteria
 
-- [ ] Same facts, seed and version always give the same text.
-- [ ] Different subjects get different variants.
-- [ ] Grammar helpers handle edge cases (one item, zero items, vowels).
-- [ ] Length limits hold for every valid facts combination tested.
-- [ ] Changing a frozen version's templates fails a fixture test.
+- [x] Same facts, seed and version always give the same text.
+- [x] Different subjects get different variants.
+- [x] Grammar helpers handle edge cases (one item, zero items, vowels).
+- [x] Length limits hold for every valid facts combination tested.
+- [x] Changing a frozen version's templates fails a fixture test.
 
 ## Test plan
 
@@ -50,3 +50,5 @@ The game must read well on templates alone (0035). Template text is generated on
 ## Notes
 
 No template library dependency; the engine is small and in-house so its output is fully under the sim's determinism rules.
+
+Built with: a pure engine in `packages/sim/src/text/template.ts` (`compileTemplate`, `renderTemplate`, `textSeed`, `defineTemplateVersions`) with a small syntax: facts with grammar filters, `{#if}` sections and `{#pick}` variants drawn per position from the slot seed. Grammar helpers in `grammar.ts`; template version 1 in `templates/v1.ts`, frozen by `fixtures/templates-v1.ts` (a source fingerprint plus sample outputs); the dev-only `dev-sample` text type (`dev/dev-text.ts`); text types gained `playerText` (sanitized before rendering) and `examples`.
