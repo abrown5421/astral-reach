@@ -6,7 +6,7 @@
 | Epic | E23 Commander and succession |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0236](AR-0236-conduct-and-reputation.md), [AR-0064](AR-0064-template-engine.md) |
+| Depends on | [AR-0236](AR-0236-conduct-and-reputation.md), [AR-0064](done/AR-0064-template-engine.md) |
 | Canon | [0081](../lore/decisions/0081-commander-style.md), [0035](../lore/decisions/0035-ai-characterization.md) |
 | Branch | `feat-ar-0237-epithets` |
 | PR | |

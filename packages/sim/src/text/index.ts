@@ -40,3 +40,27 @@ export {
   type TextRecord,
   type TextStatus,
 } from './record.js';
+export {
+  article,
+  capitalize,
+  countOf,
+  formatNumber,
+  listOf,
+  noun,
+  possessive,
+  withArticle,
+} from './grammar.js';
+export {
+  compileTemplate,
+  defineTemplateVersions,
+  renderCompiled,
+  renderTemplate,
+  TemplateError,
+  textSeed,
+  type CompiledTemplate,
+  type TemplateSet,
+  type TemplateVersions,
+} from './template.js';
+export { templateFingerprint } from './fingerprint.js';
+export { TEMPLATE_SOURCES, TEMPLATES } from './templates/index.js';
+export { TEXT_TYPES } from './registry.js';

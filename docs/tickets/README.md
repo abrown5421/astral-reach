@@ -93,7 +93,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0031](AR-0031-google-sign-in.md) — Google sign-in (E03)
 - [AR-0032](AR-0032-discord-sign-in.md) — Discord sign-in (E03)
 - [AR-0033](AR-0033-linking-sign-in-methods.md) — Linking sign-in methods (E03)
-- [AR-0064](AR-0064-template-engine.md) — Template engine (E06)
 - [AR-0066](AR-0066-text-service.md) — Text service (E06)
 - [AR-0067](AR-0067-template-writing-guide.md) — Template writing guide (E06)
 - [AR-0068](AR-0068-galaxy-shape-and-sectors.md) — Galaxy shape and sectors (E07)
@@ -398,6 +397,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0064](done/AR-0064-template-engine.md) — Template engine (E06)
 - [AR-0065](done/AR-0065-player-text-sanitizing.md) — Player text sanitizing (E06)
 - [AR-0063](done/AR-0063-text-types-and-text-slots.md) — Text types and text slots (E06)
 - [AR-0062](done/AR-0062-playwright-harness.md) — Playwright harness (E05)

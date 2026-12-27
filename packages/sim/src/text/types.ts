@@ -7,6 +7,7 @@
 // reads it to make a decision (CLAUDE.md architecture rule 12).
 
 import { z } from 'zod';
+import type { PlayerTextKind } from '../moderation/index.js';
 
 /**
  * Fallback tiers, in the order text falls back to templates near a spending cap (0083 65d): event
@@ -40,6 +41,16 @@ export interface TextType<Facts extends z.ZodType = z.ZodType> {
   readonly maxLength: number;
   /** The facts the text is written from. */
   readonly facts: Facts;
+  /**
+   * Top-level facts players wrote (names, notes), and their kind: the template engine sanitizes
+   * them before rendering (AR-0065). A fact may be a string or an array of strings.
+   */
+  readonly playerText: Readonly<Record<string, PlayerTextKind>>;
+  /**
+   * Sample facts, including the longest valid values, that tests render with every template
+   * version and many seeds to hold the length limit and pin each version's output.
+   */
+  readonly examples: readonly z.input<Facts>[];
 }
 
 /** Declares a text type. Throws on an invalid definition (a programming error, caught by tests). */
@@ -49,6 +60,8 @@ export function defineTextType<Facts extends z.ZodType>(definition: {
   readonly delivery: TextDelivery;
   readonly maxLength: number;
   readonly facts: Facts;
+  readonly playerText?: Readonly<Record<string, PlayerTextKind>>;
+  readonly examples?: readonly z.input<Facts>[];
 }): TextType<Facts> {
   if (!TextTypeIdSchema.safeParse(definition.id).success) {
     throw new Error(
@@ -66,7 +79,18 @@ export function defineTextType<Facts extends z.ZodType>(definition: {
   if (!Number.isInteger(definition.maxLength) || definition.maxLength < 1) {
     throw new Error(`Text type ${definition.id} needs a positive whole maxLength.`);
   }
-  return Object.freeze({ ...definition });
+  for (const [index, example] of (definition.examples ?? []).entries()) {
+    if (!definition.facts.safeParse(example).success) {
+      throw new Error(
+        `Text type ${definition.id} example ${index} doesn't match its facts schema.`,
+      );
+    }
+  }
+  return Object.freeze({
+    ...definition,
+    playerText: Object.freeze({ ...definition.playerText }),
+    examples: Object.freeze([...(definition.examples ?? [])]),
+  });
 }
 
 /** The result of checking facts against a text type. */

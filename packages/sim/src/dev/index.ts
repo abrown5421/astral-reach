@@ -14,3 +14,4 @@ export {
   DevNotesPartSchema,
   devSchedule,
 } from './dev.js';
+export { DEV_SAMPLE_RECENT_NOTES, DEV_TEXT_TYPES, devSample, devSampleFacts } from './dev-text.js';
