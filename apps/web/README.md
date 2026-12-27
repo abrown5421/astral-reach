@@ -79,6 +79,16 @@ Game-time conversions always go through the sim's time helpers; the web app neve
 
 Component tests use Vitest with React Testing Library and jsdom (`*.test.tsx` next to the code). Tests stub `fetch`; nothing reaches a real API. `npx nx run web:test` runs them.
 
+## Deploying
+
+The web app is the `astral-reach-web` static site in [`render.yaml`](../../render.yaml) (AR-0060, [0031](../../docs/lore/decisions/0031-hosting.md), [0091](../../docs/lore/decisions/0091-no-custom-domain-yet.md)). It deploys from `main` once CI passes, when a change touches the app, the sim or the build setup.
+
+- The build runs `npx nx run web:build` and publishes `apps/web/dist`. Development pages (`/dev/*`) and dev-only panels aren't in it.
+- `/api/*` is rewritten to the API service, so the browser sees one address and the refresh cookie stays first-party. Any other path without a file loads `index.html`, so deep links work. Render serves real files before applying rules.
+- Cache headers: pages `no-cache` (always revalidated, so a deploy reaches players on their next load), `/assets/*` (content-hashed by Vite) cached for a year as `immutable`. Plus `nosniff`, `Referrer-Policy: same-origin` and `X-Frame-Options: DENY`.
+- To try a production build locally: `npx nx run web:build`, then `npx vite preview apps/web --port 5173` with `WEB_API_PROXY` pointing at a local API (the preview server forwards `/api` like the dev server, and falls back to the app on unknown paths).
+- The first deploy's checks are in the API README, [Render setup](../api/README.md#render-setup) step 5.
+
 ## Targets
 
 `lint`, `typecheck` (`tsc --noEmit`), `test` and `build` (`vite build` to `apps/web/dist`), plus `serve` (`npm run web`).
