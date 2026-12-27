@@ -42,8 +42,13 @@ function readSettings(): Settings {
 }
 
 async function main(logger: Logger, settings: Settings): Promise<void> {
-  const database = openDatabase({ uri: settings.mongodbUri, appEnv: settings.appEnv, logger });
-  const databaseName = databaseNameFor(settings.appEnv);
+  const databaseName = settings.databaseName ?? databaseNameFor(settings.appEnv);
+  const database = openDatabase({
+    uri: settings.mongodbUri,
+    appEnv: settings.appEnv,
+    databaseName,
+    logger,
+  });
   try {
     await database.ping();
     await database.ensureIndexes(collectionsFor(settings.appEnv));

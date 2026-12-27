@@ -58,6 +58,15 @@ export const SettingsSchema = z.object({
   // Dev tools (AR-0039, 0051): on by default in local and test, off in staging and production.
   // Turning them on in staging or production stops the API at startup.
   DEV_TOOLS: z.enum(['on', 'off']).optional(),
+  // A throwaway database instead of astral-reach-<APP_ENV> (AR-0062): the browser tests start the
+  // API on a fresh one and drop it afterward. Test only, and only names the drop guard accepts.
+  DATABASE_NAME: z
+    .string()
+    .regex(
+      /^astral-reach-test-[a-z0-9-]+$/,
+      'Must be a throwaway test database: astral-reach-test-….',
+    )
+    .optional(),
 });
 
 /** How to fill in a missing setting, where it isn't obvious. */
@@ -83,6 +92,8 @@ export interface Settings {
   readonly termsVersion: string;
   /** Whether dev tools are on (AR-0039): only ever true in local and test. */
   readonly devTools: boolean;
+  /** A throwaway test database in place of astral-reach-<APP_ENV> (AR-0062); test only. */
+  readonly databaseName?: string;
 }
 
 /** Whether an environment may run dev tools at all (0051): local and test only. */
@@ -131,10 +142,16 @@ export function loadSettings(env: Environment): Settings {
     ACCESS_TOKEN_PREVIOUS_KEYS,
     TERMS_VERSION,
     DEV_TOOLS,
+    DATABASE_NAME,
   } = result.data;
   if (DEV_TOOLS === 'on' && !devToolsAllowed(APP_ENV)) {
     throw new SettingsError([
       `DEV_TOOLS: dev tools are refused when APP_ENV is ${APP_ENV}. Remove DEV_TOOLS or set it to off.`,
+    ]);
+  }
+  if (DATABASE_NAME !== undefined && APP_ENV !== 'test') {
+    throw new SettingsError([
+      `DATABASE_NAME: only APP_ENV test may use another database (APP_ENV is ${APP_ENV}).`,
     ]);
   }
   return Object.freeze({
@@ -148,5 +165,6 @@ export function loadSettings(env: Environment): Settings {
     accessTokenPreviousKeys: ACCESS_TOKEN_PREVIOUS_KEYS ?? [],
     termsVersion: TERMS_VERSION,
     devTools: DEV_TOOLS === undefined ? devToolsAllowed(APP_ENV) : DEV_TOOLS === 'on',
+    ...(DATABASE_NAME === undefined ? {} : { databaseName: DATABASE_NAME }),
   });
 }

@@ -19,6 +19,7 @@
     "build": "nx run-many -t build",
     "api": "nx run api:serve",
     "web": "nx run web:serve",
+    "e2e": "nx run web-e2e:e2e",
     "dev:galaxy": "nx run api:dev-galaxy --output-style=static --",
     "admin:role": "nx run api:admin-role --output-style=static --",
     "auth:keygen": "node tools/generate-signing-key.mjs",
@@ -35,6 +36,7 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@nx/eslint-plugin": "24.1.1",
+    "@playwright/test": "1.66.1",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.15",

@@ -81,3 +81,60 @@ jobs:
       - name: Postman collection
         if: matrix.target == 'lint'
         run: npm run check:postman
+
+  # Browser tests (AR-0062): Playwright against the API (fresh test database on the MongoDB
+  # container) and the web dev server, when the apps or the suite change. Failures upload their
+  # traces and screenshots.
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      MONGODB_TEST_URI: mongodb://localhost:27017
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Pick the base for nx affected
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then echo "NX_BASE=$PR_BASE" >> "$GITHUB_ENV";
+          elif [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -Eq '^0+$'; then echo "NX_BASE=$BEFORE" >> "$GITHUB_ENV";
+          else echo "NX_BASE=$(git rev-list --max-parents=0 HEAD)" >> "$GITHUB_ENV"; fi
+          echo "NX_HEAD=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Is the suite affected?
+        id: affected
+        run: |
+          if npx nx show projects --affected --with-target e2e --base="$NX_BASE" --head="$NX_HEAD" | grep -qx web-e2e; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Install the Playwright browser
+        if: steps.affected.outputs.run == 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests
+        if: steps.affected.outputs.run == 'true'
+        run: npx nx run web-e2e:e2e
+      - name: Keep traces and screenshots
+        if: failure() && steps.affected.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: |
+            apps/web-e2e/test-results/
+            apps/web-e2e/playwright-report/
+          retention-days: 14

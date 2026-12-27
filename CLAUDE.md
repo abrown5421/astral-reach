@@ -32,6 +32,7 @@ Commands (Node 26 LTS, pinned in `.nvmrc`):
 - `npx nx affected -t lint typecheck test build`: what CI runs; use before reporting a ticket.
 - `npm run lint` / `typecheck` / `test` / `build`: the same targets across every project.
 - `npx nx run sim:test` (or `api`, `web`): one project's target.
+- `npm run e2e`: the Playwright browser tests (`apps/web-e2e`); they start their own API and web app on a fresh test database.
 - `npm run api`: start the API locally with settings from `.env` (see `.env.example`).
 - `npm run web`: start the web app at <http://localhost:5173>; it forwards `/api` to the local API.
 - `npm run dev:galaxy`: create the local dev galaxy and its dev accounts for Postman walks (local and test only). `npm run auth:keygen`: print a new access-token signing key. `npm run admin:role -- grant|remove <accountId>`: grant or remove the admin role.

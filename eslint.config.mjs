@@ -1,5 +1,6 @@
 // ESLint flat config for the whole workspace.
 // Module boundaries (0075): `sim` imports nothing from the workspace; apps may import `sim`, never each other.
+// The browser tests (`web-e2e`) import nothing from the workspace.
 import js from '@eslint/js';
 import nx from '@nx/eslint-plugin';
 import tseslint from 'typescript-eslint';
@@ -45,6 +46,8 @@ export default tseslint.config(
             { sourceTag: 'scope:sim', onlyDependOnLibsWithTags: ['scope:sim'] },
             { sourceTag: 'scope:api', onlyDependOnLibsWithTags: ['scope:sim'] },
             { sourceTag: 'scope:web', onlyDependOnLibsWithTags: ['scope:sim'] },
+            // Browser tests drive the running apps over HTTP and import none of the workspace.
+            { sourceTag: 'scope:e2e', onlyDependOnLibsWithTags: [] },
           ],
         },
       ],
