@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0371](AR-0371-debug-panel-shortcut-test-flake.md) — Debug panel shortcut test flake (E05)
 
 ### In review
 *(none)*
@@ -399,7 +399,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0365](AR-0365-spend-alerts.md) — Spend alerts (E37)
 - [AR-0366](AR-0366-release-process.md) — Release process (E37)
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
-- [AR-0371](AR-0371-debug-panel-shortcut-test-flake.md) — Debug panel shortcut test flake (E05)
 
 ### Done
 - [AR-0061](done/AR-0061-debug-panel-screen.md) — Debug panel screen (E05)
