@@ -65,7 +65,7 @@ Listed in build order: each phase depends mainly on the ones before it. Epic IDs
 | E35 | G. Writing, safety and launch | **Solvability suite** | Worst-case scenarios stacking bad outcomes, including offline, across all systems | [0061](../lore/decisions/0061-no-unwinnable-states.md), [0062](../lore/decisions/0062-no-win-audit-floors.md) | AR-0333 – AR-0337 | Written |
 | E36 | G. Writing, safety and launch | **Tuning** | One ticket per numbers question, resolved in playtesting | Open numbers questions | AR-0338 – AR-0362 | Written |
 | E37 | G. Writing, safety and launch | **Launch readiness** | Backups, monitoring, spend alerts, the release process, production hardening (legal documents wait for a launch decision, [0101](../lore/decisions/0101-finishing-the-tickets-and-defaults.md)) | [0031](../lore/decisions/0031-hosting.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md), [0083](../lore/decisions/0083-ai-model-and-spending.md), [0087](../lore/decisions/0087-chat-safety.md) | AR-0363 – AR-0367 | Written |
-| E38 | A. Platform | **Insignia** | The player's avatar: the part catalog, the API, the renderer, the builder, earned parts, the Succession Mark, Insignias in chat (earned parts wait on E11, the Succession Mark on E23, chat on E25) | [0120](../lore/decisions/0120-account-menu-and-insignia.md) | AR-0384 – AR-0390 | Written |
+| E38 | A. Platform | **Insignia** | The player's avatar: the part catalog, the API, the renderer, the builder, earned parts, the Succession Mark, Insignias in chat (earned parts wait on E11, the Succession Mark on E23, chat on E25) | [0120](../lore/decisions/0120-account-menu-and-insignia.md), [0121](../lore/decisions/0121-insignia-unlocks-and-builder.md) | AR-0384 – AR-0391 | Written |
 
 Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) in E12. Other numbers use provisional values in the tuning module, resolved by E36 tickets.
 
@@ -398,6 +398,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0388](AR-0388-earned-insignia-parts.md) — Earned Insignia parts (E38)
 - [AR-0389](AR-0389-succession-mark.md) — Succession Mark (E38)
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
+- [AR-0391](AR-0391-insignia-revisions.md) — Insignia revisions (E38)
 
 ### Done
 - [AR-0387](done/AR-0387-insignia-builder.md) — Insignia builder (E38)

@@ -1,6 +1,6 @@
 # 0120 — The account menu and the Insignia
 
-Status: Accepted
+Status: Accepted (amended by [0121](0121-insignia-unlocks-and-builder.md))
 Date: 2026-12-28
 Area: Design, Technical
 Amends: [0118](0118-cold-steel-visual-identity.md) (its "before a galaxy" bar: no row of links)
