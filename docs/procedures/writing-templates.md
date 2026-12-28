@@ -29,13 +29,13 @@ The seed decides; text describes ([0035](../lore/decisions/0035-ai-characterizat
 
 ## Length
 
-- Each text type has a hard `maxLength` ([0083](../lore/decisions/0083-ai-model-and-spending.md) 65e), for template and AI text alike. Rough starting points:
+- Each text type has a hard `maxLength` ([0083](../lore/decisions/0083-ai-model-and-spending.md) 65e), for template and AI text alike. **No text type's limit goes above 2,000 characters.** Starting points:
 
   | Tier | Delivery | Shape | Starting limit |
   |------|----------|-------|----------------|
   | event | short | one or two sentences | 200 |
   | description | long | one to three short paragraphs | 1,200 |
-  | showcase | long | several paragraphs | 2,000 |
+  | showcase | long | several paragraphs | 2,000 (the most any type may have) |
 
 - Write well under the limit. A test renders every type's examples, including the longest valid facts, with 300 seeds in every template version. It fails if any output would go over the limit, even though the engine could cut it. The cut is a last resort, never part of the design.
 - Give every free-text fact a `max` in its schema. The examples must include the longest valid values.
@@ -44,11 +44,7 @@ The seed decides; text describes ([0035](../lore/decisions/0035-ai-characterizat
 
 Players read the same kinds of text many times. `{#pick}…{#or}…{/pick}` varies the wording per subject: each subject's seed always picks the same variant, so a text never changes on reread, and different subjects read differently.
 
-| Tier | At least |
-|------|----------|
-| event | 3 variants of the line |
-| description | 3 variants of the opening sentence, and 2 of each later sentence that every subject shares |
-| showcase | 4 variants of the opening, and 2 in each paragraph |
+**Every text type has at least 3 variants of its opening sentence,** whatever its tier. Longer texts also vary the later sentences every subject shares, so two profiles don't read alike past their first line.
 
 - Variants say the same thing in different words. They never add or drop a fact.
 - Keep each variant correct for every combination of facts. Read them all with every `{#if}` branch.
@@ -130,6 +126,6 @@ A player-written name, for comparison: `'{commanderName|possessive} fleet holds 
 
 1. **Define the text type** next to its feature in `packages/sim`, with its facts schema (limits on every string), `playerText` and `examples` (including the longest valid facts). Register it in [`text/registry.ts`](../../packages/sim/src/text/registry.ts), or with the dev types if it's dev-only.
 2. **Deliver it.** For short text, add an inline source to the game rules (`inlineTexts`, AR-0066), and views will carry it in `view.texts`. For long text, add a facts source in [`apps/api/src/text/long-texts.ts`](../../apps/api/src/text/long-texts.ts), and players open it from `GET /api/galaxies/:galaxyId/texts/:slot`.
-3. **Write the template in a new template version.** A version is frozen once any galaxy uses it, and version 1 is in use. Its fixture fingerprints its sources, so editing it fails the test. Add `templates/vN.ts` with the previous version's templates plus yours, register it in `templates/index.ts`, and raise `CURRENT_TEMPLATE_VERSION`. Galaxies already pinned to an older version can't render the new type yet: [AR-0373](../tickets/AR-0373-new-text-types-in-pinned-galaxies.md) decides how they will.
+3. **Write the template in a new template version.** A version is frozen once any galaxy uses it, and version 1 is in use. Its fixture fingerprints its sources, so editing it fails the test. Add `templates/vN.ts` with the previous version's templates plus yours, register it in `templates/index.ts`, and raise `CURRENT_TEMPLATE_VERSION`. Galaxies pinned to an older version render the new type with the version that introduced it, and each type's template is frozen on its own ([AR-0373](../tickets/AR-0373-new-text-types-in-pinned-galaxies.md)). A new type never changes text anyone has already read.
 4. **Freeze it.** Add `fixtures/templates-vN.ts`: the version, its fingerprint, and sample output for every example of every type, three subjects each (copy the previous fixture's shape). List it in the template tests' `FIXTURES`. The fixture assertions show the new fingerprint and each sample's actual text. Check each one by reading it before you paste it in.
 5. **Read every variant** with every example, then run the sim tests: coverage (every registered type has a template), the length test and the fixtures.
