@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E07 Galaxy generation |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0002](done/AR-0002-seed-hierarchy.md), [AR-0004](done/AR-0004-tuning-module.md), [AR-0006](done/AR-0006-generator-version-pinning.md) |
 | Canon | [0094](../lore/decisions/0094-galaxy-shape-and-generation.md) (G1, G2), [0004](../lore/decisions/0004-seeded-generation.md) |
@@ -28,11 +28,11 @@ Everything spatial starts with the galaxy's shape: a disc about 10,000 ly across
 
 ## Acceptance criteria
 
-- [ ] The same seed gives the same shape, density field and sector list.
-- [ ] Different seeds give visibly different shapes (arm count, twist, voids).
-- [ ] Density is zero outside the disc and highest in the core and arms.
-- [ ] About 80 sectors intersect the disc at default settings.
-- [ ] 25 starting-region centers meet the minimum spacing in every tested seed.
+- [x] The same seed gives the same shape, density field and sector list.
+- [x] Different seeds give visibly different shapes (arm count, twist, voids).
+- [x] Density is zero outside the disc and highest in the core and arms.
+- [x] About 80 sectors intersect the disc at default settings.
+- [x] 25 starting-region centers meet the minimum spacing in every tested seed.
 
 ## Test plan
 
@@ -50,3 +50,13 @@ Everything spatial starts with the galaxy's shape: a disc about 10,000 ly across
 ## Notes
 
 A dev-build image of the density field (rendered in E13's map later) helps tune the look; until then, a test can dump a small text heat map.
+
+Built with: New `packages/sim/src/space/`.
+
+- **Shape:** `generateGalaxyShape(galaxySeed, tools)` gives a seeded radius (5,000 ly ± 6%), 2–5 spiral arms with a seeded twist, a core of 8–13% of the radius, and 3–6 voids.
+- **Starting-region centers:** the 25 centers are generated from the shape (farthest-point picks, a relaxation, then a local search on the closest pair) inside the ring between 1.6 core radii and 94% of the radius. Voids are placed after them, clear of every center.
+- **Spacing:** across 300 tested seeds the closest pair of centers is at least 1,713 ly apart (minimum 1,700). A galaxy takes about 5 ms.
+- **Density:** `starDensity` is 0 outside the disc and 1 at the center. Arms sit above the inter-arm floor (0.3), the rim fades over the outer 15%, and voids remove 85% at their center.
+- **Sectors:** the grid uses stable `s-<column>-<row>` IDs over the largest allowed radius. About 80 cells have their center in the disc (65–95 across seeds); 88–112 overlap it, counting the rim's partial cells, which `sectorsInDisc` returns so every star has a sector.
+- **Tuning:** the numbers are `tuning.generation` entries tagged Q115. I widened the start ring from the first guess (0.9 of the radius, 1.8 core radii), because 25 centers 1,700 ly apart is near the packing limit for the smallest galaxies.
+- **Determinism:** the math uses `Math` transcendentals (V8's fdlibm, the same on every platform for a Node version); fixtures round their numbers.
