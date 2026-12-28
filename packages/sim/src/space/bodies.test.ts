@@ -40,39 +40,50 @@ const isGiant = (type: BodyType) => type === 'gas-giant' || type === 'ice-giant'
 
 describe('planetary systems (AR-0071)', () => {
   it('gives every system a valid list of bodies in orbit order', () => {
+    // Problems are gathered and checked once: thousands of separate expects are slow on CI.
+    const problems: string[] = [];
+    const check = (ok: boolean, what: string) => {
+      if (!ok) problems.push(what);
+    };
     for (const { system } of GENERATED) {
-      const ids = new Set(allBodies(system).map((b) => b.id));
-      expect(ids.size).toBe(allBodies(system).length);
-      expect(system.bodies.filter((b) => b.type !== 'comet').length).toBeLessThanOrEqual(
-        params.maxPlanets,
+      const all = allBodies(system);
+      check(new Set(all.map((b) => b.id)).size === all.length, 'duplicate IDs');
+      check(
+        system.bodies.filter((b) => b.type !== 'comet').length <= params.maxPlanets,
+        'too many planets',
       );
       let last = 0;
       for (const body of system.bodies) {
-        expect(body.orbit).toBeGreaterThan(last);
+        const at = `${body.id} (${body.type})`;
+        check(body.orbit > last, `${at}: out of orbit order`);
         last = body.orbit;
-        expect(body.parentId).toBeNull();
-        expect(body.orbitalPeriod).toBeGreaterThan(0);
-        expect(body.mass).toBeGreaterThan(0);
-        if (body.type === 'asteroid-belt') expect(body.radius).toBe(0);
-        else expect(body.radius).toBeGreaterThan(0);
+        check(body.parentId === null, `${at}: has a parent`);
+        check(body.orbitalPeriod > 0 && body.mass > 0, `${at}: no period or mass`);
+        check(
+          body.type === 'asteroid-belt' ? body.radius === 0 : body.radius > 0,
+          `${at}: bad radius`,
+        );
         if (body.type === 'comet') {
-          expect(body.id).toMatch(/^c\d+$/);
+          check(/^c\d+$/.test(body.id), `${at}: bad comet ID`);
         } else {
-          expect(body.id).toMatch(/^b\d+$/);
-          expect(body.orbit).toBeGreaterThanOrEqual(system.innerEdge);
-          expect(body.orbit).toBeLessThanOrEqual(system.outerEdge);
+          check(/^b\d+$/.test(body.id), `${at}: bad ID`);
+          check(
+            body.orbit >= system.innerEdge && body.orbit <= system.outerEdge,
+            `${at}: outside the orbit edges`,
+          );
         }
         let moonOrbit = 0;
         for (const moon of body.moons) {
-          expect(moon.parentId).toBe(body.id);
-          expect(moon.id).toMatch(new RegExp(`^${body.id}-m\\d+$`));
-          expect(moon.orbit).toBeGreaterThan(moonOrbit);
+          check(moon.parentId === body.id, `${moon.id}: wrong parent`);
+          check(new RegExp(`^${body.id}-m\\d+$`).test(moon.id), `${moon.id}: bad moon ID`);
+          check(moon.orbit > moonOrbit, `${moon.id}: out of orbit order`);
           moonOrbit = moon.orbit;
-          expect(moon.mass).toBeLessThan(body.mass);
-          expect(moon.moons).toEqual([]);
+          check(moon.mass < body.mass, `${moon.id}: heavier than its planet`);
+          check(moon.moons.length === 0, `${moon.id}: has moons`);
         }
       }
     }
+    expect(problems.slice(0, 10)).toEqual([]);
   });
 
   it('shapes type odds by distance: rocky inside, giants and ice outside', () => {
@@ -126,13 +137,14 @@ describe('planetary systems (AR-0071)', () => {
   });
 
   it('knows the large planets on arrival; moons, belts and small bodies need scanning (0054 8a)', () => {
-    for (const body of ALL) {
-      const large =
-        body.parentId === null &&
-        PLANET_TYPES.includes(body.type) &&
-        body.radius >= params.knownOnArrivalMinRadius;
-      expect(body.knownOnArrival).toBe(large);
-    }
+    const wrong = ALL.filter(
+      (body) =>
+        body.knownOnArrival !==
+        (body.parentId === null &&
+          PLANET_TYPES.includes(body.type) &&
+          body.radius >= params.knownOnArrivalMinRadius),
+    );
+    expect(wrong).toEqual([]);
     expect(ALL.some((b) => b.knownOnArrival)).toBe(true);
     expect(
       ALL.some((b) => b.parentId === null && PLANET_TYPES.includes(b.type) && !b.knownOnArrival),
