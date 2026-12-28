@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { commander, loadScenario, resetClock, signInAs, skipTime } from './dev';
 
-test('a fresh-start Commander signs in, sees the Bridge, and time moves on', async ({
+test('a fresh-start Commander signs in, opens the Bridge from the Overview, and time moves on', async ({
   page,
   request,
 }) => {
@@ -11,6 +11,13 @@ test('a fresh-start Commander signs in, sees the Bridge, and time moves on', asy
   await signInAs(page, a.accountId);
 
   await page.goto(`/galaxy/${loaded.galaxyId}`);
+  // A galaxy opens at the Overview; a panel's card opens its Focus (Command Depths, 0119).
+  await expect(page.getByRole('main', { name: 'Overview' })).toBeVisible();
+  await page
+    .getByRole('list', { name: 'Panels at a glance' })
+    .getByRole('link', { name: 'Open the Bridge' })
+    .click();
+  await expect(page.getByRole('main', { name: 'Bridge' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Bridge' })).toBeVisible();
   const bar = page.getByRole('banner').first();
   await expect(bar.getByText(a.displayName)).toBeVisible();

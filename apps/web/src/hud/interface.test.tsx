@@ -54,7 +54,7 @@ describe('interface stages and unlocks', () => {
 
   it('hides locked panels and shows the interface stage', async () => {
     open({ stage: 'vessel', unlocks: [] });
-    expect(await navNames()).toEqual(['Bridge1']);
+    expect(await navNames()).toEqual(['Overview0', 'Bridge1']);
     expect(screen.getByText('Interface stage').nextSibling?.textContent).toBe('Vessel');
     expect(screen.queryByRole('dialog')).toBeNull();
   });
@@ -63,20 +63,20 @@ describe('interface stages and unlocks', () => {
     const first = open({ stage: 'vessel', unlocks: ['dev-panel'] });
     const dialog = await screen.findByRole('dialog', { name: 'New panel: Dev panel' });
     expect(within(dialog).getByText(/A stand-in panel for trying unlocks/)).toBeDefined();
-    expect(await navNames()).toEqual(['Bridge1', 'Dev panel2']);
+    expect(await navNames()).toEqual(['Overview0', 'Bridge1', 'Dev panel2']);
     await userEvent.click(within(dialog).getByRole('button', { name: 'Continue' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     first.unmount();
 
     open({ stage: 'vessel', unlocks: ['dev-panel'] });
-    expect(await navNames()).toEqual(['Bridge1', 'Dev panel2']);
+    expect(await navNames()).toEqual(['Overview0', 'Bridge1', 'Dev panel2']);
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('keeps unlocked panels even when a later view leaves them out', async () => {
     localStorage.setItem(MEMORY, JSON.stringify({ stage: 'home-system', unlocks: ['dev-panel'] }));
     open({ stage: 'vessel', unlocks: [] });
-    expect(await navNames()).toEqual(['Bridge1', 'Dev panel2']);
+    expect(await navNames()).toEqual(['Overview0', 'Bridge1', 'Dev panel2']);
     expect(screen.getByText('Interface stage').nextSibling?.textContent).toBe('Home System');
     expect(screen.queryByRole('dialog')).toBeNull();
   });

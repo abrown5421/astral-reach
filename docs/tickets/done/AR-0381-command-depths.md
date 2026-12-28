@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | Backlog |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0378](done/AR-0378-cold-steel-ui-parts.md), [AR-0056](done/AR-0056-hud-frame.md), [AR-0057](done/AR-0057-interface-stages-and-panels.md) |
-| Canon | [0045](../lore/decisions/0045-ship-to-civilization.md), [0092](../lore/decisions/0092-web-client-conventions.md); the command depths decision this ticket records |
+| Depends on | [AR-0378](AR-0378-cold-steel-ui-parts.md), [AR-0056](AR-0056-hud-frame.md), [AR-0057](AR-0057-interface-stages-and-panels.md) |
+| Canon | [0045](../../lore/decisions/0045-ship-to-civilization.md), [0092](../../lore/decisions/0092-web-client-conventions.md); the command depths decision this ticket records |
 | Branch | `feat-ar-0381-command-depths` |
-| PR | — |
+| PR | [#92](https://github.com/abrown5421/astral-reach/pull/92) |
 
 ## Context
 
@@ -25,8 +25,8 @@ Competing games overwhelm players with a crowded interface right after sign-in. 
 
 ## Acceptance criteria
 
-- [ ] A galaxy opens at the Overview; a panel opens at Focus with a trail back; a Detail view opens from a panel; the back button and the trail both work.
-- [ ] The interface-stage tests still pass.
+- [x] A galaxy opens at the Overview; a panel opens at Focus with a trail back; a Detail view opens from a panel; the back button and the trail both work.
+- [x] The interface-stage tests still pass.
 
 ## Test plan
 
@@ -43,3 +43,5 @@ Competing games overwhelm players with a crowded interface right after sign-in. 
 ## Notes
 
 Part of the Cold Steel design epic (design round of 2026-12-28).
+
+Built with: Recorded Command Depths in decision 0119 and the glossary. A galaxy now opens at the Overview: a "Needs attention" list gathered from every panel, then one card per panel with its headline and shortcut. A panel's card opens its Focus, and a panel can open Detail views; the Bridge has one, the galaxy record. A trail (Overview › Bridge › Galaxy record) leads back up, and the back button, `0` (Overview) and `1`–`9` all work. Each depth sets its spacing and type through `--depth-*` tokens. Until real urgent items exist, pending dev timers stand in for them in the attention list.

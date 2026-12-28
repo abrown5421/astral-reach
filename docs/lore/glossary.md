@@ -414,6 +414,7 @@ Canonical terms for Astral Reach. Use these exact words in docs, code, and UI. A
 | **Governor** | A character with traits who runs a holding on the Commander's behalf, carrying out policies. |
 | **Policy** | A standing priority or rule the Commander sets (e.g. "food production first"), carried out by department heads, governors, and standing orders. |
 | **Interface Stage** | One of four stages of the game's interface, tied to milestones: Vessel, Home System, Sector, Galactic. Each adds panels and map levels; nothing is removed. |
+| **Command Depth** | How much one screen shows: **Overview** (every area at a glance, each with a headline and anything needing attention), **Focus** (one subject: its queue, options and readouts) or **Detail** (one task, dense, with all its controls and data). The Commander goes one depth deeper at a time, and a trail leads back up; urgent items always surface at the Overview ([0119](decisions/0119-command-depths.md)). |
 | **Manifest** | The ship's record of its starting inventory and people, shown early in the game ([0047](decisions/0047-starting-inventory.md)). |
 | **Passenger** | A person aboard the vessel in cryostasis (2,500 at the start). Kept frozen with NT-7; eats once woken. |
 | **Player Account** | The real person's account, used to sign in. Players must be 18 or older. May hold Commanders in several galaxies, but only one per galaxy ([0052](decisions/0052-authentication-and-accounts.md)). |
