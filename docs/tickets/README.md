@@ -83,7 +83,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0386](AR-0386-insignia-renderer.md) — Insignia renderer (E38)
 
 ### In review
 *(none)*
@@ -395,7 +395,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0365](AR-0365-spend-alerts.md) — Spend alerts (E37)
 - [AR-0366](AR-0366-release-process.md) — Release process (E37)
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
-- [AR-0386](AR-0386-insignia-renderer.md) — Insignia renderer (E38)
 - [AR-0387](AR-0387-insignia-builder.md) — Insignia builder (E38)
 - [AR-0388](AR-0388-earned-insignia-parts.md) — Earned Insignia parts (E38)
 - [AR-0389](AR-0389-succession-mark.md) — Succession Mark (E38)

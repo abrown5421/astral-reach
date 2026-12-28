@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E38 Insignia |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | AR-0383, AR-0384 |
 | Canon | [0120](../lore/decisions/0120-account-menu-and-insignia.md), [0118](../lore/decisions/0118-cold-steel-visual-identity.md) |
@@ -25,7 +25,7 @@ Every part in the catalog needs a drawing, and every place that shows a player n
 
 ## Acceptance criteria
 
-- [ ] Every catalog part draws, and the account menu shows the saved Insignia.
+- [x] Every catalog part draws, and the account menu shows the saved Insignia.
 
 ## Test plan
 
@@ -41,4 +41,4 @@ Every part in the catalog needs a drawing, and every place that shows a player n
 
 ## Notes
 
-
+Built with: `Insignia` (`apps/web/src/brand/Insignia.tsx`) draws a saved Insignia as SVG on a 100 × 100 grid: the field color clipped to the frame's shape, the field pattern, the frame's edge, then the symbol. Every frame, field and symbol in the starter catalog has a drawing in `insignia-parts.tsx`; colors are palette tokens painted as `var(--name)`. Below 40 px the field pattern and the double disc's inner ring drop out and the edge thickens. Without a saved Insignia it draws the initials form. The account menu now shows the saved Insignia, and the gallery has an Insignia section with every part and the sizes 24 to 256 px.

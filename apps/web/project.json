@@ -11,7 +11,9 @@
       "command": "vitest run --root apps/web --passWithNoTests",
       "dependsOn": ["^build"]
     },
-    "build": { "command": "vite build apps/web --logLevel warn && node tools/check-web-bundle.mjs" },
+    "build": {
+      "command": "vite build apps/web --logLevel warn && node tools/check-web-bundle.mjs"
+    },
     "serve": {
       "command": "vite apps/web",
       "dependsOn": ["^build"],
