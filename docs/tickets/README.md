@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0375](AR-0375-replaced-galaxies-keep-old-texts.md) — Replaced galaxies keep old texts (E06)
+*(none)*
 
 ### In review
 *(none)*
@@ -397,6 +397,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0375](done/AR-0375-replaced-galaxies-keep-old-texts.md) — Replaced galaxies keep old texts (E06)
 - [AR-0374](done/AR-0374-postman-texts-walk.md) — Postman texts walk (E06)
 - [AR-0066](done/AR-0066-text-service.md) — Text service (E06)
 - [AR-0064](done/AR-0064-template-engine.md) — Template engine (E06)
