@@ -6,7 +6,7 @@
 | Epic | E07 Galaxy generation |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0069](AR-0069-star-placement.md) |
+| Depends on | [AR-0069](done/AR-0069-star-placement.md) |
 | Canon | [0094](../lore/decisions/0094-galaxy-shape-and-generation.md) (G3), [0004](../lore/decisions/0004-seeded-generation.md), [glossary: System](../lore/glossary.md) |
 | Branch | `feat-ar-0070-stars` |
 | PR | |

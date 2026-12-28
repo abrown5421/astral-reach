@@ -24,3 +24,10 @@ export {
   sectorsInDisc,
   type SectorCell,
 } from './sectors.js';
+export {
+  createStarField,
+  systemSeedFor,
+  type StarField,
+  type StarSystem,
+  type SubCellRef,
+} from './stars.js';
