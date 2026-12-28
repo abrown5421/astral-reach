@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0374](AR-0374-postman-texts-walk.md) — Postman texts walk (E06)
+*(none)*
 
 ### In review
 *(none)*
@@ -397,6 +397,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0374](done/AR-0374-postman-texts-walk.md) — Postman texts walk (E06)
 - [AR-0066](done/AR-0066-text-service.md) — Text service (E06)
 - [AR-0064](done/AR-0064-template-engine.md) — Template engine (E06)
 - [AR-0065](done/AR-0065-player-text-sanitizing.md) — Player text sanitizing (E06)

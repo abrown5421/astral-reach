@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | fix |
 | Epic | E06 Text and templates |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0066](done/AR-0066-text-service.md), [AR-0047](done/AR-0047-postman-collection.md) |
-| Canon | [0093](../lore/decisions/0093-template-text-storage.md) |
+| Depends on | [AR-0066](AR-0066-text-service.md), [AR-0047](AR-0047-postman-collection.md) |
+| Canon | [0093](../../lore/decisions/0093-template-text-storage.md) |
 | Branch | `fix-ar-0374-postman-texts-walk` |
-| PR | |
+| PR | [#81](https://github.com/abrown5421/astral-reach/pull/81) |
 
 ## Context
 
