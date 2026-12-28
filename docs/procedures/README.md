@@ -9,6 +9,7 @@ The rules for developing Astral Reach: how work is ticketed, branched, committed
 | [pull-requests.md](pull-requests.md) | PR titles, descriptions, CI checks, review, merging, stacked PRs |
 | [tickets.md](tickets.md) | Ticket numbering, format, epics, the board, Definition of Done |
 | [releases.md](releases.md) | Version tags and the changelog |
+| [writing-templates.md](writing-templates.md) | How to write text templates: tone, glossary terms, facts only, length, variants, dark events, player names |
 
 ## Docs layout
 

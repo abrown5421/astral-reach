@@ -66,4 +66,5 @@ A ticket is Done when:
 - canon is updated if the ticket changed how the game works, with a decision record when needed;
 - glossary terms are used exactly in code and UI;
 - a scenario exists if the feature needs one; the Postman collection is updated for API changes;
+- features with prose include templates written to [the template guide](writing-templates.md);
 - the ticket file and board say Done, the file is in `docs/tickets/done/`, and the PR is squash merged.
