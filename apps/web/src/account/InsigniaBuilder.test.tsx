@@ -94,10 +94,7 @@ describe('the Insignia builder', () => {
 
     await userEvent.click(within(panel).getByRole('radio', { name: /Hexagon/ }));
     expect(within(panel).getByText('Unsaved changes.')).toBeDefined();
-    await userEvent.click(within(panel).getByRole('button', { name: 'Undo changes' }));
-    expect((within(panel).getByRole('radio', { name: /Shield/ }) as HTMLInputElement).checked).toBe(
-      true,
-    );
+    expect(within(panel).queryByRole('button', { name: 'Undo changes' })).toBeNull();
 
     await userEvent.click(within(panel).getByRole('button', { name: 'Use initials' }));
     expect(await screen.findByText('Back to your initials.')).toBeDefined();
@@ -112,7 +109,7 @@ describe('the Insignia builder', () => {
     const disc = within(panel).getByRole('radio', { name: /^Disc/ });
     disc.focus();
     await userEvent.keyboard('{ArrowRight}');
-    const next = within(panel).getByRole('radio', { name: /Double disc/ }) as HTMLInputElement;
+    const next = within(panel).getByRole('radio', { name: /Shield/ }) as HTMLInputElement;
     expect(next.checked).toBe(true);
     expect(document.activeElement).toBe(next);
   });
@@ -131,41 +128,53 @@ describe('the Insignia builder', () => {
     expect(await within(panel).findByText(/no symbol part called castle/)).toBeDefined();
   });
 
-  it('asks before leaving with unsaved changes', SLOW, async () => {
+  it(
+    'drops unsaved changes on leaving, without asking, and keeps the saved one',
+    SLOW,
+    async () => {
+      const api = insigniaApi(SAVED);
+      renderApp('/account', signedIn());
+      const panel = await screen.findByRole('region', { name: 'Insignia' });
+      await userEvent.click(within(panel).getByRole('radio', { name: /Hexagon/ }));
+      await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+      await userEvent.click(
+        within(screen.getByRole('dialog', { name: 'Account menu' })).getByRole('link', {
+          name: 'My galaxies',
+        }),
+      );
+      await waitFor(() => expect(screen.queryByRole('heading', { name: 'Account' })).toBeNull());
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+      await userEvent.click(
+        within(screen.getByRole('dialog', { name: 'Account menu' })).getByRole('link', {
+          name: 'Account',
+        }),
+      );
+      const again = await screen.findByRole('region', { name: 'Insignia' });
+      expect(
+        (within(again).getByRole('radio', { name: /Shield/ }) as HTMLInputElement).checked,
+      ).toBe(true);
+      expect(api.to('PUT', '/api/me/insignia')).toHaveLength(0);
+    },
+  );
+
+  it('opens the starter parts and locks the rest with a corner lock (0121)', async () => {
     insigniaApi();
     renderApp('/account', signedIn());
     const panel = await screen.findByRole('region', { name: 'Insignia' });
-    await userEvent.click(within(panel).getByRole('radio', { name: /Octagon/ }));
-
-    await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
-    const menu = screen.getByRole('dialog', { name: 'Account menu' });
-    await userEvent.click(within(menu).getByRole('link', { name: 'My galaxies' }));
-    const ask = screen.getByRole('alertdialog', { name: 'Leave without saving your Insignia?' });
-    await userEvent.click(within(ask).getByRole('button', { name: 'Stay' }));
-    expect(screen.getByRole('heading', { name: 'Account' })).toBeDefined();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
-    await userEvent.click(
-      within(screen.getByRole('dialog', { name: 'Account menu' })).getByRole('link', {
-        name: 'My galaxies',
-      }),
+    const open = (name: RegExp) =>
+      !(within(panel).getByRole('radio', { name }) as HTMLInputElement).disabled;
+    expect([/^Disc/, /Shield/, /Hexagon/].map(open)).toEqual([true, true, true]);
+    expect(open(/Octagon/)).toBe(false);
+    const octagon = within(panel)
+      .getByRole('radio', { name: /Octagon/ })
+      .closest('label');
+    expect(octagon?.getAttribute('title')).toBe(
+      'Octagon: locked. Reach Outpost (milestone 6) with any Commander.',
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Leave without saving' }));
-    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Account' })).toBeNull());
-  });
-
-  it('leaves without asking when nothing changed', async () => {
-    insigniaApi();
-    renderApp('/account', signedIn());
-    await screen.findByRole('region', { name: 'Insignia' });
-    await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
-    await userEvent.click(
-      within(screen.getByRole('dialog', { name: 'Account menu' })).getByRole('link', {
-        name: 'My galaxies',
-      }),
-    );
-    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Account' })).toBeNull());
-    expect(screen.queryByRole('alertdialog', { name: /Leave without saving/ })).toBeNull();
+    expect(octagon?.querySelector('[data-testid="part-lock"]')).not.toBeNull();
+    expect(within(panel).getAllByTestId('part-lock')).toHaveLength(4);
   });
 
   it('shows earned parts locked with how to earn them, and hides store parts', async () => {
@@ -202,7 +211,7 @@ describe('the Insignia builder', () => {
     expect((screen.getByRole('radio', { name: /Laurel/ }) as HTMLInputElement).disabled).toBe(
       false,
     );
-    expect(screen.queryByText(/Locked:/)).toBeNull();
+    expect(screen.queryByText('Locked: Found your first colony.')).toBeNull();
   });
 
   it('names colors and compares Insignia', () => {

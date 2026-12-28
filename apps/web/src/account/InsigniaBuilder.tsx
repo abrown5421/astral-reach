@@ -1,9 +1,10 @@
 // The Insignia builder (AR-0387, 0120) on the Account page: a large live preview and one picker
 // per layer (frame, field, symbol) plus the four colors. Each picker is a group of radio buttons
 // drawn as small Insignia, so arrow keys move through it and screen readers announce the part.
-// Earned parts the player doesn't own show locked with how they're earned; store parts stay hidden
-// until a store exists (Q109); retired parts show only while in use. Save sends the draft; "Use
-// initials" goes back to the initials form. Leaving with unsaved changes asks first.
+// Earned parts the player doesn't own show as disabled tiles with a lock in the corner, how to earn
+// them in the tooltip (AR-0391, 0121); store parts stay hidden until a store exists (Q109); retired
+// parts show only while in use. Save sends the draft; "Use initials" goes back to the initials
+// form. There's no undo: leaving the page drops unsaved changes and keeps the saved Insignia.
 import {
   DEFAULT_INSIGNIA,
   INSIGNIA_COLORS,
@@ -15,7 +16,6 @@ import {
   type ProfileResponse,
 } from '@astral-reach/sim';
 import { useId, useState } from 'react';
-import { useLeaveGuard } from '../app/leave-guard';
 import { formErrors } from '../auth/form-errors';
 import { Insignia, paletteColor } from '../brand/Insignia';
 import { Button, Icon, Notice, Panel, Tabs, useToast } from '../ui';
@@ -67,11 +67,6 @@ export function InsigniaBuilder({ profile, catalog = INSIGNIA_PARTS }: InsigniaB
   const [clear, clearing] = useClearInsigniaMutation();
   const dirty = !sameInsignia(draft, base);
   const name = profile.displayName ?? '';
-  const guard = useLeaveGuard(dirty, {
-    title: 'Leave without saving your Insignia?',
-    body: <p>Your changes to the Insignia haven&apos;t been saved.</p>,
-    leaveLabel: 'Leave without saving',
-  });
 
   const partName = (layer: PartLayer) =>
     catalog.find((part) => part.layer === layer && part.id === draft[layer])?.name ?? draft[layer];
@@ -145,9 +140,6 @@ export function InsigniaBuilder({ profile, catalog = INSIGNIA_PARTS }: InsigniaB
             >
               Save Insignia
             </Button>
-            <Button variant="ghost" disabled={!dirty} onClick={() => setDraft(base)}>
-              Undo changes
-            </Button>
             {saved !== null && (
               <Button busy={clearing.isLoading} onClick={() => void onUseInitials()}>
                 Use initials
@@ -184,7 +176,6 @@ export function InsigniaBuilder({ profile, catalog = INSIGNIA_PARTS }: InsigniaB
           />
         </div>
       </div>
-      {guard}
     </Panel>
   );
 }
@@ -220,7 +211,12 @@ function PartPicker({ layer, legend, draft, catalog, owned, onPick }: PartPicker
           const locked = !partOwned(part, owned);
           const how = part.source.kind === 'earned' ? part.source.how : undefined;
           return (
-            <label key={part.id} className={styles.part} data-locked={locked || undefined}>
+            <label
+              key={part.id}
+              className={styles.part}
+              data-locked={locked || undefined}
+              title={locked ? `${part.name}: locked. ${how ?? ''}` : part.name}
+            >
               <input
                 type="radio"
                 className={`${styles.radio} visually-hidden`}
@@ -233,10 +229,12 @@ function PartPicker({ layer, legend, draft, catalog, owned, onPick }: PartPicker
               <Insignia insignia={{ ...draft, [layer]: part.id }} displayName="" size={56} />
               <span className={styles.partName}>{part.name}</span>
               {locked && (
-                <span className={styles.lock}>
-                  <Icon name="lock" size={14} />
-                  <span>Locked: {how}</span>
-                </span>
+                <>
+                  <span className={styles.lock} data-testid="part-lock">
+                    <Icon name="lock" size={14} />
+                  </span>
+                  <span className="visually-hidden">Locked: {how}</span>
+                </>
               )}
             </label>
           );

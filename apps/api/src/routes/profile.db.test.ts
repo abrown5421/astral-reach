@@ -198,7 +198,7 @@ const deleteInsignia = (headers: Record<string, string>) =>
 const BUILT: Insignia = {
   ...DEFAULT_INSIGNIA,
   frame: 'shield',
-  field: 'quartered',
+  field: 'band',
   symbol: 'comet',
   colors: { field: 'vacuum-900', pattern: 'steel-600', symbol: 'gold-200', edge: 'steel-300' },
   successionMark: { style: 'leaves-on-branch', galaxyId: GALAXY },
@@ -255,6 +255,22 @@ describe('the Insignia (AR-0385)', () => {
         message: 'A Succession Mark follows one of your own Commanders.',
       },
     ]);
+  });
+
+  it('needs the unlock for an earned part (0121)', async () => {
+    const locked = await signedIn();
+    const error = await refusal(
+      await putInsignia({ ...BUILT, field: 'quartered' }, locked.auth),
+      400,
+    );
+    expect(error.details?.issues).toEqual([
+      {
+        path: 'field',
+        message: "Quartered isn't unlocked yet: Reach Settlement (milestone 4) with any Commander.",
+      },
+    ]);
+    const earned = await signedIn({ insigniaUnlocks: ['milestone-4'] });
+    expect((await putInsignia({ ...BUILT, field: 'quartered' }, earned.auth)).status).toBe(200);
   });
 
   it('reads a stored Insignia with a retired or unknown part back as the layer default', async () => {

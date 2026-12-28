@@ -3086,7 +3086,7 @@
         },
         {
           "name": "Insignia",
-          "description": "The player's Insignia (AR-0385, 0120), as the dev account: save one, see the refusals, return to initials. Saves are limited to 30 an hour per account.",
+          "description": "The player's Insignia (AR-0385, 0120), as the dev account: save one, see the refusals, return to initials. Saves are limited to 15 an hour per account (0121).",
           "item": [
             {
               "name": "Save an Insignia (200)",
@@ -3142,7 +3142,7 @@
                 "description": "PUT /api/me/insignia: frame, field, symbol, palette colors (Cold Steel names) and an optional Succession Mark.",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"schemaVersion\": 1,\n  \"frame\": \"shield\",\n  \"field\": \"quartered\",\n  \"symbol\": \"comet\",\n  \"colors\": {\n    \"field\": \"vacuum-900\",\n    \"pattern\": \"steel-600\",\n    \"symbol\": \"gold-200\",\n    \"edge\": \"steel-300\"\n  },\n  \"successionMark\": null\n}",
+                  "raw": "{\n  \"schemaVersion\": 1,\n  \"frame\": \"shield\",\n  \"field\": \"band\",\n  \"symbol\": \"comet\",\n  \"colors\": {\n    \"field\": \"vacuum-900\",\n    \"pattern\": \"steel-600\",\n    \"symbol\": \"gold-200\",\n    \"edge\": \"steel-300\"\n  },\n  \"successionMark\": null\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -3206,7 +3206,7 @@
                 "description": "Colors are palette names only.",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"schemaVersion\": 1,\n  \"frame\": \"shield\",\n  \"field\": \"quartered\",\n  \"symbol\": \"comet\",\n  \"colors\": {\n    \"field\": \"vacuum-900\",\n    \"pattern\": \"steel-600\",\n    \"symbol\": \"gold-200\",\n    \"edge\": \"#ff0000\"\n  },\n  \"successionMark\": null\n}",
+                  "raw": "{\n  \"schemaVersion\": 1,\n  \"frame\": \"shield\",\n  \"field\": \"band\",\n  \"symbol\": \"comet\",\n  \"colors\": {\n    \"field\": \"vacuum-900\",\n    \"pattern\": \"steel-600\",\n    \"symbol\": \"gold-200\",\n    \"edge\": \"#ff0000\"\n  },\n  \"successionMark\": null\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -3270,7 +3270,7 @@
                 "description": "Every part must be in the catalog, on its layer, and owned.",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"schemaVersion\": 1,\n  \"frame\": \"shield\",\n  \"field\": \"quartered\",\n  \"symbol\": \"castle\",\n  \"colors\": {\n    \"field\": \"vacuum-900\",\n    \"pattern\": \"steel-600\",\n    \"symbol\": \"gold-200\",\n    \"edge\": \"steel-300\"\n  },\n  \"successionMark\": null\n}",
+                  "raw": "{\n  \"schemaVersion\": 1,\n  \"frame\": \"shield\",\n  \"field\": \"band\",\n  \"symbol\": \"castle\",\n  \"colors\": {\n    \"field\": \"vacuum-900\",\n    \"pattern\": \"steel-600\",\n    \"symbol\": \"gold-200\",\n    \"edge\": \"steel-300\"\n  },\n  \"successionMark\": null\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -3334,7 +3334,7 @@
                 "description": "A Succession Mark follows one of the account's own Commanders.",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"schemaVersion\": 1,\n  \"frame\": \"shield\",\n  \"field\": \"quartered\",\n  \"symbol\": \"comet\",\n  \"colors\": {\n    \"field\": \"vacuum-900\",\n    \"pattern\": \"steel-600\",\n    \"symbol\": \"gold-200\",\n    \"edge\": \"steel-300\"\n  },\n  \"successionMark\": {\n    \"style\": \"stars-on-banner\",\n    \"galaxyId\": \"galaxy-ffffffffffffffffffffffffffffffff\"\n  }\n}",
+                  "raw": "{\n  \"schemaVersion\": 1,\n  \"frame\": \"shield\",\n  \"field\": \"band\",\n  \"symbol\": \"comet\",\n  \"colors\": {\n    \"field\": \"vacuum-900\",\n    \"pattern\": \"steel-600\",\n    \"symbol\": \"gold-200\",\n    \"edge\": \"steel-300\"\n  },\n  \"successionMark\": {\n    \"style\": \"stars-on-banner\",\n    \"galaxyId\": \"galaxy-ffffffffffffffffffffffffffffffff\"\n  }\n}",
                   "options": {
                     "raw": {
                       "language": "json"
