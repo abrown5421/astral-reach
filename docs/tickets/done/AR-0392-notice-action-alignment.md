@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | fix |
 | Epic | E05 Web client shell |
-| Status | In progress |
+| Status | Done |
 | Size | S |
 | Depends on | AR-0382 |
-| Canon | [0118](../lore/decisions/0118-cold-steel-visual-identity.md) |
+| Canon | [0118](../../lore/decisions/0118-cold-steel-visual-identity.md) |
 | Branch | `fix-ar-0392-notice-action-alignment` |
-| PR | — |
+| PR | [#103](https://github.com/abrown5421/astral-reach/pull/103) |
 
 ## Context
 
