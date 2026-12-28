@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | build |
 | Epic | E05 Web client shell |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0060](done/AR-0060-static-site-deploy.md), [AR-0368](done/AR-0368-trust-proxy-hops-for-render.md) |
-| Canon | [0091](../lore/decisions/0091-no-custom-domain-yet.md), [0031](../lore/decisions/0031-hosting.md), [0114](../lore/decisions/0114-trust-proxy-hops-on-render.md) |
+| Depends on | [AR-0060](AR-0060-static-site-deploy.md), [AR-0368](AR-0368-trust-proxy-hops-for-render.md) |
+| Canon | [0091](../../lore/decisions/0091-no-custom-domain-yet.md), [0031](../../lore/decisions/0031-hosting.md), [0114](../../lore/decisions/0114-trust-proxy-hops-on-render.md) |
 | Branch | `build-ar-0376-api-serves-the-web-app` |
-| PR | — |
+| PR | [#86](https://github.com/abrown5421/astral-reach/pull/86) |
 
 ## Context
 
