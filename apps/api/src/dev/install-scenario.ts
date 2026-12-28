@@ -19,6 +19,7 @@ import type { GameRules } from '../game/rules.js';
 import type { AccountStore } from '../stores/accounts.js';
 import type { DevScenarioStore } from '../stores/dev-scenarios.js';
 import type { GalaxyStore } from '../stores/galaxies.js';
+import type { TextStore } from '../stores/texts.js';
 import { ensureDevAccount } from './dev-accounts.js';
 import type { ScenarioLibrary } from './scenario-library.js';
 
@@ -26,6 +27,8 @@ export interface InstallDeps {
   readonly library: ScenarioLibrary;
   readonly loads: DevScenarioStore;
   readonly galaxies: GalaxyStore<GalaxyState>;
+  /** The replaced galaxy's text records go with it (AR-0375). */
+  readonly texts: TextStore;
   readonly accounts: AccountStore;
   readonly rules: GameRules;
   readonly termsVersion: string;
@@ -86,6 +89,7 @@ export async function installScenario(
   const galaxyId = run.state.galaxyId;
   const replaced = (await deps.galaxies.load(galaxyId)).ok;
   await deps.galaxies.overwrite(run.state);
+  await deps.texts.deleteGalaxy(galaxyId);
   const commanders: ScenarioLoadResponse['commanders'] = [];
   for (const [label, commanderId] of Object.entries(run.commanders)) {
     const account = await ensureDevAccount(deps.accounts, {

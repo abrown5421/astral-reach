@@ -28,6 +28,11 @@ export interface TextStore {
     reads: { readonly inserts: readonly TextRecord[]; readonly unread: readonly TextSlotId[] },
     now: number,
   ): Promise<void>;
+  /**
+   * Deletes every text record of a galaxy; returns how many. Only the dev tools call it, when they
+   * replace a galaxy under the same ID (scenario load, reset), so the new one starts unread (AR-0375).
+   */
+  deleteGalaxy(galaxyId: string): Promise<number>;
 }
 
 export function createTextStore(collection: TypedCollection<TextRecord>): TextStore {
@@ -39,6 +44,7 @@ export function createTextStore(collection: TypedCollection<TextRecord>): TextSt
       for (const record of records) found.set(record.slot, record);
       return found;
     },
+    deleteGalaxy: (galaxyId) => collection.deleteMany({ galaxyId }),
     async recordFirstReads(galaxyId, { inserts, unread }, now) {
       await collection.insertManyIfAbsent(inserts, (record) => ({
         galaxyId: record.galaxyId,

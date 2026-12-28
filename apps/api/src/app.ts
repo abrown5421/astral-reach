@@ -199,6 +199,7 @@ export function createApp(deps: AppDeps): Express {
         galaxies,
         rules,
         textService,
+        texts: deps.texts,
         devOutbox: deps.devOutbox,
         devClock,
         scenarios: deps.scenarios,

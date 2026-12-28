@@ -75,6 +75,7 @@ import type { GameRules } from '../game/rules.js';
 import { commanderViewBody } from '../game/view-body.js';
 import { requestContext } from '../http/request-context.js';
 import type { TextService } from '../text/text-service.js';
+import type { TextStore } from '../stores/texts.js';
 import { actingCommander, advanceTarget, galaxyIdParam } from './galaxy-request.js';
 import type { GalaxyStore } from '../stores/galaxies.js';
 import type { DevScenarioStore } from '../stores/dev-scenarios.js';
@@ -96,6 +97,8 @@ export interface DevRouteDeps extends SessionDeps {
   readonly devClock: DevClockStore | undefined;
   readonly rules: GameRules;
   readonly textService: TextService;
+  /** Text records, cleared when a galaxy is replaced (AR-0375). */
+  readonly texts: TextStore;
   /** The scenario files (AR-0043); the repo's `scenarios/` folder outside tests. */
   readonly scenarios: ScenarioLibrary | undefined;
   /** Where scenario-loaded galaxies came from (AR-0043). */
@@ -252,8 +255,8 @@ export function devRoutes(deps: DevRouteDeps): Router {
   /** What installing a scenario needs, or 404 if this app has no scenarios. */
   function installDeps(): InstallDeps {
     const { library, loads } = scenarioStores();
-    const { galaxies, rules, termsVersion } = deps;
-    return { library, loads, galaxies, accounts, rules, termsVersion };
+    const { galaxies, texts, rules, termsVersion } = deps;
+    return { library, loads, galaxies, texts, accounts, rules, termsVersion };
   }
 
   router.post('/scenarios/:name/load', sameMachine, async (req, res) => {
@@ -348,6 +351,7 @@ export function devRoutes(deps: DevRouteDeps): Router {
         commanders: Object.fromEntries(ids.map((id) => [id, { id, joinedAt: now }])),
       };
       await deps.galaxies.overwrite(fresh);
+      await deps.texts.deleteGalaxy(fresh.galaxyId);
       response = {
         galaxyId: state.galaxyId,
         scenario: null,

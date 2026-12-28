@@ -25,6 +25,7 @@ export const unusedGalaxyStore: GalaxyStore<GalaxyState> = {
 export const unusedTextStore: TextStore = {
   findMany: unused('texts.findMany'),
   recordFirstReads: unused('texts.recordFirstReads'),
+  deleteGalaxy: unused('texts.deleteGalaxy'),
 };
 
 /** Rate-limit counters for app tests without a database: every request is the first one. */

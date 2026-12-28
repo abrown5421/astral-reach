@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | fix |
 | Epic | E06 Text and templates |
-| Status | Backlog |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0066](done/AR-0066-text-service.md), [AR-0043](done/AR-0043-loading-scenarios.md), [AR-0045](done/AR-0045-dev-state-tools.md) |
-| Canon | [0093](../lore/decisions/0093-template-text-storage.md), [0051](../lore/decisions/0051-dev-workflow-and-testing.md) |
+| Depends on | [AR-0066](AR-0066-text-service.md), [AR-0043](AR-0043-loading-scenarios.md), [AR-0045](AR-0045-dev-state-tools.md) |
+| Canon | [0093](../../lore/decisions/0093-template-text-storage.md), [0051](../../lore/decisions/0051-dev-workflow-and-testing.md) |
 | Branch | `fix-ar-0375-replaced-galaxies-keep-old-texts` |
-| PR | |
+| PR | [#83](https://github.com/abrown5421/astral-reach/pull/83) |
 
 ## Context
 
@@ -24,7 +24,7 @@ Only dev tools replace galaxies (local and test), but every walk and browser tes
 
 ## Acceptance criteria
 
-- [ ] After a scenario reload or a reset, the first fetch of a text records a new first read, and no AI text from before carries over.
+- [x] After a scenario reload or a reset, the first fetch of a text records a new first read, and no AI text from before carries over.
 
 ## Test plan
 
@@ -41,3 +41,5 @@ Only dev tools replace galaxies (local and test), but every walk and browser tes
 ## Notes
 
 Found while walking AR-0374.
+
+Built with: Scenario loads and dev resets (both overwrite a galaxy under the same ID) now delete that galaxy's text records through a new `TextStore.deleteGalaxy` (typed collections gained `deleteMany`), so the replacement starts unread with no AI text carried over. API tests cover a reload, a reset from the scenario and a reset from the seed (other galaxies keep theirs).
