@@ -4024,10 +4024,180 @@
         },
         {
           "name": "Texts",
-          "description": "Long text, fetched on open (AR-0066). Short text arrives inline with the view, in `view.texts`. Without AI every text is its template (`source: template`); the first fetch records the first read, and it never moves after.",
+          "description": "Text (AR-0066), local only. Run in order: it loads the fresh-start scenario and signs in, so nothing needs filling in by hand. Short text arrives inline in `view.texts`; long text is fetched on open. Without AI every text is its template (`source: template`), and the first fetch records the first read, which never moves.",
           "item": [
             {
-              "name": "Dev sample (first fetch)",
+              "name": "1. Load fresh-start",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 with the galaxy and Commander a', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const body = pm.response.json();",
+                      "  const a = body.commanders.find((c) => c.label === 'a');",
+                      "  pm.environment.set('scenarioGalaxyId', body.galaxyId);",
+                      "  pm.environment.set('scenarioAccountId', a.accountId);",
+                      "  pm.environment.set('scenarioCommanderId', a.commanderId);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/scenarios/fresh-start/load",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "scenarios", "fresh-start", "load"]
+                },
+                "description": "Rebuilds the fresh-start galaxy and saves its galaxy, account and Commander IDs for the rest of the folder."
+              },
+              "response": []
+            },
+            {
+              "name": "2. Sign in as Commander a",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 with a session', () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.environment.set('accessToken', body.accessToken);",
+                      "pm.environment.set('accessTokenExpiresAt', String(body.expiresAt));",
+                      "const line = pm.response.headers.all().filter((h) => h.key.toLowerCase() === 'set-cookie').map((h) => h.value).find((v) => v.startsWith('ar_refresh='));",
+                      "if (line) pm.environment.set('refreshToken', line.split(';')[0].slice('ar_refresh='.length));"
+                    ]
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableCookies": true
+              },
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"accountId\": \"{{scenarioAccountId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/sign-in-as",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "sign-in-as"]
+                },
+                "description": "Signs in as Commander a's dev account and saves the access token."
+              },
+              "response": []
+            },
+            {
+              "name": "3. Write a dev note",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"dev-note\",\n  \"text\": \"walking the text service\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{scenarioGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{scenarioGalaxyId}}", "commands"]
+                },
+                "description": "Gives the dev sample a note to quote."
+              },
+              "response": []
+            },
+            {
+              "name": "4. Read the view (inline texts)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 with the inline texts map', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const { view } = pm.response.json();",
+                      "  pm.expect(view.commanderId).to.eql(pm.environment.get('scenarioCommanderId'));",
+                      "  // No short text types exist yet, so the map is empty.",
+                      "  pm.expect(view.texts).to.be.an('object');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{scenarioGalaxyId}}/view",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{scenarioGalaxyId}}", "view"]
+                },
+                "description": "Short text arrives inline in `view.texts`, keyed by slot ID. None is registered yet, so it is `{}`."
+              },
+              "response": []
+            },
+            {
+              "name": "5. Dev sample (first fetch)",
               "event": [
                 {
                   "listen": "test",
@@ -4037,11 +4207,11 @@
                       "pm.test('200 with the template text and its first read', () => {",
                       "  pm.response.to.have.status(200);",
                       "  const { text } = pm.response.json();",
-                      "  pm.expect(text.slot).to.eql(`dev-sample:${pm.variables.get('commanderId')}`);",
+                      "  pm.expect(text.slot).to.eql(`dev-sample:${pm.environment.get('scenarioCommanderId')}`);",
                       "  pm.expect(text.source).to.eql('template');",
-                      "  pm.expect(text.text).to.be.a('string').and.not.empty;",
+                      "  pm.expect(text.text).to.include('walking the text service');",
                       "  pm.expect(text.firstReadAt).to.be.a('number');",
-                      "  pm.collectionVariables.set('sampleFirstReadAt', String(text.firstReadAt));",
+                      "  pm.environment.set('sampleFirstReadAt', String(text.firstReadAt));",
                       "});"
                     ]
                   }
@@ -4051,31 +4221,79 @@
                 "method": "GET",
                 "header": [
                   {
-                    "key": "X-Dev-Commander",
-                    "value": "{{commanderId}}"
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/texts/dev-sample:{{commanderId}}",
+                  "raw": "{{baseUrl}}/api/galaxies/{{scenarioGalaxyId}}/texts/dev-sample:{{scenarioCommanderId}}",
                   "host": ["{{baseUrl}}"],
-                  "path": ["api", "galaxies", "{{galaxyId}}", "texts", "dev-sample:{{commanderId}}"]
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{scenarioGalaxyId}}",
+                    "texts",
+                    "dev-sample:{{scenarioCommanderId}}"
+                  ]
                 },
-                "description": "The dev-only sample text (dev tools on) about a Commander and their dev notes. Slots are `<text type>:<subject>`."
+                "description": "The dev-only sample text (dev tools on) about Commander a and their notes. Slots are `<text type>:<subject>`. The first fetch records the first read."
               },
               "response": []
             },
             {
-              "name": "Dev sample again (same first read)",
+              "name": "6. Skip 6 game hours",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"game\": { \"hours\": 6 }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/clock/skip",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock", "skip"]
+                },
+                "description": "Moves the dev clock, so the next fetch happens later."
+              },
+              "response": []
+            },
+            {
+              "name": "7. Dev sample again (same first read)",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test('200, and the first read has not moved', () => {",
+                      "pm.test('200, the same text, and the first read has not moved', () => {",
                       "  pm.response.to.have.status(200);",
                       "  const { text } = pm.response.json();",
-                      "  pm.expect(String(text.firstReadAt)).to.eql(pm.collectionVariables.get('sampleFirstReadAt'));",
+                      "  pm.expect(String(text.firstReadAt)).to.eql(pm.environment.get('sampleFirstReadAt'));",
+                      "  pm.expect(text.text).to.include('walking the text service');",
                       "});"
                     ]
                   }
@@ -4085,21 +4303,27 @@
                 "method": "GET",
                 "header": [
                   {
-                    "key": "X-Dev-Commander",
-                    "value": "{{commanderId}}"
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/texts/dev-sample:{{commanderId}}",
+                  "raw": "{{baseUrl}}/api/galaxies/{{scenarioGalaxyId}}/texts/dev-sample:{{scenarioCommanderId}}",
                   "host": ["{{baseUrl}}"],
-                  "path": ["api", "galaxies", "{{galaxyId}}", "texts", "dev-sample:{{commanderId}}"]
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{scenarioGalaxyId}}",
+                    "texts",
+                    "dev-sample:{{scenarioCommanderId}}"
+                  ]
                 },
-                "description": "Fetch it again: the text is rebuilt from the same facts and seed, and `firstReadAt` stays the first fetch's."
+                "description": "The text is rebuilt from the same facts and seed, and `firstReadAt` stays the first fetch's."
               },
               "response": []
             },
             {
-              "name": "Unknown text type (404)",
+              "name": "8. Unknown text type (404)",
               "event": [
                 {
                   "listen": "test",
@@ -4118,19 +4342,19 @@
                 "method": "GET",
                 "header": [
                   {
-                    "key": "X-Dev-Commander",
-                    "value": "{{commanderId}}"
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/texts/no-such-type:{{commanderId}}",
+                  "raw": "{{baseUrl}}/api/galaxies/{{scenarioGalaxyId}}/texts/no-such-type:{{scenarioCommanderId}}",
                   "host": ["{{baseUrl}}"],
                   "path": [
                     "api",
                     "galaxies",
-                    "{{galaxyId}}",
+                    "{{scenarioGalaxyId}}",
                     "texts",
-                    "no-such-type:{{commanderId}}"
+                    "no-such-type:{{scenarioCommanderId}}"
                   ]
                 },
                 "description": "A slot whose text type no one can open."

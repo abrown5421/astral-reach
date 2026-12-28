@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0374](AR-0374-postman-texts-walk.md) — Postman texts walk (E06)
 
 ### In review
 *(none)*
@@ -95,7 +95,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0033](AR-0033-linking-sign-in-methods.md) — Linking sign-in methods (E03)
 - [AR-0067](AR-0067-template-writing-guide.md) — Template writing guide (E06)
 - [AR-0373](AR-0373-new-text-types-in-pinned-galaxies.md) — New text types in pinned galaxies (E06)
-- [AR-0374](AR-0374-postman-texts-walk.md) — Postman texts walk (E06)
 - [AR-0068](AR-0068-galaxy-shape-and-sectors.md) — Galaxy shape and sectors (E07)
 - [AR-0069](AR-0069-star-placement.md) — Star placement (E07)
 - [AR-0070](AR-0070-stars.md) — Stars (E07)

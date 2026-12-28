@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | fix |
 | Epic | E06 Text and templates |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | [AR-0066](done/AR-0066-text-service.md), [AR-0047](done/AR-0047-postman-collection.md) |
 | Canon | [0093](../lore/decisions/0093-template-text-storage.md) |
@@ -31,7 +31,7 @@ AR-0066 added Galaxy → Texts to the Postman collection. Its requests use `{{ga
 
 ## Acceptance criteria
 
-- [ ] Running Galaxy → Texts in order passes on a local API with no variables filled in by hand.
+- [x] Running Galaxy → Texts in order passes on a local API with no variables filled in by hand.
 
 ## Test plan
 
@@ -48,3 +48,5 @@ AR-0066 added Galaxy → Texts to the Postman collection. Its requests use `{{ga
 ## Notes
 
 Reported by the developer after E06.
+
+Built with: Galaxy → Texts now runs in order like Common flow: load fresh-start (saves `scenarioGalaxyId`, `scenarioAccountId`, `scenarioCommanderId`) → sign in → write a dev note → view → dev sample (saves `sampleFirstReadAt`) → skip 6 game hours → dev sample again → unknown type 404. The requests use the saved access token. The two new variables are in both environments and the Postman README.
