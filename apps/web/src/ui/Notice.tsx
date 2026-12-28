@@ -28,15 +28,28 @@ export interface NoticeProps {
   readonly tone?: Tone;
   readonly title?: string;
   readonly children?: ReactNode;
+  /** A button (or a few) at the notice's right edge, centered vertically (AR-0392). */
+  readonly action?: ReactNode;
   readonly onDismiss?: () => void;
   readonly className?: string | undefined;
 }
 
-export function Notice({ tone = 'info', title, children, onDismiss, className }: NoticeProps) {
+export function Notice({
+  tone = 'info',
+  title,
+  children,
+  action,
+  onDismiss,
+  className,
+}: NoticeProps) {
+  // A title-only notice centers its icon, text and buttons on one line (AR-0392).
+  const single = children === undefined || children === null || children === false;
   return (
     <div
       role={tone === 'danger' ? 'alert' : 'status'}
-      className={[styles.notice, styles[tone], className].filter(Boolean).join(' ')}
+      className={[styles.notice, styles[tone], single && styles.single, className]
+        .filter(Boolean)
+        .join(' ')}
     >
       <span className={styles.icon}>
         <Icon name={tone} />
@@ -48,8 +61,9 @@ export function Notice({ tone = 'info', title, children, onDismiss, className }:
         </span>
         {children}
       </div>
+      {action !== undefined && <div className={styles.action}>{action}</div>}
       {onDismiss !== undefined && (
-        <Button variant="ghost" onClick={onDismiss} aria-label="Dismiss">
+        <Button variant="ghost" className={styles.dismiss} onClick={onDismiss} aria-label="Dismiss">
           <Icon name="close" />
         </Button>
       )}

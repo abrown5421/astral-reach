@@ -398,9 +398,9 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0388](AR-0388-earned-insignia-parts.md) — Earned Insignia parts (E38)
 - [AR-0389](AR-0389-succession-mark.md) — Succession Mark (E38)
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
-- [AR-0392](AR-0392-notice-action-alignment.md) — Notice action alignment (E05)
 
 ### Done
+- [AR-0392](done/AR-0392-notice-action-alignment.md) — Notice action alignment (E05)
 - [AR-0391](done/AR-0391-insignia-revisions.md) — Insignia revisions (E38)
 - [AR-0387](done/AR-0387-insignia-builder.md) — Insignia builder (E38)
 - [AR-0386](done/AR-0386-insignia-renderer.md) — Insignia renderer (E38)

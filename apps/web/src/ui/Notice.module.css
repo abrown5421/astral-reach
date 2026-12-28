@@ -16,6 +16,31 @@
 
 .body {
   flex: 1;
+  min-width: 0;
+}
+
+/* A title-only notice: icon, title and buttons share one centered line (AR-0392). */
+.single {
+  align-items: center;
+}
+
+.single .icon {
+  padding-top: 0;
+}
+
+/* Actions sit at the right edge, centered on the notice. */
+.action {
+  display: flex;
+  flex: none;
+  align-self: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+/* The dismiss button takes no more height than the text beside it. */
+.dismiss {
+  align-self: center;
+  margin-block: calc(-1 * var(--space-2));
 }
 
 /* The last paragraph adds no space below; the notice's padding is the same on every side. */
