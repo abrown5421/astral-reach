@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0379](done/AR-0379-emblem-and-pre-game-bar.md), [AR-0054](done/AR-0054-sign-up-and-sign-in-screens.md) |
-| Canon | [0092](../lore/decisions/0092-web-client-conventions.md); the visual identity decision (AR-0377) |
+| Depends on | [AR-0379](AR-0379-emblem-and-pre-game-bar.md), [AR-0054](AR-0054-sign-up-and-sign-in-screens.md) |
+| Canon | [0092](../../lore/decisions/0092-web-client-conventions.md); the visual identity decision (AR-0377) |
 | Branch | `feat-ar-0380-sign-in-and-sign-up-design` |
-| PR | — |
+| PR | [#91](https://github.com/abrown5421/astral-reach/pull/91) |
 
 ## Context
 

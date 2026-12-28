@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0380](AR-0380-sign-in-and-sign-up-design.md) — Sign-in and sign-up design (E05)
+*(none)*
 
 ### In review
 *(none)*
@@ -396,6 +396,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0380](done/AR-0380-sign-in-and-sign-up-design.md) — Sign-in and sign-up design (E05)
 - [AR-0379](done/AR-0379-emblem-and-pre-game-bar.md) — Emblem, favicon and pre-game bar (E05)
 - [AR-0378](done/AR-0378-cold-steel-ui-parts.md) — Cold Steel UI parts (E05)
 - [AR-0377](done/AR-0377-cold-steel-tokens-and-fonts.md) — Cold Steel tokens and fonts (E05)
