@@ -147,6 +147,13 @@
   --color-map-ari: var(--gold-500);
   --color-map-hostile: var(--signal-danger);
 
+  /* Atmosphere: the space drawn behind the interface (the sign-in starfield). */
+  --color-atmosphere-haze: var(--steel-600);
+  --color-atmosphere-dust: var(--steel-500);
+  --color-atmosphere-glow: var(--nutrillium-raw);
+  --color-planet-lit: var(--vacuum-600);
+  --color-planet-dark: var(--vacuum-1000);
+
   /* ── Gradients, overlays and glows (structure and significance, never body text) ────── */
 
   --gradient-vacuum: linear-gradient(145deg, #05070b 0%, #10161e 55%, #080b10 100%);

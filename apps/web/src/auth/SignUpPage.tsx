@@ -176,6 +176,7 @@ export function SignUpPage() {
 
   return (
     <>
+      <p className={styles.kicker}>Enlistment</p>
       <h1>Create an account</h1>
       <form className={styles.form} onSubmit={(e) => void submit(e)} noValidate>
         {errors.form !== undefined && <Notice tone="danger" title={errors.form} />}

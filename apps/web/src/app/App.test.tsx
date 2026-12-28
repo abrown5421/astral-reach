@@ -78,6 +78,31 @@ describe('App routes', () => {
     expect(within(bar).queryByRole('navigation')).toBeNull();
   });
 
+  it('shows sign-in on the split layout: the brand, the tagline and the form side by side', async () => {
+    fakeFetch({});
+    const { container } = renderApp('/sign-in', signedOut());
+    const main = await screen.findByRole('main');
+    expect(within(main).getByRole('heading', { name: 'Sign in' })).toBeDefined();
+    expect(within(main).getByText('Commander authentication')).toBeDefined();
+    expect(screen.queryByRole('banner')).toBeNull();
+    expect(screen.getByText('Astral Reach', { selector: 'p' })).toBeDefined();
+    const tagline = screen.getByText(
+      (_, el) => el?.tagName === 'P' && /^Explore/.test(el.textContent ?? ''),
+    );
+    // The separators are hidden from screen readers; commas (visually hidden) stand in for them.
+    expect(tagline.textContent).toBe('Explore,•Expand,•Endure');
+    expect(tagline.querySelectorAll('[aria-hidden="true"]')).toHaveLength(2);
+    expect(container.querySelector('svg[aria-hidden="true"] circle')).not.toBeNull();
+  });
+
+  it('shows sign-up on the split layout too', async () => {
+    fakeFetch({ 'GET /api/auth/terms': () => Response.json({ version: 'test-1' }) });
+    renderApp('/sign-up', signedOut());
+    const main = await screen.findByRole('main');
+    expect(await within(main).findByRole('heading', { name: 'Create an account' })).toBeDefined();
+    expect(within(main).getByText('Enlistment')).toBeDefined();
+  });
+
   it('says so when the account has no Commanders', async () => {
     fakeFetch({ 'GET /api/me': () => Response.json(profile({ commanders: [] })) });
     renderApp('/galaxies', signedIn());

@@ -90,7 +90,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0380](AR-0380-sign-in-and-sign-up-design.md) — Sign-in and sign-up design (E05)
 - [AR-0381](AR-0381-command-depths.md) — Command depths (E05)
 - [AR-0031](AR-0031-google-sign-in.md) — Google sign-in (E03)
 - [AR-0032](AR-0032-discord-sign-in.md) — Discord sign-in (E03)
@@ -397,6 +396,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0380](done/AR-0380-sign-in-and-sign-up-design.md) — Sign-in and sign-up design (E05)
 - [AR-0379](done/AR-0379-emblem-and-pre-game-bar.md) — Emblem, favicon and pre-game bar (E05)
 - [AR-0378](done/AR-0378-cold-steel-ui-parts.md) — Cold Steel UI parts (E05)
 - [AR-0377](done/AR-0377-cold-steel-tokens-and-fonts.md) — Cold Steel tokens and fonts (E05)

@@ -13,14 +13,14 @@ The browser client ([0001](../../docs/lore/decisions/0001-browser-2d-client.md),
 
 ## Screens and routes
 
-| Path                   | Screen                                                    | Area                                           |
-| ---------------------- | --------------------------------------------------------- | ---------------------------------------------- |
-| `/`                    | Redirects to sign-in or my galaxies                       |                                                |
-| `/sign-in`, `/sign-up` | Sign-in and sign-up (AR-0054)                             | Signed out (`RequireSignedOut`, `PublicFrame`) |
-| `/galaxies`            | My galaxies: the account's Commanders, from `GET /api/me` | Signed in (`RequireSession`, `AppFrame`)       |
-| `/account`             | The account (AR-0055)                                     | Signed in, `AppFrame`                          |
-| `/galaxy/:galaxyId`    | The HUD (AR-0056)                                         | Signed in, its own frame                       |
-| anything else          | Page not found                                            |                                                |
+| Path                   | Screen                                                    | Area                                         |
+| ---------------------- | --------------------------------------------------------- | -------------------------------------------- |
+| `/`                    | Redirects to sign-in or my galaxies                       |                                              |
+| `/sign-in`, `/sign-up` | Sign-in and sign-up (AR-0054)                             | Signed out (`RequireSignedOut`, `AuthFrame`) |
+| `/galaxies`            | My galaxies: the account's Commanders, from `GET /api/me` | Signed in (`RequireSession`, `AppFrame`)     |
+| `/account`             | The account (AR-0055)                                     | Signed in, `AppFrame`                        |
+| `/galaxy/:galaxyId`    | The HUD (AR-0056)                                         | Signed in, its own frame                     |
+| anything else          | Page not found                                            |                                              |
 
 Paths live in `src/app/paths.ts`. A signed-out player sent to sign-in carries `{from}` in the location state, and sign-in returns there (`returnPath` accepts only paths inside the app). Each screen sets its page title with `usePageTitle`. Below 1280 pixels wide, `SmallScreenGate` shows a notice with "Continue anyway" (remembered for the tab).
 
@@ -49,6 +49,8 @@ New endpoints go in their area's folder with `api.injectEndpoints`.
 ## Styles
 
 **The favicon set** (`public/`: `favicon.ico` at 16, 32 and 48 px, `favicon-32.png`, `icon-192.png`, and `apple-touch-icon.png` on Vacuum 950) is made from the same artwork and linked from `index.html` (AR-0379). **The slim bar** (`src/frame/AppFrame.tsx`) heads every signed-in page outside a galaxy: the emblem and wordmark (linking home), navigation and sign-out. Verify-email and reset-password pages show it without navigation.
+
+**The sign-in layout** (`src/frame/AuthFrame.tsx`, AR-0380) splits sign-in and sign-up: the emblem, the wordmark and the tagline (Explore • Expand • Endure) over a starfield at the left, the form in a cut-corner steel panel at the right; narrow windows stack them. The starfield (`src/brand/Starfield.tsx`) is an SVG drawn from the sim's seeded RNG with a fixed seed, so it's the same on every load and costs no image download. Each form keeps a plain heading ("Sign in", "Create an account") under a short in-world kicker ("Commander authentication", "Enlistment").
 
 **The emblem** (`src/brand/Emblem.tsx`) is the developer's artwork (`brand-source/emblem.png`), cropped to its visible edges and saved as WebP at 64, 160 and 640 pixels wide; `Emblem` picks the smallest file that is sharp at twice the displayed size. To regenerate after the artwork changes, crop and resize with Pillow (`LANCZOS`, WebP quality 90).
 

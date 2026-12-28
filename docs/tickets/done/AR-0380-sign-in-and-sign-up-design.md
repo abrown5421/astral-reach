@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | Backlog |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0379](done/AR-0379-emblem-and-pre-game-bar.md), [AR-0054](done/AR-0054-sign-up-and-sign-in-screens.md) |
-| Canon | [0092](../lore/decisions/0092-web-client-conventions.md); the visual identity decision (AR-0377) |
+| Depends on | [AR-0379](AR-0379-emblem-and-pre-game-bar.md), [AR-0054](AR-0054-sign-up-and-sign-in-screens.md) |
+| Canon | [0092](../../lore/decisions/0092-web-client-conventions.md); the visual identity decision (AR-0377) |
 | Branch | `feat-ar-0380-sign-in-and-sign-up-design` |
-| PR | — |
+| PR | [#91](https://github.com/abrown5421/astral-reach/pull/91) |
 
 ## Context
 
@@ -24,7 +24,7 @@ The sign-in and sign-up pages are the first thing a player sees. The design roun
 
 ## Acceptance criteria
 
-- [ ] Sign-in and sign-up render in the split layout and still work end to end.
+- [x] Sign-in and sign-up render in the split layout and still work end to end.
 
 ## Test plan
 
@@ -41,3 +41,5 @@ The sign-in and sign-up pages are the first thing a player sees. The design roun
 ## Notes
 
 Part of the Cold Steel design epic (design round of 2026-12-28).
+
+Built with: Sign-in and sign-up now use a split layout (`AuthFrame`): the emblem, the Orbitron wordmark and the tagline over a seeded SVG starfield with a planet horizon at the left, and the form in a cut-corner steel panel at the right. Each form keeps its plain heading under an in-world kicker ("Commander authentication", "Enlistment"), the hybrid voice from the design round. The starfield uses the sim's seeded RNG with a fixed seed and new atmosphere tokens. Below 1280 px the existing small-screen notice comes first; after "Continue anyway", narrow windows stack the two halves.
