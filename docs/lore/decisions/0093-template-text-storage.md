@@ -1,6 +1,6 @@
 # 0093 — Template text isn't stored; only AI text is
 
-Status: Accepted
+Status: Accepted, amended by [0116](0116-new-text-types-in-pinned-galaxies.md) (text types added after a galaxy's version)
 Date: 2026-12-21
 Area: Technical
 Amends: [0035](0035-ai-characterization.md) ("written once, stored, shared" now applies to AI text only)

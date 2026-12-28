@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0032](AR-0032-discord-sign-in.md) — Discord sign-in (E03)
 - [AR-0033](AR-0033-linking-sign-in-methods.md) — Linking sign-in methods (E03)
 - [AR-0067](AR-0067-template-writing-guide.md) — Template writing guide (E06)
-- [AR-0373](AR-0373-new-text-types-in-pinned-galaxies.md) — New text types in pinned galaxies (E06)
 - [AR-0068](AR-0068-galaxy-shape-and-sectors.md) — Galaxy shape and sectors (E07)
 - [AR-0069](AR-0069-star-placement.md) — Star placement (E07)
 - [AR-0070](AR-0070-stars.md) — Stars (E07)
@@ -397,6 +396,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0373](done/AR-0373-new-text-types-in-pinned-galaxies.md) — New text types in pinned galaxies (E06)
 - [AR-0375](done/AR-0375-replaced-galaxies-keep-old-texts.md) — Replaced galaxies keep old texts (E06)
 - [AR-0374](done/AR-0374-postman-texts-walk.md) — Postman texts walk (E06)
 - [AR-0066](done/AR-0066-text-service.md) — Text service (E06)

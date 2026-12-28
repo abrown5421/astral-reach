@@ -1,10 +1,11 @@
-// Template version 1's fixture (AR-0064): the fingerprint of its sources and sample output for
-// every example of every text type it covers, three subjects each. NEVER edit this to make a test
-// pass: a mismatch means version 1 changed. Put the change in a new template version instead.
+// Template version 1's fixture (AR-0064): the fingerprint of each of its templates (one per text
+// type, 0116) and sample output for every example of every text type it has, three subjects each.
+// NEVER edit this to make a test pass: a mismatch means version 1 changed. Put the change in a new
+// template version instead.
 
 export const TEMPLATES_V1_FIXTURE = {
   version: 1,
-  fingerprint: '6b1f17f9',
+  fingerprints: { 'dev-sample': '80e6f0e3' } as Readonly<Record<string, string>>,
   samples: [
     {
       type: 'dev-sample',

@@ -356,6 +356,29 @@ describe('inline text in views and command answers', () => {
   });
 });
 
+describe('a text type added after the galaxy’s template version (0116)', () => {
+  // Version 1 is the real one, without the roll call; version 2 adds it.
+  const later = defineTemplateVersions({
+    1: { ...TEMPLATE_SOURCES[1] },
+    2: { 'test-roll-call': '{commanderCount|count:Commander:Commanders} on the roll.' },
+  });
+  const api = useTestApi({ rules, templates: later });
+
+  it('renders in a galaxy pinned to version 1, from the version that introduced it', async () => {
+    const galaxy = await newGalaxy(api());
+    expect(galaxy.templateVersion).toBe(1);
+    const response = await api().request(`/api/galaxies/${galaxy.galaxyId}/view`, {
+      headers: as(A),
+    });
+    expect(response.status, await response.clone().text()).toBe(200);
+    const { view } = ViewResponseSchema.parse(await response.json());
+    expect(view.texts[`${rollCall.id}:${A}`]).toEqual({
+      text: '2 Commanders on the roll.',
+      source: 'template',
+    });
+  });
+});
+
 describe('the AI writer hook', () => {
   describe('with AI on', () => {
     const recorded = recordingWriter();

@@ -145,3 +145,4 @@ What this commits us to, enables, or rules out. Which canon docs it affects.
 | 0113 | [Dev accounts, and the only password-free sign-in](0113-dev-accounts-and-password-free-sign-in.md) | Technical | Accepted |
 | 0114 | [Trust proxy hops on Render: 3](0114-trust-proxy-hops-on-render.md) | Technical | Accepted |
 | 0115 | [Claude finishes whole epics](0115-epic-track.md) | Process | Accepted |
+| 0116 | [New text types render with the version that introduced them](0116-new-text-types-in-pinned-galaxies.md) | Technical | Accepted |
