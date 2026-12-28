@@ -24,6 +24,33 @@ describe('Notice', () => {
     await user.keyboard('{Enter}');
     expect(onDismiss).toHaveBeenCalledOnce();
   });
+
+  it('puts its action beside the text, not inside it (AR-0392)', () => {
+    render(
+      <Notice tone="warning" title="Verify your email." action={<Button>Send a new link</Button>}>
+        <p>We sent a link.</p>
+      </Notice>,
+    );
+    const notice = screen.getByRole('status');
+    const button = screen.getByRole('button', { name: 'Send a new link' });
+    expect(screen.getByText('We sent a link.').contains(button)).toBe(false);
+    expect(button.parentElement?.parentElement).toBe(notice);
+    expect(notice.lastElementChild?.contains(button)).toBe(true);
+  });
+
+  it('marks a title-only notice so it centers on one line (AR-0392)', () => {
+    const { container, rerender } = render(<Notice title="Course plotted." />);
+    const single = container.firstElementChild?.className ?? '';
+    rerender(
+      <Notice title="Course plotted.">
+        <p>Arrives in 3 hours.</p>
+      </Notice>,
+    );
+    expect(container.firstElementChild?.className).not.toBe(single);
+    expect(single.split(' ').length).toBeGreaterThan(
+      (container.firstElementChild?.className ?? '').split(' ').length,
+    );
+  });
 });
 
 function Shower({ tone }: { readonly tone: 'success' | 'danger' }) {

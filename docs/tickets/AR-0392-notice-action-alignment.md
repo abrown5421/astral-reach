@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | fix |
 | Epic | E05 Web client shell |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | AR-0382 |
 | Canon | [0118](../lore/decisions/0118-cold-steel-visual-identity.md) |
@@ -17,12 +17,13 @@ The email warning's "Send a new link" button sits inline at the end of its sente
 
 ## Requirements
 
-1. A Notice can take an action (a button), placed at its right edge and centered vertically; on narrow notices it wraps below the text.
+1. A Notice can take an action (a button), placed at its right edge and centered vertically.
 2. The email warning puts "Send a new link" in that slot.
+3. A notice with only a title (most toasts) centers its icon, title and dismiss button on one line, so the text isn't pushed to the top (added from the developer's review).
 
 ## Acceptance criteria
 
-- [ ] The email warning's button lines up with the notice's right edge at desktop widths.
+- [x] The email warning's button lines up with the notice's right edge at desktop widths.
 
 ## Test plan
 
@@ -37,3 +38,5 @@ The email warning's "Send a new link" button sits inline at the end of its sente
 - Other notices' copy.
 
 ## Notes
+
+Built with: `Notice` takes an `action` (a button) shown at its right edge and centered vertically; the email warning's "Send a new link" uses it instead of sitting inline after the sentence. A notice with only a title (most toasts) centers its icon, title and dismiss button on one line, and the dismiss button no longer adds height. Notices stay on one row (the app is desktop-only, 1280 px and wider).
