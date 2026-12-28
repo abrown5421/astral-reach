@@ -395,13 +395,13 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0365](AR-0365-spend-alerts.md) — Spend alerts (E37)
 - [AR-0366](AR-0366-release-process.md) — Release process (E37)
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
-- [AR-0386](AR-0386-insignia-renderer.md) — Insignia renderer (E38)
 - [AR-0387](AR-0387-insignia-builder.md) — Insignia builder (E38)
 - [AR-0388](AR-0388-earned-insignia-parts.md) — Earned Insignia parts (E38)
 - [AR-0389](AR-0389-succession-mark.md) — Succession Mark (E38)
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0386](done/AR-0386-insignia-renderer.md) — Insignia renderer (E38)
 - [AR-0385](done/AR-0385-insignia-api.md) — Insignia API (E38)
 - [AR-0384](done/AR-0384-insignia-schema-and-parts.md) — Insignia schema and part catalog (E38)
 - [AR-0383](done/AR-0383-account-menu.md) — Account menu (E05)

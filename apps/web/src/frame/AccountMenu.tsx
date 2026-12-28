@@ -1,6 +1,6 @@
 // The account menu (AR-0383, 0120): the one control at the right of the pre-game bar and the HUD's
 // top bar. Signed out, a primary "Sign in" button. Signed in, the player's Insignia (its initials
-// form for now) opens a sidebar from the right: the Insignia and display name, links to My galaxies
+// form until one is saved, AR-0386) opens a sidebar from the right: the Insignia and display name, links to My galaxies
 // and Account, and Sign out. New account sections become links here, never bar links.
 import { useId, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -9,7 +9,7 @@ import { useSignOutMutation } from '../account/account-api';
 import { useProfileQuery } from '../account/profile-api';
 import { PATHS } from '../app/paths';
 import { selectSession } from '../auth/session';
-import { Avatar } from '../brand/Avatar';
+import { Insignia } from '../brand/Insignia';
 import { Button, ButtonLink, Sidebar } from '../ui';
 import styles from './AccountMenu.module.css';
 
@@ -33,6 +33,7 @@ function SignedInMenu() {
   const profile = useProfileQuery(undefined);
   const [signOut, { isLoading }] = useSignOutMutation();
   const name = profile.data?.displayName ?? '';
+  const insignia = profile.data?.insignia ?? null;
   const close = () => setOpen(false);
 
   return (
@@ -46,7 +47,7 @@ function SignedInMenu() {
         aria-controls={open ? sidebarId : undefined}
         onClick={() => setOpen(true)}
       >
-        <Avatar displayName={name} size={36} />
+        <Insignia insignia={insignia} displayName={name} size={36} />
       </button>
       <Sidebar
         open={open}
@@ -70,7 +71,7 @@ function SignedInMenu() {
         }
       >
         <div className={styles.who}>
-          <Avatar displayName={name} size={64} />
+          <Insignia insignia={insignia} displayName={name} size={64} />
           <p className={styles.name}>{name === '' ? '…' : name}</p>
         </div>
         <nav aria-label="Account">

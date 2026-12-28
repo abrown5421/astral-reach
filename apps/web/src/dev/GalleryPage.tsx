@@ -1,5 +1,11 @@
 // The component gallery (AR-0050, AR-0378), in dev builds only: every base component in each of its
 // states, in the Cold Steel style (0118).
+import {
+  DEFAULT_INSIGNIA,
+  INSIGNIA_PARTS,
+  type Insignia as InsigniaData,
+  type InsigniaLayer,
+} from '@astral-reach/sim';
 import { useState } from 'react';
 import {
   AriDispatch,
@@ -22,6 +28,7 @@ import {
   useToast,
 } from '../ui';
 import { Avatar } from '../brand/Avatar';
+import { Insignia } from '../brand/Insignia';
 import { Amount, EventList, GameDateDisplay, Range, Timer } from '../widgets';
 import styles from './GalleryPage.module.css';
 
@@ -220,6 +227,32 @@ export function GalleryPage() {
       </section>
 
       <section className={styles.section}>
+        <h2>Insignia</h2>
+        <p>
+          Every frame, field and symbol (AR-0386), drawn with the default colors. Below 40 px the
+          field pattern and inner rings drop out.
+        </p>
+        <div className={styles.row}>
+          {[24, 36, 48, 64, 160, 256].map((size) => (
+            <Insignia key={size} insignia={SAMPLE_INSIGNIA} displayName="Nova" size={size} />
+          ))}
+        </div>
+        {(['frame', 'field', 'symbol'] as const).map((layer) => (
+          <div key={layer}>
+            <h3>{LAYER_TITLES[layer]}</h3>
+            <div className={styles.row}>
+              {INSIGNIA_PARTS.filter((part) => part.layer === layer).map((part) => (
+                <figure key={part.id} className={styles.part}>
+                  <Insignia insignia={withPart(layer, part.id)} displayName="Nova" size={64} />
+                  <figcaption>{part.name}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section className={styles.section}>
         <h2>Confirm dialog</h2>
         <Button variant="danger" onClick={() => setDialogOpen(true)}>
           Abandon outpost…
@@ -367,4 +400,22 @@ export function GalleryPage() {
       </section>
     </main>
   );
+}
+
+const SAMPLE_INSIGNIA: InsigniaData = {
+  ...DEFAULT_INSIGNIA,
+  frame: 'shield',
+  field: 'quartered',
+  symbol: 'ringed-planet',
+};
+
+const LAYER_TITLES: Readonly<Record<Exclude<InsigniaLayer, 'succession'>, string>> = {
+  frame: 'Frames',
+  field: 'Fields',
+  symbol: 'Symbols',
+};
+
+/** The default Insignia with one part swapped. */
+function withPart(layer: 'frame' | 'field' | 'symbol', id: string): InsigniaData {
+  return { ...DEFAULT_INSIGNIA, [layer]: id };
 }

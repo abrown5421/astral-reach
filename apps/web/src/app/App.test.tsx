@@ -225,6 +225,7 @@ describe('App routes', () => {
       'A.R.I. dispatch',
       'Tabs',
       'Account menu',
+      'Insignia',
       'Confirm dialog',
       'Notice and Toast',
       'Table',
