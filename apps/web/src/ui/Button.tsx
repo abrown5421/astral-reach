@@ -2,7 +2,9 @@
 // for significant actions only, 0118), danger, secondary (minimal) and ghost; disabled and busy.
 // A busy button stays focusable (aria-disabled, aria-busy) so keyboard focus isn't lost while the
 // action runs, but ignores clicks; `busyLabel` says what is happening.
+// ButtonLink (AR-0383) is a link that looks like a button, for actions that go to another page.
 import type { ButtonHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react';
+import { Link } from 'react-router';
 import styles from './Button.module.css';
 
 export type ButtonVariant =
@@ -16,6 +18,27 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
   readonly children: ReactNode;
 }
 
+function buttonClasses(variant: ButtonVariant, className: string | undefined): string {
+  return [styles.button, variant === 'standard' ? undefined : styles[variant], className]
+    .filter(Boolean)
+    .join(' ');
+}
+
+export interface ButtonLinkProps {
+  readonly to: string;
+  readonly variant?: ButtonVariant;
+  readonly className?: string | undefined;
+  readonly children: ReactNode;
+}
+
+export function ButtonLink({ to, variant = 'standard', className, children }: ButtonLinkProps) {
+  return (
+    <Link to={to} className={buttonClasses(variant, className)}>
+      {children}
+    </Link>
+  );
+}
+
 export function Button({
   variant = 'standard',
   busy = false,
@@ -26,9 +49,7 @@ export function Button({
   children,
   ...rest
 }: ButtonProps) {
-  const classes = [styles.button, variant === 'standard' ? undefined : styles[variant], className]
-    .filter(Boolean)
-    .join(' ');
+  const classes = buttonClasses(variant, className);
   function handleClick(event: MouseEvent<HTMLButtonElement>) {
     if (busy) {
       event.preventDefault();

@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0379](done/AR-0379-emblem-and-pre-game-bar.md), AR-0382 |
 | Canon | [0120](../lore/decisions/0120-account-menu-and-insignia.md), [0118](../lore/decisions/0118-cold-steel-visual-identity.md) |
@@ -26,10 +26,10 @@ The pre-game bar is a running row of links, and more account sections are coming
 
 ## Acceptance criteria
 
-- [ ] Signed out, the reset-password page shows a Sign in button that goes to sign-in.
-- [ ] Signed in, the bar shows only the brand and the Avatar; the sidebar opens with My galaxies, Account and a red Sign out, and closes with Escape, the backdrop or a link.
-- [ ] The HUD top bar opens the same sidebar instead of linking to My galaxies.
-- [ ] Signing out from the sidebar ends the session as before.
+- [x] Signed out, the reset-password page shows a Sign in button that goes to sign-in.
+- [x] Signed in, the bar shows only the brand and the Avatar; the sidebar opens with My galaxies, Account and a red Sign out, and closes with Escape, the backdrop or a link.
+- [x] The HUD top bar opens the same sidebar instead of linking to My galaxies.
+- [x] Signing out from the sidebar ends the session as before.
 
 ## Test plan
 
@@ -49,3 +49,5 @@ The pre-game bar is a running row of links, and more account sections are coming
 ## Notes
 
 Part of the account menu and Insignia design round of 2026-12-28. The Avatar component becomes the Insignia renderer's initials fallback in AR-0386.
+
+Built with: The bar holds only the brand and the account menu (0120). Signed out, a primary Sign in link (new `ButtonLink`). Signed in, an initials Insignia (`brand/Avatar.tsx`: up to two letters, silver on a steel disc with a gold ring) opens a new `Sidebar` UI part from the right: the name, My galaxies, Account (current page marked), and a danger Sign out pinned to the bottom. The HUD top bar uses the same menu in place of its "My galaxies" link. Walked by mouse and keyboard (Tab, Enter, Escape, focus returned).

@@ -19,7 +19,7 @@ const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /** What every modal shares: hide the app, focus a start element, give focus back on close. */
-function useModal(open: boolean, start: RefObject<HTMLElement | null>) {
+export function useModal(open: boolean, start: RefObject<HTMLElement | null>) {
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -34,7 +34,7 @@ function useModal(open: boolean, start: RefObject<HTMLElement | null>) {
 }
 
 /** Escape closes; Tab stays inside the dialog. */
-function trapKeys(event: KeyboardEvent, dialog: HTMLElement | null, onClose: () => void) {
+export function trapKeys(event: KeyboardEvent, dialog: HTMLElement | null, onClose: () => void) {
   if (event.key === 'Escape') {
     event.stopPropagation();
     onClose();

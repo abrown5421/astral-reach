@@ -82,14 +82,16 @@ describe('account screens', () => {
     });
   });
 
-  it('signs out from the header', async () => {
+  it('signs out from the account menu', async () => {
     const api = fakeFetch({
       'GET /api/me': ok(profile()),
       'POST /api/auth/sign-out': () => new Response(null, { status: 204 }),
     });
     const { store } = renderApp('/galaxies', signedIn());
     await screen.findByRole('heading', { name: 'My galaxies' });
-    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+    const menu = screen.getByRole('dialog', { name: 'Account menu' });
+    await userEvent.click(within(menu).getByRole('button', { name: 'Sign out' }));
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeDefined();
     expect(screen.getByText('You signed out.')).toBeDefined();
     expect(store.getState().session.accessToken).toBeNull();

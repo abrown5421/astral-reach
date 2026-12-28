@@ -4,6 +4,7 @@ import { useState } from 'react';
 import {
   AriDispatch,
   Button,
+  ButtonLink,
   Checkbox,
   ConfirmDialog,
   EmptyState,
@@ -14,11 +15,13 @@ import {
   NumberField,
   Panel,
   Select,
+  Sidebar,
   Table,
   Tabs,
   TextField,
   useToast,
 } from '../ui';
+import { Avatar } from '../brand/Avatar';
 import { Amount, EventList, GameDateDisplay, Range, Timer } from '../widgets';
 import styles from './GalleryPage.module.css';
 
@@ -42,6 +45,7 @@ export function GalleryPage() {
   const [estimates, setEstimates] = useState(true);
   const [tab, setTab] = useState('systems');
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const toast = useToast();
   // A pretend view that arrived when the page opened: its server time is the browser's.
@@ -187,6 +191,32 @@ export function GalleryPage() {
             { id: 'ore', label: 'Ore', content: <p>Ore found so far.</p> },
           ]}
         />
+      </section>
+
+      <section className={styles.section}>
+        <h2>Account menu</h2>
+        <p>The initials Insignia at three sizes, a Sign in link, and the Sidebar (AR-0383).</p>
+        <div className={styles.row}>
+          <Avatar displayName="Commander Vale" size={24} />
+          <Avatar displayName="Commander Vale" size={36} />
+          <Avatar displayName="Nova" size={64} label="Insignia of Nova" />
+          <ButtonLink to="/sign-in" variant="primary">
+            Sign in
+          </ButtonLink>
+          <Button onClick={() => setSidebarOpen(true)}>Open the sidebar</Button>
+        </div>
+        <Sidebar
+          open={sidebarOpen}
+          title="Sidebar"
+          onClose={() => setSidebarOpen(false)}
+          footer={
+            <Button variant="danger" onClick={() => setSidebarOpen(false)}>
+              Sign out
+            </Button>
+          }
+        >
+          <p>Menus slide in from the right; Escape or the backdrop closes them.</p>
+        </Sidebar>
       </section>
 
       <section className={styles.section}>

@@ -1,0 +1,22 @@
+/* The initials Insignia (AR-0383; 0120). */
+.avatar {
+  display: block;
+  flex: none;
+}
+
+.disc {
+  fill: var(--color-bg-3);
+}
+
+.ring {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+}
+
+.initials {
+  fill: var(--color-primary);
+  font-family: var(--font-interface);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.04em;
+}
