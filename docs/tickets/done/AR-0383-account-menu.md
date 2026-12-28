@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0379](done/AR-0379-emblem-and-pre-game-bar.md), AR-0382 |
-| Canon | [0120](../lore/decisions/0120-account-menu-and-insignia.md), [0118](../lore/decisions/0118-cold-steel-visual-identity.md) |
+| Depends on | [AR-0379](AR-0379-emblem-and-pre-game-bar.md), AR-0382 |
+| Canon | [0120](../../lore/decisions/0120-account-menu-and-insignia.md), [0118](../../lore/decisions/0118-cold-steel-visual-identity.md) |
 | Branch | `feat-ar-0383-account-menu` |
-| PR | — |
+| PR | [#95](https://github.com/abrown5421/astral-reach/pull/95) |
 
 ## Context
 
@@ -17,7 +17,7 @@ The pre-game bar is a running row of links, and more account sections are coming
 
 ## Requirements
 
-1. The bar shows the emblem and wordmark (linking home) at the left and nothing else but one control at the right ([0120](../lore/decisions/0120-account-menu-and-insignia.md)). The My galaxies and Account links and the plain Sign out leave the bar.
+1. The bar shows the emblem and wordmark (linking home) at the left and nothing else but one control at the right ([0120](../../lore/decisions/0120-account-menu-and-insignia.md)). The My galaxies and Account links and the plain Sign out leave the bar.
 2. **Signed out** (`PublicFrame` pages such as reset-password): a primary **Sign in** button linking to the sign-in page.
 3. **Signed in:** an `Avatar` button showing the Insignia's initials form: up to two letters from the display name (first letters of the first two words, or the first two letters of a single word), silver on a dark steel disc with a thin gold ring, all from tokens. Its accessible name is "Account menu", with `aria-expanded` and `aria-controls`.
 4. The button opens a **sidebar** from the right, as a new `Sidebar` UI part (a modal dialog: focus moves in and is trapped; Escape, the backdrop and following a link close it; focus returns to the button; reduced motion turns off the slide). It holds a larger Avatar and the display name, links to **My galaxies** and **Account** (the current one marked with `aria-current`), and **Sign out** as a danger button at the bottom.
