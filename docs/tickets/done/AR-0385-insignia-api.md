@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E38 Insignia |
-| Status | In progress |
+| Status | Done |
 | Size | M |
 | Depends on | AR-0384 |
-| Canon | [0120](../lore/decisions/0120-account-menu-and-insignia.md), [0052](../lore/decisions/0052-authentication-and-accounts.md) |
+| Canon | [0120](../../lore/decisions/0120-account-menu-and-insignia.md), [0052](../../lore/decisions/0052-authentication-and-accounts.md) |
 | Branch | `feat-ar-0385-insignia-api` |
-| PR | — |
+| PR | [#97](https://github.com/abrown5421/astral-reach/pull/97) |
 
 ## Context
 

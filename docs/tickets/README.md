@@ -83,7 +83,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0385](AR-0385-insignia-api.md) — Insignia API (E38)
+*(none)*
 
 ### In review
 *(none)*
@@ -402,6 +402,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0385](done/AR-0385-insignia-api.md) — Insignia API (E38)
 - [AR-0384](done/AR-0384-insignia-schema-and-parts.md) — Insignia schema and part catalog (E38)
 - [AR-0383](done/AR-0383-account-menu.md) — Account menu (E05)
 - [AR-0382](done/AR-0382-pre-game-page-layout.md) — Pre-game page layout (E05)
