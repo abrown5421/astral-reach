@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E07 Galaxy generation |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0071](done/AR-0071-planetary-systems.md) |
-| Canon | [0094](../lore/decisions/0094-galaxy-shape-and-generation.md) (G3), [0065](../lore/decisions/0065-the-home-world.md) (10a–10d), [glossary: Habitability](../lore/glossary.md) |
+| Depends on | [AR-0071](AR-0071-planetary-systems.md) |
+| Canon | [0094](../../lore/decisions/0094-galaxy-shape-and-generation.md) (G3), [0065](../../lore/decisions/0065-the-home-world.md) (10a–10d), [glossary: Habitability](../../lore/glossary.md) |
 | Branch | `feat-ar-0072-body-physics-and-habitability` |
-| PR | |
+| PR | [#110](https://github.com/abrown5421/astral-reach/pull/110) |
 
 ## Context
 
@@ -22,7 +22,7 @@ Habitability decides where people can live. It comes from six factors, five of t
 3. A hidden **terraforming ceiling** for each factor (0065 10d), seeded and never shown directly.
 4. Values follow real physics, simplified (G3): no exact climate model.
 5. All numbers are provisional entries in the tuning module tagged **Q115** (AR-0004).
-6. Pure and deterministic in `packages/sim`, using only seeded streams (AR-0001, AR-0002); nothing generated is stored ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 5, 6).
+6. Pure and deterministic in `packages/sim`, using only seeded streams (AR-0001, AR-0002); nothing generated is stored ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 5, 6).
 
 ## Acceptance criteria
 
