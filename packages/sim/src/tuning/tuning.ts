@@ -384,6 +384,30 @@ export const tuning = defineTuning({
         'Starting-region centers stay within this fraction of the disc radius, off the thin rim.',
       source: { question: 'Q115' },
     }),
+    subCellSize: entry({
+      schema: z.number().positive(),
+      value: 50,
+      unit: 'distance',
+      description:
+        'The side of a sub-cell in light-years: sectors split into these for lazy star placement (AR-0069). Must divide sectorSize.',
+      source: { question: 'Q115' },
+    }),
+    starsPerSubCellAtPeak: entry({
+      schema: z.number().int().min(1),
+      value: 14,
+      unit: 'count',
+      description:
+        'Candidate stars drawn per sub-cell; each is kept with probability equal to the star density there, so peak density gives neighbors about 7 ly apart (5–10 ly in the arms, 0094 G1).',
+      source: { question: 'Q115' },
+    }),
+    minStarSpacing: entry({
+      schema: z.number().positive(),
+      value: 2.5,
+      unit: 'distance',
+      description:
+        'No two stars are closer than this many light-years, across sub-cell and sector borders too.',
+      source: { question: 'Q115' },
+    }),
     voidStartClearance: entry({
       schema: z.number().min(0),
       value: 300,

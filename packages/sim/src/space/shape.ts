@@ -57,6 +57,9 @@ export interface ShapeParams {
   readonly startCoreClearance: number;
   readonly startRimLimit: number;
   readonly voidStartClearance: number;
+  readonly subCellSize: number;
+  readonly starsPerSubCellAtPeak: number;
+  readonly minStarSpacing: number;
 }
 
 /** The shape numbers from the tuning module (Q115). */
@@ -83,6 +86,9 @@ export function shapeParamsFromTuning(): ShapeParams {
     startCoreClearance: g.startCoreClearance.value,
     startRimLimit: g.startRimLimit.value,
     voidStartClearance: g.voidStartClearance.value,
+    subCellSize: g.subCellSize.value,
+    starsPerSubCellAtPeak: g.starsPerSubCellAtPeak.value,
+    minStarSpacing: g.minStarSpacing.value,
   };
 }
 

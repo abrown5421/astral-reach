@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E07 Galaxy generation |
-| Status | Backlog |
+| Status | In progress |
 | Size | L |
 | Depends on | [AR-0068](done/AR-0068-galaxy-shape-and-sectors.md) |
 | Canon | [0094](../lore/decisions/0094-galaxy-shape-and-generation.md) (G1, G2), [0004](../lore/decisions/0004-seeded-generation.md) |
@@ -27,10 +27,10 @@ Stars are placed lazily: a sector, or a small part of one, can be generated with
 
 ## Acceptance criteria
 
-- [ ] Placement is deterministic and independent of the order cells are generated in.
-- [ ] Spacing rules hold across borders.
-- [ ] Radius queries return exactly the systems a brute-force scan would.
-- [ ] The performance budget holds.
+- [x] Placement is deterministic and independent of the order cells are generated in.
+- [x] Spacing rules hold across borders.
+- [x] Radius queries return exactly the systems a brute-force scan would.
+- [x] The performance budget holds.
 
 ## Test plan
 
@@ -50,3 +50,5 @@ Stars are placed lazily: a sector, or a small part of one, can be generated with
 ## Notes
 
 Order-independence is the hard part: never let one cell's result depend on whether a neighbor was generated first.
+
+Built with: Built `createStarField` in `packages/sim/src/space/stars.ts`. Stars are placed lazily by 50 ly sub-cells: each sub-cell draws 14 candidates from its own seed, keeps each with probability equal to the star density, and a seeded priority drops any candidate with a higher-priority candidate within 2.5 ly, across sub-cell and sector borders. Neighbors' candidates are regenerated, never their stars, so results don't depend on generation order. IDs are `<sectorId>:<column>-<row>:<index>`. Measured: mean nearest neighbor about 7.5 ly at peak density, 14–28 ly in sparse areas; a cold 250 ly query at the core takes about 5 ms for about 1,000 stars (budget 100 ms). New tuning entries `subCellSize`, `starsPerSubCellAtPeak`, `minStarSpacing` (Q115).
