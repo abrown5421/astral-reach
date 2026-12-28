@@ -4,18 +4,18 @@
 |-------|-------|
 | Type | feat |
 | Epic | E06 Text and templates |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0064](done/AR-0064-template-engine.md), [AR-0066](done/AR-0066-text-service.md) |
-| Canon | [0093](../lore/decisions/0093-template-text-storage.md), [0116](../lore/decisions/0116-new-text-types-in-pinned-galaxies.md), [0051](../lore/decisions/0051-dev-workflow-and-testing.md) |
+| Depends on | [AR-0064](AR-0064-template-engine.md), [AR-0066](AR-0066-text-service.md) |
+| Canon | [0093](../../lore/decisions/0093-template-text-storage.md), [0116](../../lore/decisions/0116-new-text-types-in-pinned-galaxies.md), [0051](../../lore/decisions/0051-dev-workflow-and-testing.md) |
 | Branch | `feat-ar-0373-new-text-types-in-pinned-galaxies` |
-| PR | |
+| PR | [#84](https://github.com/abrown5421/astral-reach/pull/84) |
 
 ## Context
 
 Each galaxy pins its template version (0093), and a version is frozen once any galaxy uses it: its fixture fingerprints all of its sources. Version 1 is in use. So the first feature that adds a text type has to put its template in version 2. A galaxy pinned to version 1 then has no template for that type: `renderTemplate` throws, and the text service answers 500 for any view or text that includes it.
 
-0093 freezes versions so "a template update never changes text players have already seen". A template for a type the version never had changes no text anyone has seen. Canon didn't say how new types reach galaxies pinned to older versions. The developer chose the first option below, recorded in [0116](../lore/decisions/0116-new-text-types-in-pinned-galaxies.md).
+0093 freezes versions so "a template update never changes text players have already seen". A template for a type the version never had changes no text anyone has seen. Canon didn't say how new types reach galaxies pinned to older versions. The developer chose the first option below, recorded in [0116](../../lore/decisions/0116-new-text-types-in-pinned-galaxies.md).
 
 ## Requirements
 

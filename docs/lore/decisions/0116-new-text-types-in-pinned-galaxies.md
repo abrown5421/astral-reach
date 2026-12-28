@@ -6,7 +6,7 @@ Area: Technical
 Amends: [0093](0093-template-text-storage.md) (how pinned template versions meet text types added later)
 
 ## Context
-Each galaxy pins its template version (0093), and a version is frozen once any galaxy uses it. A feature that adds a text type therefore puts its template in a new version. A galaxy pinned to an older version had no template for the new type, so any view or text that included it would fail. Found while writing the template guide (AR-0067); tracked as [AR-0373](../../tickets/AR-0373-new-text-types-in-pinned-galaxies.md).
+Each galaxy pins its template version (0093), and a version is frozen once any galaxy uses it. A feature that adds a text type therefore puts its template in a new version. A galaxy pinned to an older version had no template for the new type, so any view or text that included it would fail. Found while writing the template guide (AR-0067); tracked as [AR-0373](../../tickets/done/AR-0373-new-text-types-in-pinned-galaxies.md).
 
 ## Decision
 - **A galaxy renders each text type with the newest template version, no newer than its pinned one, that has a template for that type.** If none does (the type is newer than the galaxy's version), it uses the **oldest** version that has one: the version that introduced the type.
