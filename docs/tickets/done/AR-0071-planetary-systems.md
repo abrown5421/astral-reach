@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E07 Galaxy generation |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0070](done/AR-0070-stars.md) |
-| Canon | [0094](../lore/decisions/0094-galaxy-shape-and-generation.md) (G3), [0054](../lore/decisions/0054-exploring-a-system.md) (8a), [0004](../lore/decisions/0004-seeded-generation.md) |
+| Depends on | [AR-0070](AR-0070-stars.md) |
+| Canon | [0094](../../lore/decisions/0094-galaxy-shape-and-generation.md) (G3), [0054](../../lore/decisions/0054-exploring-a-system.md) (8a), [0004](../../lore/decisions/0004-seeded-generation.md) |
 | Branch | `feat-ar-0071-planetary-systems` |
-| PR | |
+| PR | [#109](https://github.com/abrown5421/astral-reach/pull/109) |
 
 ## Context
 
@@ -23,7 +23,7 @@ Each system's bodies, in orbit order, are what players survey, mine, settle and 
 4. Flag which bodies are **known on arrival**: the star and the large planets; moons, belts and small bodies must be found by scanning (0054 8a).
 5. Body seeds from the system seed and body ID (AR-0002).
 6. All numbers are provisional entries in the tuning module tagged **Q115** (AR-0004).
-7. Pure and deterministic in `packages/sim`, using only seeded streams (AR-0001, AR-0002); nothing generated is stored ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 5, 6).
+7. Pure and deterministic in `packages/sim`, using only seeded streams (AR-0001, AR-0002); nothing generated is stored ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 5, 6).
 
 ## Acceptance criteria
 
