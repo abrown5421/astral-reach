@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sessionEnded, sessionStarted } from '../auth/session';
@@ -50,12 +50,9 @@ describe('App routes', () => {
     expect(within(table).getByText('commander-a')).toBeDefined();
     expect(api.to('GET', '/api/me')[0]?.headers.get('authorization')).toBe('Bearer token-1');
     expect(document.title).toBe('My galaxies · Astral Reach');
-    expect(screen.getByRole('link', { name: 'My galaxies' }).getAttribute('aria-current')).toBe(
-      'page',
-    );
   });
 
-  it('frames signed-in pages with the slim bar: brand home, navigation and sign-out', async () => {
+  it('frames signed-in pages with the slim bar: brand home and the account menu, no row of links', async () => {
     fakeFetch({ 'GET /api/me': () => Response.json(profile()) });
     renderApp('/account', signedIn());
     const bar = await screen.findByRole('banner');
@@ -63,19 +60,51 @@ describe('App routes', () => {
     expect(brand.getAttribute('href')).toBe('/galaxies');
     // The emblem is decoration beside the written name.
     expect(brand.querySelector('img')?.getAttribute('alt')).toBe('');
-    const nav = within(bar).getByRole('navigation', { name: 'Main' });
-    expect(within(nav).getByRole('link', { name: 'Account' }).getAttribute('aria-current')).toBe(
-      'page',
-    );
-    expect(within(bar).getByRole('button', { name: 'Sign out' })).toBeDefined();
+    expect(within(bar).getAllByRole('link')).toHaveLength(1);
+    expect(within(bar).queryByRole('navigation')).toBeNull();
+    const trigger = within(bar).getByRole('button', { name: 'Account menu' });
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    // The initials of "Commander Vale".
+    await waitFor(() => expect(trigger.textContent).toBe('CV'));
   });
 
-  it('shows the bar without navigation on pages anyone can open', async () => {
+  it('opens the account menu: the name, the links, and a red Sign out; closes and gives focus back', async () => {
+    fakeFetch({ 'GET /api/me': () => Response.json(profile()) });
+    renderApp('/account', signedIn());
+    const trigger = await screen.findByRole('button', { name: 'Account menu' });
+    await userEvent.click(trigger);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    const menu = screen.getByRole('dialog', { name: 'Account menu' });
+    expect(within(menu).getByText('Commander Vale')).toBeDefined();
+    const links = within(menu).getByRole('navigation', { name: 'Account' });
+    expect(within(links).getByRole('link', { name: 'Account' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
+    const signOut = within(menu).getByRole('button', { name: 'Sign out' });
+    expect(signOut.className).toMatch(/danger/);
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+
+    await userEvent.click(trigger);
+    await userEvent.click(
+      within(screen.getByRole('dialog', { name: 'Account menu' })).getByRole('link', {
+        name: 'My galaxies',
+      }),
+    );
+    expect(await screen.findByRole('heading', { name: 'My galaxies' })).toBeDefined();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('shows a Sign in button instead of the menu to signed-out players', async () => {
     fakeFetch({});
     renderApp('/reset-password', signedOut());
     const bar = await screen.findByRole('banner');
     expect(within(bar).getByRole('link', { name: 'Astral Reach' })).toBeDefined();
     expect(within(bar).queryByRole('navigation')).toBeNull();
+    expect(within(bar).queryByRole('button', { name: 'Account menu' })).toBeNull();
+    await userEvent.click(within(bar).getByRole('link', { name: 'Sign in' }));
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeDefined();
   });
 
   it('shows sign-in on the split layout: the brand, the tagline and the form side by side', async () => {
@@ -195,6 +224,7 @@ describe('App routes', () => {
       'Icons',
       'A.R.I. dispatch',
       'Tabs',
+      'Account menu',
       'Confirm dialog',
       'Notice and Toast',
       'Table',

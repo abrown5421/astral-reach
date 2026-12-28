@@ -18,11 +18,6 @@
   background: var(--color-bg-1);
 }
 
-.back {
-  color: var(--color-text-muted);
-  white-space: nowrap;
-}
-
 .status {
   display: flex;
   flex: 1;

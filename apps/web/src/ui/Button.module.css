@@ -33,6 +33,7 @@
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
+  text-decoration: none;
   cursor: pointer;
   transition: color var(--duration-fast) var(--easing-standard);
 }

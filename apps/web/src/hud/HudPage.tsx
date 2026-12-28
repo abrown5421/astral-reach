@@ -20,6 +20,7 @@ import { ApiErrorState } from '../app/ErrorView';
 import { usePageTitle } from '../app/page-title';
 import { PATHS } from '../app/paths';
 import { asApiError } from '../auth/form-errors';
+import { AccountMenu } from '../frame/AccountMenu';
 import { selectFeed } from '../galaxy/feed';
 import { useCommanderViewQuery, type LoadedView } from '../galaxy/view-api';
 import { useViewRefresh, type ViewRefresh } from '../galaxy/view-refresh';
@@ -451,9 +452,6 @@ function TopBar({
   const gameDate = galaxy.success ? gameDateAt(galaxy.data.createdAt, now) : loaded.view.gameDate;
   return (
     <header className={styles.top}>
-      <Link to={PATHS.galaxies} className={styles.back}>
-        My galaxies
-      </Link>
       <dl className={styles.status}>
         <div>
           <dt>Commander</dt>
@@ -494,6 +492,7 @@ function TopBar({
       <Button variant="ghost" onClick={onHelp} aria-keyshortcuts="?">
         Shortcuts
       </Button>
+      <AccountMenu />
     </header>
   );
 }

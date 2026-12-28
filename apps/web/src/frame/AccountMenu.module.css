@@ -1,0 +1,75 @@
+/* The account menu (AR-0383; 0120). */
+.signIn {
+  margin-left: auto;
+}
+
+/* The Insignia as a round button; the focus ring follows the disc. */
+.trigger {
+  display: inline-flex;
+  margin-left: auto;
+  padding: 2px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: box-shadow var(--duration-fast) var(--easing-standard);
+}
+
+.trigger:hover {
+  box-shadow: var(--glow-gold);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.name {
+  margin: 0;
+  color: var(--color-text-display);
+  font-family: var(--font-interface);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: block;
+  padding: var(--space-3) var(--space-3);
+  border-left: 3px solid transparent;
+  color: var(--color-text-body);
+  font-family: var(--font-interface);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-label);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.link:hover {
+  background: var(--color-bg-2);
+  color: var(--color-text-display);
+}
+
+/* The current page: a bar, bold and brighter, not color alone. */
+.active {
+  border-left-color: var(--color-primary);
+  background: var(--color-bg-2);
+  color: var(--color-text-display);
+  font-weight: var(--font-weight-bold);
+}
+
+.signOut {
+  width: 100%;
+}

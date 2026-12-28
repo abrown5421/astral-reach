@@ -1,47 +1,22 @@
-// The frames around the screens outside a galaxy (AR-0053, AR-0379). The signed-in frame has the slim
-// steel bar (0118): the emblem and ASTRAL REACH wordmark at the left, links to "my galaxies" and the
-// account, and signing out at the right; then the unverified-email notice (AR-0055) and the page.
-// The public frame (verify email, reset password) has the same bar without navigation. Sign-in and
-// sign-up carry the emblem themselves (AR-0380). The HUD (`/galaxy/:id`) has its own frame (AR-0056).
-import type { ReactNode } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router';
-import { useSignOutMutation } from '../account/account-api';
+// The frames around the screens outside a galaxy (AR-0053, AR-0379, AR-0383). Both have the slim
+// steel bar (0118): the emblem and ASTRAL REACH wordmark at the left and the account menu at the
+// right (0120): a Sign in button when signed out, the player's Insignia when signed in. The bar
+// never holds a row of links. The signed-in frame then shows the unverified-email notice (AR-0055)
+// and the page in one centered column (AR-0382); the public frame (verify email, reset password)
+// shows one narrow card. Sign-in and sign-up carry the emblem themselves (AR-0380). The HUD
+// (`/galaxy/:id`) has its own frame (AR-0056) with the same account menu.
+import { Link, Outlet } from 'react-router';
 import { FrameVerifyEmailNotice } from '../account/VerifyEmailNotice';
 import { APP_NAME } from '../app/page-title';
 import { PATHS } from '../app/paths';
 import { Emblem } from '../brand/Emblem';
-import { Button } from '../ui';
+import { AccountMenu } from './AccountMenu';
 import styles from './Frame.module.css';
 
 export function AppFrame() {
-  const navigate = useNavigate();
-  const [signOut, { isLoading }] = useSignOutMutation();
   return (
     <div className={styles.frame}>
-      <Bar home={PATHS.galaxies}>
-        <nav aria-label="Main">
-          <ul className={styles.nav}>
-            <li>
-              <NavLink to={PATHS.galaxies} className={navClass}>
-                My galaxies
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to={PATHS.account} className={navClass}>
-                Account
-              </NavLink>
-            </li>
-          </ul>
-        </nav>
-        <Button
-          className={styles.signOut}
-          variant="ghost"
-          busy={isLoading}
-          onClick={() => void signOut(undefined).then(() => navigate(PATHS.signIn))}
-        >
-          Sign out
-        </Button>
-      </Bar>
+      <Bar home={PATHS.galaxies} />
       <main className={`${styles.main} ${styles.column}`}>
         <FrameVerifyEmailNotice />
         <Outlet />
@@ -62,19 +37,15 @@ export function PublicFrame() {
   );
 }
 
-/** The slim steel bar: the brand links home; whatever else goes at the right. */
-function Bar({ home, children }: { readonly home: string; readonly children?: ReactNode }) {
+/** The slim steel bar: the brand links home; the account menu is the only control. */
+function Bar({ home }: { readonly home: string }) {
   return (
     <header className={styles.header}>
       <Link to={home} className={styles.brand}>
         <Emblem size={32} />
         <span className={styles.wordmark}>{APP_NAME}</span>
       </Link>
-      {children}
+      <AccountMenu />
     </header>
   );
-}
-
-function navClass({ isActive }: { readonly isActive: boolean }) {
-  return isActive ? `${styles.link} ${styles.active}` : styles.link;
 }

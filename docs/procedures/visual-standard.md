@@ -67,6 +67,7 @@ Use semantic tokens (`--color-*`), never scale tokens or raw values, in componen
 - **Gradients and glows** belong on structure, emblems and exceptional displays, never on body text. Strong glows only for earned moments: jump drive activation, milestones, discoveries, A.R.I. notices.
 - **Motion (calm):** short fades and slides (`--duration-*`); everything stops under reduced motion.
 - **Icons:** thin engineered line icons, in-house SVG, always with text.
+- **Bars and menus** ([0120](../lore/decisions/0120-account-menu-and-insignia.md)): a bar holds the brand and one control, never a row of links. Account destinations live in the account menu, a sidebar that slides in from the right; destructive actions in it (Sign out) use the danger button.
 
 ## Voice
 

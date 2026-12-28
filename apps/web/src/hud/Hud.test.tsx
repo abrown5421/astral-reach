@@ -135,6 +135,21 @@ describe('the HUD', () => {
     );
   });
 
+  it('reaches the account from the top bar through the account menu', async () => {
+    fakeFetch({
+      [VIEW_PATH]: () => Response.json({ view: view() }),
+      'GET /api/me': () => Response.json(profile()),
+    });
+    renderApp(`/galaxy/${GALAXY_ID}`, signedIn());
+    const [bar] = await screen.findAllByRole('banner');
+    if (bar === undefined) throw new Error('no top bar');
+    expect(within(bar).queryByRole('link', { name: 'My galaxies' })).toBeNull();
+    await userEvent.click(within(bar).getByRole('button', { name: 'Account menu' }));
+    const menu = screen.getByRole('dialog', { name: 'Account menu' });
+    await userEvent.click(within(menu).getByRole('link', { name: 'My galaxies' }));
+    expect(await screen.findByRole('heading', { name: 'My galaxies' })).toBeDefined();
+  });
+
   it('says so when the player has no Commander in the galaxy', async () => {
     fakeFetch({
       [VIEW_PATH]: () => apiError(404, 'NOT_FOUND'),

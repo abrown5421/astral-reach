@@ -1,6 +1,13 @@
 // The base UI components (AR-0050). Every screen is built from these; add one only when two
 // screens need the same thing.
-export { Button, type ButtonProps, type ButtonVariant } from './Button';
+export {
+  Button,
+  ButtonLink,
+  type ButtonLinkProps,
+  type ButtonProps,
+  type ButtonVariant,
+} from './Button';
+export { Sidebar, type SidebarProps } from './Sidebar';
 export {
   Checkbox,
   NumberField,
