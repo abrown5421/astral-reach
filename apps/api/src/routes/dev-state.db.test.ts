@@ -16,10 +16,12 @@ import {
   rootSeed,
   runScenario,
   seedToHex,
+  TextResponseSchema,
   type Scenario,
 } from '@astral-reach/sim';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { memoryScenarioLibrary } from '../dev/scenario-library.js';
+import { TEXTS } from '../stores/texts.js';
 import { useTestApi } from '../testing/harness.js';
 
 const STATEFUL: Scenario = {
@@ -228,5 +230,46 @@ describe('the dev router guard', () => {
   ])('%s %s needs a caller', async (method, path) => {
     const response = await send(path, method === 'POST' ? {} : undefined, {});
     expect(response.status).toBe(401);
+  });
+});
+
+describe('replacing a galaxy clears its texts (AR-0375)', () => {
+  const HOUR = 60 * 60 * 1000;
+  const texts = (galaxyId: string) => api().database.collection(TEXTS).find({ galaxyId });
+  const firstReadAt = async (galaxyId: string) =>
+    TextResponseSchema.parse(
+      await ok(await send(`/api/galaxies/${galaxyId}/texts/dev-sample:commander-a`)),
+    ).text.firstReadAt;
+
+  /** Reads the sample, replaces the galaxy, and checks the next read is a new first read. */
+  async function check(galaxyId: string, replace: () => Promise<unknown>) {
+    const before = await firstReadAt(galaxyId);
+    expect(await texts(galaxyId)).toHaveLength(1);
+    api().clock.advance(HOUR);
+    await replace();
+    expect(await texts(galaxyId)).toEqual([]);
+    expect(await firstReadAt(galaxyId)).toBeGreaterThan(before);
+  }
+
+  it('on a scenario reload', async () => {
+    const loaded = await loadStateful();
+    await check(loaded.galaxyId, loadStateful);
+  });
+
+  it('on a reset from the scenario', async () => {
+    const loaded = await loadStateful();
+    await check(loaded.galaxyId, async () =>
+      ok(await send(`/api/dev/galaxies/${loaded.galaxyId}/reset`, {})),
+    );
+  });
+
+  it('on a reset from the seed, leaving other galaxies alone', async () => {
+    const plain = await plainGalaxy();
+    const other = await plainGalaxy();
+    await firstReadAt(other.galaxyId);
+    await check(plain.galaxyId, async () =>
+      ok(await send(`/api/dev/galaxies/${plain.galaxyId}/reset`, {})),
+    );
+    expect(await texts(other.galaxyId)).toHaveLength(1);
   });
 });

@@ -182,6 +182,8 @@ export interface TypedCollection<T extends Document> {
     options?: { readonly upsert?: boolean },
   ): Promise<{ matched: boolean; upserted: boolean }>;
   deleteOne(filter: Filter<T>): Promise<{ deleted: boolean }>;
+  /** Deletes every match; returns how many were deleted. */
+  deleteMany(filter: Filter<T>): Promise<number>;
   /**
    * Atomically adds `increments` to the first match, or inserts `{ ...onInsert, ...increments }`
    * if nothing matches, and returns the document after the update. The inserted document is
@@ -299,6 +301,10 @@ export function typedCollection<S extends DocumentSchema>(
         upsert: options.upsert ?? false,
       });
       return { matched: result.matchedCount > 0, upserted: result.upsertedCount > 0 };
+    },
+    async deleteMany(filter) {
+      const result = await collection.deleteMany(toFilter(filter));
+      return result.deletedCount;
     },
     async deleteOne(filter) {
       const result = await collection.deleteOne(toFilter(filter));
