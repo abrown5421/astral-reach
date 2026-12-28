@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E38 Insignia |
-| Status | In progress |
+| Status | Done |
 | Size | M |
 | Depends on | AR-0383, AR-0384 |
-| Canon | [0120](../lore/decisions/0120-account-menu-and-insignia.md), [0118](../lore/decisions/0118-cold-steel-visual-identity.md) |
+| Canon | [0120](../../lore/decisions/0120-account-menu-and-insignia.md), [0118](../../lore/decisions/0118-cold-steel-visual-identity.md) |
 | Branch | `feat-ar-0386-insignia-renderer` |
-| PR | — |
+| PR | [#98](https://github.com/abrown5421/astral-reach/pull/98) |
 
 ## Context
 
