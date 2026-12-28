@@ -1,7 +1,13 @@
 // The profile against a real database (AR-0035): reading it, renaming through the shared display
 // name rule (blocked names refused), settings validation, and the rename limit.
 
-import { ErrorResponseSchema, ProfileResponseSchema, tuning } from '@astral-reach/sim';
+import {
+  DEFAULT_INSIGNIA,
+  ErrorResponseSchema,
+  ProfileResponseSchema,
+  tuning,
+  type Insignia,
+} from '@astral-reach/sim';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { newAccountId, type PlayerAccount } from '../stores/accounts.js';
 import { TTL_SAFE_CLOCK_START } from '../testing/clock.js';
@@ -11,7 +17,12 @@ import { useTestApi } from '../testing/harness.js';
 const api = useTestApi({ clockStart: TTL_SAFE_CLOCK_START });
 
 beforeEach(() => {
-  api().clock.advance(tuning.engine.displayNameChangeRateLimitWindow.value);
+  api().clock.advance(
+    Math.max(
+      tuning.engine.displayNameChangeRateLimitWindow.value,
+      tuning.engine.insigniaChangeRateLimitWindow.value,
+    ),
+  );
 });
 
 /** ROT13, so blocked samples aren't in the repo in plain text. */
@@ -77,6 +88,8 @@ describe('GET /api/me', () => {
       signInMethods: ['password', 'google'],
       settings: {},
       commanders: account.commanders,
+      insignia: null,
+      insigniaUnlocks: [],
       mustAcceptTerms: false,
     });
     const raw = JSON.stringify(profile);
@@ -166,5 +179,108 @@ describe('sign-up uses the same rule', () => {
     });
     const error = await refusal(response, 400);
     expect(error.details).toMatchObject({ issues: [{ path: 'displayName' }] });
+  });
+});
+
+const GALAXY = 'galaxy-0123456789abcdef0123456789abcdef';
+const OTHER_GALAXY = 'galaxy-ffffffffffffffffffffffffffffffff';
+
+const putInsignia = (body: unknown, headers: Record<string, string>) =>
+  api().request('/api/me/insignia', {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json', ...headers },
+    body: JSON.stringify(body),
+  });
+
+const deleteInsignia = (headers: Record<string, string>) =>
+  api().request('/api/me/insignia', { method: 'DELETE', headers });
+
+const BUILT: Insignia = {
+  ...DEFAULT_INSIGNIA,
+  frame: 'shield',
+  field: 'quartered',
+  symbol: 'comet',
+  colors: { field: 'vacuum-900', pattern: 'steel-600', symbol: 'gold-200', edge: 'steel-300' },
+  successionMark: { style: 'leaves-on-branch', galaxyId: GALAXY },
+};
+
+describe('the Insignia (AR-0385)', () => {
+  it('saves an Insignia, shows it in the profile, and returns to initials on delete', async () => {
+    const { account, auth } = await signedIn();
+    const saved = await putInsignia(BUILT, auth);
+    expect(saved.status).toBe(200);
+    expect(ProfileResponseSchema.parse(await saved.json()).insignia).toEqual(BUILT);
+    expect((await api().accounts.findById(account.accountId))?.insignia).toEqual(BUILT);
+    const profile = await api().get('/api/me', ProfileResponseSchema, { headers: auth });
+    expect(profile.insignia).toEqual(BUILT);
+
+    const cleared = await deleteInsignia(auth);
+    expect(cleared.status).toBe(200);
+    expect(ProfileResponseSchema.parse(await cleared.json()).insignia).toBeNull();
+    expect((await api().accounts.findById(account.accountId))?.insignia).toBeUndefined();
+  });
+
+  it('refuses raw colors, unknown parts and fields, naming where', async () => {
+    const { account, auth } = await signedIn();
+    const raw = await refusal(
+      await putInsignia({ ...BUILT, colors: { ...BUILT.colors, edge: '#ff0000' } }, auth),
+      400,
+    );
+    expect(raw.code).toBe('VALIDATION');
+    expect(raw.details?.issues).toEqual([
+      { path: 'colors.edge', message: 'Use a color from the Cold Steel palette.' },
+    ]);
+    const unknown = await refusal(await putInsignia({ ...BUILT, symbol: 'castle' }, auth), 400);
+    expect(unknown.details?.issues).toEqual([
+      { path: 'symbol', message: "There's no symbol part called castle." },
+    ]);
+    expect((await refusal(await putInsignia({ ...BUILT, image: 'x' }, auth), 400)).code).toBe(
+      'VALIDATION',
+    );
+    expect((await api().accounts.findById(account.accountId))?.insignia).toBeUndefined();
+  });
+
+  it('refuses a Succession Mark on a galaxy the player has no Commander in', async () => {
+    const { auth } = await signedIn();
+    const error = await refusal(
+      await putInsignia(
+        { ...BUILT, successionMark: { style: 'stars-on-banner', galaxyId: OTHER_GALAXY } },
+        auth,
+      ),
+      400,
+    );
+    expect(error.details?.issues).toEqual([
+      {
+        path: 'successionMark.galaxyId',
+        message: 'A Succession Mark follows one of your own Commanders.',
+      },
+    ]);
+  });
+
+  it('reads a stored Insignia with a retired or unknown part back as the layer default', async () => {
+    const { auth } = await signedIn({ insignia: { ...BUILT, symbol: 'retired-symbol' } });
+    const profile = await api().get('/api/me', ProfileResponseSchema, { headers: auth });
+    expect(profile.insignia).toEqual({ ...BUILT, symbol: 'star-four' });
+  });
+
+  it('shows the earned unlocks the account owns', async () => {
+    const { auth } = await signedIn({ insigniaUnlocks: ['insignia-test'] });
+    const profile = await api().get('/api/me', ProfileResponseSchema, { headers: auth });
+    expect(profile.insigniaUnlocks).toEqual(['insignia-test']);
+  });
+
+  it('limits saves per account, and refused saves do not count', async () => {
+    const { auth } = await signedIn();
+    await refusal(await putInsignia({ ...BUILT, frame: 'castle' }, auth), 400);
+    for (let i = 0; i < tuning.engine.insigniaChangeRateLimitMax.value; i++) {
+      expect((await putInsignia(BUILT, auth)).status).toBe(200);
+    }
+    expect((await refusal(await putInsignia(BUILT, auth), 429)).code).toBe('RATE_LIMITED');
+    expect((await refusal(await deleteInsignia(auth), 429)).code).toBe('RATE_LIMITED');
+  });
+
+  it('needs an access token', async () => {
+    expect((await putInsignia(BUILT, {})).status).toBe(401);
+    expect((await deleteInsignia({})).status).toBe(401);
   });
 });

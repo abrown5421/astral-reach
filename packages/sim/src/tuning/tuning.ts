@@ -190,6 +190,22 @@ export const tuning = defineTuning({
         'The window (real milliseconds) the display name change limit counts over (a day).',
       source: { engine: 'AR-0035' },
     }),
+    insigniaChangeRateLimitMax: entry({
+      schema: z.number().int().min(1),
+      value: 30,
+      unit: 'count',
+      description:
+        'Insignia saves (PUT and DELETE /api/me/insignia) an account may make per window, before 429. The builder saves only on Save, so this only stops scripted churn.',
+      source: { engine: 'AR-0385' },
+    }),
+    insigniaChangeRateLimitWindow: entry({
+      schema: z.number().int().min(1000),
+      value: 60 * 60_000,
+      unit: 'realDuration',
+      description:
+        'The window (real milliseconds) the Insignia change limit counts over (an hour).',
+      source: { engine: 'AR-0385' },
+    }),
     viewRefreshInterval: entry({
       schema: z.number().int().min(5_000),
       value: 30_000,

@@ -51,5 +51,7 @@ export const INSIGNIA_COLORS = [
   'nutrillium-core',
 ] as const;
 
-export const InsigniaColorSchema = z.enum(INSIGNIA_COLORS);
+export const InsigniaColorSchema = z.enum(INSIGNIA_COLORS, {
+  error: 'Use a color from the Cold Steel palette.',
+});
 export type InsigniaColor = z.infer<typeof InsigniaColorSchema>;

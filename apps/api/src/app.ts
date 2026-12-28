@@ -27,6 +27,7 @@ import {
   DEV_CHECK_LIMIT,
   DELETE_ACCOUNT_LIMIT,
   DISPLAY_NAME_CHANGE_LIMIT,
+  INSIGNIA_CHANGE_LIMIT,
   REQUEST_RESET_LIMIT,
   RESEND_VERIFICATION_LIMIT,
   SIGN_IN_LIMIT,
@@ -151,6 +152,10 @@ export function createApp(deps: AppDeps): Express {
       ...closing,
       requireAccount,
       nameChangeLimit: rateLimit(DISPLAY_NAME_CHANGE_LIMIT, {
+        ...limiter,
+        accountOf: accountIdOfCaller,
+      }),
+      insigniaChangeLimit: rateLimit(INSIGNIA_CHANGE_LIMIT, {
         ...limiter,
         accountOf: accountIdOfCaller,
       }),
