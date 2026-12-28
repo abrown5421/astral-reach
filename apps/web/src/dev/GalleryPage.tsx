@@ -157,7 +157,7 @@ export function GalleryPage() {
       <section className={styles.section}>
         <h2>Icons</h2>
         <div className={styles.row}>
-          {(['info', 'success', 'warning', 'danger', 'close'] as const).map((name) => (
+          {(['info', 'success', 'warning', 'danger', 'close', 'lock'] as const).map((name) => (
             <span key={name} className={styles.iconSample}>
               <Icon name={name} size={20} /> {name}
             </span>

@@ -1,5 +1,5 @@
-// The account (AR-0055): the profile (display name, email and its verification), sign-in methods,
-// signing out, and deleting the account. Linking Google or Discord arrives with AR-0031 to AR-0033.
+// The account (AR-0055): the profile (display name, email and its verification), the Insignia
+// builder (AR-0387), sign-in methods, signing out, and deleting the account. Linking Google or Discord arrives with AR-0031 to AR-0033.
 import { displayNameProblem, type ProfileResponse } from '@astral-reach/sim';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
@@ -15,6 +15,7 @@ import {
   useSignOutMutation,
   useUpdateProfileMutation,
 } from './account-api';
+import { InsigniaBuilder } from './InsigniaBuilder';
 import { useProfileQuery } from './profile-api';
 import styles from './AccountPage.module.css';
 
@@ -31,6 +32,7 @@ export function AccountPage() {
     <div className={styles.page}>
       <h1>Account</h1>
       <ProfilePanel profile={data} />
+      <InsigniaBuilder profile={data} />
       <SignInMethodsPanel profile={data} />
       <SessionsPanel />
       <DeletePanel />

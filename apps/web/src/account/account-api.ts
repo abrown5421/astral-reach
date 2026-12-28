@@ -6,6 +6,7 @@ import {
   EmailVerificationResponseSchema,
   ProfileResponseSchema,
   RequestResetResponseSchema,
+  type Insignia,
   type ProfileResponse,
   type ProfileUpdate,
 } from '@astral-reach/sim';
@@ -46,6 +47,22 @@ export const accountApi = api.injectEndpoints({
     updateProfile: build.mutation<ProfileResponse, ProfileUpdate>({
       async queryFn(body, _api, _extra, baseQuery) {
         const result = await baseQuery({ url: 'me', method: 'PATCH', body });
+        if (result.error !== undefined) return { error: result.error };
+        return checkResponse('The profile', ProfileResponseSchema, result.data);
+      },
+      invalidatesTags: ['Profile'],
+    }),
+    saveInsignia: build.mutation<ProfileResponse, Insignia>({
+      async queryFn(body, _api, _extra, baseQuery) {
+        const result = await baseQuery({ url: 'me/insignia', method: 'PUT', body });
+        if (result.error !== undefined) return { error: result.error };
+        return checkResponse('The profile', ProfileResponseSchema, result.data);
+      },
+      invalidatesTags: ['Profile'],
+    }),
+    clearInsignia: build.mutation<ProfileResponse, undefined>({
+      async queryFn(_arg, _api, _extra, baseQuery) {
+        const result = await baseQuery({ url: 'me/insignia', method: 'DELETE' });
         if (result.error !== undefined) return { error: result.error };
         return checkResponse('The profile', ProfileResponseSchema, result.data);
       },
@@ -141,6 +158,8 @@ export const accountApi = api.injectEndpoints({
 
 export const {
   useUpdateProfileMutation,
+  useSaveInsigniaMutation,
+  useClearInsigniaMutation,
   useResendVerificationMutation,
   useVerifyEmailMutation,
   useRequestResetMutation,
