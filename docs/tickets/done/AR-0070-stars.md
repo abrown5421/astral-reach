@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E07 Galaxy generation |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0069](done/AR-0069-star-placement.md) |
-| Canon | [0094](../lore/decisions/0094-galaxy-shape-and-generation.md) (G3), [0004](../lore/decisions/0004-seeded-generation.md), [glossary: System](../lore/glossary.md) |
+| Depends on | [AR-0069](AR-0069-star-placement.md) |
+| Canon | [0094](../../lore/decisions/0094-galaxy-shape-and-generation.md) (G3), [0004](../../lore/decisions/0004-seeded-generation.md), [glossary: System](../../lore/glossary.md) |
 | Branch | `feat-ar-0070-stars` |
-| PR | |
+| PR | [#108](https://github.com/abrown5421/astral-reach/pull/108) |
 
 ## Context
 
@@ -22,7 +22,7 @@ A system is one or more stars and their bodies. The star sets the physics of eve
 3. Rare objects in small numbers: white dwarfs, neutron stars, and others listed in the tuning module, each with flags that later systems can use (for example high radiation).
 4. A habitable-zone band computed from brightness, for body generation.
 5. All numbers are provisional entries in the tuning module tagged **Q115** (AR-0004).
-6. Pure and deterministic in `packages/sim`, using only seeded streams (AR-0001, AR-0002); nothing generated is stored ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 5, 6).
+6. Pure and deterministic in `packages/sim`, using only seeded streams (AR-0001, AR-0002); nothing generated is stored ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 5, 6).
 
 ## Acceptance criteria
 
