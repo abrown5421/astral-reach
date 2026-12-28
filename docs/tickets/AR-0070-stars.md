@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E07 Galaxy generation |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0069](done/AR-0069-star-placement.md) |
 | Canon | [0094](../lore/decisions/0094-galaxy-shape-and-generation.md) (G3), [0004](../lore/decisions/0004-seeded-generation.md), [glossary: System](../lore/glossary.md) |
@@ -26,9 +26,9 @@ A system is one or more stars and their bodies. The star sets the physics of eve
 
 ## Acceptance criteria
 
-- [ ] Class proportions over many seeds match the tuning targets within tolerance.
-- [ ] Physical values are consistent (brightness from mass and class).
-- [ ] Binaries and rare objects appear at their target rates.
+- [x] Class proportions over many seeds match the tuning targets within tolerance.
+- [x] Physical values are consistent (brightness from mass and class).
+- [x] Binaries and rare objects appear at their target rates.
 
 ## Test plan
 
@@ -46,3 +46,5 @@ A system is one or more stars and their bodies. The star sets the physics of eve
 ## Notes
 
 Keep star classes to a small, readable set; the UI shows them as types players can learn.
+
+Built with: Built `generateSystemStars` in `packages/sim/src/space/stellar.ts`. The star classes are a small readable set, recorded in the glossary as **Star Class**: Red Dwarf, Orange Dwarf, Yellow Star, White Star, Blue-White Star, Blue Star, plus the rare Red Giant, White Dwarf and Pulsar (the materials canon needs pulsars for Nullstone). Proportions are 62.5% Red Dwarfs down to 0.6% Pulsars. Main-sequence stars get radius, brightness and temperature from mass; the rare ones draw radius and temperature. Color comes from temperature, with cut points at the main-sequence class boundaries so each class shows its own color. 28% binaries, 4% triples; a quarter of second stars are close, so planets circle both. Flags: `highRadiation` (Blue Stars, Pulsars), `stellarRemnant` (White Dwarfs, Pulsars), `flares` (35% of Red Dwarfs). The Habitable Zone uses Earth-relative starlight 1.1 to 0.36. All numbers are Q115 tuning; also added a **Habitable Zone** glossary entry.

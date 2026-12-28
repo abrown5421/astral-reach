@@ -8,6 +8,15 @@ import { gameYears, GameDurationSchema } from '../time/index.js';
 import { z } from 'zod';
 import { defineTuning, entry } from './define.js';
 
+const range = z.tuple([z.number().positive(), z.number().positive()]);
+
+/** One star class's weight and physical ranges (AR-0070). */
+const StarClassTuningSchema = z.strictObject({
+  weight: z.number().min(0),
+  mass: range,
+  radius: range.optional(),
+  temperature: range.optional(),
+});
 export const tuning = defineTuning({
   engine: {
     maxTimerResolutionsPerAdvance: entry({
@@ -406,6 +415,104 @@ export const tuning = defineTuning({
       unit: 'distance',
       description:
         'No two stars are closer than this many light-years, across sub-cell and sector borders too.',
+      source: { question: 'Q115' },
+    }),
+    starClasses: entry({
+      schema: z.strictObject({
+        redDwarf: StarClassTuningSchema,
+        orangeDwarf: StarClassTuningSchema,
+        yellowStar: StarClassTuningSchema,
+        whiteStar: StarClassTuningSchema,
+        blueWhiteStar: StarClassTuningSchema,
+        blueStar: StarClassTuningSchema,
+        redGiant: StarClassTuningSchema,
+        whiteDwarf: StarClassTuningSchema,
+        pulsar: StarClassTuningSchema,
+      }),
+      value: {
+        redDwarf: { weight: 0.625, mass: [0.08, 0.45] },
+        orangeDwarf: { weight: 0.15, mass: [0.45, 0.8] },
+        yellowStar: { weight: 0.09, mass: [0.8, 1.04] },
+        whiteStar: { weight: 0.045, mass: [1.04, 1.4] },
+        blueWhiteStar: { weight: 0.015, mass: [1.4, 2.1] },
+        blueStar: { weight: 0.004, mass: [2.1, 16] },
+        redGiant: { weight: 0.015, mass: [0.8, 3], radius: [10, 60], temperature: [3300, 4800] },
+        whiteDwarf: {
+          weight: 0.05,
+          mass: [0.5, 1.2],
+          radius: [0.008, 0.02],
+          temperature: [6500, 25000],
+        },
+        pulsar: {
+          weight: 0.006,
+          mass: [1.2, 2.1],
+          radius: [1.4e-5, 1.4e-5],
+          temperature: [3e5, 1e6],
+        },
+      },
+      unit: 'fraction',
+      description:
+        "Star classes (AR-0070, 0094 G3): each main star's class is drawn by weight (mostly small cool stars). Mass is in solar masses; main-sequence classes get radius, brightness and temperature from mass, while red giants, white dwarfs and pulsars draw radius (solar radii) and temperature (kelvin) and get brightness from those.",
+      source: { question: 'Q115' },
+    }),
+    binaryChance: entry({
+      schema: z.number().min(0).max(1),
+      value: 0.28,
+      unit: 'fraction',
+      description: 'The share of systems with exactly two stars.',
+      source: { question: 'Q115' },
+    }),
+    tripleChance: entry({
+      schema: z.number().min(0).max(1),
+      value: 0.04,
+      unit: 'fraction',
+      description: 'The share of systems with three stars.',
+      source: { question: 'Q115' },
+    }),
+    closeCompanionChance: entry({
+      schema: z.number().min(0).max(1),
+      value: 0.25,
+      unit: 'fraction',
+      description:
+        'The share of second stars on a close orbit, which planets circle along with the main star; the rest are wide and keep their own distance.',
+      source: { question: 'Q115' },
+    }),
+    closeCompanionSeparation: entry({
+      schema: z.tuple([z.number().positive(), z.number().positive()]),
+      value: [0.05, 0.8],
+      unit: 'distance',
+      description:
+        "A close companion's distance from the main star, in astronomical units (drawn evenly on a log scale).",
+      source: { question: 'Q115' },
+    }),
+    wideCompanionSeparation: entry({
+      schema: z.tuple([z.number().positive(), z.number().positive()]),
+      value: [20, 2000],
+      unit: 'distance',
+      description:
+        "A wide companion's distance from the main star, in astronomical units (drawn evenly on a log scale). A third star is always wide and at least five times farther out than the second.",
+      source: { question: 'Q115' },
+    }),
+    companionMassRatio: entry({
+      schema: z.tuple([z.number().positive(), z.number().max(1)]),
+      value: [0.15, 1],
+      unit: 'fraction',
+      description: "A companion's mass as a share of a main-sequence main star's mass.",
+      source: { question: 'Q115' },
+    }),
+    flareStarChance: entry({
+      schema: z.number().min(0).max(1),
+      value: 0.35,
+      unit: 'fraction',
+      description: 'The share of red dwarfs that flare, a radiation hazard for their worlds.',
+      source: { question: 'Q115' },
+    }),
+    habitableZoneFlux: entry({
+      schema: z.tuple([z.number().positive(), z.number().positive()]),
+      value: [1.1, 0.36],
+      unit: 'multiplier',
+      description:
+        "The habitable zone's inner and outer edges, as starlight relative to what Earth gets: an orbit is inside the zone where the central stars' light is between these.",
       source: { question: 'Q115' },
     }),
     voidStartClearance: entry({
