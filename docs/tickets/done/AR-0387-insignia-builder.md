@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E38 Insignia |
-| Status | In progress |
+| Status | Done |
 | Size | M |
 | Depends on | AR-0385, AR-0386 |
-| Canon | [0120](../lore/decisions/0120-account-menu-and-insignia.md) |
+| Canon | [0120](../../lore/decisions/0120-account-menu-and-insignia.md) |
 | Branch | `feat-ar-0387-insignia-builder` |
-| PR | — |
+| PR | [#99](https://github.com/abrown5421/astral-reach/pull/99) |
 
 ## Context
 

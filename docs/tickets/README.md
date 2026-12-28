@@ -83,7 +83,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0387](AR-0387-insignia-builder.md) — Insignia builder (E38)
+*(none)*
 
 ### In review
 *(none)*
@@ -400,6 +400,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0387](done/AR-0387-insignia-builder.md) — Insignia builder (E38)
 - [AR-0386](done/AR-0386-insignia-renderer.md) — Insignia renderer (E38)
 - [AR-0385](done/AR-0385-insignia-api.md) — Insignia API (E38)
 - [AR-0384](done/AR-0384-insignia-schema-and-parts.md) — Insignia schema and part catalog (E38)
