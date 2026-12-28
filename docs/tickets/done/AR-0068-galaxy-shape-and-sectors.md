@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E07 Galaxy generation |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0002](done/AR-0002-seed-hierarchy.md), [AR-0004](done/AR-0004-tuning-module.md), [AR-0006](done/AR-0006-generator-version-pinning.md) |
-| Canon | [0094](../lore/decisions/0094-galaxy-shape-and-generation.md) (G1, G2), [0004](../lore/decisions/0004-seeded-generation.md) |
+| Depends on | [AR-0002](AR-0002-seed-hierarchy.md), [AR-0004](AR-0004-tuning-module.md), [AR-0006](AR-0006-generator-version-pinning.md) |
+| Canon | [0094](../../lore/decisions/0094-galaxy-shape-and-generation.md) (G1, G2), [0004](../../lore/decisions/0004-seeded-generation.md) |
 | Branch | `feat-ar-0068-galaxy-shape-and-sectors` |
-| PR | |
+| PR | [#106](https://github.com/abrown5421/astral-reach/pull/106) |
 
 ## Context
 
@@ -24,7 +24,7 @@ Everything spatial starts with the galaxy's shape: a disc about 10,000 ly across
 5. Choose the **centers of the 25 starting regions** from the shape alone: spread across the disc with a minimum spacing (about 1,700 ly at default scale), kept out of voids and the densest core. Expose the distance from any point to the nearest center (used for rarity zones and Station placement).
 6. Positions are 2D, in light-years from the galaxy center (G2).
 7. All numbers are provisional entries in the tuning module tagged **Q115** (AR-0004).
-8. Pure and deterministic in `packages/sim`, using only seeded streams (AR-0001, AR-0002); nothing generated is stored ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 5, 6).
+8. Pure and deterministic in `packages/sim`, using only seeded streams (AR-0001, AR-0002); nothing generated is stored ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 5, 6).
 
 ## Acceptance criteria
 
