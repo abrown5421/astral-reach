@@ -1,5 +1,6 @@
 export {
   availableParts,
+  FIRST_SUCCESSION_UNLOCK,
   INSIGNIA_CATALOG_VERSION,
   INSIGNIA_DEFAULT_PARTS,
   INSIGNIA_LAYERS,
@@ -8,6 +9,7 @@ export {
   InsigniaPartIdSchema,
   InsigniaPartSchema,
   InsigniaPartSourceSchema,
+  milestoneUnlockKey,
   partOwned,
   type InsigniaLayer,
   type InsigniaPart,

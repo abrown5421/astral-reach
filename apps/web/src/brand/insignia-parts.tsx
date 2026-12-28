@@ -127,10 +127,12 @@ export const SYMBOLS: Readonly<Record<string, (paint: Paint) => ReactNode>> = {
   'star-four': (p) => <polygon points={star(4, 28, 8)} style={{ fill: p.symbol }} />,
   'star-five': (p) => <polygon points={star(5, 27, 11)} style={{ fill: p.symbol }} />,
   'star-eight': (p) => <polygon points={star(8, 27, 13, -90)} style={{ fill: p.symbol }} />,
+  // Swooping down from the upper left to the lower right, its tail curving behind it.
   comet: (p) => (
-    <g style={{ fill: p.symbol }}>
-      <polygon points="54.5,32.4 20,76 67.5,47.6" opacity="0.6" />
-      <circle cx="61" cy="40" r="11" />
+    <g style={{ fill: p.symbol }} transform="translate(50 50) scale(0.78) translate(-50 -50)">
+      <path d="M16 22 Q38 58 55.5 69.6 L68.5 54.4 Q44 38 16 22 Z" opacity="0.55" />
+      <path d="M28 30 Q44 52 58 64 L64 58 Q48 44 28 30 Z" opacity="0.8" />
+      <circle cx="62" cy="62" r="10" />
     </g>
   ),
   planet: (p) => (
@@ -200,11 +202,16 @@ export const SYMBOLS: Readonly<Record<string, (paint: Paint) => ReactNode>> = {
       <polyline points="28,68 50,52 72,68" />
     </g>
   ),
+  // Spread wings in three feather rows, rising from a small disc; scaled in to fit every frame.
   wings: (p) => (
-    <g style={{ fill: p.symbol }}>
-      <polygon points="45,48 16,36 22,46 12,48 24,54 18,62 45,56" />
-      <polygon points="55,48 84,36 78,46 88,48 76,54 82,62 55,56" />
-      <circle cx="50" cy="52" r="6" />
+    <g style={{ fill: p.symbol }} transform="translate(50 54) scale(0.7) translate(-50 -50)">
+      <polygon points="45,44 6,28 13,37 45,50" />
+      <polygon points="45,51 13,39 19,46 45,56" />
+      <polygon points="45,57 20,48 27,55 45,61" />
+      <polygon points="55,44 94,28 87,37 55,50" />
+      <polygon points="55,51 87,39 81,46 55,56" />
+      <polygon points="55,57 80,48 73,55 55,61" />
+      <circle cx="50" cy="52" r="7" />
     </g>
   ),
   crystal: (p) => (

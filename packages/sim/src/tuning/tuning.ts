@@ -192,11 +192,11 @@ export const tuning = defineTuning({
     }),
     insigniaChangeRateLimitMax: entry({
       schema: z.number().int().min(1),
-      value: 30,
+      value: 15,
       unit: 'count',
       description:
         'Insignia saves (PUT and DELETE /api/me/insignia) an account may make per window, before 429. The builder saves only on Save, so this only stops scripted churn.',
-      source: { engine: 'AR-0385' },
+      source: { settled: '0121' },
     }),
     insigniaChangeRateLimitWindow: entry({
       schema: z.number().int().min(1000),

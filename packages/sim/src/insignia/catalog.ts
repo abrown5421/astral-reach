@@ -1,4 +1,4 @@
-// The Insignia part catalog (AR-0384, 0120). Every part an Insignia can use: its ID, its layer, a
+// The Insignia part catalog (AR-0384, 0120; unlocks AR-0391, 0121). Every part an Insignia can use: its ID, its layer, a
 // name for the builder, and where it comes from:
 // - starter: every player has it;
 // - earned: unlocked through play (AR-0388), kept on the account for good;
@@ -10,7 +10,7 @@
 import { z } from 'zod';
 import { UnlockKeySchema, type UnlockKey } from '../contract/interface.js';
 
-export const INSIGNIA_CATALOG_VERSION = 1;
+export const INSIGNIA_CATALOG_VERSION = 2;
 
 /** The layers, drawn back to front: field, frame edge, symbol, Succession Mark. */
 export const INSIGNIA_LAYERS = ['frame', 'field', 'symbol', 'succession'] as const;
@@ -46,49 +46,107 @@ export type InsigniaPart = z.infer<typeof InsigniaPartSchema>;
 
 const STARTER = { kind: 'starter' } as const;
 
-function parts(layer: InsigniaLayer, list: readonly (readonly [string, string])[]): InsigniaPart[] {
-  return list.map(([id, name]) => ({ id, layer, name, source: STARTER }));
+/** Milestone names for the earned parts' "how" text ([milestones](docs/lore/mechanics/milestones.md); names working). */
+const MILESTONE_NAMES: Readonly<Record<number, string>> = {
+  2: 'Survey',
+  3: 'Landfall',
+  4: 'Settlement',
+  5: 'Small Colony',
+  6: 'Outpost',
+  7: 'Colony',
+  8: 'Township',
+  9: 'Planetary Society',
+  10: 'Interstellar Colony',
+  11: 'System Network',
+  12: 'Stellar Nation',
+  13: 'Multi-System Nation',
+  14: 'Sector Presence',
+  15: 'Sector Power',
+  16: 'Regional Power',
+  17: 'Galactic Presence',
+  18: 'Galactic Power',
+  19: 'Great Power',
+  20: 'Ascendancy',
+  21: 'Galactic Empire',
+};
+
+/** The unlock key for reaching a milestone with any of the account's Commanders (0121). */
+export function milestoneUnlockKey(milestone: number): UnlockKey {
+  return `milestone-${milestone}`;
 }
 
-/** The starter catalog: everyone has every part here. Earned parts arrive with AR-0388. */
+/** The unlock key for a first successor taking command (0121). */
+export const FIRST_SUCCESSION_UNLOCK: UnlockKey = 'first-succession';
+
+/** How a part is earned: at a milestone, by a first succession, or a starter part. */
+type Earn = number | 'succession' | undefined;
+
+function source(earn: Earn): InsigniaPartSource {
+  if (earn === undefined) return STARTER;
+  if (earn === 'succession') {
+    return {
+      kind: 'earned',
+      unlock: FIRST_SUCCESSION_UNLOCK,
+      how: 'Have a successor take command after one of your Commanders.',
+    };
+  }
+  return {
+    kind: 'earned',
+    unlock: milestoneUnlockKey(earn),
+    how: `Reach ${MILESTONE_NAMES[earn] ?? `milestone ${earn}`} (milestone ${earn}) with any Commander.`,
+  };
+}
+
+function parts(
+  layer: InsigniaLayer,
+  list: readonly (readonly [string, string, Earn?])[],
+): InsigniaPart[] {
+  return list.map(([id, name, earn]) => ({ id, layer, name, source: source(earn) }));
+}
+
+/**
+ * The catalog (0121): every color and 3 frames, 3 fields and 5 symbols are open from the start;
+ * every other part is earned, one per milestone from 2 to 21, and Helix by a first succession.
+ * Listed starter parts first, then in the order they're earned.
+ */
 export const INSIGNIA_PARTS: readonly InsigniaPart[] = [
   ...parts('frame', [
     ['disc', 'Disc'],
-    ['double-disc', 'Double disc'],
     ['shield', 'Shield'],
     ['hexagon', 'Hexagon'],
-    ['octagon', 'Octagon'],
-    ['diamond', 'Diamond'],
-    ['chevron', 'Chevron'],
+    ['double-disc', 'Double disc', 3],
+    ['octagon', 'Octagon', 6],
+    ['chevron', 'Chevron', 10],
+    ['diamond', 'Diamond', 16],
   ]),
   ...parts('field', [
     ['plain', 'Plain'],
     ['split', 'Split'],
-    ['quartered', 'Quartered'],
     ['band', 'Band'],
-    ['hatch', 'Hatch'],
-    ['rings', 'Rings'],
-    ['starfield', 'Starfield'],
+    ['quartered', 'Quartered', 4],
+    ['rings', 'Rings', 7],
+    ['hatch', 'Hatch', 12],
+    ['starfield', 'Starfield', 17],
   ]),
   ...parts('symbol', [
     ['star-four', 'Four-point star'],
     ['star-five', 'Five-point star'],
-    ['star-eight', 'Eight-point star'],
-    ['comet', 'Comet'],
     ['planet', 'Planet'],
-    ['ringed-planet', 'Ringed planet'],
-    ['orbit', 'Orbit'],
-    ['crescent', 'Crescent'],
-    ['sun', 'Sun'],
+    ['comet', 'Comet'],
     ['arrowhead', 'Arrowhead'],
-    ['double-chevron', 'Double chevron'],
-    ['wings', 'Wings'],
-    ['crystal', 'Crystal'],
-    ['helix', 'Helix'],
-    ['compass', 'Compass'],
-    ['gear', 'Gear'],
-    ['atom', 'Atom'],
-    ['tower', 'Tower'],
+    ['orbit', 'Orbit', 2],
+    ['ringed-planet', 'Ringed planet', 5],
+    ['crescent', 'Crescent', 8],
+    ['compass', 'Compass', 9],
+    ['gear', 'Gear', 11],
+    ['tower', 'Tower', 13],
+    ['double-chevron', 'Double chevron', 14],
+    ['crystal', 'Crystal', 15],
+    ['star-eight', 'Eight-point star', 18],
+    ['atom', 'Atom', 19],
+    ['sun', 'Sun', 20],
+    ['wings', 'Wings', 21],
+    ['helix', 'Helix', 'succession'],
   ]),
   ...parts('succession', [
     ['stars-on-banner', 'Stars on a banner'],

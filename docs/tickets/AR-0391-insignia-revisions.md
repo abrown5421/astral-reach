@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E38 Insignia |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | AR-0387 |
 | Canon | [0121](../lore/decisions/0121-insignia-unlocks-and-builder.md), [0120](../lore/decisions/0120-account-menu-and-insignia.md) |
@@ -25,7 +25,7 @@ The developer reviewed the first Insignia pass and settled the unlock schedule a
 
 ## Acceptance criteria
 
-- [ ] The builder shows 0121's starter parts open and the rest locked with a corner lock, and saves with Save only.
+- [x] The builder shows 0121's starter parts open and the rest locked with a corner lock, and saves with Save only.
 
 ## Test plan
 
@@ -40,3 +40,5 @@ The developer reviewed the first Insignia pass and settled the unlock schedule a
 - Granting earned parts (AR-0388).
 
 ## Notes
+
+Built with: The catalog (version 2) follows 0121: Disc, Shield and Hexagon frames, Plain, Split and Band fields, and Four-point star, Five-point star, Planet, Comet and Arrowhead symbols are starter parts. The other 21 are earned, with unlock keys `milestone-2` to `milestone-21` (`milestoneUnlockKey`) and `first-succession` (Helix), and "how" text naming the milestone. Nothing grants them yet (AR-0388), so they show locked. In the builder, locked parts are dashed, dimmed tiles with a lock icon in the top right corner; how to earn them is in the tooltip and the accessible name. The builder has Save and Use initials only: Undo changes and the leave prompt (`app/leave-guard.tsx`) are gone, and leaving drops unsaved changes. The Insignia save limit is 15 an hour (`settled: 0121`). The comet now swoops down from the upper left to the lower right, and the wings are three feather rows rising from a small disc, both scaled to fit every frame. The API tests and the Postman Insignia requests use starter parts.

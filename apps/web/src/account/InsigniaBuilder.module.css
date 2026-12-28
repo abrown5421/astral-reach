@@ -59,6 +59,7 @@
 }
 
 .part {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -88,7 +89,16 @@
 
 .part[data-locked] {
   cursor: not-allowed;
-  opacity: 0.55;
+  background: var(--color-bg-1);
+  border-style: dashed;
+}
+
+.part[data-locked] > svg {
+  opacity: 0.4;
+}
+
+.part[data-locked] .partName {
+  color: var(--color-text-muted);
 }
 
 .partName {
@@ -96,12 +106,11 @@
 }
 
 .lock {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
   display: inline-flex;
-  align-items: flex-start;
-  gap: var(--space-1);
   color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  text-align: left;
 }
 
 .colors {

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   availableParts,
   DEFAULT_INSIGNIA,
+  FIRST_SUCCESSION_UNLOCK,
   INSIGNIA_CATALOG_VERSION,
   INSIGNIA_DEFAULT_PARTS,
   INSIGNIA_LAYERS,
@@ -9,6 +10,7 @@ import {
   InsigniaPartSchema,
   insigniaProblems,
   InsigniaSchema,
+  milestoneUnlockKey,
   normalizeInsignia,
   type Insignia,
   type InsigniaPart,
@@ -34,7 +36,7 @@ function insignia(over: Partial<Insignia> = {}): Insignia {
 
 describe('the Insignia part catalog', () => {
   it('is a deliberate list: changing it means bumping the version and this snapshot', () => {
-    expect(INSIGNIA_CATALOG_VERSION).toBe(1);
+    expect(INSIGNIA_CATALOG_VERSION).toBe(2);
     const byLayer = Object.fromEntries(
       INSIGNIA_LAYERS.map((layer) => [
         layer,
@@ -46,20 +48,20 @@ describe('the Insignia part catalog', () => {
         "field": [
           "plain",
           "split",
-          "quartered",
           "band",
-          "hatch",
+          "quartered",
           "rings",
+          "hatch",
           "starfield",
         ],
         "frame": [
           "disc",
-          "double-disc",
           "shield",
           "hexagon",
+          "double-disc",
           "octagon",
-          "diamond",
           "chevron",
+          "diamond",
         ],
         "succession": [
           "stars-on-banner",
@@ -69,35 +71,60 @@ describe('the Insignia part catalog', () => {
         "symbol": [
           "star-four",
           "star-five",
-          "star-eight",
-          "comet",
           "planet",
-          "ringed-planet",
-          "orbit",
-          "crescent",
-          "sun",
+          "comet",
           "arrowhead",
-          "double-chevron",
-          "wings",
-          "crystal",
-          "helix",
+          "orbit",
+          "ringed-planet",
+          "crescent",
           "compass",
           "gear",
-          "atom",
           "tower",
+          "double-chevron",
+          "crystal",
+          "star-eight",
+          "atom",
+          "sun",
+          "wings",
+          "helix",
         ],
       }
     `);
   });
 
-  it('parses, has unique IDs, and offers enough starter parts to tell Insignias apart', () => {
+  it('parses and has unique IDs', () => {
     for (const part of INSIGNIA_PARTS) InsigniaPartSchema.parse(part);
     expect(new Set(INSIGNIA_PARTS.map((p) => p.id)).size).toBe(INSIGNIA_PARTS.length);
+  });
+
+  it('opens 3 frames, 3 fields and 5 symbols from the start (0121)', () => {
     const starters = (layer: string) =>
-      INSIGNIA_PARTS.filter((p) => p.layer === layer && p.source.kind === 'starter').length;
-    expect(starters('frame')).toBeGreaterThanOrEqual(6);
-    expect(starters('field')).toBeGreaterThanOrEqual(6);
-    expect(starters('symbol')).toBeGreaterThanOrEqual(16);
+      INSIGNIA_PARTS.filter((p) => p.layer === layer && p.source.kind === 'starter').map(
+        (p) => p.id,
+      );
+    expect(starters('frame')).toEqual(['disc', 'shield', 'hexagon']);
+    expect(starters('field')).toEqual(['plain', 'split', 'band']);
+    expect(starters('symbol')).toEqual(['star-four', 'star-five', 'planet', 'comet', 'arrowhead']);
+    expect(starters('succession')).toHaveLength(3);
+  });
+
+  it('earns one part per milestone from 2 to 21, and Helix by a first succession (0121)', () => {
+    const earned = INSIGNIA_PARTS.flatMap((p) => (p.source.kind === 'earned' ? [p] : []));
+    const keys = earned.map((p) => (p.source.kind === 'earned' ? p.source.unlock : ''));
+    expect(new Set(keys).size).toBe(keys.length);
+    const milestones = Array.from({ length: 20 }, (_, i) => milestoneUnlockKey(i + 2));
+    expect([...keys].sort()).toEqual([...milestones, FIRST_SUCCESSION_UNLOCK].sort());
+    expect(earned.find((p) => p.id === 'helix')?.source).toMatchObject({
+      unlock: FIRST_SUCCESSION_UNLOCK,
+    });
+    expect(earned.find((p) => p.id === 'wings')?.source).toMatchObject({
+      unlock: 'milestone-21',
+      how: 'Reach Galactic Empire (milestone 21) with any Commander.',
+    });
+    for (const part of earned) {
+      expect(part.layer).not.toBe('succession');
+      if (part.source.kind === 'earned') expect(part.source.how).not.toContain('undefined');
+    }
   });
 
   it('sells nothing until monetization is decided (Q109)', () => {
