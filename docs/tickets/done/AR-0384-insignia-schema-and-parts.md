@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E38 Insignia |
-| Status | Backlog |
+| Status | Done |
 | Size | M |
 | Depends on | none |
-| Canon | [0120](../lore/decisions/0120-account-menu-and-insignia.md), [0118](../lore/decisions/0118-cold-steel-visual-identity.md), [0008](../lore/decisions/0008-monetization-principles.md) |
+| Canon | [0120](../../lore/decisions/0120-account-menu-and-insignia.md), [0118](../../lore/decisions/0118-cold-steel-visual-identity.md), [0008](../../lore/decisions/0008-monetization-principles.md) |
 | Branch | `feat-ar-0384-insignia-schema-and-parts` |
-| PR | — |
+| PR | [#96](https://github.com/abrown5421/astral-reach/pull/96) |
 
 ## Context
 
@@ -26,8 +26,8 @@ The Insignia (0120) is built from layered parts. The schema and the catalog of p
 
 ## Acceptance criteria
 
-- [ ] The schema rejects unknown parts, wrong layers, raw colors and unowned earned parts.
-- [ ] A retired part reads back as its layer's default.
+- [x] The schema rejects unknown parts, wrong layers, raw colors and unowned earned parts.
+- [x] A retired part reads back as its layer's default.
 
 ## Test plan
 
@@ -45,3 +45,9 @@ The Insignia (0120) is built from layered parts. The schema and the catalog of p
 ## Notes
 
 The part shapes themselves are drawn in AR-0386; this ticket names them.
+
+Built with: Added `packages/sim/src/insignia/`, holding `InsigniaSchema` (schema version 1), the part catalog (version 1) and the palette names.
+- **Starter parts:** 7 frames, 7 fields, 18 symbols and 3 Succession Mark styles.
+- **Colors:** four slots (field, pattern, symbol, edge), each a Cold Steel token name.
+- **Checks:** `insigniaProblems` checks a save against the catalog and the account's unlocks; `normalizeInsignia` reads retired or unknown parts back as their layer's defaults.
+- **Earned parts:** none yet; they come with AR-0388. No store parts.
