@@ -58,10 +58,11 @@ export {
   TemplateError,
   textSeed,
   type CompiledTemplate,
+  type ResolvedTemplate,
   type TemplateSet,
   type TemplateVersions,
 } from './template.js';
-export { templateFingerprint } from './fingerprint.js';
+export { templateFingerprint, templateFingerprints } from './fingerprint.js';
 export { TEMPLATE_SOURCES, TEMPLATES } from './templates/index.js';
 export { TEXT_TYPES } from './registry.js';
 export { defineInlineTexts, textRequest, type InlineTexts, type TextRequest } from './requests.js';

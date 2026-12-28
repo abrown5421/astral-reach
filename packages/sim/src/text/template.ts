@@ -336,10 +336,23 @@ export function renderCompiled(template: CompiledTemplate, facts: unknown, seed:
 /** A template version's templates, by text type ID. */
 export type TemplateSet = Readonly<Record<string, CompiledTemplate>>;
 
+/** Where a galaxy's template for a text type comes from. */
+export interface ResolvedTemplate {
+  /** The version the template belongs to. */
+  readonly version: number;
+  readonly template: CompiledTemplate;
+}
+
 /** Every template version, by version number. */
 export interface TemplateVersions {
   readonly versions: readonly number[];
   readonly get: (version: number) => TemplateSet | undefined;
+  /**
+   * The template a galaxy pinned to `version` renders a text type with (0116): the newest version
+   * no newer than `version` that has one, or else the oldest version that has one (the version
+   * that introduced the type). Undefined if no version has a template for it.
+   */
+  readonly templateFor: (version: number, typeId: string) => ResolvedTemplate | undefined;
 }
 
 /** Compiles each version's template sources. Throws a TemplateError on any bad template. */
@@ -356,7 +369,15 @@ export function defineTemplateVersions(
     compiled.set(version, Object.freeze(templates));
   }
   const versions = Object.freeze([...compiled.keys()].sort((a, b) => a - b));
-  return Object.freeze({ versions, get: (version: number) => compiled.get(version) });
+  const templateFor = (pinned: number, typeId: string): ResolvedTemplate | undefined => {
+    const having = versions.filter((version) => Object.hasOwn(compiled.get(version) ?? {}, typeId));
+    const chosen = having.filter((version) => version <= pinned).at(-1) ?? having[0];
+    const template = chosen === undefined ? undefined : compiled.get(chosen)?.[typeId];
+    return chosen === undefined || template === undefined
+      ? undefined
+      : { version: chosen, template };
+  };
+  return Object.freeze({ versions, get: (version: number) => compiled.get(version), templateFor });
 }
 
 /** Facts with the text type's player-written values sanitized (AR-0065). */
@@ -377,9 +398,10 @@ function sanitizedFacts(type: TextType, facts: unknown): unknown {
 
 /**
  * Template text for a text type: its facts (checked against the type's schema), the subject's
- * text seed ({@link textSeed}) and the galaxy's template version. Throws a TemplateError if the
- * facts are invalid or the version has no template for the type; the result never exceeds the
- * type's length limit.
+ * text seed ({@link textSeed}) and the galaxy's template version, which picks the type's template
+ * as `templateFor` says (0116). Throws a TemplateError if the facts are invalid, the version isn't
+ * registered or no version has a template for the type; the result never exceeds the type's
+ * length limit.
  */
 export function renderTemplate<Facts extends z.ZodType>(
   type: TextType<Facts>,
@@ -391,12 +413,14 @@ export function renderTemplate<Facts extends z.ZodType>(
   const checked = checkFacts(type, facts);
   if (!checked.ok)
     throw new TemplateError(`Invalid facts for ${type.id}: ${checked.issues.join('; ')}`);
-  const set = templates.get(templateVersion);
-  if (set === undefined)
+  if (templates.get(templateVersion) === undefined)
     throw new TemplateError(`Template version ${templateVersion} isn't registered.`);
-  const template = set[type.id];
-  if (template === undefined) {
-    throw new TemplateError(`Template version ${templateVersion} has no template for ${type.id}.`);
+  const resolved = templates.templateFor(templateVersion, type.id);
+  if (resolved === undefined) {
+    throw new TemplateError(`No template version has a template for ${type.id}.`);
   }
-  return fitTo(renderCompiled(template, sanitizedFacts(type, checked.facts), seed), type.maxLength);
+  return fitTo(
+    renderCompiled(resolved.template, sanitizedFacts(type, checked.facts), seed),
+    type.maxLength,
+  );
 }

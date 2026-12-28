@@ -19,6 +19,7 @@ import {
   renderTemplate,
   TEMPLATE_SOURCES,
   templateFingerprint,
+  templateFingerprints,
   TEMPLATES,
   TEXT_TYPES,
   textSeed,
@@ -255,7 +256,9 @@ describe('renderTemplate', () => {
       maxLength: 50,
       facts: z.object({}),
     });
-    expect(() => renderTemplate(other, {}, seedFor('a'), 1, TEMPLATES)).toThrow(/no template/);
+    expect(() => renderTemplate(other, {}, seedFor('a'), 1, TEMPLATES)).toThrow(
+      /No template version has a template for other/,
+    );
   });
 
   it('never returns more than the length limit, even from a template that overruns it', () => {
@@ -275,11 +278,58 @@ describe('renderTemplate', () => {
   });
 });
 
+describe('template versions and text types added later (0116)', () => {
+  const line = (id: string) =>
+    defineTextType({ id, tier: 'event', delivery: 'short', maxLength: 100, facts: z.object({}) });
+  const [a, b, c] = [line('type-a'), line('type-b'), line('type-c')];
+  // Version 2 changes type-a and adds type-b; version 3 adds type-c.
+  const versions = defineTemplateVersions({
+    1: { 'type-a': 'A, as first written.' },
+    2: { 'type-a': 'A, rewritten.', 'type-b': 'B, new in 2.' },
+    3: { 'type-c': 'C, new in 3.' },
+  });
+  const show = (type: TextType, pinned: number) =>
+    renderTemplate(type, {}, seedFor('s', type.id), pinned, versions);
+
+  it('render each type with the newest version no newer than the pin', () => {
+    expect([1, 2, 3].map((pinned) => show(a, pinned))).toEqual([
+      'A, as first written.',
+      'A, rewritten.',
+      'A, rewritten.',
+    ]);
+    expect(versions.templateFor(3, 'type-b')?.version).toBe(2);
+  });
+
+  it('render a type newer than the pin with the version that introduced it', () => {
+    expect([1, 2, 3].map((pinned) => show(b, pinned))).toEqual([
+      'B, new in 2.',
+      'B, new in 2.',
+      'B, new in 2.',
+    ]);
+    expect([1, 2, 3].map((pinned) => versions.templateFor(pinned, 'type-c')?.version)).toEqual([
+      3, 3, 3,
+    ]);
+    expect(show(c, 1)).toBe('C, new in 3.');
+  });
+
+  it('never change what an older galaxy already renders when versions are added', () => {
+    const before = defineTemplateVersions({ 1: { 'type-a': 'A, as first written.' } });
+    expect(renderTemplate(a, {}, seedFor('s', a.id), 1, before)).toBe(show(a, 1));
+  });
+
+  it('refuse an unregistered pin, and a type no version has', () => {
+    expect(() => show(a, 4)).toThrow(/version 4 isn't registered/);
+    expect(versions.templateFor(1, 'type-z')).toBeUndefined();
+  });
+});
+
 describe('the registered templates', () => {
-  it('cover every registered text type in the current version, and only registered types', () => {
-    const current = TEMPLATE_SOURCES[CURRENT_TEMPLATE_VERSION] ?? {};
-    for (const type of [...TEXT_TYPES.types, ...DEV_TEXT_TYPES.types]) {
-      expect(Object.keys(current), type.id).toContain(type.id);
+  it('cover every registered text type in every version, and only registered types', () => {
+    // A galaxy pinned to any version can render every type (0116).
+    for (const version of TEMPLATES.versions) {
+      for (const type of [...TEXT_TYPES.types, ...DEV_TEXT_TYPES.types]) {
+        expect(TEMPLATES.templateFor(version, type.id), `${type.id} v${version}`).toBeDefined();
+      }
     }
     for (const version of TEMPLATES.versions) {
       for (const id of Object.keys(TEMPLATE_SOURCES[version] ?? {}))
@@ -320,9 +370,15 @@ describe('the registered templates', () => {
       if (fixture === undefined) continue;
       const sources = TEMPLATE_SOURCES[version] ?? {};
       expect(
-        templateFingerprint(sources),
-        `Template version ${version} changed. Its templates are frozen once a galaxy uses it: revert the change and put it in a new version.`,
-      ).toBe(fixture.fingerprint);
+        Object.keys(sources).sort(),
+        `Template version ${version} gained or lost a template. A frozen version never changes: put new and changed templates in a new version.`,
+      ).toEqual(Object.keys(fixture.fingerprints).sort());
+      for (const [id, fingerprint] of Object.entries(templateFingerprints(sources))) {
+        expect(
+          fingerprint,
+          `The ${id} template in version ${version} changed. Templates are frozen once a galaxy uses their version: revert the change and put it in a new version.`,
+        ).toBe(fixture.fingerprints[id]);
+      }
       const galaxy = rootSeed('template-fixtures');
       for (const sample of fixture.samples) {
         const type = textTypeFor(sample.type);
@@ -338,10 +394,8 @@ describe('the registered templates', () => {
   });
 
   it('notice any edit to a source', () => {
-    const sources = TEMPLATE_SOURCES[1] ?? {};
-    const edited = Object.fromEntries(
-      Object.entries(sources).map(([id, source]) => [id, `${source} `]),
-    );
-    expect(templateFingerprint(edited)).not.toBe(templateFingerprint(sources));
+    for (const source of Object.values(TEMPLATE_SOURCES[1] ?? {})) {
+      expect(templateFingerprint(`${source} `)).not.toBe(templateFingerprint(source));
+    }
   });
 });
