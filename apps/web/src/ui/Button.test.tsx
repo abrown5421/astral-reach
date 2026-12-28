@@ -52,4 +52,17 @@ describe('Button', () => {
     render(<Button variant="danger">Abandon outpost</Button>);
     expect(screen.getByRole('button').className).toMatch(/danger/);
   });
+
+  it('is standard steel by default, with gold only when asked for (0118)', () => {
+    render(
+      <>
+        <Button>View colony</Button>
+        <Button variant="exceptional">Commission starship</Button>
+      </>,
+    );
+    const standard = screen.getByRole('button', { name: 'View colony' });
+    const gold = screen.getByRole('button', { name: 'Commission starship' });
+    expect(standard.className).not.toMatch(/exceptional|primary|secondary/);
+    expect(gold.className).toMatch(/exceptional/);
+  });
 });

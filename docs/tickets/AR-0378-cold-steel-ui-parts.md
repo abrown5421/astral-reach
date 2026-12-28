@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0377](done/AR-0377-cold-steel-tokens-and-fonts.md), [AR-0050](done/AR-0050-base-ui-components.md) |
 | Canon | [0092](../lore/decisions/0092-web-client-conventions.md); the visual identity decision (AR-0377) |
@@ -27,8 +27,8 @@ The base UI parts (AR-0050) carry the look into every screen. They move to the C
 
 ## Acceptance criteria
 
-- [ ] Every part renders in the new style in the dev gallery, keyboard focus stays visible, and the existing component tests pass.
-- [ ] The dispatch part renders with its seal, heading, reference and body.
+- [x] Every part renders in the new style in the dev gallery, keyboard focus stays visible, and the existing component tests pass.
+- [x] The dispatch part renders with its seal, heading, reference and body.
 
 ## Test plan
 
@@ -45,3 +45,14 @@ The base UI parts (AR-0050) carry the look into every screen. They move to the C
 ## Notes
 
 Part of the Cold Steel design epic (design round of 2026-12-28).
+
+Built with: The base UI parts follow Cold Steel (0118):
+- **Buttons** are machined steel with two cut corners, in tracked uppercase Oxanium. The default is standard steel. Variants: primary (brighter edge), exceptional (gold, significant actions only), secondary (minimal), danger and ghost.
+- **Panels:** standard, framed (cut corners and a gold registration mark) and exceptional (gold trim).
+- **Fields** sit on Vacuum 950 with Steel 500 outlines and a silver focus. Tabs, table headers and notice titles use the interface face; table figures use the data face. Dialogs open over a 95% overlay.
+- **Icons** are 1.5 px line drawings, one shape per tone.
+- **`AriDispatch`** presents A.R.I. communications: the emblem as a gold seal, the Institute's name in Orbitron, the reference and date, the subject and body, and "Response required".
+- **The emblem** (`src/brand/Emblem.tsx`, WebP at 64, 160 and 640 px from the developer's artwork) is made here because the dispatch needs it. AR-0379 reuses it.
+- Cut corners are drawn on clipped `::before` and `::after` layers, so the element is never clipped and its focus ring always shows.
+
+Walked in headless Chrome: the gallery shows every variant, the icons and the dispatch with no console errors. Keyboard focus on a cut-corner button shows the silver ring.

@@ -5,9 +5,14 @@
   margin-bottom: var(--space-4);
 }
 
+/* Labels: small tracked uppercase in the interface face (0118). */
 .label {
+  color: var(--color-text-body);
+  font-family: var(--font-interface);
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
-  font-size: var(--font-size-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }
 
 .hint {
@@ -24,12 +29,28 @@
 }
 
 .control {
-  min-height: 2.25rem;
+  min-height: 2.5rem;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
-  background: var(--color-bg-2);
+  background: var(--color-bg-input);
   color: var(--color-text);
+  transition:
+    border-color var(--duration-fast) var(--easing-standard),
+    background var(--duration-fast) var(--easing-standard);
+}
+
+.control::placeholder {
+  color: var(--color-text-tertiary);
+}
+
+.control:hover:not(:disabled) {
+  border-color: var(--color-border-active);
+}
+
+.control:focus-visible {
+  border-color: var(--color-focus);
+  background: var(--color-bg-shell);
 }
 
 .control[aria-invalid='true'] {
@@ -38,7 +59,8 @@
 }
 
 .control:disabled {
-  opacity: 0.6;
+  border-color: var(--color-border-subtle);
+  color: var(--color-text-disabled);
   cursor: not-allowed;
 }
 

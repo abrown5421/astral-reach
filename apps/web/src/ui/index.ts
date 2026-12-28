@@ -12,7 +12,8 @@ export {
   type SelectProps,
   type TextFieldProps,
 } from './Field';
-export { Panel, type PanelProps } from './Panel';
+export { Panel, type PanelProps, type PanelVariant } from './Panel';
+export { AriDispatch, type AriDispatchProps } from './AriDispatch';
 export { Tabs, type TabItem, type TabsProps } from './Tabs';
 export { ConfirmDialog, Dialog, type ConfirmDialogProps, type DialogProps } from './Dialog';
 export {

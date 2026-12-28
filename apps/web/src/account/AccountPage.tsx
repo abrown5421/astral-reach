@@ -74,7 +74,7 @@ function ProfilePanel({ profile }: { readonly profile: ProfileResponse }) {
           onChange={setName}
           error={error ?? live}
         />
-        <Button type="submit" variant="secondary" busy={isLoading} disabled={!changed}>
+        <Button type="submit" busy={isLoading} disabled={!changed}>
           Save display name
         </Button>
       </form>
@@ -124,7 +124,7 @@ function SignInMethodsPanel({ profile }: { readonly profile: ProfileResponse }) 
       </ul>
       {hasPassword && profile.email !== null && (
         <p className={styles.row}>
-          <Button variant="secondary" busy={isLoading} onClick={() => void changePassword()}>
+          <Button busy={isLoading} onClick={() => void changePassword()}>
             Change password
           </Button>
           <span className={styles.muted}>Sends a link to your email to set a new one.</span>
@@ -149,15 +149,12 @@ function SessionsPanel() {
       <p>Signing out everywhere ends every session, on every device, including this one.</p>
       <p className={styles.actions}>
         <Button
-          variant="secondary"
           busy={signOutState.isLoading}
           onClick={() => void signOut(undefined).then(() => navigate(PATHS.signIn))}
         >
           Sign out
         </Button>
-        <Button variant="secondary" onClick={() => setConfirming(true)}>
-          Sign out everywhere…
-        </Button>
+        <Button onClick={() => setConfirming(true)}>Sign out everywhere…</Button>
       </p>
       <ConfirmDialog
         open={confirming}

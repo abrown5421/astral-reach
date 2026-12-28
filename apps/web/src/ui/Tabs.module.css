@@ -10,7 +10,17 @@
   border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--color-text-muted);
+  font-family: var(--font-interface);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
   cursor: pointer;
+  transition: color var(--duration-fast) var(--easing-standard);
+}
+
+.tab:hover {
+  color: var(--color-text);
 }
 
 .tab[aria-selected='true'] {

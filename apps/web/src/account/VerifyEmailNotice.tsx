@@ -26,7 +26,7 @@ export function VerifyEmailNotice({ profile }: { readonly profile: ProfileRespon
     <Notice tone="warning" title="Verify your email address.">
       <p>
         We sent a link to {profile.email}. Verifying lets you reset your password if you forget it.{' '}
-        <Button variant="secondary" busy={isLoading} onClick={() => void send()}>
+        <Button busy={isLoading} onClick={() => void send()}>
           Send a new link
         </Button>
       </p>

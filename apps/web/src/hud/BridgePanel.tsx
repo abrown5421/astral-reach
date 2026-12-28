@@ -86,7 +86,7 @@ function DevNotes({ galaxyId, loaded }: PanelContext) {
       ))}
       <form className={styles.inlineForm} onSubmit={(e) => void submit(e)} noValidate>
         <TextField label="Note" value={text} onChange={setText} error={error} />
-        <Button type="submit" variant="secondary" busy={isLoading}>
+        <Button type="submit" busy={isLoading}>
           Add note
         </Button>
       </form>

@@ -1,54 +1,147 @@
+/*
+ * Buttons (AR-0050, AR-0378; 0118): machined steel with two cut corners. The cut shape is drawn by
+ * two clipped layers behind the label (the edge, then the fill 1px inside it), so the button itself
+ * is never clipped and its focus outline always shows. Variants set --edge, --fill and color.
+ * Steel is the default; gold (exceptional) is for significant actions only.
+ */
 .button {
+  --edge: var(--color-border-strong);
+  --fill: var(--color-bg-2);
+  --cut: 0.5rem;
+  --shape: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
+
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 2.25rem;
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-2);
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-5);
+  border: 0;
+  background: transparent;
   color: var(--color-text);
+  font-family: var(--font-interface);
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
   cursor: pointer;
+  transition: color var(--duration-fast) var(--easing-standard);
+}
+
+.button::before,
+.button::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  clip-path: var(--shape);
   transition: background var(--duration-fast) var(--easing-standard);
 }
 
-.button:hover:not([aria-disabled='true'], :disabled) {
-  background: var(--color-bg-3);
+.button::before {
+  inset: 0;
+  background: var(--edge);
 }
 
+.button::after {
+  inset: 1px;
+  background: var(--fill);
+}
+
+.button:hover:not([aria-disabled='true'], :disabled) {
+  --edge: var(--color-border-active);
+  --fill: var(--color-bg-3);
+
+  color: var(--color-text-display);
+}
+
+.button:active:not([aria-disabled='true'], :disabled) {
+  --edge: var(--color-primary);
+  --fill: var(--color-bg-selected);
+}
+
+/* The main action of a screen: brighter steel. */
 .primary {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: var(--color-text-on-fill);
+  --edge: var(--color-primary);
+
+  color: var(--color-text-display);
 }
 
 .primary:hover:not([aria-disabled='true'], :disabled) {
-  background: var(--color-primary);
-  filter: brightness(1.1);
+  --edge: var(--color-primary-hover);
+}
+
+/* Significant actions only (a milestone, commissioning, an A.R.I. response): gold. */
+.exceptional {
+  --edge: var(--color-border-accent);
+  --fill: var(--color-bg-accent);
+
+  color: var(--color-accent-bright);
+}
+
+.exceptional:hover:not([aria-disabled='true'], :disabled) {
+  --edge: var(--color-accent-hover);
+  --fill: var(--color-bg-accent);
+
+  color: var(--color-text-display);
+  box-shadow: var(--glow-gold);
 }
 
 .danger {
-  border-color: var(--color-danger);
-  background: var(--color-danger);
-  color: var(--color-text-on-fill);
+  --edge: var(--color-danger);
+  --fill: var(--color-bg-danger);
+
+  color: var(--color-danger);
 }
 
 .danger:hover:not([aria-disabled='true'], :disabled) {
-  background: var(--color-danger);
-  filter: brightness(1.1);
+  --edge: var(--color-danger);
+  --fill: var(--color-bg-danger);
+
+  color: var(--color-text-display);
 }
 
+/* Minimal: a quieter steel action beside a main one. */
+.secondary {
+  --edge: var(--color-border-strong);
+  --fill: var(--color-bg-1);
+
+  color: var(--color-text-body);
+}
+
+/* No frame at all: text-like actions in panel headers and lists. */
 .ghost {
-  border-color: transparent;
-  background: transparent;
+  --edge: transparent;
+  --fill: transparent;
+
+  color: var(--color-text-body);
+}
+
+.ghost:hover:not([aria-disabled='true'], :disabled) {
+  --edge: transparent;
+  --fill: var(--color-bg-3);
 }
 
 .button:disabled,
 .button[aria-disabled='true'] {
+  --edge: var(--color-border-subtle);
+  --fill: var(--color-bg-1);
+
+  color: var(--color-text-disabled);
   cursor: not-allowed;
-  opacity: 0.6;
+}
+
+/* A busy button keeps its look: only the spinner says it's working. */
+.button[aria-busy='true'] {
+  color: var(--color-text-body);
 }
 
 .spinner {
