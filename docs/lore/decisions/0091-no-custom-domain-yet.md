@@ -1,6 +1,6 @@
 # 0091 — No custom domain yet: one site through a same-origin route
 
-Status: Accepted
+Status: Accepted, amended by [0117](0117-api-serves-the-web-app.md) (the fallback is taken: the API serves the web app)
 Date: 2026-12-21
 Area: Technical
 Amends: [0053](0053-in-house-auth-and-age-limit.md) (the custom domain is no longer required)

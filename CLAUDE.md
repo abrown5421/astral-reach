@@ -22,7 +22,7 @@ TypeScript end to end ([0006](docs/lore/decisions/0006-tech-stack.md)). An **Nx 
 
 - Testing: Vitest; Playwright for browser tests ([0051](docs/lore/decisions/0051-dev-workflow-and-testing.md)). Lint and format: ESLint + Prettier. Node: the current LTS version, pinned in the repo.
 - Auth: in-house, no provider (Google, Discord, email + password). The API issues and verifies its own short-lived JWTs on every request; refresh tokens are rotated, stored hashed in MongoDB, and sent as httpOnly cookies. Players must be 18+ ([0052](docs/lore/decisions/0052-authentication-and-accounts.md), [0053](docs/lore/decisions/0053-in-house-auth-and-age-limit.md)).
-- Hosting: API as a Render web service (paid, no cold starts), web as a Render static site, database on MongoDB Atlas ([0031](docs/lore/decisions/0031-hosting.md)).
+- Hosting: API as a Render web service (paid, no cold starts) that also serves the built web app at the same address, database on MongoDB Atlas ([0031](docs/lore/decisions/0031-hosting.md), [0117](docs/lore/decisions/0117-api-serves-the-web-app.md)).
 - No game or rendering engine ([0001](docs/lore/decisions/0001-browser-2d-client.md)). No Mongoose (Zod is the schema layer). No third-party RNG.
 - Adding a new runtime dependency or framework needs the user's approval.
 

@@ -40,6 +40,9 @@ export const SettingsSchema = z.object({
       'Must be a mongodb:// or mongodb+srv:// connection string.',
     ),
   WEB_ORIGIN: OriginSchema,
+  // The built web app to serve (AR-0376, 0117), e.g. apps/web/dist. Set on Render, where the API
+  // serves the app at its own address; unset elsewhere (the web dev server serves it locally).
+  WEB_APP_DIR: z.string().trim().min(1).optional(),
   LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
   // How many proxies in front of the API to trust for the client IP (X-Forwarded-For). The default
   // is 1 in staging and production and 0 elsewhere; Render needs 3, set in render.yaml (0114).
@@ -84,6 +87,8 @@ export interface Settings {
   readonly port: number;
   readonly mongodbUri: string;
   readonly webOrigin: string;
+  /** The built web app's folder, served by the API when set (AR-0376). */
+  readonly webAppDir?: string;
   readonly logLevel: LogLevel;
   /** Proxies trusted for the client IP (Express `trust proxy`); 0 means use the socket address. */
   readonly trustProxyHops: number;
@@ -146,6 +151,7 @@ export function loadSettings(env: Environment): Settings {
     PORT,
     MONGODB_URI,
     WEB_ORIGIN,
+    WEB_APP_DIR,
     LOG_LEVEL,
     TRUST_PROXY_HOPS,
     ACCESS_TOKEN_SIGNING_KEY,
@@ -170,6 +176,7 @@ export function loadSettings(env: Environment): Settings {
     port: PORT,
     mongodbUri: MONGODB_URI,
     webOrigin: WEB_ORIGIN,
+    ...(WEB_APP_DIR === undefined ? {} : { webAppDir: WEB_APP_DIR }),
     logLevel: LOG_LEVEL,
     trustProxyHops: TRUST_PROXY_HOPS ?? (APP_ENV === 'staging' || APP_ENV === 'production' ? 1 : 0),
     accessTokenSigningKey: ACCESS_TOKEN_SIGNING_KEY,

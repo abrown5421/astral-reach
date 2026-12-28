@@ -91,6 +91,14 @@ describe('loadSettings', () => {
     }
   });
 
+  it('reads WEB_APP_DIR only when set', () => {
+    expect(loadSettings(valid).webAppDir).toBeUndefined();
+    expect(loadSettings({ ...valid, WEB_APP_DIR: '' }).webAppDir).toBeUndefined();
+    expect(loadSettings({ ...valid, WEB_APP_DIR: ' apps/web/dist ' }).webAppDir).toBe(
+      'apps/web/dist',
+    );
+  });
+
   it('trusts one proxy hop by default only in staging and production', () => {
     expect(loadSettings({ ...valid, APP_ENV: 'local' }).trustProxyHops).toBe(0);
     expect(loadSettings({ ...valid, APP_ENV: 'test' }).trustProxyHops).toBe(0);

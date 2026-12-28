@@ -1,6 +1,6 @@
 # 0031 — Hosting: Render and MongoDB Atlas
 
-Status: Accepted
+Status: Accepted, amended by [0117](0117-api-serves-the-web-app.md) (the API service serves the web app; no static site)
 Date: 2026-12-11
 Area: Technical
 Completes: [0006](0006-tech-stack.md) (hosting provider was deferred)

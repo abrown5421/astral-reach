@@ -14,6 +14,7 @@ import { cors } from './http/cors.js';
 import { errorHandler, notFound } from './http/errors.js';
 import { requestContextMiddleware } from './http/request-context.js';
 import { securityHeaders } from './http/security-headers.js';
+import { webAppRoutes } from './http/web-app.js';
 import type { Logger } from './logging/logger.js';
 import { gameRulesFor, type GameRules } from './game/rules.js';
 import { loopbackOnly } from './http/loopback.js';
@@ -207,6 +208,9 @@ export function createApp(deps: AppDeps): Express {
       }),
     );
   }
+
+  // Last before the 404: the built web app, when this API serves it (AR-0376).
+  if (settings.webAppDir !== undefined) app.use(webAppRoutes(settings.webAppDir));
 
   app.use(notFound);
   app.use(errorHandler(settings.appEnv));
