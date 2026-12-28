@@ -6,7 +6,7 @@
 | Epic | E05 Web client shell |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0377](AR-0377-cold-steel-tokens-and-fonts.md), [AR-0050](done/AR-0050-base-ui-components.md) |
+| Depends on | [AR-0377](done/AR-0377-cold-steel-tokens-and-fonts.md), [AR-0050](done/AR-0050-base-ui-components.md) |
 | Canon | [0092](../lore/decisions/0092-web-client-conventions.md); the visual identity decision (AR-0377) |
 | Branch | `feat-ar-0378-cold-steel-ui-parts` |
 | PR | — |

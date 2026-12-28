@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0049](done/AR-0049-design-tokens-and-base-styles.md) |
-| Canon | [0092](../lore/decisions/0092-web-client-conventions.md); the visual identity decision this ticket records |
+| Depends on | [AR-0049](AR-0049-design-tokens-and-base-styles.md) |
+| Canon | [0092](../../lore/decisions/0092-web-client-conventions.md); the visual identity decision this ticket records |
 | Branch | `feat-ar-0377-cold-steel-tokens-and-fonts` |
-| PR | — |
+| PR | [#88](https://github.com/abrown5421/astral-reach/pull/88) |
 
 ## Context
 

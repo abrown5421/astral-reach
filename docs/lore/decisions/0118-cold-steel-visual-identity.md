@@ -6,7 +6,7 @@ Area: Technical, Design
 Amends: [0092](0092-web-client-conventions.md) (its visual direction: color reserved for meaning, now within the Cold Steel system)
 
 ## Context
-0092 set a calm, dark ship's-console look but no identity of its own, and the pre-game screens read as generic. The developer supplied an emblem, a color system ("Astral Reach — Cold Steel", Visual Design Standard v1.0) and a typography standard (v1.0), and settled the rest in a design round on 2026-12-28. Tracked as the E05 design tickets [AR-0377](../../tickets/AR-0377-cold-steel-tokens-and-fonts.md) to AR-0381.
+0092 set a calm, dark ship's-console look but no identity of its own, and the pre-game screens read as generic. The developer supplied an emblem, a color system ("Astral Reach — Cold Steel", Visual Design Standard v1.0) and a typography standard (v1.0), and settled the rest in a design round on 2026-12-28. Tracked as the E05 design tickets [AR-0377](../../tickets/done/AR-0377-cold-steel-tokens-and-fonts.md) to AR-0381.
 
 ## Decision
 - **Principles.** Steel is identity; silver is information; gold is significance; darkness is atmosphere; light is earned. The interface should look manufactured, not illustrated, and stay recognizable with all gold removed.

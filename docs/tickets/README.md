@@ -81,7 +81,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0377](AR-0377-cold-steel-tokens-and-fonts.md) — Cold Steel tokens and fonts (E05)
+*(none)*
 
 ### In review
 *(none)*
@@ -399,6 +399,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0377](done/AR-0377-cold-steel-tokens-and-fonts.md) — Cold Steel tokens and fonts (E05)
 - [AR-0376](done/AR-0376-api-serves-the-web-app.md) — API serves the web app (E05)
 - [AR-0067](done/AR-0067-template-writing-guide.md) — Template writing guide (E06)
 - [AR-0373](done/AR-0373-new-text-types-in-pinned-galaxies.md) — New text types in pinned galaxies (E06)
