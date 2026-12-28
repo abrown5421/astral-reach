@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E38 Insignia |
-| Status | In progress |
+| Status | Done |
 | Size | M |
 | Depends on | none |
-| Canon | [0120](../lore/decisions/0120-account-menu-and-insignia.md), [0118](../lore/decisions/0118-cold-steel-visual-identity.md), [0008](../lore/decisions/0008-monetization-principles.md) |
+| Canon | [0120](../../lore/decisions/0120-account-menu-and-insignia.md), [0118](../../lore/decisions/0118-cold-steel-visual-identity.md), [0008](../../lore/decisions/0008-monetization-principles.md) |
 | Branch | `feat-ar-0384-insignia-schema-and-parts` |
-| PR | — |
+| PR | [#96](https://github.com/abrown5421/astral-reach/pull/96) |
 
 ## Context
 
