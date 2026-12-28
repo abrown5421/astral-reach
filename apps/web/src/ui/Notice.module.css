@@ -18,6 +18,11 @@
   flex: 1;
 }
 
+/* The last paragraph adds no space below; the notice's padding is the same on every side. */
+.body > :last-child {
+  margin-bottom: 0;
+}
+
 .title {
   display: block;
   color: var(--color-text);

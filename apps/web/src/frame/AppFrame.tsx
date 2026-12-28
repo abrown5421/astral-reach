@@ -42,7 +42,7 @@ export function AppFrame() {
           Sign out
         </Button>
       </Bar>
-      <main className={styles.main}>
+      <main className={`${styles.main} ${styles.column}`}>
         <FrameVerifyEmailNotice />
         <Outlet />
       </main>

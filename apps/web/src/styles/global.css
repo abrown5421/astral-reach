@@ -12,6 +12,8 @@
 }
 
 html {
+  /* Pages with and without a scrollbar keep the same centered column. */
+  scrollbar-gutter: stable;
   background: var(--gradient-atmosphere), var(--color-bg-0);
   background-attachment: fixed;
   color: var(--color-text);
