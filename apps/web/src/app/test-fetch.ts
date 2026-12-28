@@ -53,6 +53,8 @@ export function profile(overrides: Record<string, unknown> = {}) {
     signInMethods: ['password'],
     settings: {},
     commanders: [{ galaxyId: GALAXY_ID, commanderId: 'commander-a', joinedAt: 1_767_225_600_000 }],
+    insignia: null,
+    insigniaUnlocks: [],
     mustAcceptTerms: false,
     ...overrides,
   };

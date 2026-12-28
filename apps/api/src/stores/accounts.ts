@@ -17,6 +17,8 @@ import {
   AccountRoleSchema,
   AccountSettingsSchema,
   AccountStatusSchema,
+  InsigniaSchema,
+  InsigniaUnlocksSchema,
   RealTimestampSchema,
   type AccountCommander,
 } from '@astral-reach/sim';
@@ -69,6 +71,13 @@ export const PlayerAccountSchema = z.strictObject({
     .min(1)
     .refine((roles) => new Set(roles).size === roles.length, 'Roles are listed once each.'),
   settings: AccountSettingsSchema,
+  /**
+   * The player's Insignia (AR-0385, 0120); absent means the initials form. Optional, so every
+   * stored account stays valid. Read through `normalizeInsignia` before it's shown.
+   */
+  insignia: InsigniaSchema.optional(),
+  /** Earned Insignia part keys (AR-0388), kept for good. Optional; absent means none. */
+  insigniaUnlocks: InsigniaUnlocksSchema.optional(),
   status: AccountStatusSchema,
   commanders: AccountCommandersSchema,
   createdAt: RealTimestampSchema,

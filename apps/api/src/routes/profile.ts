@@ -8,12 +8,20 @@
 // - POST /api/me/delete (AR-0037): deletes the account for good, after the password again (see
 //   accounts/close-account.ts). The answer says it's final; the client asks first (E05).
 //
+// - PUT /api/me/insignia (AR-0385, 0120): save the player's Insignia, checked against the part
+//   catalog, the account's earned unlocks, and (for a Succession Mark) the account's own galaxies.
+//   DELETE /api/me/insignia returns to the initials form. Both count against the Insignia limit.
+//
 // All need an access token. Other players see a Commander's name in each galaxy; whether this
 // account display name is shown to anyone else is for later views to decide.
 
 import {
   DeleteAccountRequestSchema,
+  InsigniaSchema,
+  insigniaProblems,
+  normalizeInsignia,
   ProfileUpdateSchema,
+  type Insignia,
   type AccountClosedResponse,
   type ProfileResponse,
   type SignInMethod,
@@ -35,6 +43,8 @@ export interface ProfileDeps extends CloseAccountDeps {
   readonly requireAccount: RequestHandler;
   /** The display name change limit, per account; runs after `requireAccount`. */
   readonly nameChangeLimit: RequestHandler;
+  /** The Insignia save limit, per account; runs after `requireAccount` and the body check. */
+  readonly insigniaChangeLimit: RequestHandler;
   readonly termsVersion: string;
 }
 
@@ -52,6 +62,8 @@ export function profileOf(account: PlayerAccount, termsVersion: string): Profile
     signInMethods: methods,
     settings: account.settings,
     commanders: account.commanders,
+    insignia: account.insignia === undefined ? null : normalizeInsignia(account.insignia),
+    insigniaUnlocks: account.insigniaUnlocks ?? [],
     mustAcceptTerms: mustAcceptTerms(account, termsVersion),
   };
 }
@@ -64,9 +76,43 @@ function signedInAccount(res: Parameters<typeof callerOf>[0]): PlayerAccount {
   return caller.account;
 }
 
+/** What's wrong with an Insignia this account wants to save, as API issues. */
+function insigniaIssues(insignia: Insignia, account: PlayerAccount) {
+  const issues = insigniaProblems(insignia, account.insigniaUnlocks ?? []).map((problem) => ({
+    path: problem.path,
+    message: problem.message,
+  }));
+  const mark = insignia.successionMark;
+  if (mark !== null && !account.commanders.some((c) => c.galaxyId === mark.galaxyId)) {
+    issues.push({
+      path: 'successionMark.galaxyId',
+      message: 'A Succession Mark follows one of your own Commanders.',
+    });
+  }
+  return issues;
+}
+
 export function profileRoutes(deps: ProfileDeps): Router {
-  const { accounts, requireAccount, nameChangeLimit, termsVersion } = deps;
+  const { accounts, requireAccount, nameChangeLimit, insigniaChangeLimit, termsVersion } = deps;
   const router = Router();
+
+  /** Saves a change to the signed-in account, retrying twice if it changed at the same time. */
+  async function saveAccount(
+    res: Parameters<typeof callerOf>[0],
+    change: (account: PlayerAccount) => PlayerAccount,
+  ): Promise<PlayerAccount> {
+    let account = signedInAccount(res);
+    for (let attempt = 0; ; attempt++) {
+      const saved = await accounts.update(change(account), account.version);
+      if (saved.ok) return saved.account;
+      const reloaded =
+        saved.error.code === 'CONFLICT' ? await accounts.findById(account.accountId) : null;
+      if (reloaded === null || reloaded.status !== 'active' || attempt >= 2) {
+        throw new ApiError('CONFLICT', 'The account changed at the same time. Try again.');
+      }
+      account = reloaded;
+    }
+  }
 
   router.get('/api/me', requireAccount, (_req, res) => {
     res.json(profileOf(signedInAccount(res), termsVersion));
@@ -86,26 +132,53 @@ export function profileRoutes(deps: ProfileDeps): Router {
 
   router.patch('/api/me', requireAccount, validUpdate, async (req, res) => {
     const update = ProfileUpdateSchema.parse(req.body);
-    let account = signedInAccount(res);
-    for (let attempt = 0; ; attempt++) {
-      const changed: PlayerAccount = {
-        ...account,
-        ...(update.displayName === undefined ? {} : { displayName: update.displayName }),
-        ...(update.settings === undefined ? {} : { settings: update.settings }),
-      };
-      const saved = await accounts.update(changed, account.version);
-      if (saved.ok) {
-        res.json(profileOf(saved.account, termsVersion));
-        return;
-      }
-      const reloaded =
-        saved.error.code === 'CONFLICT' ? await accounts.findById(account.accountId) : null;
-      if (reloaded === null || reloaded.status !== 'active' || attempt >= 2) {
+    const saved = await saveAccount(res, (account) => ({
+      ...account,
+      ...(update.displayName === undefined ? {} : { displayName: update.displayName }),
+      ...(update.settings === undefined ? {} : { settings: update.settings }),
+    }));
+    res.json(profileOf(saved, termsVersion));
+  });
+
+  /** Validates the Insignia (schema, parts, ownership, galaxy) before it counts against the limit. */
+  const validInsignia: RequestHandler = async (req, res, next) => {
+    const parsed = InsigniaSchema.safeParse(req.body ?? {});
+    if (!parsed.success) throw validationError(parsed.error, 'That Insignia is invalid.');
+    const issues = insigniaIssues(parsed.data, signedInAccount(res));
+    if (issues.length > 0) {
+      throw new ApiError('VALIDATION', "That Insignia can't be saved as it is.", { issues });
+    }
+    // Awaited, so a 429 from the limit reaches the error handler.
+    await insigniaChangeLimit(req, res, next);
+  };
+
+  router.put('/api/me/insignia', requireAccount, validInsignia, async (req, res) => {
+    const insignia = InsigniaSchema.parse(req.body);
+    // Checked again on the account as saved, in case it changed between the check and the save.
+    const saved = await saveAccount(res, (account) => {
+      if (insigniaIssues(insignia, account).length > 0) {
         throw new ApiError('CONFLICT', 'The account changed at the same time. Try again.');
       }
-      account = reloaded;
-    }
+      return { ...account, insignia };
+    });
+    res.json(profileOf(saved, termsVersion));
   });
+
+  router.delete(
+    '/api/me/insignia',
+    requireAccount,
+    async (req, res, next) => {
+      await insigniaChangeLimit(req, res, next);
+    },
+    async (_req, res) => {
+      const saved = await saveAccount(res, (account) => {
+        const rest = { ...account };
+        delete rest.insignia;
+        return rest;
+      });
+      res.json(profileOf(saved, termsVersion));
+    },
+  );
 
   const validDeletion: RequestHandler = async (req, res, next) => {
     const parsed = DeleteAccountRequestSchema.safeParse(req.body ?? {});

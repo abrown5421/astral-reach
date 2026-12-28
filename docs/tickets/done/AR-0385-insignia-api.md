@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E38 Insignia |
-| Status | Backlog |
+| Status | Done |
 | Size | M |
 | Depends on | AR-0384 |
-| Canon | [0120](../lore/decisions/0120-account-menu-and-insignia.md), [0052](../lore/decisions/0052-authentication-and-accounts.md) |
+| Canon | [0120](../../lore/decisions/0120-account-menu-and-insignia.md), [0052](../../lore/decisions/0052-authentication-and-accounts.md) |
 | Branch | `feat-ar-0385-insignia-api` |
-| PR | — |
+| PR | [#97](https://github.com/abrown5421/astral-reach/pull/97) |
 
 ## Context
 
@@ -25,8 +25,8 @@ The Insignia belongs to the account (0120), so the account stores it, and the AP
 
 ## Acceptance criteria
 
-- [ ] A valid Insignia is saved and returned; an invalid or unowned part is refused with a field error.
-- [ ] Accounts with no Insignia keep working unchanged.
+- [x] A valid Insignia is saved and returned; an invalid or unowned part is refused with a field error.
+- [x] Accounts with no Insignia keep working unchanged.
 
 ## Test plan
 
@@ -42,4 +42,4 @@ The Insignia belongs to the account (0120), so the account stores it, and the AP
 
 ## Notes
 
-
+Built with: `GET /api/me` now returns `insignia` (normalized; null means initials) and `insigniaUnlocks`. `PUT /api/me/insignia` saves an Insignia after checking the catalog, the account's earned unlocks, and that a Succession Mark's galaxy is one of the account's own. `DELETE` returns to initials. Both are limited to 30 an hour per account (new tuning entries). The account document gains optional `insignia` and `insigniaUnlocks`, so stored accounts stay valid. The Postman collection has a new Insignia folder.

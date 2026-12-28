@@ -3,6 +3,7 @@
 // sending; the API always checks again.
 
 import { z } from 'zod';
+import { InsigniaSchema, InsigniaUnlocksSchema } from '../insignia/index.js';
 import { blocklistMessage, checkBlocklist } from '../moderation/index.js';
 import { tuning } from '../tuning/index.js';
 import {
@@ -55,6 +56,10 @@ export const ProfileResponseSchema = z.strictObject({
   signInMethods: z.array(SignInMethodSchema),
   settings: AccountSettingsSchema,
   commanders: AccountCommandersSchema,
+  /** The player's Insignia (AR-0385, 0120), normalized; null means the initials form. */
+  insignia: InsigniaSchema.nullable(),
+  /** Earned Insignia part keys the account owns (AR-0388). */
+  insigniaUnlocks: InsigniaUnlocksSchema,
   /** Whether a newer Terms version needs accepting (AR-0027). */
   mustAcceptTerms: z.boolean(),
 });

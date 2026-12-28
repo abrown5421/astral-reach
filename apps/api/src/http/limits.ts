@@ -52,6 +52,14 @@ export const DISPLAY_NAME_CHANGE_LIMIT = defineRateLimit({
   by: ['account'],
 });
 
+/** Insignia saves, per account (AR-0385). */
+export const INSIGNIA_CHANGE_LIMIT = defineRateLimit({
+  name: 'insignia-change',
+  windowMs: tuning.engine.insigniaChangeRateLimitWindow.value,
+  max: tuning.engine.insigniaChangeRateLimitMax.value,
+  by: ['account'],
+});
+
 /** Local and test only: a low limit to see a 429 by hand (GET /dev/rate-limit-check). */
 export const DEV_CHECK_LIMIT = defineRateLimit({
   name: 'dev-check',
