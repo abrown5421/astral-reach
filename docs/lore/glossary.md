@@ -244,6 +244,8 @@ Canonical terms for Astral Reach. Use these exact words in docs, code, and UI. A
 | **Site** | A seeded place of interest placed by galaxy generation: a derelict, ruin, anomaly or A.R.I. Station. Each has its own seed; its contents are defined by its own system ([0094](decisions/0094-galaxy-shape-and-generation.md)). |
 | **Rarity Zone** | How far a place is from the starting regions, which sets how likely and rich rarer materials are there. |
 | **System** | A star system: one or more stars and their orbiting bodies. |
+| **Star Class** | A star's type, which sets its brightness, temperature and color: Red Dwarf, Orange Dwarf, Yellow Star, White Star, Blue-White Star and Blue Star, plus the rare Red Giant, White Dwarf and Pulsar. Most stars are Red Dwarfs ([0094](decisions/0094-galaxy-shape-and-generation.md) G3). |
+| **Habitable Zone** | The band of orbits around a system's stars where a world could hold liquid water, set by the brightness the planets receive ([0094](decisions/0094-galaxy-shape-and-generation.md) G3). |
 | **Organism** | Life layer 1: an individual living entity (stats, anatomy, genetics, survival behavior). |
 | **Culture** | Life layer 4: shared identity, language, traditions, and values of intelligent beings. |
 | **Civilization** | Life layer 5: an organized state, empire, or interstellar polity with infrastructure, governance, technology, and territory. A Commander's people form a civilization; so does each Enclave's state. See [life and civilizations](world/life-and-civilizations.md). |

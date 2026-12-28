@@ -6,7 +6,7 @@
 | Epic | E07 Galaxy generation |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0070](AR-0070-stars.md) |
+| Depends on | [AR-0070](done/AR-0070-stars.md) |
 | Canon | [0094](../lore/decisions/0094-galaxy-shape-and-generation.md) (G3), [0054](../lore/decisions/0054-exploring-a-system.md) (8a), [0004](../lore/decisions/0004-seeded-generation.md) |
 | Branch | `feat-ar-0071-planetary-systems` |
 | PR | |
