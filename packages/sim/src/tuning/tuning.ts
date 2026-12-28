@@ -239,6 +239,160 @@ export const tuning = defineTuning({
       source: { engine: 'AR-0022' },
     }),
   },
+  // Galaxy generation (AR-0068, 0094). Provisional, tracked as Q115. These feed generation, so
+  // they belong to the generator version (AR-0006): a change needs a new version (AR-0079).
+  generation: {
+    discRadius: entry({
+      schema: z.number().positive(),
+      value: 5000,
+      unit: 'distance',
+      description:
+        'The galaxy disc radius in light-years before seeded variation (about 10,000 ly across, 0094 G1).',
+      source: { question: 'Q115' },
+    }),
+    discRadiusVariation: entry({
+      schema: z.number().min(0).max(0.5),
+      value: 0.06,
+      unit: 'fraction',
+      description:
+        'How far a galaxy’s radius may differ from discRadius, either way, as a fraction.',
+      source: { question: 'Q115' },
+    }),
+    armCountMin: entry({
+      schema: z.number().int().min(1),
+      value: 2,
+      unit: 'count',
+      description: 'The fewest spiral arms a galaxy has.',
+      source: { question: 'Q115' },
+    }),
+    armCountMax: entry({
+      schema: z.number().int().min(1),
+      value: 5,
+      unit: 'count',
+      description: 'The most spiral arms a galaxy has.',
+      source: { question: 'Q115' },
+    }),
+    armTwistMin: entry({
+      schema: z.number().positive(),
+      value: 1.4,
+      unit: 'multiplier',
+      description:
+        'The loosest arm winding: radians an arm turns per e-fold of distance from the core.',
+      source: { question: 'Q115' },
+    }),
+    armTwistMax: entry({
+      schema: z.number().positive(),
+      value: 3.2,
+      unit: 'multiplier',
+      description:
+        'The tightest arm winding: radians an arm turns per e-fold of distance from the core.',
+      source: { question: 'Q115' },
+    }),
+    armWidth: entry({
+      schema: z.number().positive(),
+      value: 550,
+      unit: 'distance',
+      description:
+        'How wide a spiral arm is (light-years from its center line to where density has dropped by about two thirds).',
+      source: { question: 'Q115' },
+    }),
+    interArmDensity: entry({
+      schema: z.number().min(0).max(1),
+      value: 0.3,
+      unit: 'fraction',
+      description: 'Star density between the arms, relative to an arm’s center line.',
+      source: { question: 'Q115' },
+    }),
+    coreRadiusMin: entry({
+      schema: z.number().min(0.01).max(0.5),
+      value: 0.08,
+      unit: 'fraction',
+      description: 'The smallest core radius, as a fraction of the disc radius.',
+      source: { question: 'Q115' },
+    }),
+    coreRadiusMax: entry({
+      schema: z.number().min(0.01).max(0.5),
+      value: 0.13,
+      unit: 'fraction',
+      description: 'The largest core radius, as a fraction of the disc radius.',
+      source: { question: 'Q115' },
+    }),
+    voidCountMin: entry({
+      schema: z.number().int().min(0),
+      value: 3,
+      unit: 'count',
+      description: 'The fewest voids (sparse patches) in a galaxy.',
+      source: { question: 'Q115' },
+    }),
+    voidCountMax: entry({
+      schema: z.number().int().min(0),
+      value: 6,
+      unit: 'count',
+      description: 'The most voids in a galaxy.',
+      source: { question: 'Q115' },
+    }),
+    voidRadiusMin: entry({
+      schema: z.number().positive(),
+      value: 250,
+      unit: 'distance',
+      description: 'The smallest void radius in light-years.',
+      source: { question: 'Q115' },
+    }),
+    voidRadiusMax: entry({
+      schema: z.number().positive(),
+      value: 650,
+      unit: 'distance',
+      description: 'The largest void radius in light-years.',
+      source: { question: 'Q115' },
+    }),
+    voidDepth: entry({
+      schema: z.number().min(0).max(1),
+      value: 0.85,
+      unit: 'fraction',
+      description: 'How much of the star density a void removes at its center.',
+      source: { question: 'Q115' },
+    }),
+    sectorSize: entry({
+      schema: z.number().positive(),
+      value: 1000,
+      unit: 'distance',
+      description:
+        'The side of a square sector cell in light-years (about 80 fall inside the disc, 0094 G1).',
+      source: { question: 'Q115' },
+    }),
+    startMinSpacing: entry({
+      schema: z.number().positive(),
+      value: 1700,
+      unit: 'distance',
+      description:
+        'The least distance between two starting-region centers in light-years (0094 G1).',
+      source: { question: 'Q115' },
+    }),
+    startCoreClearance: entry({
+      schema: z.number().min(1),
+      value: 1.6,
+      unit: 'multiplier',
+      description:
+        'Starting-region centers stay at least this many core radii from the galaxy center, out of the densest core.',
+      source: { question: 'Q115' },
+    }),
+    startRimLimit: entry({
+      schema: z.number().min(0.5).max(1),
+      value: 0.94,
+      unit: 'fraction',
+      description:
+        'Starting-region centers stay within this fraction of the disc radius, off the thin rim.',
+      source: { question: 'Q115' },
+    }),
+    voidStartClearance: entry({
+      schema: z.number().min(0),
+      value: 300,
+      unit: 'distance',
+      description:
+        'Voids keep at least this many light-years between their edge and any starting-region center.',
+      source: { question: 'Q115' },
+    }),
+  },
   lifecycle: {
     neglectGracePeriod: entry({
       schema: GameDurationSchema,

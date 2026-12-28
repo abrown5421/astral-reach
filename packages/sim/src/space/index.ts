@@ -1,0 +1,26 @@
+export {
+  distance,
+  distanceToNearestStart,
+  GenerationError,
+  generateGalaxyShape,
+  minSpacing,
+  shapeParamsFromTuning,
+  starDensity,
+  STARTING_REGION_COUNT,
+  type GalaxyShape,
+  type GenerationTools,
+  type Point,
+  type ShapeParams,
+  type SpiralArm,
+  type Void,
+} from './shape.js';
+export {
+  sectorAt,
+  sectorById,
+  sectorCell,
+  sectorGridHalfWidth,
+  sectorId,
+  sectorSeedFor,
+  sectorsInDisc,
+  type SectorCell,
+} from './sectors.js';
