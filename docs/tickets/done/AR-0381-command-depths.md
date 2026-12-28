@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0378](done/AR-0378-cold-steel-ui-parts.md), [AR-0056](done/AR-0056-hud-frame.md), [AR-0057](done/AR-0057-interface-stages-and-panels.md) |
-| Canon | [0045](../lore/decisions/0045-ship-to-civilization.md), [0092](../lore/decisions/0092-web-client-conventions.md); the command depths decision this ticket records |
+| Depends on | [AR-0378](AR-0378-cold-steel-ui-parts.md), [AR-0056](AR-0056-hud-frame.md), [AR-0057](AR-0057-interface-stages-and-panels.md) |
+| Canon | [0045](../../lore/decisions/0045-ship-to-civilization.md), [0092](../../lore/decisions/0092-web-client-conventions.md); the command depths decision this ticket records |
 | Branch | `feat-ar-0381-command-depths` |
-| PR | — |
+| PR | [#92](https://github.com/abrown5421/astral-reach/pull/92) |
 
 ## Context
 

@@ -5,7 +5,7 @@ Date: 2026-12-28
 Area: Design
 
 ## Context
-Strategy games often overwhelm new players with a crowded interface right after they sign in. In the design round of 2026-12-28 the developer asked for screens that start broad and calm and narrow as the player drills down: "We start grandiose and from a 100 foot view admin layer that narrows as we drill down … Essentially I want to ensure we don't overwhelm the player." Interface stages ([0045](0045-ship-to-civilization.md)) decide what exists over the course of the game; nothing yet decided how much one screen shows. Tracked as [AR-0381](../../tickets/AR-0381-command-depths.md).
+Strategy games often overwhelm new players with a crowded interface right after they sign in. In the design round of 2026-12-28 the developer asked for screens that start broad and calm and narrow as the player drills down: "We start grandiose and from a 100 foot view admin layer that narrows as we drill down … Essentially I want to ensure we don't overwhelm the player." Interface stages ([0045](0045-ship-to-civilization.md)) decide what exists over the course of the game; nothing yet decided how much one screen shows. Tracked as [AR-0381](../../tickets/done/AR-0381-command-depths.md).
 
 ## Decision
 - **Every screen sits at one of three Command Depths:**
