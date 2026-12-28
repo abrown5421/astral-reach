@@ -121,7 +121,7 @@ What this commits us to, enables, or rules out. Which canon docs it affects.
 | 0089 | [Forces and the battle log](0089-forces-and-battle-log.md) | Design + Technical | Accepted |
 | 0090 | [How the first batch of tickets is written](0090-ticket-writing-process.md) | Process | Accepted, amended by 0101 |
 | 0091 | [No custom domain yet: one site through a same-origin route](0091-no-custom-domain-yet.md) | Technical | Accepted, amended by 0117 |
-| 0092 | [Web client conventions](0092-web-client-conventions.md) | Technical + Design | Accepted |
+| 0092 | [Web client conventions](0092-web-client-conventions.md) | Technical + Design | Accepted, amended by 0118 |
 | 0093 | [Template text isn't stored; only AI text is](0093-template-text-storage.md) | Technical | Accepted |
 | 0094 | [Galaxy shape, scale and generation scope](0094-galaxy-shape-and-generation.md) | Design + Technical | Accepted |
 | 0095 | [Life generation: amounts, archetypes and history](0095-life-generation.md) | Design + Technical | Accepted |
@@ -147,3 +147,4 @@ What this commits us to, enables, or rules out. Which canon docs it affects.
 | 0115 | [Claude finishes whole epics](0115-epic-track.md) | Process | Accepted |
 | 0116 | [New text types render with the version that introduced them](0116-new-text-types-in-pinned-galaxies.md) | Technical | Accepted |
 | 0117 | [The API serves the web app on Render](0117-api-serves-the-web-app.md) | Technical | Accepted |
+| 0118 | [Visual identity: Cold Steel](0118-cold-steel-visual-identity.md) | Technical, Design | Accepted |

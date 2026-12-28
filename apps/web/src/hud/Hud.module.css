@@ -78,7 +78,7 @@
 
 /* The open panel: bold, a bar on the left and a lighter background, not color alone. */
 .active {
-  border-left-color: var(--color-accent);
+  border-left-color: var(--color-primary);
   background: var(--color-bg-2);
   color: var(--color-text);
   font-weight: var(--font-weight-bold);

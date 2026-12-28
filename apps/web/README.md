@@ -48,14 +48,15 @@ New endpoints go in their area's folder with `api.injectEndpoints`.
 
 ## Styles
 
-Plain CSS Modules with CSS variables as design tokens (0092); no component library or CSS framework.
+Plain CSS Modules with CSS variables as design tokens (0092); no component library or CSS framework. The look is **Cold Steel** ([0118](../../docs/lore/decisions/0118-cold-steel-visual-identity.md)); the style guide is [docs/procedures/visual-standard.md](../../docs/procedures/visual-standard.md).
 
-- `src/styles/tokens.css` holds every token: background layers, text, borders, meaning colors (danger, warning, success, A.R.I., the Favor Tiers), spacing, type, radii, shadows and motion. It's the only file with raw colors.
-- `src/styles/global.css` sets the dark theme and base type, keeps focus visible everywhere (`:focus-visible`), and zeroes motion under `prefers-reduced-motion`.
+- `src/styles/tokens.css` holds every token in two layers: the color scales (steel, vacuum, gold, signals, Nutrillium) and the semantic tokens components use (`--color-bg-*`, `--color-text-*`, `--color-primary` for silver interaction, `--color-accent` for gold significance, borders, meaning colors, A.R.I., the Favor Tiers, the map), plus gradients, overlays, glows, spacing, type roles (`--font-display`, `--font-interface`, `--font-body`, `--font-data`), tracking, radii and motion. It's the only file with raw colors.
+- `src/styles/fonts.css` loads Orbitron, Oxanium, IBM Plex Sans and IBM Plex Mono from `src/styles/fonts/` (WOFF2, SIL Open Font License; the license texts are beside them). Vite hashes them into `/assets/`, so they're cached for a year.
+- `src/styles/global.css` sets the theme (the atmosphere gradient over Vacuum 950), base type (tracked uppercase headings in Oxanium, Plex Sans body), keeps focus visible everywhere (`:focus-visible`), and zeroes motion under `prefers-reduced-motion`.
 - Component styles are `Name.module.css` next to the component and use only tokens. `styles.test.ts` fails on a raw color (hex, `rgb()`, named) in any component style or `.tsx`, and on a removed focus outline.
-- `src/styles/contrast.ts` declares the color pairs the UI uses; the same test checks each meets WCAG AA (4.5:1 for text, 3:1 for outlines and the focus ring).
+- `src/styles/contrast.ts` declares the color pairs the UI uses and resolves semantic tokens through the scales; the same test checks each pair meets WCAG AA (4.5:1 for text, 3:1 for outlines, the focus ring and large text).
 - Meaning colors always come with an icon or a label, never color alone.
-- **Token reference page:** <http://localhost:5173/dev/tokens> in dev builds shows every color and each pair's ratio. Dev pages under `/dev` are left out of production builds.
+- **Token reference page:** <http://localhost:5173/dev/tokens> in dev builds shows every color by family, the type roles, and each pair's ratio. Dev pages under `/dev` are left out of production builds.
 
 ## Components
 

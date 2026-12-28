@@ -1,7 +1,8 @@
 /*
- * Base styles (AR-0049, 0092): dark theme, base typography, visible focus everywhere, and a
- * reduced-motion rule that removes non-essential animation.
+ * Base styles (AR-0049, AR-0377; 0092, 0118): the Cold Steel theme, base typography, visible focus
+ * everywhere, and a reduced-motion rule that removes non-essential animation.
  */
+@import './fonts.css';
 @import './tokens.css';
 
 *,
@@ -11,9 +12,10 @@
 }
 
 html {
-  background: var(--color-bg-0);
+  background: var(--gradient-atmosphere), var(--color-bg-0);
+  background-attachment: fixed;
   color: var(--color-text);
-  font-family: var(--font-family);
+  font-family: var(--font-body);
   font-size: 100%;
   line-height: var(--line-height-normal);
   -webkit-text-size-adjust: 100%;
@@ -24,13 +26,25 @@ body {
   min-height: 100vh;
 }
 
+/* Headings: the interface face in tracked uppercase (section headings SemiBold, smaller ones
+   Medium). The text stays as written in the page, so screen readers aren't affected. */
 h1,
 h2,
 h3,
 h4 {
   margin: 0 0 var(--space-3);
+  color: var(--color-text-display);
+  font-family: var(--font-interface);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
+  letter-spacing: var(--tracking-heading);
+  text-transform: uppercase;
+}
+
+h3,
+h4 {
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
 }
 
 h1 {
@@ -50,7 +64,17 @@ p {
 }
 
 a {
-  color: var(--color-accent);
+  color: var(--color-primary-hover);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--color-text-display);
+}
+
+::selection {
+  background: var(--color-bg-selected);
+  color: var(--color-text-display);
 }
 
 code,

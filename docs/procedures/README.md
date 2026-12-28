@@ -10,6 +10,7 @@ The rules for developing Astral Reach: how work is ticketed, branched, committed
 | [tickets.md](tickets.md) | Ticket numbering, format, epics, the board, Definition of Done |
 | [releases.md](releases.md) | Version tags and the changelog |
 | [writing-templates.md](writing-templates.md) | How to write text templates: tone, glossary terms, facts only, length, variants, dark events, player names |
+| [visual-standard.md](visual-standard.md) | The Cold Steel visual standard: color tokens, typography roles, shape, motion, voice and accessibility |
 
 ## Docs layout
 

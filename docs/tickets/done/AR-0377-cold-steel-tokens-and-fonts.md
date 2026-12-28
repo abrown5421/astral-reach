@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | Backlog |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0049](done/AR-0049-design-tokens-and-base-styles.md) |
-| Canon | [0092](../lore/decisions/0092-web-client-conventions.md); the visual identity decision this ticket records |
+| Depends on | [AR-0049](AR-0049-design-tokens-and-base-styles.md) |
+| Canon | [0092](../../lore/decisions/0092-web-client-conventions.md); the visual identity decision this ticket records |
 | Branch | `feat-ar-0377-cold-steel-tokens-and-fonts` |
-| PR | — |
+| PR | [#88](https://github.com/abrown5421/astral-reach/pull/88) |
 
 ## Context
 
@@ -26,9 +26,9 @@ The web app's look is generic. The developer supplied a visual identity: the Col
 
 ## Acceptance criteria
 
-- [ ] The app renders in Cold Steel colors and the new fonts, with no raw colors in components.
-- [ ] The contrast tests pass with the new pairs.
-- [ ] The fonts load from the app's own address (no third-party requests).
+- [x] The app renders in Cold Steel colors and the new fonts, with no raw colors in components.
+- [x] The contrast tests pass with the new pairs.
+- [x] The fonts load from the app's own address (no third-party requests).
 
 ## Test plan
 
@@ -45,3 +45,11 @@ The web app's look is generic. The developer supplied a visual identity: the Col
 ## Notes
 
 Fonts from the developer's files: Orbitron, Oxanium and IBM Plex Sans (variable), IBM Plex Mono Regular.
+
+Built with: Cold Steel is the app's token set (decision 0118, style guide `docs/procedures/visual-standard.md`):
+- `tokens.css` has the scales (steel, vacuum, gold, signals, Nutrillium) and semantic tokens over them: silver `--color-primary` for interaction, gold `--color-accent` for significance, A.R.I. in gold, a signal-based Favor Tier scale, map colors, gradients, overlays, glows, type roles and tracking. Control outlines use Steel 500 to keep 3:1 on every surface.
+- The fonts are self-hosted WOFF2 with their OFL licenses: Orbitron and IBM Plex unchanged (Reserved Font Names), Oxanium subset to Latin. 296 KB in all, hashed into `/assets/`.
+- Headings are tracked uppercase Oxanium; body text is IBM Plex Sans over the atmosphere gradient.
+- The contrast check resolves `var()` references. The dev tokens page groups swatches by family and shows the type roles. Components that used the old blue accent now use silver or info.
+
+Walked in headless Chrome: sign-in, the gallery and the tokens page render in the new colors with all four faces loaded and no console errors.

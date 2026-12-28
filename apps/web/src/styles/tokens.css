@@ -1,46 +1,180 @@
 /*
- * Design tokens (AR-0049, 0092): the calm, dark ship's-console look. Components use only these
- * variables; no raw colors anywhere else (styles.test.ts checks). Contrast pairs are declared in
- * contrast.ts and tested against WCAG AA. Meaning colors always come with an icon or a label.
+ * Design tokens: Astral Reach Cold Steel (AR-0377, decision 0118; first set AR-0049, 0092).
+ * Steel is identity, silver is information, gold is significance, darkness is atmosphere.
+ * The style guide is docs/procedures/visual-standard.md.
+ *
+ * Two layers: the color scales (raw values, named by material), then semantic tokens that point
+ * at them. Components use only the semantic tokens (`--color-*`, `--font-*`, ...); no raw colors
+ * anywhere else (styles.test.ts checks). Contrast pairs are declared in contrast.ts and tested
+ * against WCAG AA. Meaning colors always come with an icon or a label.
  */
 :root {
   color-scheme: dark;
 
-  /* Background layers, darkest first: the app, panels, raised controls, hover and selection. */
-  --color-bg-0: #0b0f14;
-  --color-bg-1: #111821;
-  --color-bg-2: #18212c;
-  --color-bg-3: #222d3a;
+  /* ── Scales ─────────────────────────────────────────────────────────────────────────── */
 
-  /* Text. */
-  --color-text: #e3e9ef;
-  --color-text-muted: #a3b0bd;
-  --color-text-on-fill: #0b0f14;
+  /* Steel: the primary interface identity (structure, borders, silver text). */
+  --steel-950: #0b1016;
+  --steel-900: #151d27;
+  --steel-800: #2b3947;
+  --steel-700: #435668;
+  --steel-600: #526779;
+  --steel-500: #708397;
+  --steel-400: #8b9dae;
+  --steel-300: #a8b7c5;
+  --steel-200: #c5d1dc;
+  --steel-100: #dce5ec;
+  --steel-50: #edf3f7;
 
-  /* Borders: dividers, and control outlines (3:1 against their surfaces). */
-  --color-border: #2e3b4b;
-  --color-border-strong: #6a7c92;
+  /* Vacuum: the deep-space backgrounds and surfaces, darkest first. */
+  --vacuum-1000: #05070b;
+  --vacuum-950: #080b10;
+  --vacuum-900: #0a0e14;
+  --vacuum-850: #0d1219;
+  --vacuum-800: #10161e;
+  --vacuum-750: #121922;
+  --vacuum-700: #151d27;
+  --vacuum-600: #1b2530;
+  --vacuum-500: #222e3a;
 
-  /* Interaction. */
-  --color-accent: #6cb6ff;
-  --color-focus: #ffd166;
+  /* Imperial gold: significance only, about 5–10% of the screen. */
+  --gold-900: #55462c;
+  --gold-800: #705c37;
+  --gold-700: #8a7448;
+  --gold-600: #a18a52;
+  --gold-500: #b89a5b;
+  --gold-400: #c6a96a;
+  --gold-300: #d1b777;
+  --gold-200: #dfc98a;
+  --gold-100: #e8d39a;
+  --gold-50: #f3e4b8;
 
-  /* Meaning (always paired with an icon or a label). */
-  --color-danger: #ff7a7a;
-  --color-warning: #f2b84b;
-  --color-success: #5fd38d;
-  --color-ari: #b99aff;
+  /* Operational signals: machinery lights, not a rainbow. */
+  --signal-success: #8ccdb0;
+  --signal-success-dark: #285746;
+  --signal-warning: #e3b66d;
+  --signal-warning-dark: #674a27;
+  --signal-danger: #f08b86;
+  --signal-danger-dark: #67343b;
+  --signal-info: #85c8e8;
+  --signal-info-dark: #294f65;
 
-  /* Favor Tiers (0029), from Hated to Loved. */
-  --color-favor-hated: #ff6b6b;
-  --color-favor-hostile: #ff9466;
-  --color-favor-unfriendly: #f2c14e;
-  --color-favor-neutral: #b4bec8;
-  --color-favor-friendly: #9ad66f;
-  --color-favor-allied: #4fd6b8;
-  --color-favor-loved: #7cc4ff;
+  /* Nutrillium: frozen light, for Nutrillium of every grade (NT-1 to NT-9). */
+  --nutrillium-inactive: #405d68;
+  --nutrillium-raw: #638996;
+  --nutrillium-refined: #91bbc4;
+  --nutrillium-charged: #b8dce1;
+  --nutrillium-energized: #ddf3f4;
+  --nutrillium-core: #f1fcfa;
 
-  /* Spacing, on a 4px grid. */
+  /* ── Semantic colors ────────────────────────────────────────────────────────────────── */
+
+  /* Backgrounds and surfaces, in stacking order. */
+  --color-bg-space: var(--vacuum-1000);
+  --color-bg-0: var(--vacuum-950); /* the application background */
+  --color-bg-shell: var(--vacuum-900); /* navigation and the shell */
+  --color-bg-sidebar: var(--vacuum-850);
+  --color-bg-1: var(--vacuum-800); /* standard panel */
+  --color-bg-elevated: var(--vacuum-700); /* modals, elevated information */
+  --color-bg-2: var(--vacuum-600); /* interactive surface (controls) */
+  --color-bg-3: var(--vacuum-500); /* hovered surface */
+  --color-bg-selected: var(--steel-800);
+  --color-bg-input: var(--vacuum-950);
+  --color-bg-accent: var(--gold-900); /* exceptional (gold) controls */
+  --color-bg-danger: #2b191f; /* dangerous controls: darker than the signal dark, for 4.5:1 text */
+
+  /* Text, by brightness rather than hue. */
+  --color-text-display: var(--steel-50); /* titles and major headings */
+  --color-text: var(--steel-100); /* primary content */
+  --color-text-body: var(--steel-300); /* general interface text */
+  --color-text-muted: var(--steel-400); /* descriptions and metadata */
+  --color-text-tertiary: var(--steel-500); /* large or nonessential text only */
+  --color-text-disabled: var(--steel-600);
+  --color-text-accent: var(--gold-200); /* exceptional emphasis, never whole paragraphs */
+  --color-text-on-fill: var(--vacuum-950); /* text on a filled silver or signal control */
+
+  /* Interaction: silver is the default interactive color, not gold. */
+  --color-primary: var(--steel-300);
+  --color-primary-hover: var(--steel-200);
+  --color-primary-active: var(--steel-100);
+  --color-focus: var(--steel-200);
+
+  /* Gold: milestones, A.R.I. seals, exceptional actions and discoveries. */
+  --color-accent: var(--gold-300);
+  --color-accent-hover: var(--gold-200);
+  --color-accent-bright: var(--gold-100);
+  --color-accent-muted: var(--gold-700);
+
+  /* Borders. Control outlines use Steel 500 to keep 3:1 on every surface (WCAG 1.4.11). */
+  --color-border-subtle: var(--steel-800); /* internal dividers */
+  --color-border: var(--steel-700); /* cards and panels (decorative) */
+  --color-border-strong: var(--steel-500); /* control outlines */
+  --color-border-active: var(--steel-400); /* selected */
+  --color-border-accent: var(--gold-500); /* imperial trim */
+  --color-border-accent-active: var(--gold-300);
+
+  /* Meaning (always paired with an icon or a label). Gold is never a warning. */
+  --color-success: var(--signal-success);
+  --color-warning: var(--signal-warning);
+  --color-danger: var(--signal-danger);
+  --color-info: var(--signal-info);
+  --color-neutral: var(--steel-300);
+  --color-ari: var(--gold-300); /* the Astral Reach Institute */
+
+  /* Nutrillium in the interface. */
+  --color-nutrillium: var(--nutrillium-refined);
+  --color-nutrillium-charged: var(--nutrillium-charged);
+  --color-nutrillium-energy: var(--nutrillium-energized);
+
+  /* Favor Tiers (0029), from Hated to Loved, on the signal colors. */
+  --color-favor-hated: #f08b86;
+  --color-favor-hostile: #eba27a;
+  --color-favor-unfriendly: #e3b66d;
+  --color-favor-neutral: #a8b7c5;
+  --color-favor-friendly: #b4d49a;
+  --color-favor-allied: #8ccdb0;
+  --color-favor-loved: #85c8e8;
+
+  /* The galaxy map. */
+  --color-map-bg: var(--vacuum-1000);
+  --color-map-grid: var(--vacuum-600);
+  --color-map-boundary: var(--steel-700);
+  --color-map-unexplored: var(--steel-500);
+  --color-map-known: var(--steel-300);
+  --color-map-current: var(--steel-50);
+  --color-map-selected: var(--gold-300);
+  --color-map-player: var(--nutrillium-refined);
+  --color-map-ari: var(--gold-500);
+  --color-map-hostile: var(--signal-danger);
+
+  /* ── Gradients, overlays and glows (structure and significance, never body text) ────── */
+
+  --gradient-vacuum: linear-gradient(145deg, #05070b 0%, #10161e 55%, #080b10 100%);
+  --gradient-surface: linear-gradient(145deg, #1b2530 0%, #10161e 50%, #0d1219 100%);
+  --gradient-elevated: linear-gradient(145deg, #2b3947 0%, #1b2530 50%, #151d27 100%);
+  --gradient-steel: linear-gradient(135deg, #526779 0%, #a8b7c5 45%, #708397 100%);
+  --gradient-silver: linear-gradient(135deg, #8b9dae 0%, #edf3f7 40%, #a8b7c5 100%);
+  --gradient-gold: linear-gradient(135deg, #705c37 0%, #d1b777 45%, #8a7448 100%);
+  --gradient-gold-highlight: linear-gradient(135deg, #b89a5b 0%, #f3e4b8 40%, #c6a96a 100%);
+  --gradient-nutrillium: linear-gradient(135deg, #405d68 0%, #ddf3f4 45%, #638996 100%);
+  /* The atmosphere behind the interface: faint cold light and haze over Vacuum 950. */
+  --gradient-atmosphere:
+    radial-gradient(ellipse at 80% 15%, rgb(82 103 121 / 10%), transparent 45%),
+    radial-gradient(ellipse at 20% 85%, rgb(27 37 48 / 30%), transparent 55%);
+
+  --overlay-95: rgb(10 14 20 / 95%); /* modal backgrounds */
+  --overlay-90: rgb(10 14 20 / 90%); /* primary HUD panels */
+  --overlay-80: rgb(10 14 20 / 80%);
+  --overlay-60: rgb(10 14 20 / 60%);
+
+  --glow-steel: 0 0 12px rgb(168 183 197 / 12%);
+  --glow-silver: 0 0 18px rgb(220 229 236 / 18%);
+  --glow-gold: 0 0 16px rgb(209 183 119 / 22%);
+  --glow-gold-strong: 0 0 28px rgb(209 183 119 / 32%);
+  --glow-nutrillium: 0 0 24px rgb(184 220 225 / 25%);
+  --glow-danger: 0 0 16px rgb(240 139 134 / 22%);
+
+  /* ── Spacing, on a 4px grid ─────────────────────────────────────────────────────────── */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -50,31 +184,51 @@
   --space-7: 3rem;
   --space-8: 4rem;
 
-  /* Type. */
-  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-family-mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Consolas, monospace;
+  /* ── Type (fonts.css loads the faces) ───────────────────────────────────────────────── */
+  /* Display: the game title, A.R.I. identity, major milestones. Orbitron. */
+  --font-display: 'Orbitron', 'Oxanium', system-ui, sans-serif;
+  /* Interface: headings, navigation, buttons, resource titles. Oxanium. */
+  --font-interface: 'Oxanium', system-ui, sans-serif;
+  /* Body: narrative, diplomacy, descriptions, tooltips, settings. IBM Plex Sans. */
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Data: coordinates, identifiers, research and transaction data. IBM Plex Mono. */
+  --font-data: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-family: var(--font-body);
+  --font-family-mono: var(--font-data);
+
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-md: 1rem;
   --font-size-lg: 1.25rem;
   --font-size-xl: 1.5rem;
   --font-size-2xl: 2rem;
+  --font-size-3xl: 2.75rem;
   --font-weight-normal: 400;
-  --font-weight-bold: 600;
+  --font-weight-medium: 500;
+  --font-weight-bold: 600; /* SemiBold: headings, buttons, strong text */
+  --font-weight-heavy: 700; /* Bold: the game title and major milestones */
   --line-height-tight: 1.25;
   --line-height-normal: 1.5;
+  --line-height-relaxed: 1.65; /* narrative */
 
-  /* Radii. */
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 8px;
+  /* Tracked uppercase for headings, navigation, buttons and labels. */
+  --tracking-label: 0.08em;
+  --tracking-heading: 0.06em;
+  --tracking-display: 0.14em;
+  --tracking-tagline: 0.32em;
 
-  /* Shadows. */
+  /* ── Shape ──────────────────────────────────────────────────────────────────────────── */
+  /* Machined edges: barely rounded. Important panels clip a corner instead (AR-0378). */
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --clip-corner: 0.75rem;
+
   --shadow-1: 0 1px 2px rgb(0 0 0 / 40%);
-  --shadow-2: 0 4px 16px rgb(0 0 0 / 50%);
+  --shadow-2: 0 8px 24px rgb(0 0 0 / 55%);
 
-  /* Motion (all zero when reduced motion is asked for; global.css). */
-  --duration-fast: 100ms;
+  /* ── Motion: calm (all zero when reduced motion is asked for; global.css) ───────────── */
+  --duration-fast: 120ms;
   --duration-normal: 200ms;
   --duration-slow: 400ms;
   --easing-standard: cubic-bezier(0.2, 0, 0, 1);
