@@ -48,6 +48,8 @@ New endpoints go in their area's folder with `api.injectEndpoints`.
 
 ## Styles
 
+**The favicon set** (`public/`: `favicon.ico` at 16, 32 and 48 px, `favicon-32.png`, `icon-192.png`, and `apple-touch-icon.png` on Vacuum 950) is made from the same artwork and linked from `index.html` (AR-0379). **The slim bar** (`src/frame/AppFrame.tsx`) heads every signed-in page outside a galaxy: the emblem and wordmark (linking home), navigation and sign-out. Verify-email and reset-password pages show it without navigation.
+
 **The emblem** (`src/brand/Emblem.tsx`) is the developer's artwork (`brand-source/emblem.png`), cropped to its visible edges and saved as WebP at 64, 160 and 640 pixels wide; `Emblem` picks the smallest file that is sharp at twice the displayed size. To regenerate after the artwork changes, crop and resize with Pillow (`LANCZOS`, WebP quality 90).
 
 Plain CSS Modules with CSS variables as design tokens (0092); no component library or CSS framework. The look is **Cold Steel** ([0118](../../docs/lore/decisions/0118-cold-steel-visual-identity.md)); the style guide is [docs/procedures/visual-standard.md](../../docs/procedures/visual-standard.md).

@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | [AR-0378](done/AR-0378-cold-steel-ui-parts.md), [AR-0053](done/AR-0053-routing-and-app-frame.md) |
 | Canon | [0092](../lore/decisions/0092-web-client-conventions.md); the visual identity decision (AR-0377) |
@@ -23,7 +23,7 @@ The emblem is the game's logo and A.R.I.'s seal. It belongs in the browser tab a
 
 ## Acceptance criteria
 
-- [ ] The tab shows the emblem; the bar shows on My galaxies and Account with the active page marked by more than color.
+- [x] The tab shows the emblem; the bar shows on My galaxies and Account with the active page marked by more than color.
 
 ## Test plan
 
@@ -40,3 +40,9 @@ The emblem is the game's logo and A.R.I.'s seal. It belongs in the browser tab a
 ## Notes
 
 Part of the Cold Steel design epic (design round of 2026-12-28).
+
+Built with: The emblem is the tab icon: `favicon.ico` (16, 32 and 48 px), a 32 px PNG, a 192 px PNG and an Apple touch icon on Vacuum 950, all in `apps/web/public/` and linked from `index.html` with a theme color.
+- Signed-in pages outside a galaxy get the slim steel bar: the emblem and the ASTRAL REACH wordmark in Orbitron (a link home), uppercase Oxanium navigation (the current page marked by weight and an underline), and sign-out, with a brushed-steel bottom edge over a 90% overlay.
+- Verify-email and reset-password show the bar without navigation. Sign-in and sign-up still use it until AR-0380 gives them their own layout.
+
+Walked in headless Chrome: My galaxies and Account signed in through a dev scenario, with no console errors. The dev server serves `/favicon.ico`, and the production build includes the icons.
