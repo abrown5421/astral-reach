@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E07 Galaxy generation |
-| Status | Backlog |
+| Status | In progress |
 | Size | L |
 | Depends on | [AR-0070](done/AR-0070-stars.md) |
 | Canon | [0094](../lore/decisions/0094-galaxy-shape-and-generation.md) (G3), [0054](../lore/decisions/0054-exploring-a-system.md) (8a), [0004](../lore/decisions/0004-seeded-generation.md) |
@@ -27,10 +27,10 @@ Each system's bodies, in orbit order, are what players survey, mine, settle and 
 
 ## Acceptance criteria
 
-- [ ] Every system yields a valid, ordered list of bodies.
-- [ ] Type odds follow distance from the star.
-- [ ] Known-on-arrival flags follow 0054.
-- [ ] IDs and seeds are stable.
+- [x] Every system yields a valid, ordered list of bodies.
+- [x] Type odds follow distance from the star.
+- [x] Known-on-arrival flags follow 0054.
+- [x] IDs and seeds are stable.
 
 ## Test plan
 
@@ -49,3 +49,5 @@ Each system's bodies, in orbit order, are what players survey, mine, settle and 
 ## Notes
 
 Empty systems are allowed, but rare; the arrival guarantees (AR-0077) never depend on luck.
+
+Built with: Built `generatePlanetarySystem` in `packages/sim/src/space/bodies.ts`. Orbits are spaced geometrically (×1.4–2.2) between an inner edge (0.1 AU × √brightness, at least three star radii and three close-companion distances) and an outer edge (60 AU per solar mass, cut to a third of a wide companion's distance). Each orbit holds a body 75% of the time; the type is drawn by zone (hot inside the Habitable Zone, temperate to the snow line at 2.7 AU × √brightness, cold beyond). Each body sizes itself, its moons and rings from its own body seed. "Large planets" known on arrival are planets of at least 0.7 Earth radii. Measured over 3,000 systems: about 3% empty, about 0.14 ms per system. Periods are GameDuration via Kepler's law. Added the **Body Type** glossary entry.
