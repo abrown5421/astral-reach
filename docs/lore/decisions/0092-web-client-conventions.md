@@ -1,6 +1,6 @@
 # 0092 — Web client conventions
 
-Status: Accepted
+Status: Accepted, amended by [0118](0118-cold-steel-visual-identity.md) (visual direction: the Cold Steel identity)
 Date: 2026-12-21
 Area: Technical + Design
 Builds on: [0001](0001-browser-2d-client.md), [0006](0006-tech-stack.md), [0045](0045-ship-to-civilization.md), [0066](0066-milestones.md)

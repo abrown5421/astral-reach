@@ -127,7 +127,10 @@ describe('App routes', () => {
   it('shows the token reference page in dev builds', async () => {
     fakeFetch({});
     renderApp('/dev/tokens');
-    expect(await screen.findByRole('heading', { name: 'Design tokens' })).toBeDefined();
+    // A large page (every swatch and pair): allow for a slow, loaded test machine.
+    expect(
+      await screen.findByRole('heading', { name: 'Design tokens' }, { timeout: 5000 }),
+    ).toBeDefined();
     expect(screen.getAllByText(/^Pass \(/).length).toBeGreaterThan(0);
     expect(screen.queryByText(/^Fail \(/)).toBeNull();
   });

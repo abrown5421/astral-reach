@@ -55,3 +55,15 @@
 .fail {
   color: var(--color-danger);
 }
+
+.hex {
+  color: var(--color-text-muted);
+  font-family: var(--font-data);
+  font-size: var(--font-size-xs);
+}
+
+.upper {
+  font-size: var(--font-size-lg);
+  letter-spacing: var(--tracking-heading);
+  text-transform: uppercase;
+}

@@ -14,7 +14,7 @@
 }
 
 .tab[aria-selected='true'] {
-  border-bottom-color: var(--color-accent);
+  border-bottom-color: var(--color-primary);
   color: var(--color-text);
   font-weight: var(--font-weight-bold);
 }

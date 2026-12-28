@@ -24,7 +24,7 @@
 }
 
 .info .icon {
-  color: var(--color-accent);
+  color: var(--color-info);
 }
 
 .success .icon {

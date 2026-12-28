@@ -24,11 +24,11 @@
 }
 
 .info {
-  border-left-color: var(--color-accent);
+  border-left-color: var(--color-info);
 }
 
 .info .icon {
-  color: var(--color-accent);
+  color: var(--color-info);
 }
 
 .success {

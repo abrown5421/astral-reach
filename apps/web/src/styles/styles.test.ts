@@ -2,6 +2,7 @@
 // components, focus never removed, and reduced motion honored.
 import { describe, expect, it } from 'vitest';
 import { CONTRAST_PAIRS, colorTokens, contrastRatio } from './contrast';
+import fontsCss from './fonts.css?raw';
 import globalCss from './global.css?raw';
 import tokensCss from './tokens.css?raw';
 
@@ -33,6 +34,35 @@ describe('design tokens', () => {
       expect(contrastRatio(fg ?? '', bg ?? '')).toBeGreaterThanOrEqual(minimum);
     },
   );
+
+  it('resolves semantic tokens through the scales they point at', () => {
+    const css = `:root {
+      --steel-300: #A8B7C5;
+      --color-primary: var(--steel-300);
+      --color-link: var(--color-primary); /* a comment; with punctuation */
+      --color-loop: var(--color-loop);
+      --gradient-x: linear-gradient(#000000, #ffffff);
+    }`;
+    expect(Object.fromEntries(colorTokens(css))).toEqual({
+      '--steel-300': '#a8b7c5',
+      '--color-primary': '#a8b7c5',
+      '--color-link': '#a8b7c5',
+    });
+  });
+
+  it('declares the Cold Steel anchors (0118)', () => {
+    expect(tokens.get('--color-primary')).toBe('#a8b7c5');
+    expect(tokens.get('--color-accent')).toBe('#d1b777');
+    expect(tokens.get('--color-bg-0')).toBe('#080b10');
+    expect(tokens.get('--color-ari')).toBe(tokens.get('--gold-300'));
+  });
+
+  it('loads every font face from the app itself', () => {
+    const faces = [...fontsCss.matchAll(/font-family:\s*'([^']+)'/g)].map((m) => m[1]);
+    expect(faces).toEqual(['Orbitron', 'Oxanium', 'IBM Plex Sans', 'IBM Plex Mono']);
+    expect(fontsCss).not.toMatch(/https?:/);
+    expect(stripComments(fontsCss).match(/font-display:\s*swap/g)).toHaveLength(4);
+  });
 
   it('computes known contrast ratios', () => {
     expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 5);
