@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | docs |
 | Epic | E04 Dev tools |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0062](done/AR-0062-playwright-harness.md) |
-| Canon | [0076](../lore/decisions/0076-version-control-and-ticketing.md) |
+| Depends on | [AR-0062](AR-0062-playwright-harness.md) |
+| Canon | [0076](../../lore/decisions/0076-version-control-and-ticketing.md) |
 | Branch | `docs-ar-0393-required-checks-doc` |
-| PR | — |
+| PR | [#105](https://github.com/abrown5421/astral-reach/pull/105) |
 
 ## Context
 

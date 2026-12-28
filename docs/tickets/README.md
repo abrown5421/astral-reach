@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0393](AR-0393-required-checks-doc.md) — Required checks in the procedures (E04)
+*(none)*
 
 ### In review
 *(none)*
@@ -379,6 +379,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0393](done/AR-0393-required-checks-doc.md) — Required checks in the procedures (E04)
 - [AR-0398](done/AR-0398-notice-and-event-sounds.md) — Notice and event sounds (E39)
 - [AR-0397](done/AR-0397-interface-sounds.md) — Interface sounds (E39)
 - [AR-0396](done/AR-0396-sound-settings.md) — Sound settings (E39)
