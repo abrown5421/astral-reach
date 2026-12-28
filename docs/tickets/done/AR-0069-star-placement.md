@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E07 Galaxy generation |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0068](done/AR-0068-galaxy-shape-and-sectors.md) |
-| Canon | [0094](../lore/decisions/0094-galaxy-shape-and-generation.md) (G1, G2), [0004](../lore/decisions/0004-seeded-generation.md) |
+| Depends on | [AR-0068](AR-0068-galaxy-shape-and-sectors.md) |
+| Canon | [0094](../../lore/decisions/0094-galaxy-shape-and-generation.md) (G1, G2), [0004](../../lore/decisions/0004-seeded-generation.md) |
 | Branch | `feat-ar-0069-star-placement` |
-| PR | |
+| PR | [#107](https://github.com/abrown5421/astral-reach/pull/107) |
 
 ## Context
 
@@ -23,7 +23,7 @@ Stars are placed lazily: a sector, or a small part of one, can be generated with
 4. Queries: list systems in a sub-cell or sector; `systemsWithin(point, radius)` touching only the cells that overlap the circle; nearest systems to a point.
 5. Performance: a 250 ly radius query stays within a request budget (recorded in the test).
 6. All numbers are provisional entries in the tuning module tagged **Q115** (AR-0004).
-7. Pure and deterministic in `packages/sim`, using only seeded streams (AR-0001, AR-0002); nothing generated is stored ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 5, 6).
+7. Pure and deterministic in `packages/sim`, using only seeded streams (AR-0001, AR-0002); nothing generated is stored ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 5, 6).
 
 ## Acceptance criteria
 

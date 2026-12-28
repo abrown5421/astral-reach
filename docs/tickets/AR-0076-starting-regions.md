@@ -6,7 +6,7 @@
 | Epic | E07 Galaxy generation |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0069](AR-0069-star-placement.md), [AR-0074](AR-0074-deposits.md) |
+| Depends on | [AR-0069](done/AR-0069-star-placement.md), [AR-0074](AR-0074-deposits.md) |
 | Canon | [0009](../lore/decisions/0009-galaxy-lifecycle-and-encounters.md) (3), [0007](../lore/decisions/0007-galaxy-capacity.md), [0094](../lore/decisions/0094-galaxy-shape-and-generation.md), [galaxy lifecycle](../lore/world/galaxy-lifecycle.md) |
 | Branch | `feat-ar-0076-starting-regions` |
 | PR | |

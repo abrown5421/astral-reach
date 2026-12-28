@@ -83,7 +83,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0069](AR-0069-star-placement.md) — Star placement (E07)
+*(none)*
 
 ### In review
 *(none)*
@@ -399,6 +399,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0393](AR-0393-required-checks-doc.md) — Required checks in the procedures (E04)
 
 ### Done
+- [AR-0069](done/AR-0069-star-placement.md) — Star placement (E07)
 - [AR-0068](done/AR-0068-galaxy-shape-and-sectors.md) — Galaxy shape and sectors (E07)
 - [AR-0392](done/AR-0392-notice-action-alignment.md) — Notice action alignment (E05)
 - [AR-0391](done/AR-0391-insignia-revisions.md) — Insignia revisions (E38)
