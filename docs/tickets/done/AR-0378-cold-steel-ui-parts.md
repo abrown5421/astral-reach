@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0377](done/AR-0377-cold-steel-tokens-and-fonts.md), [AR-0050](done/AR-0050-base-ui-components.md) |
-| Canon | [0092](../lore/decisions/0092-web-client-conventions.md); the visual identity decision (AR-0377) |
+| Depends on | [AR-0377](AR-0377-cold-steel-tokens-and-fonts.md), [AR-0050](AR-0050-base-ui-components.md) |
+| Canon | [0092](../../lore/decisions/0092-web-client-conventions.md); the visual identity decision (AR-0377) |
 | Branch | `feat-ar-0378-cold-steel-ui-parts` |
-| PR | — |
+| PR | [#89](https://github.com/abrown5421/astral-reach/pull/89) |
 
 ## Context
 
