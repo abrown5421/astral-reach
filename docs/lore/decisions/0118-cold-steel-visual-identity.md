@@ -1,6 +1,6 @@
 # 0118 — Visual identity: Cold Steel
 
-Status: Accepted
+Status: Accepted, amended by [0120](0120-account-menu-and-insignia.md) (the pre-game bar: an account menu, no row of links)
 Date: 2026-12-28
 Area: Technical, Design
 Amends: [0092](0092-web-client-conventions.md) (its visual direction: color reserved for meaning, now within the Cold Steel system)

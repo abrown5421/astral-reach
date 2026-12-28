@@ -149,3 +149,4 @@ What this commits us to, enables, or rules out. Which canon docs it affects.
 | 0117 | [The API serves the web app on Render](0117-api-serves-the-web-app.md) | Technical | Accepted |
 | 0118 | [Visual identity: Cold Steel](0118-cold-steel-visual-identity.md) | Technical, Design | Accepted |
 | 0119 | [Command Depths: Overview, Focus, Detail](0119-command-depths.md) | Design | Accepted |
+| 0120 | [The account menu and the Insignia](0120-account-menu-and-insignia.md) | Design, Technical | Accepted |

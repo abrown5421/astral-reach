@@ -1,0 +1,44 @@
+# AR-0386 — Insignia renderer
+
+| Field | Value |
+|-------|-------|
+| Type | feat |
+| Epic | E38 Insignia |
+| Status | Backlog |
+| Size | M |
+| Depends on | AR-0383, AR-0384 |
+| Canon | [0120](../lore/decisions/0120-account-menu-and-insignia.md), [0118](../lore/decisions/0118-cold-steel-visual-identity.md) |
+| Branch | `feat-ar-0386-insignia-renderer` |
+| PR | — |
+
+## Context
+
+Every part in the catalog needs a drawing, and every place that shows a player needs one component that draws their Insignia at any size.
+
+## Requirements
+
+1. An `Insignia` component draws an Insignia as SVG from its layers, at sizes from 24 to 256 px, with colors from palette tokens.
+2. Without an Insignia it draws the initials form, so the account menu's Avatar (AR-0383) becomes this component.
+3. Each frame, field and symbol in the starter catalog has a drawing; small sizes drop fine detail so the Insignia stays legible.
+4. It's decorative beside a name and labelled ("Insignia of …") when it stands alone.
+5. The gallery shows every part and the sizes.
+
+## Acceptance criteria
+
+- [ ] Every catalog part draws, and the account menu shows the saved Insignia.
+
+## Test plan
+
+**Automated:**
+- Render tests for every part and the initials fallback; a test that no drawing uses a raw color.
+
+**Manual:**
+- Gallery screenshots at 24, 48 and 160 px.
+
+## Out of scope
+
+- The builder (AR-0387).
+
+## Notes
+
+
