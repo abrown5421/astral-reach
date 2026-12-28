@@ -4,9 +4,9 @@
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--color-border);
-  border-left-width: 4px;
+  border-left-width: 3px;
   border-radius: var(--radius-md);
-  background: var(--color-bg-2);
+  background: var(--color-bg-elevated);
 }
 
 .icon {
@@ -20,7 +20,10 @@
 
 .title {
   display: block;
+  color: var(--color-text);
+  font-family: var(--font-interface);
   font-weight: var(--font-weight-bold);
+  letter-spacing: 0.02em;
 }
 
 .info {

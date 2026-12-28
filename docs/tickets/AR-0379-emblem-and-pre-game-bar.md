@@ -6,7 +6,7 @@
 | Epic | E05 Web client shell |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0378](AR-0378-cold-steel-ui-parts.md), [AR-0053](done/AR-0053-routing-and-app-frame.md) |
+| Depends on | [AR-0378](done/AR-0378-cold-steel-ui-parts.md), [AR-0053](done/AR-0053-routing-and-app-frame.md) |
 | Canon | [0092](../lore/decisions/0092-web-client-conventions.md); the visual identity decision (AR-0377) |
 | Branch | `feat-ar-0379-emblem-and-pre-game-bar` |
 | PR | — |

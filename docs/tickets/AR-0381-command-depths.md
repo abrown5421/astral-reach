@@ -6,7 +6,7 @@
 | Epic | E05 Web client shell |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0378](AR-0378-cold-steel-ui-parts.md), [AR-0056](done/AR-0056-hud-frame.md), [AR-0057](done/AR-0057-interface-stages-and-panels.md) |
+| Depends on | [AR-0378](done/AR-0378-cold-steel-ui-parts.md), [AR-0056](done/AR-0056-hud-frame.md), [AR-0057](done/AR-0057-interface-stages-and-panels.md) |
 | Canon | [0045](../lore/decisions/0045-ship-to-civilization.md), [0092](../lore/decisions/0092-web-client-conventions.md); the command depths decision this ticket records |
 | Branch | `feat-ar-0381-command-depths` |
 | PR | — |

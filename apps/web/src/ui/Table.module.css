@@ -21,14 +21,25 @@
   text-align: left;
 }
 
-.table th {
-  color: var(--color-text-muted);
-  font-weight: var(--font-weight-bold);
+.table td {
+  border-bottom-color: var(--color-border-subtle);
 }
 
+.table th {
+  color: var(--color-text-muted);
+  font-family: var(--font-interface);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* Figures in the data face, aligned. */
 .numeric {
-  text-align: right;
+  color: var(--color-text);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .table th.numeric,

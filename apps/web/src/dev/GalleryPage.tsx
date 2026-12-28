@@ -1,11 +1,14 @@
-// The component gallery (AR-0050), in dev builds only: every base component in each of its states.
+// The component gallery (AR-0050, AR-0378), in dev builds only: every base component in each of its
+// states, in the Cold Steel style (0118).
 import { useState } from 'react';
 import {
+  AriDispatch,
   Button,
   Checkbox,
   ConfirmDialog,
   EmptyState,
   ErrorState,
+  Icon,
   LoadingState,
   Notice,
   NumberField,
@@ -54,9 +57,11 @@ export function GalleryPage() {
       <section className={styles.section}>
         <h2>Button</h2>
         <div className={styles.row}>
-          <Button variant="primary">Primary</Button>
-          <Button>Secondary</Button>
-          <Button variant="danger">Danger</Button>
+          <Button>View colony</Button>
+          <Button variant="primary">Plot course</Button>
+          <Button variant="exceptional">Commission starship</Button>
+          <Button variant="secondary">Return to command</Button>
+          <Button variant="danger">Declare independence</Button>
           <Button variant="ghost">Ghost</Button>
         </div>
         <div className={styles.row}>
@@ -125,9 +130,49 @@ export function GalleryPage() {
 
       <section className={styles.section}>
         <h2>Panel</h2>
-        <Panel title="Cargo" actions={<Button variant="ghost">Unload</Button>}>
-          <p>The hold carries what the jump drive allows.</p>
-        </Panel>
+        <div className={styles.stack}>
+          <Panel title="Cargo" actions={<Button variant="ghost">Unload</Button>}>
+            <p>Standard: the hold carries what the jump drive allows.</p>
+          </Panel>
+          <Panel title="Colonial administration" variant="framed">
+            <p>Framed: an important panel, with cut corners and a gold registration mark.</p>
+          </Panel>
+          <Panel title="Milestone available" variant="exceptional">
+            <p>Exceptional: requirements fulfilled. Gold marks what truly matters.</p>
+          </Panel>
+        </div>
+      </section>
+
+      <section className={styles.section}>
+        <h2>Icons</h2>
+        <div className={styles.row}>
+          {(['info', 'success', 'warning', 'danger', 'close'] as const).map((name) => (
+            <span key={name} className={styles.iconSample}>
+              <Icon name={name} size={20} /> {name}
+            </span>
+          ))}
+        </div>
+      </section>
+
+      <section className={styles.section}>
+        <h2>A.R.I. dispatch</h2>
+        <AriDispatch
+          reference="ARI-0080"
+          subject="Formal review of your standing"
+          issued="Year 3, month 4, day 12"
+          responseRequired
+          actions={
+            <>
+              <Button variant="secondary">Review later</Button>
+              <Button variant="exceptional">Review dispatch</Button>
+            </>
+          }
+        >
+          <p>
+            Commander, your continued refusal to fill A.R.I. Orders has opened a formal review of
+            your standing with the Institute.
+          </p>
+        </AriDispatch>
       </section>
 
       <section className={styles.section}>

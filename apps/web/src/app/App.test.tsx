@@ -144,6 +144,8 @@ describe('App routes', () => {
       'Button',
       'Fields',
       'Panel',
+      'Icons',
+      'A.R.I. dispatch',
       'Tabs',
       'Confirm dialog',
       'Notice and Toast',

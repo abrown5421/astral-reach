@@ -1,10 +1,12 @@
-// Button (AR-0050): primary, secondary, danger and ghost variants, with disabled and busy states.
+// Button (AR-0050, AR-0378): steel by default; primary (the screen's main action), exceptional (gold,
+// for significant actions only, 0118), danger, secondary (minimal) and ghost; disabled and busy.
 // A busy button stays focusable (aria-disabled, aria-busy) so keyboard focus isn't lost while the
 // action runs, but ignores clicks; `busyLabel` says what is happening.
 import type { ButtonHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react';
 import styles from './Button.module.css';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
+export type ButtonVariant =
+  'standard' | 'primary' | 'exceptional' | 'secondary' | 'danger' | 'ghost';
 
 export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
   readonly variant?: ButtonVariant;
@@ -15,7 +17,7 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
 }
 
 export function Button({
-  variant = 'secondary',
+  variant = 'standard',
   busy = false,
   busyLabel,
   type = 'button',
@@ -24,7 +26,7 @@ export function Button({
   children,
   ...rest
 }: ButtonProps) {
-  const classes = [styles.button, variant === 'secondary' ? undefined : styles[variant], className]
+  const classes = [styles.button, variant === 'standard' ? undefined : styles[variant], className]
     .filter(Boolean)
     .join(' ');
   function handleClick(event: MouseEvent<HTMLButtonElement>) {

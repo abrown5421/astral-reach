@@ -1,8 +1,67 @@
+/*
+ * Panels (AR-0050, AR-0378; 0118). Standard panels are square steel cards. Framed and exceptional
+ * panels cut two corners: the shape is drawn by two clipped layers behind the content (the edge,
+ * then the fill 1px inside it), so nothing inside is ever clipped.
+ */
 .panel {
-  border: 1px solid var(--color-border);
+  --edge: var(--color-border);
+  --fill: var(--color-bg-1);
+  --mark: var(--color-border-active);
+  --cut: var(--clip-corner);
+  --shape: polygon(
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut))
+  );
+
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--edge);
   border-radius: var(--radius-lg);
-  background: var(--color-bg-1);
-  box-shadow: var(--shadow-1);
+  background: var(--gradient-surface);
+}
+
+.framed,
+.exceptional {
+  border: 0;
+  background: transparent;
+}
+
+.framed::before,
+.framed::after,
+.exceptional::before,
+.exceptional::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  clip-path: var(--shape);
+}
+
+.framed::before,
+.exceptional::before {
+  inset: 0;
+  background: var(--edge);
+}
+
+.framed::after,
+.exceptional::after {
+  inset: 1px;
+  background: var(--gradient-surface);
+}
+
+.framed {
+  --edge: var(--color-border-strong);
+  --mark: var(--color-border-accent);
+}
+
+.exceptional {
+  --edge: var(--color-border-accent);
+  --mark: var(--color-accent);
+
+  box-shadow: var(--glow-gold);
 }
 
 .header {
@@ -11,12 +70,30 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
+/* The registration mark: a short bar before the title. */
 .title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   margin: 0;
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-label);
+}
+
+.title::before {
+  content: '';
+  flex: none;
+  width: 3px;
+  height: 1em;
+  background: var(--mark);
+}
+
+.exceptional .title {
+  color: var(--color-text-accent);
 }
 
 .actions {

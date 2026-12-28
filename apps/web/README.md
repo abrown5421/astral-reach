@@ -48,6 +48,8 @@ New endpoints go in their area's folder with `api.injectEndpoints`.
 
 ## Styles
 
+**The emblem** (`src/brand/Emblem.tsx`) is the developer's artwork (`brand-source/emblem.png`), cropped to its visible edges and saved as WebP at 64, 160 and 640 pixels wide; `Emblem` picks the smallest file that is sharp at twice the displayed size. To regenerate after the artwork changes, crop and resize with Pillow (`LANCZOS`, WebP quality 90).
+
 Plain CSS Modules with CSS variables as design tokens (0092); no component library or CSS framework. The look is **Cold Steel** ([0118](../../docs/lore/decisions/0118-cold-steel-visual-identity.md)); the style guide is [docs/procedures/visual-standard.md](../../docs/procedures/visual-standard.md).
 
 - `src/styles/tokens.css` holds every token in two layers: the color scales (steel, vacuum, gold, signals, Nutrillium) and the semantic tokens components use (`--color-bg-*`, `--color-text-*`, `--color-primary` for silver interaction, `--color-accent` for gold significance, borders, meaning colors, A.R.I., the Favor Tiers, the map), plus gradients, overlays, glows, spacing, type roles (`--font-display`, `--font-interface`, `--font-body`, `--font-data`), tracking, radii and motion. It's the only file with raw colors.
@@ -60,7 +62,7 @@ Plain CSS Modules with CSS variables as design tokens (0092); no component libra
 
 ## Components
 
-`src/ui/` holds the base components every screen is built from (AR-0050), imported from `../ui`: `Button` (primary, secondary, danger, ghost; disabled and busy), `TextField`, `NumberField`, `Select`, `Checkbox`, `Panel`, `Tabs`, `ConfirmDialog`, `Notice`, `ToastProvider` with `useToast`, `Table`, and `LoadingState`, `EmptyState`, `ErrorState`. Each works from the keyboard, is labeled for screen readers and uses only tokens; each has a test for both. Add a component only when two screens need it.
+`src/ui/` holds the base components every screen is built from (AR-0050, restyled in Cold Steel by AR-0378), imported from `../ui`: `Button` (standard steel by default; primary for a screen's main action, exceptional gold for significant actions only, secondary, danger, ghost; disabled and busy), `TextField`, `NumberField`, `Select`, `Checkbox`, `Panel` (standard, framed with cut corners, exceptional gold), `Tabs`, `ConfirmDialog`, `Notice`, `ToastProvider` with `useToast`, `Table`, `AriDispatch` (an A.R.I. communication: the emblem as seal, reference, subject, body, "Response required"), thin-line `Icon`s, and `LoadingState`, `EmptyState`, `ErrorState`. Cut corners are drawn by clipped `::before`/`::after` layers, never by clipping the element, so focus outlines always show. Each works from the keyboard, is labeled for screen readers and uses only tokens; each has a test for both. Add a component only when two screens need it.
 
 **Component gallery:** <http://localhost:5173/dev/gallery> in dev builds shows every component in each state.
 
