@@ -53,3 +53,19 @@ export {
   type StarParams,
   type SystemStars,
 } from './stellar.js';
+export {
+  allBodies,
+  BODY_TYPES,
+  bodyParamsFromTuning,
+  bodySeedFor,
+  generatePlanetarySystem,
+  giantRadius,
+  orbitalPeriodFor,
+  PLANET_TYPES,
+  solidMass,
+  type Body,
+  type BodyParams,
+  type BodyType,
+  type OrbitZone,
+  type PlanetarySystem,
+} from './bodies.js';

@@ -10,6 +10,22 @@ import { defineTuning, entry } from './define.js';
 
 const range = z.tuple([z.number().positive(), z.number().positive()]);
 
+const weight = z.number().min(0);
+
+/** Body-type odds in one orbit zone (AR-0071). */
+const BodyTypeWeightsSchema = z.strictObject({
+  rocky: weight,
+  superEarth: weight,
+  ocean: weight,
+  ice: weight,
+  gasGiant: weight,
+  iceGiant: weight,
+  dwarf: weight,
+  asteroidBelt: weight,
+});
+
+const countRange = z.tuple([z.number().int().min(0), z.number().int().min(0)]);
+
 /** One star class's weight and physical ranges (AR-0070). */
 const StarClassTuningSchema = z.strictObject({
   weight: z.number().min(0),
@@ -513,6 +529,219 @@ export const tuning = defineTuning({
       unit: 'multiplier',
       description:
         "The habitable zone's inner and outer edges, as starlight relative to what Earth gets: an orbit is inside the zone where the central stars' light is between these.",
+      source: { question: 'Q115' },
+    }),
+    orbitInnerEdge: entry({
+      schema: z.number().positive(),
+      value: 0.1,
+      unit: 'distance',
+      description:
+        "The innermost orbit, in astronomical units per square root of the central brightness (AR-0071). Never closer than three star radii, or three times a close companion's distance.",
+      source: { question: 'Q115' },
+    }),
+    orbitInnerEdgeMin: entry({
+      schema: z.number().positive(),
+      value: 0.01,
+      unit: 'distance',
+      description: 'The innermost orbit is never closer than this, in astronomical units.',
+      source: { question: 'Q115' },
+    }),
+    orbitOuterEdge: entry({
+      schema: z.number().positive(),
+      value: 60,
+      unit: 'distance',
+      description:
+        'The outermost planet orbit, in astronomical units per solar mass of the main star. A wide companion cuts it to a third of its distance.',
+      source: { question: 'Q115' },
+    }),
+    orbitSpacing: entry({
+      schema: z.tuple([z.number().gt(1), z.number().gt(1)]),
+      value: [1.4, 2.2],
+      unit: 'multiplier',
+      description: 'Each orbit is this many times farther out than the one inside it.',
+      source: { question: 'Q115' },
+    }),
+    orbitFillChance: entry({
+      schema: z.number().min(0).max(1),
+      value: 0.75,
+      unit: 'fraction',
+      description: 'The chance each orbit holds a body.',
+      source: { question: 'Q115' },
+    }),
+    maxPlanets: entry({
+      schema: z.number().int().min(1),
+      value: 12,
+      unit: 'count',
+      description: "The most bodies (planets and belts) orbiting a system's stars.",
+      source: { question: 'Q115' },
+    }),
+    emptySystemChance: entry({
+      schema: z.number().min(0).max(1),
+      value: 0.03,
+      unit: 'fraction',
+      description: 'The share of systems with no planets or belts at all (comets may still pass).',
+      source: { question: 'Q115' },
+    }),
+    snowLine: entry({
+      schema: z.number().positive(),
+      value: 2.7,
+      unit: 'distance',
+      description:
+        'The snow line, in astronomical units per square root of the central brightness: beyond it ice and giants are common.',
+      source: { question: 'Q115' },
+    }),
+    bodyTypeWeights: entry({
+      schema: z.strictObject({
+        hot: BodyTypeWeightsSchema,
+        temperate: BodyTypeWeightsSchema,
+        cold: BodyTypeWeightsSchema,
+      }),
+      value: {
+        hot: {
+          rocky: 0.45,
+          superEarth: 0.25,
+          ocean: 0,
+          ice: 0,
+          gasGiant: 0.05,
+          iceGiant: 0,
+          dwarf: 0.1,
+          asteroidBelt: 0.05,
+        },
+        temperate: {
+          rocky: 0.3,
+          superEarth: 0.2,
+          ocean: 0.15,
+          ice: 0.05,
+          gasGiant: 0.08,
+          iceGiant: 0.02,
+          dwarf: 0.1,
+          asteroidBelt: 0.1,
+        },
+        cold: {
+          rocky: 0.05,
+          superEarth: 0.05,
+          ocean: 0,
+          ice: 0.15,
+          gasGiant: 0.3,
+          iceGiant: 0.25,
+          dwarf: 0.12,
+          asteroidBelt: 0.08,
+        },
+      },
+      unit: 'fraction',
+      description:
+        'Body-type odds by orbit zone: hot is inside the habitable zone, temperate from there to the snow line, cold beyond it.',
+      source: { question: 'Q115' },
+    }),
+    bodyRadius: entry({
+      schema: z.strictObject({
+        rocky: range,
+        superEarth: range,
+        ocean: range,
+        ice: range,
+        dwarf: range,
+        comet: range,
+      }),
+      value: {
+        rocky: [0.4, 1.3],
+        superEarth: [1.3, 2],
+        ocean: [0.8, 1.8],
+        ice: [0.3, 1.2],
+        dwarf: [0.08, 0.35],
+        comet: [0.00015, 0.003],
+      },
+      unit: 'distance',
+      description:
+        'Radius ranges for solid bodies, in Earth radii; mass follows from radius and type.',
+      source: { question: 'Q115' },
+    }),
+    bodyMass: entry({
+      schema: z.strictObject({ gasGiant: range, iceGiant: range, asteroidBelt: range }),
+      value: { gasGiant: [30, 1500], iceGiant: [8, 40], asteroidBelt: [0.0001, 0.01] },
+      unit: 'amount',
+      description:
+        "Mass ranges in Earth masses (drawn on a log scale) for giants, whose radius follows from mass, and for a belt's total.",
+      source: { question: 'Q115' },
+    }),
+    moonCount: entry({
+      schema: z.strictObject({
+        rocky: countRange,
+        superEarth: countRange,
+        ocean: countRange,
+        ice: countRange,
+        gasGiant: countRange,
+        iceGiant: countRange,
+        dwarf: countRange,
+      }),
+      value: {
+        rocky: [0, 1],
+        superEarth: [0, 2],
+        ocean: [0, 1],
+        ice: [0, 1],
+        gasGiant: [1, 8],
+        iceGiant: [1, 5],
+        dwarf: [0, 1],
+      },
+      unit: 'count',
+      description: 'How many moons each planet type has, fewest to most (giants have the most).',
+      source: { question: 'Q115' },
+    }),
+    giantMoonRadius: entry({
+      schema: range,
+      value: [0.02, 0.45],
+      unit: 'distance',
+      description: "A giant planet's moon radius, in Earth radii.",
+      source: { question: 'Q115' },
+    }),
+    moonRadiusShare: entry({
+      schema: range,
+      value: [0.05, 0.3],
+      unit: 'fraction',
+      description: "A smaller planet's moon radius, as a share of the planet's radius.",
+      source: { question: 'Q115' },
+    }),
+    iceMoonChance: entry({
+      schema: z.number().min(0).max(1),
+      value: 0.3,
+      unit: 'fraction',
+      description:
+        'The chance a moon inside the snow line is icy rather than rocky; beyond it, every moon is icy.',
+      source: { question: 'Q115' },
+    }),
+    ringChance: entry({
+      schema: z.strictObject({ gasGiant: weight, iceGiant: weight, other: weight }),
+      value: { gasGiant: 0.5, iceGiant: 0.4, other: 0.03 },
+      unit: 'fraction',
+      description: 'The chance a planet has rings.',
+      source: { question: 'Q115' },
+    }),
+    cometSlots: entry({
+      schema: z.number().int().min(0),
+      value: 3,
+      unit: 'count',
+      description: 'The most comets in a system; each slot holds one with `cometChance`.',
+      source: { question: 'Q115' },
+    }),
+    cometChance: entry({
+      schema: z.number().min(0).max(1),
+      value: 0.4,
+      unit: 'fraction',
+      description: 'The chance each comet slot holds a comet.',
+      source: { question: 'Q115' },
+    }),
+    cometOrbit: entry({
+      schema: range,
+      value: [0.6, 3],
+      unit: 'multiplier',
+      description: "A comet's average orbit distance, as a multiple of the system's outer edge.",
+      source: { question: 'Q115' },
+    }),
+    knownOnArrivalMinRadius: entry({
+      schema: z.number().positive(),
+      value: 0.7,
+      unit: 'distance',
+      description:
+        'Planets at least this large (Earth radii) are the large planets known on arrival (0054 8a); moons, belts, comets, dwarfs and smaller planets need scanning.',
       source: { question: 'Q115' },
     }),
     voidStartClearance: entry({

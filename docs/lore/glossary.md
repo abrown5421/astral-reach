@@ -246,6 +246,7 @@ Canonical terms for Astral Reach. Use these exact words in docs, code, and UI. A
 | **System** | A star system: one or more stars and their orbiting bodies. |
 | **Star Class** | A star's type, which sets its brightness, temperature and color: Red Dwarf, Orange Dwarf, Yellow Star, White Star, Blue-White Star and Blue Star, plus the rare Red Giant, White Dwarf and Pulsar. Most stars are Red Dwarfs ([0094](decisions/0094-galaxy-shape-and-generation.md) G3). |
 | **Habitable Zone** | The band of orbits around a system's stars where a world could hold liquid water, set by the brightness the planets receive ([0094](decisions/0094-galaxy-shape-and-generation.md) G3). |
+| **Body Type** | What kind of body something in a system is: Rocky, Super-Earth, Ocean, Ice, Gas Giant, Ice Giant, Dwarf, Asteroid Belt or Comet. Rocky worlds are common near the star, giants and ice beyond the snow line. Moons are Rocky or Ice ([0094](decisions/0094-galaxy-shape-and-generation.md) G3). |
 | **Organism** | Life layer 1: an individual living entity (stats, anatomy, genetics, survival behavior). |
 | **Culture** | Life layer 4: shared identity, language, traditions, and values of intelligent beings. |
 | **Civilization** | Life layer 5: an organized state, empire, or interstellar polity with infrastructure, governance, technology, and territory. A Commander's people form a civilization; so does each Enclave's state. See [life and civilizations](world/life-and-civilizations.md). |

@@ -45,24 +45,33 @@ describe('stars (AR-0070)', () => {
   });
 
   it('keeps physical values consistent: brightness from mass and class', () => {
+    // Problems are gathered and checked once: thousands of separate expects are slow on CI.
+    const problems: string[] = [];
+    const within = (value: number, [min, max]: readonly [number, number]) =>
+      value >= min && value <= max;
     for (const star of ALL_STARS) {
       const ranges = params.classes[star.starClass];
-      expect(star.mass).toBeGreaterThanOrEqual(ranges.mass[0]);
-      expect(star.mass).toBeLessThanOrEqual(ranges.mass[1]);
-      expect(close(star.temperature, temperatureFrom(star.brightness, star.radius))).toBe(true);
-      expect(star.color).toBe(colorForTemperature(star.temperature));
+      const at = `${star.starClass} ${star.mass}`;
+      if (!within(star.mass, ranges.mass)) problems.push(`${at}: mass out of range`);
+      if (!close(star.temperature, temperatureFrom(star.brightness, star.radius))) {
+        problems.push(`${at}: temperature not from brightness and radius`);
+      }
+      if (star.color !== colorForTemperature(star.temperature)) problems.push(`${at}: color`);
       if (MAIN_SEQUENCE_CLASSES.includes(star.starClass)) {
-        expect(close(star.brightness, mainSequenceBrightness(star.mass))).toBe(true);
-        expect(close(star.radius, mainSequenceRadius(star.mass))).toBe(true);
+        if (!close(star.brightness, mainSequenceBrightness(star.mass))) {
+          problems.push(`${at}: brightness not from mass`);
+        }
+        if (!close(star.radius, mainSequenceRadius(star.mass))) {
+          problems.push(`${at}: radius not from mass`);
+        }
       } else {
-        const [rMin, rMax] = ranges.radius ?? [0, 0];
-        const [tMin, tMax] = ranges.temperature ?? [0, 0];
-        expect(star.radius).toBeGreaterThanOrEqual(rMin);
-        expect(star.radius).toBeLessThanOrEqual(rMax);
-        expect(star.temperature).toBeGreaterThanOrEqual(tMin);
-        expect(star.temperature).toBeLessThanOrEqual(tMax);
+        if (!within(star.radius, ranges.radius ?? [0, 0])) problems.push(`${at}: radius`);
+        if (!within(star.temperature, ranges.temperature ?? [0, 0])) {
+          problems.push(`${at}: temperature`);
+        }
       }
     }
+    expect(problems.slice(0, 10)).toEqual([]);
     // A Sun-like star matches the Sun.
     expect(mainSequenceBrightness(1)).toBe(1);
     expect(mainSequenceRadius(1)).toBe(1);
@@ -127,15 +136,13 @@ describe('stars (AR-0070)', () => {
       expect(count).toBeGreaterThan(0);
       expect(share(count)).toBeLessThan(0.06);
     }
-    for (const star of ALL_STARS) {
-      expect(star.highRadiation).toBe(
-        star.starClass === 'blue-star' || star.starClass === 'pulsar',
-      );
-      expect(star.stellarRemnant).toBe(
-        star.starClass === 'white-dwarf' || star.starClass === 'pulsar',
-      );
-      if (star.flares) expect(star.starClass).toBe('red-dwarf');
-    }
+    const wrongFlags = ALL_STARS.filter(
+      (star) =>
+        star.highRadiation !== (star.starClass === 'blue-star' || star.starClass === 'pulsar') ||
+        star.stellarRemnant !== (star.starClass === 'white-dwarf' || star.starClass === 'pulsar') ||
+        (star.flares && star.starClass !== 'red-dwarf'),
+    );
+    expect(wrongFlags).toEqual([]);
     const redDwarfs = ALL_STARS.filter((s) => s.starClass === 'red-dwarf');
     const flaring = redDwarfs.filter((s) => s.flares).length / redDwarfs.length;
     expect(near(flaring, params.flareStarChance, redDwarfs.length)).toBe(true);

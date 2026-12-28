@@ -6,7 +6,7 @@
 | Epic | E07 Galaxy generation |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0071](AR-0071-planetary-systems.md) |
+| Depends on | [AR-0071](done/AR-0071-planetary-systems.md) |
 | Canon | [0094](../lore/decisions/0094-galaxy-shape-and-generation.md) (G3), [0065](../lore/decisions/0065-the-home-world.md) (10a–10d), [glossary: Habitability](../lore/glossary.md) |
 | Branch | `feat-ar-0072-body-physics-and-habitability` |
 | PR | |
