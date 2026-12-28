@@ -9,7 +9,7 @@ import { sessionStarted } from '../auth/session';
 
 const START = 1_767_225_600_000;
 
-function view(notes: string[] = []) {
+function view(notes: string[] = [], pendingTimers: { label: string; endsAt: number }[] = []) {
   return {
     galaxyId: GALAXY_ID,
     commanderId: 'commander-a',
@@ -19,7 +19,7 @@ function view(notes: string[] = []) {
     parts: {
       galaxy: { galaxyId: GALAXY_ID, createdAt: START, commanderCount: 2 },
       self: { id: 'commander-a', joinedAt: START },
-      devNotes: { notes, pendingTimers: [] },
+      devNotes: { notes, pendingTimers },
     },
   };
 }
@@ -36,7 +36,7 @@ describe('the HUD', () => {
   beforeEach(() => screenWidth(false));
   afterEach(() => vi.unstubAllGlobals());
 
-  it('loads the Commander view and shows the top bar, panels, Bridge and feed', async () => {
+  it('opens a galaxy at the Overview: top bar, panels, the attention list, panel cards and feed', async () => {
     fakeFetch({
       [VIEW_PATH]: () => Response.json({ view: view() }),
       'GET /api/me': () => Response.json(profile()),
@@ -51,14 +51,88 @@ describe('the HUD', () => {
     const nav = screen.getByRole('navigation', { name: 'Panels' });
     expect(
       within(nav)
-        .getByRole('link', { name: /Bridge/ })
+        .getByRole('link', { name: /Overview/ })
         .getAttribute('aria-current'),
     ).toBe('page');
-    expect(screen.getByRole('heading', { name: 'Bridge' })).toBeDefined();
-    expect(screen.getByText('Commanders in this galaxy').nextSibling?.textContent).toBe('2');
+    const main = screen.getByRole('main', { name: 'Overview' });
+    expect(main.dataset['depth']).toBe('overview');
+    const trail = within(main).getByRole('navigation', { name: 'Trail' });
+    expect(within(trail).getByText('Overview').getAttribute('aria-current')).toBe('page');
+    const attention = within(main).getByRole('region', { name: 'Needs attention' });
+    expect(within(attention).getByText('Nothing needs your attention.')).toBeDefined();
+    const cards = within(main).getByRole('list', { name: 'Panels at a glance' });
+    const bridge = within(cards).getByRole('region', { name: 'Bridge' });
+    expect(within(bridge).getByText('2 Commanders in this galaxy.')).toBeDefined();
+    const open = within(bridge).getByRole('link', { name: 'Open the Bridge' });
+    expect(open.getAttribute('href')).toBe(`/galaxy/${GALAXY_ID}/bridge`);
+    expect(open.getAttribute('aria-keyshortcuts')).toBe('1');
     const feed = screen.getByRole('complementary', { name: 'Events' });
     expect(within(feed).getByText('Nothing has happened since you arrived.')).toBeDefined();
+    expect(document.title).toBe('Overview · Galaxy · Astral Reach');
+  });
+
+  it('surfaces time-critical items at the Overview, linking to where they are handled', async () => {
+    fakeFetch({
+      [VIEW_PATH]: () =>
+        Response.json({ view: view([], [{ label: 'Calibration', endsAt: START + 7_200_000 }]) }),
+      'GET /api/me': () => Response.json(profile()),
+    });
+    renderApp(`/galaxy/${GALAXY_ID}`, signedIn());
+    const attention = await screen.findByRole('region', { name: 'Needs attention' });
+    const [item] = within(attention).getAllByRole('listitem');
+    expect(item?.textContent).toContain('Dev timer running: Calibration');
+    await userEvent.click(within(attention).getByRole('link', { name: 'Open the Bridge' }));
+    expect(await screen.findByRole('main', { name: 'Bridge' })).toBeDefined();
+  });
+
+  it('goes one depth at a time, Overview to Focus to Detail, and the trail leads back up', async () => {
+    fakeFetch({
+      [VIEW_PATH]: () => Response.json({ view: view() }),
+      'GET /api/me': () => Response.json(profile()),
+    });
+    renderApp(`/galaxy/${GALAXY_ID}`, signedIn());
+    await userEvent.click(await screen.findByRole('link', { name: 'Open the Bridge' }));
+
+    const focus = await screen.findByRole('main', { name: 'Bridge' });
+    expect(focus.dataset['depth']).toBe('focus');
     expect(document.title).toBe('Bridge · Galaxy · Astral Reach');
+    expect(within(focus).getByText('Commanders in this galaxy').nextSibling?.textContent).toBe('2');
+    let trail = within(focus).getByRole('navigation', { name: 'Trail' });
+    expect(
+      within(trail)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['Overview', 'Bridge']);
+    const details = within(focus).getByRole('navigation', { name: 'Detail views' });
+    await userEvent.click(within(details).getByRole('link', { name: 'Galaxy record' }));
+
+    const detail = await screen.findByRole('main', { name: 'Galaxy record' });
+    expect(detail.dataset['depth']).toBe('detail');
+    expect(document.title).toBe('Galaxy record · Bridge · Galaxy · Astral Reach');
+    expect(within(detail).getByText('commander-a')).toBeDefined();
+    trail = within(detail).getByRole('navigation', { name: 'Trail' });
+    expect(
+      within(trail)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['Overview', 'Bridge', 'Galaxy record']);
+    await userEvent.click(within(trail).getByRole('link', { name: 'Bridge' }));
+    expect(await screen.findByRole('main', { name: 'Bridge' })).toBeDefined();
+    trail = screen.getByRole('navigation', { name: 'Trail' });
+    await userEvent.click(within(trail).getByRole('link', { name: 'Overview' }));
+    expect(await screen.findByRole('main', { name: 'Overview' })).toBeDefined();
+  });
+
+  it('says so for a Detail view that does not exist, with a way back to its panel', async () => {
+    fakeFetch({
+      [VIEW_PATH]: () => Response.json({ view: view() }),
+      'GET /api/me': () => Response.json(profile()),
+    });
+    renderApp(`/galaxy/${GALAXY_ID}/bridge/nowhere`, signedIn());
+    expect(await screen.findByText("There's no such detail view.")).toBeDefined();
+    expect(screen.getByRole('link', { name: 'Go to the Bridge' }).getAttribute('href')).toBe(
+      `/galaxy/${GALAXY_ID}/bridge`,
+    );
   });
 
   it('says so when the player has no Commander in the galaxy', async () => {
@@ -93,7 +167,7 @@ describe('the HUD', () => {
         });
       },
     });
-    renderApp(`/galaxy/${GALAXY_ID}`, signedIn());
+    renderApp(`/galaxy/${GALAXY_ID}/bridge`, signedIn());
     const note = await screen.findByLabelText('Note');
     await userEvent.type(note, 'first');
     await userEvent.click(screen.getByRole('button', { name: 'Add note' }));
@@ -118,11 +192,17 @@ describe('the HUD', () => {
     });
     renderApp(`/galaxy/${GALAXY_ID}/nowhere`, signedIn());
     expect(await screen.findByText("There's no such panel.")).toBeDefined();
+    expect(screen.getByRole('link', { name: 'Go to the Overview' })).toBeDefined();
     act(() => void fireEvent.keyDown(window, { key: '1' }));
-    expect(await screen.findByRole('heading', { name: 'Bridge' })).toBeDefined();
+    expect(await screen.findByRole('main', { name: 'Bridge' })).toBeDefined();
+    act(() => void fireEvent.keyDown(window, { key: '0' }));
+    expect(await screen.findByRole('main', { name: 'Overview' })).toBeDefined();
+    act(() => void fireEvent.keyDown(window, { key: '1' }));
+    expect(await screen.findByRole('main', { name: 'Bridge' })).toBeDefined();
     act(() => void fireEvent.keyDown(window, { key: '?' }));
     const dialog = screen.getByRole('dialog', { name: 'Keyboard shortcuts' });
     expect(within(dialog).getByText('Open the Bridge')).toBeDefined();
+    expect(within(dialog).getByText('Go to the Overview')).toBeDefined();
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();
     await userEvent.type(screen.getByLabelText('Note'), '?');

@@ -79,7 +79,8 @@
   align-items: center;
   gap: var(--space-3);
   margin: 0;
-  font-size: var(--font-size-md);
+  /* Set by the HUD's Command Depth (0119); standard size elsewhere. */
+  font-size: var(--depth-title, var(--font-size-md));
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--tracking-label);
 }
@@ -102,5 +103,5 @@
 }
 
 .body {
-  padding: var(--space-4);
+  padding: var(--depth-panel-space, var(--space-4));
 }

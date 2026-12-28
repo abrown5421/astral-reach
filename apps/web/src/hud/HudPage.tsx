@@ -3,11 +3,13 @@
 // route and shows:
 // - a top bar: the Commander, the galaxy, the game date and real time (both counting on server
 //   time), and the milestone (a placeholder until E11);
-// - the panel list ("Panels"), the selected panel, and the event feed.
+// - the panel list ("Panels"), the main area at one Command Depth (AR-0381, 0119), and the event
+//   feed. A galaxy opens at the Overview (every panel's card and the attention list); a panel opens
+//   at its Focus; a panel's Detail views go one depth further. A trail leads back up.
 // Panels show by interface stage and unlocks (AR-0057, ./interface.ts); new ones are announced once.
 // The view refreshes on a timer, on focus and when a timer ends (AR-0058, ../galaxy/view-refresh.ts);
 // a failed refresh keeps the last view on screen and says so in the top bar.
-// Keyboard: 1–9 open the panels in order, ? lists the shortcuts. The web app never runs the sim to
+// Keyboard: 1–9 open the panels in order, 0 goes to the Overview, ? lists the shortcuts. The web app never runs the sim to
 // change state; it shows views and sends commands (architecture rule 3).
 import { gameDateAt, GalaxyInfoPartSchema } from '@astral-reach/sim';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -21,19 +23,39 @@ import { asApiError } from '../auth/form-errors';
 import { selectFeed } from '../galaxy/feed';
 import { useCommanderViewQuery, type LoadedView } from '../galaxy/view-api';
 import { useViewRefresh, type ViewRefresh } from '../galaxy/view-refresh';
-import { Button, Dialog, LoadingState, Notice } from '../ui';
+import { Button, Dialog, LoadingState, Notice, Panel } from '../ui';
 import { EventList, GameDateDisplay, TimerDoneContext, type EventItem } from '../widgets';
 import { eventText } from './event-text';
 import { useHudInterface, type Announcement } from './interface';
-import { panelById, STAGES, type PanelDefinition } from './panels';
+import {
+  panelById,
+  STAGES,
+  TONE_ORDER,
+  type AttentionItem,
+  type DetailDefinition,
+  type PanelContext,
+  type PanelDefinition,
+} from './panels';
 import styles from './Hud.module.css';
 
-export function hudPath(galaxyId: string, panelId?: string): string {
-  return panelId === undefined ? PATHS.galaxy(galaxyId) : `${PATHS.galaxy(galaxyId)}/${panelId}`;
+/** The HUD at a Command Depth: the Overview, a panel's Focus, or one of its Detail views. */
+export function hudPath(galaxyId: string, panelId?: string, detailId?: string): string {
+  const base = PATHS.galaxy(galaxyId);
+  if (panelId === undefined) return base;
+  return detailId === undefined ? `${base}/${panelId}` : `${base}/${panelId}/${detailId}`;
 }
 
+export type CommandDepth = 'overview' | 'focus' | 'detail';
+
+/** How the trail names each depth: its number (one is the broadest) and name. */
+const DEPTH_LABELS: Readonly<Record<CommandDepth, string>> = {
+  overview: 'Depth 1 · Overview',
+  focus: 'Depth 2 · Focus',
+  detail: 'Depth 3 · Detail',
+};
+
 export function HudPage() {
-  const { galaxyId = '', panelId } = useParams();
+  const { galaxyId = '', panelId, detailId } = useParams();
   const { data, error, isLoading, refetch } = useCommanderViewQuery(galaxyId);
   if (isLoading) {
     return (
@@ -61,7 +83,15 @@ export function HudPage() {
       </Titled>
     );
   }
-  return <Hud galaxyId={galaxyId} panelId={panelId} loaded={data} refetch={refetch} />;
+  return (
+    <Hud
+      galaxyId={galaxyId}
+      panelId={panelId}
+      detailId={detailId}
+      loaded={data}
+      refetch={refetch}
+    />
+  );
 }
 
 function Titled({ title, children }: { readonly title: string; readonly children: ReactNode }) {
@@ -72,11 +102,13 @@ function Titled({ title, children }: { readonly title: string; readonly children
 function Hud({
   galaxyId,
   panelId,
+  detailId,
   loaded,
   refetch,
 }: {
   readonly galaxyId: string;
   readonly panelId: string | undefined;
+  readonly detailId: string | undefined;
   readonly loaded: LoadedView;
   readonly refetch: Parameters<typeof useViewRefresh>[0];
 }) {
@@ -85,9 +117,28 @@ function Hud({
   const [helpOpen, setHelpOpen] = useState(false);
   const ui = useHudInterface(galaxyId, loaded);
   const visible = ui.panels;
-  const panel = panelById(panelId, visible);
-  const locked = panel === undefined && panelById(panelId) !== undefined;
-  usePageTitle(`${panel?.name ?? (locked ? 'Locked panel' : 'Panel not found')} · Galaxy`);
+  const depth: CommandDepth =
+    panelId === undefined ? 'overview' : detailId === undefined ? 'focus' : 'detail';
+  const panel = panelId === undefined ? undefined : panelById(panelId, visible);
+  const locked = panelId !== undefined && panel === undefined && panelById(panelId) !== undefined;
+  const detail =
+    detailId === undefined ? undefined : panel?.details?.find((d) => d.id === detailId);
+  const context: PanelContext = { galaxyId, loaded };
+  const here =
+    depth === 'overview'
+      ? 'Overview'
+      : panel === undefined
+        ? locked
+          ? 'Locked panel'
+          : 'Panel not found'
+        : depth === 'focus'
+          ? panel.name
+          : detail === undefined
+            ? 'Detail view not found'
+            : detail.name;
+  usePageTitle(
+    `${depth === 'detail' && panel !== undefined ? `${here} · ${panel.name}` : here} · Galaxy`,
+  );
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -95,6 +146,11 @@ function Hud({
       if (event.key === '?') {
         event.preventDefault();
         setHelpOpen(true);
+        return;
+      }
+      if (event.key === '0') {
+        event.preventDefault();
+        void navigate(hudPath(galaxyId));
         return;
       }
       const index = Number(event.key) - 1;
@@ -120,6 +176,21 @@ function Hud({
         />
         <nav className={styles.nav} aria-label="Panels">
           <ul>
+            <li>
+              <Link
+                to={hudPath(galaxyId)}
+                className={
+                  depth === 'overview' ? `${styles.navLink} ${styles.active}` : styles.navLink
+                }
+                aria-current={depth === 'overview' ? 'page' : undefined}
+                aria-keyshortcuts="0"
+              >
+                <span>Overview</span>
+                <kbd className={styles.key} aria-hidden="true">
+                  0
+                </kbd>
+              </Link>
+            </li>
             {visible.map((p, i) => (
               <li key={p.id}>
                 <Link
@@ -141,27 +212,47 @@ function Hud({
             ))}
           </ul>
         </nav>
-        <main className={styles.main} aria-label={panel?.name ?? 'Panel'}>
-          {locked ? (
+        <main className={`${styles.main} ${styles[depth]}`} aria-label={here} data-depth={depth}>
+          <Trail galaxyId={galaxyId} depth={depth} panel={panel} here={here} />
+          {depth === 'overview' ? (
+            <Overview panels={visible} context={context} />
+          ) : locked ? (
             <Notice tone="warning" title="This panel isn't unlocked yet.">
               <p>
-                <Link to={hudPath(galaxyId)}>Go to the Bridge</Link>
+                <Link to={hudPath(galaxyId)}>Go to the Overview</Link>
               </p>
             </Notice>
           ) : panel === undefined ? (
             <Notice tone="warning" title="There's no such panel.">
               <p>
-                <Link to={hudPath(galaxyId)}>Go to the Bridge</Link>
+                <Link to={hudPath(galaxyId)}>Go to the Overview</Link>
+              </p>
+            </Notice>
+          ) : depth === 'focus' ? (
+            <div className={styles.depthStack}>
+              <DetailLinks galaxyId={galaxyId} panel={panel} />
+              {panel.render(context)}
+            </div>
+          ) : detail === undefined ? (
+            <Notice tone="warning" title="There's no such detail view.">
+              <p>
+                <Link to={hudPath(galaxyId, panel.id)}>Go to the {panel.name}</Link>
               </p>
             </Notice>
           ) : (
-            panel.render({ galaxyId, loaded })
+            <div className={styles.depthStack}>{detail.render(context)}</div>
           )}
         </main>
         <Feed galaxyId={galaxyId} />
         <UnlockNotice announcement={helpOpen ? null : ui.announcement} onClose={ui.acknowledge} />
         <Dialog open={helpOpen} title="Keyboard shortcuts" onClose={() => setHelpOpen(false)}>
           <dl className={styles.shortcuts}>
+            <div>
+              <dt>
+                <kbd>0</kbd>
+              </dt>
+              <dd>Go to the Overview</dd>
+            </div>
             {visible.slice(0, 9).map((p, i) => (
               <div key={p.id}>
                 <dt>
@@ -187,6 +278,134 @@ function Hud({
       </div>
     </TimerDoneContext.Provider>
   );
+}
+
+/** Where the Commander is: Overview › panel › Detail view, each a link back up. */
+function Trail({
+  galaxyId,
+  depth,
+  panel,
+  here,
+}: {
+  readonly galaxyId: string;
+  readonly depth: CommandDepth;
+  readonly panel: PanelDefinition | undefined;
+  readonly here: string;
+}) {
+  const steps: { label: string; to: string | null }[] = [
+    { label: 'Overview', to: depth === 'overview' ? null : hudPath(galaxyId) },
+  ];
+  if (depth === 'detail' && panel !== undefined) {
+    steps.push({ label: panel.name, to: hudPath(galaxyId, panel.id) });
+  }
+  if (depth !== 'overview') steps.push({ label: here, to: null });
+  return (
+    <nav className={styles.trail} aria-label="Trail">
+      <ol>
+        {steps.map((step) => (
+          <li key={step.label}>
+            {step.to === null ? (
+              <span aria-current="page">{step.label}</span>
+            ) : (
+              <Link to={step.to}>{step.label}</Link>
+            )}
+          </li>
+        ))}
+      </ol>
+      <span className={styles.depthName}>{DEPTH_LABELS[depth]}</span>
+    </nav>
+  );
+}
+
+/** At a panel's Focus: the Detail views it opens. */
+function DetailLinks({
+  galaxyId,
+  panel,
+}: {
+  readonly galaxyId: string;
+  readonly panel: PanelDefinition;
+}) {
+  const details: readonly DetailDefinition[] = panel.details ?? [];
+  if (details.length === 0) return null;
+  return (
+    <nav className={styles.detailLinks} aria-label="Detail views">
+      <ul>
+        {details.map((d) => (
+          <li key={d.id}>
+            <Link to={hudPath(galaxyId, panel.id, d.id)}>{d.name}</Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/**
+ * The Overview: anything needing attention first, from every panel, then each panel's card with
+ * its headline and shortcut. Urgent items surface here even when they're handled deeper (0119).
+ */
+function Overview({
+  panels,
+  context,
+}: {
+  readonly panels: readonly PanelDefinition[];
+  readonly context: PanelContext;
+}) {
+  const cards = panels.map((panel, i) => ({
+    panel,
+    key: i < 9 ? String(i + 1) : null,
+    ...summary(panel, context),
+  }));
+  const attention = cards
+    .flatMap(({ panel, attention: items }) => items.map((item) => ({ panel, item })))
+    .sort((a, b) => TONE_ORDER[a.item.tone] - TONE_ORDER[b.item.tone]);
+  return (
+    <div className={styles.depthStack}>
+      <Panel title="Needs attention" variant="framed">
+        {attention.length === 0 ? (
+          <p className={styles.quiet}>Nothing needs your attention.</p>
+        ) : (
+          <ul className={styles.attention}>
+            {attention.map(({ panel, item }) => (
+              <li key={`${panel.id}-${item.id}`} className={styles[item.tone]}>
+                <span>{item.text}</span>
+                <Link to={hudPath(context.galaxyId, panel.id, item.detail)}>
+                  {item.detail === undefined
+                    ? `Open the ${panel.name}`
+                    : `Open ${panel.details?.find((d) => d.id === item.detail)?.name ?? panel.name}`}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+      <ul className={styles.cards} aria-label="Panels at a glance">
+        {cards.map(({ panel, key, headline }) => (
+          <li key={panel.id}>
+            <Panel title={panel.name}>
+              <p className={styles.headline}>{headline}</p>
+              <Link to={hudPath(context.galaxyId, panel.id)} aria-keyshortcuts={key ?? undefined}>
+                Open the {panel.name}
+              </Link>
+              {key !== null && (
+                <kbd className={styles.key} aria-hidden="true">
+                  {key}
+                </kbd>
+              )}
+            </Panel>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function summary(
+  panel: PanelDefinition,
+  context: PanelContext,
+): { headline: ReactNode; attention: readonly AttentionItem[] } {
+  const overview = panel.overview?.(context);
+  return { headline: overview?.headline ?? panel.intro, attention: overview?.attention ?? [] };
 }
 
 /** Shortcuts never fire while the player types. */

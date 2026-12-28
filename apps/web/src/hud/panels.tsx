@@ -3,15 +3,39 @@
 // a line introducing it when it unlocks, and what it shows. The HUD lists the panels the Commander
 // has unlocked in this order, numbered for the keyboard shortcuts. Real panels arrive with their
 // epics. Names use glossary terms; the UI says "Panels" because "Module" means ship parts.
+// Command Depths (AR-0381, 0119): a panel's `render` is its Focus; `overview` is what it shows at the
+// Overview (a headline and anything needing attention); `details` are its Detail views.
 import type { InterfaceStage } from '@astral-reach/sim';
 import type { ReactNode } from 'react';
 import type { LoadedView } from '../galaxy/view-api';
 import { Panel } from '../ui';
-import { BridgePanel } from './BridgePanel';
+import { BridgePanel, bridgeOverview, GalaxyRecord } from './BridgePanel';
 
 export interface PanelContext {
   readonly galaxyId: string;
   readonly loaded: LoadedView;
+}
+
+/** Something the Commander should see now; it always surfaces at the Overview (0119). */
+export interface AttentionItem {
+  readonly id: string;
+  readonly tone: 'info' | 'warning' | 'danger';
+  readonly text: string;
+  /** The Detail view that handles it; omitted when the panel's Focus does. */
+  readonly detail?: string;
+}
+
+/** What a panel shows at the Overview. */
+export interface PanelOverview {
+  readonly headline: ReactNode;
+  readonly attention?: readonly AttentionItem[];
+}
+
+/** One task inside a panel, at the Detail depth. */
+export interface DetailDefinition {
+  readonly id: string;
+  readonly name: string;
+  readonly render: (context: PanelContext) => ReactNode;
 }
 
 export interface PanelDefinition {
@@ -22,7 +46,11 @@ export interface PanelDefinition {
   readonly unlock: string | null;
   /** Shown once, when the panel unlocks. */
   readonly intro: string;
+  /** The panel's Focus. */
   readonly render: (context: PanelContext) => ReactNode;
+  /** Its card at the Overview; without one, the card shows the panel's intro. */
+  readonly overview?: (context: PanelContext) => PanelOverview;
+  readonly details?: readonly DetailDefinition[];
 }
 
 /** The interface stages as the glossary names them, with a line introducing each. */
@@ -53,6 +81,14 @@ const GAME_PANELS: readonly PanelDefinition[] = [
     unlock: null,
     intro: 'The command center of the expedition.',
     render: (context) => <BridgePanel {...context} />,
+    overview: bridgeOverview,
+    details: [
+      {
+        id: 'galaxy-record',
+        name: 'Galaxy record',
+        render: (context) => <GalaxyRecord {...context} />,
+      },
+    ],
   },
 ];
 
@@ -79,11 +115,16 @@ export const PANELS: readonly PanelDefinition[] = import.meta.env.DEV
   ? [...GAME_PANELS, ...DEV_PANELS]
   : GAME_PANELS;
 
-export const DEFAULT_PANEL = 'bridge';
-
 export function panelById(
-  id: string | undefined,
+  id: string,
   panels: readonly PanelDefinition[] = PANELS,
 ): PanelDefinition | undefined {
-  return panels.find((panel) => panel.id === (id ?? DEFAULT_PANEL));
+  return panels.find((panel) => panel.id === id);
 }
+
+/** Attention items first by how serious they are. */
+export const TONE_ORDER: Readonly<Record<AttentionItem['tone'], number>> = {
+  danger: 0,
+  warning: 1,
+  info: 2,
+};

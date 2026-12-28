@@ -60,7 +60,7 @@ export function App() {
             <Route path={PATHS.galaxies} element={<MyGalaxies />} />
             <Route path={PATHS.account} element={<AccountPage />} />
           </Route>
-          <Route path="/galaxy/:galaxyId/:panelId?" element={<HudPage />} />
+          <Route path="/galaxy/:galaxyId/:panelId?/:detailId?" element={<HudPage />} />
         </Route>
         {TokensPage !== null && (
           <Route

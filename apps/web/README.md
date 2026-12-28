@@ -13,14 +13,18 @@ The browser client ([0001](../../docs/lore/decisions/0001-browser-2d-client.md),
 
 ## Screens and routes
 
-| Path                   | Screen                                                    | Area                                         |
-| ---------------------- | --------------------------------------------------------- | -------------------------------------------- |
-| `/`                    | Redirects to sign-in or my galaxies                       |                                              |
-| `/sign-in`, `/sign-up` | Sign-in and sign-up (AR-0054)                             | Signed out (`RequireSignedOut`, `AuthFrame`) |
-| `/galaxies`            | My galaxies: the account's Commanders, from `GET /api/me` | Signed in (`RequireSession`, `AppFrame`)     |
-| `/account`             | The account (AR-0055)                                     | Signed in, `AppFrame`                        |
-| `/galaxy/:galaxyId`    | The HUD (AR-0056)                                         | Signed in, its own frame                     |
-| anything else          | Page not found                                            |                                              |
+| Path                                   | Screen                                                    | Area                                         |
+| -------------------------------------- | --------------------------------------------------------- | -------------------------------------------- |
+| `/`                                    | Redirects to sign-in or my galaxies                       |                                              |
+| `/sign-in`, `/sign-up`                 | Sign-in and sign-up (AR-0054)                             | Signed out (`RequireSignedOut`, `AuthFrame`) |
+| `/galaxies`                            | My galaxies: the account's Commanders, from `GET /api/me` | Signed in (`RequireSession`, `AppFrame`)     |
+| `/account`                             | The account (AR-0055)                                     | Signed in, `AppFrame`                        |
+| `/galaxy/:galaxyId`                    | The HUD at the Overview (AR-0056, AR-0381)                | Signed in, its own frame                     |
+| `/galaxy/:galaxyId/:panelId`           | A panel's Focus                                           | Signed in, the HUD                           |
+| `/galaxy/:galaxyId/:panelId/:detailId` | One of the panel's Detail views                           | Signed in, the HUD                           |
+| anything else                          | Page not found                                            |                                              |
+
+**Command Depths** (0119): the HUD's main area sits at one of three depths. The Overview shows a "Needs attention" list gathered from every panel, then one card per panel with its headline and shortcut. A panel's `render` is its Focus. Its `details` are its Detail views, and its `overview` gives its card's headline and attention items (`src/hud/panels.tsx`). A trail leads back up, and `0` returns to the Overview. Each depth sets its spacing and type through the `--depth-*` tokens, so screens get denser further down.
 
 Paths live in `src/app/paths.ts`. A signed-out player sent to sign-in carries `{from}` in the location state, and sign-in returns there (`returnPath` accepts only paths inside the app). Each screen sets its page title with `usePageTitle`. Below 1280 pixels wide, `SmallScreenGate` shows a notice with "Continue anyway" (remembered for the tab).
 

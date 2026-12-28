@@ -224,6 +224,18 @@
   --tracking-display: 0.14em;
   --tracking-tagline: 0.32em;
 
+  /* ── Command Depths (0119): denser as the Commander drills down ─────────────────────── */
+  /* Overview: spacious, large headlines. Focus: the standard scale. Detail: compact. */
+  --depth-overview-space: var(--space-6);
+  --depth-overview-text: var(--font-size-md);
+  --depth-overview-title: var(--font-size-lg);
+  --depth-focus-space: var(--space-5);
+  --depth-focus-text: var(--font-size-md);
+  --depth-focus-title: var(--font-size-md);
+  --depth-detail-space: var(--space-3);
+  --depth-detail-text: var(--font-size-sm);
+  --depth-detail-title: var(--font-size-sm);
+
   /* ── Shape ──────────────────────────────────────────────────────────────────────────── */
   /* Machined edges: barely rounded. Important panels clip a corner instead (AR-0378). */
   --radius-sm: 1px;
