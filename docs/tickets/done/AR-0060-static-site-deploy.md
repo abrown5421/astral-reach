@@ -24,9 +24,9 @@ The web app deploys to a Render static site on push, reaching the API through th
 
 ## Acceptance criteria
 
-- [ ] Pushing main deploys the site.
-- [ ] Sign-in works on the Render address and survives a reload.
-- [ ] Deep links load the app.
+- [x] Pushing main deploys the site.
+- [x] Sign-in works on the Render address and survives a reload.
+- [x] Deep links load the app.
 
 ## Test plan
 
@@ -67,3 +67,5 @@ Built with: `render.yaml` gains the `astral-reach-web` static site, deployed fro
 - `forwardedEntries` matches `TRUST_PROXY_HOPS`.
 
 If the rewrite can't carry the session, 0091's fallback (the API serves the app) gets its own ticket.
+
+**Checked on Render (2026-12-28):** the site deployed from main; `/` and `/account` answered 200 with `no-cache`, and assets `public, max-age=31536000, immutable` only. Sign-in through the rewrite worked and survived a reload, and a sign-in POST from another origin was refused (403). But the rewrite added 3 `X-Forwarded-For` entries (6 through the site, 3 direct), so every player would have shared one rate-limit key. The developer chose 0091's fallback: [AR-0376](AR-0376-api-serves-the-web-app.md) has the API serve the app and removes the static site ([0117](../../lore/decisions/0117-api-serves-the-web-app.md)).

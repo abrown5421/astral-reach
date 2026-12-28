@@ -1,5 +1,7 @@
 // apps/web: the browser client (AR-0048). It shows views and sends commands; it never runs the sim
 // to change state (CLAUDE.md architecture rule 3).
+// First, before any module builds a Zod schema: no eval under the content security policy.
+import './zod-config';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';

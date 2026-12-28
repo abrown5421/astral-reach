@@ -1,5 +1,6 @@
-# Render blueprint (AR-0023, AR-0060, decision 0031): the API as a web service and the web app as
-# a static site, both deployed from main once CI passes.
+# Render blueprint (AR-0023, AR-0376, decisions 0031 and 0117): one web service, deployed from main
+# once CI passes. It runs the API and also serves the built web app, so the game has one address
+# (0091) and every request crosses Render's proxies once (0114).
 #
 # Free tier before launch: the API service sleeps after 15 minutes without traffic and takes about a
 # minute to wake. E37 moves it to a paid instance. Secrets are set in the Render dashboard only
@@ -15,14 +16,15 @@ services:
     branch: main
     # Deploy only after every GitHub check on the commit passes (CI on main).
     autoDeployTrigger: checksPass
-    # Node comes from .nvmrc. Dev dependencies (TypeScript, Nx) are needed to build.
-    buildCommand: npm ci --include=dev && npx nx run api:build --output-style=static
+    # Node comes from .nvmrc. Dev dependencies (TypeScript, Nx, Vite) are needed to build.
+    buildCommand: npm ci --include=dev && npx nx run-many -t build -p api web --output-style=static
     startCommand: node apps/api/dist/main.js
     healthCheckPath: /health
-    # Only changes that can affect the API trigger a deploy.
+    # Only changes that can affect the API or the web app trigger a deploy.
     buildFilter:
       paths:
         - apps/api/**
+        - apps/web/**
         - packages/sim/**
         - package.json
         - package-lock.json
@@ -32,6 +34,7 @@ services:
         - render.yaml
       ignoredPaths:
         - '**/*.test.ts'
+        - '**/*.test.tsx'
         - '**/*.md'
     envVars:
       - key: APP_ENV
@@ -50,68 +53,12 @@ services:
       # The Atlas connection string for the API's own database user. Set in the dashboard.
       - key: MONGODB_URI
         sync: false
-      # The web client's origin. Until the static site exists (E05), its planned Render URL.
+      # The built web app this service serves (AR-0376).
+      - key: WEB_APP_DIR
+        value: apps/web/dist
+      # The web app's origin: this service's own address, since it serves the app (0117).
       - key: WEB_ORIGIN
-        sync: false
+        value: https://astral-reach-api.onrender.com
       # The Ed25519 key that signs access tokens (npm run auth:keygen). Set in the dashboard.
       - key: ACCESS_TOKEN_SIGNING_KEY
         sync: false
-
-  # The web app (AR-0060, decisions 0031 and 0091): a static site on Render's CDN, built from
-  # main. The browser reaches the API through this site's own address: `/api/*` is rewritten to
-  # the API service, so the refresh cookie stays first-party. Static sites have no plan or region.
-  - type: web
-    name: astral-reach-web
-    runtime: static
-    branch: main
-    autoDeployTrigger: checksPass
-    # The build command installs everything itself (Nx and Vite are dev dependencies).
-    buildCommand: npm ci --include=dev && npx nx run web:build --output-style=static
-    staticPublishPath: ./apps/web/dist
-    buildFilter:
-      paths:
-        - apps/web/**
-        - packages/sim/**
-        - package.json
-        - package-lock.json
-        - nx.json
-        - tsconfig.base.json
-        - .nvmrc
-        - render.yaml
-      ignoredPaths:
-        - '**/*.test.ts'
-        - '**/*.test.tsx'
-        - '**/*.md'
-    envVars:
-      - key: SKIP_INSTALL_DEPS
-        value: 'true'
-      - key: NX_DAEMON
-        value: 'false'
-    # Render serves a file that exists before trying any rule, so the app fallback never hides the
-    # built assets. Rules apply top down: the API first.
-    routes:
-      - type: rewrite
-        source: /api/*
-        destination: https://astral-reach-api.onrender.com/api/*
-      - type: rewrite
-        source: /*
-        destination: /index.html
-    headers:
-      # Pages (index.html, and every app path the fallback serves) are always revalidated, so a
-      # deploy reaches players on their next load.
-      - path: /*
-        name: Cache-Control
-        value: no-cache
-      # Vite puts content-hashed files under /assets/: a new build gets new names.
-      - path: /assets/*
-        name: Cache-Control
-        value: public, max-age=31536000, immutable
-      - path: /*
-        name: X-Content-Type-Options
-        value: nosniff
-      - path: /*
-        name: Referrer-Policy
-        value: same-origin
-      - path: /*
-        name: X-Frame-Options
-        value: DENY

@@ -61,7 +61,7 @@ Errors always match `ErrorResponseSchema` in `packages/sim`'s contract: `{"error
   - `accounts.ts` (AR-0024): Player Accounts, the real person behind one or more Commanders ([0052](../../docs/lore/decisions/0052-authentication-and-accounts.md), [0053](../../docs/lore/decisions/0053-in-house-auth-and-age-limit.md)). `createAccountStore(database.collection(ACCOUNTS))` gives `create`, `findById`, `findByEmail` (any case or spacing), `findByIdentity('google' | 'discord', id)`, `update(account, expectedVersion)` and `addCommander`. The ID is the game's own (`account-<32 hex>`); provider IDs live only under `identities`, at most one password, Google and Discord identity each. Email is optional, stored lowercased, and unique when present; each provider identity is unique; a duplicate is `ALREADY_EXISTS` with the `field`. At most one Commander per galaxy: a schema rule, and `addCommander` answers `COMMANDER_IN_GALAXY`. Updates use the `version` field like galaxy saves (`CONFLICT` means reload and retry). Only the age gate's result is stored, never a date of birth.
   - `rate-limits.ts` (AR-0022): the `rate_limits` counters. One document per limit, scope, subject and fixed window, incremented with an atomic upsert (`incrementOne`); a TTL index on `expiresAt` (the window's end) deletes old windows. Subjects are SHA-256 hashes: no raw IP or account ID is stored.
   - `galaxies.ts` (AR-0017): `createGalaxyStore(database.collection(GALAXIES))` gives `load`, `create` and `save(state, expectedVersion)`. A save writes only if the stored `stateVersion` still equals the version that was loaded, and increments it; otherwise it returns `CONFLICT`, and the caller reloads and retries (AR-0020). Saves never change the generator version. Results are `{ ok, state }` or `{ ok: false, error: { code } }` with `NOT_FOUND`, `ALREADY_EXISTS`, `CONFLICT` or `GENERATOR_VERSION_CHANGED`.
-- `http/`: in-house security headers, CORS (only `WEB_ORIGIN`, with credentials; other origins get 403), request context and errors.
+- `http/`: in-house security headers, CORS (only `WEB_ORIGIN`, with credentials; other origins get 403), request context, errors, and serving the built web app (`web-app.ts`, see Same-origin routing).
   - `request-context.ts` (AR-0018): every request gets a UUID, returned in `X-Request-Id`, bound to a child logger, and logged once when it finishes (method, path without the query string, status, duration).
   - `errors.ts` (AR-0018): routes throw `ApiError(code, message, details?)`; `rejectionError` (sim rejections), `storeError` (galaxy store) and `validationError` (Zod) build one. `ERROR_STATUS` is the one table of codes to statuses: `VALIDATION`/`INVALID_JSON`/`UNKNOWN_COMMAND` 400, `UNAUTHENTICATED` 401, `NOT_ALLOWED`/`ORIGIN_NOT_ALLOWED` 403, `NOT_FOUND` 404, `CONFLICT`/`ALREADY_EXISTS` 409, `PAYLOAD_TOO_LARGE` 413 (body limit from `tuning.engine.maxRequestBodyBytes`), `UNSUPPORTED_ENCODING` 415, `RULE_REJECTED` 422 (sim `INVALID_CONTEXT` and `CONFLICT`), `RATE_LIMITED` 429, `INTERNAL` 500. Server errors are logged with their stack and answered with a generic message; only `local` and `test` add `details.internal` (name, message, stack).
 - `logging/` (AR-0018): `createLogger({ level })` writes one JSON object per line to stdout (`time`, `level`, `msg`, the request ID and any fields). Everything passes through `redact`: values under secret-looking keys (token, cookie, password, secret, key, authorization, credential, session, uri) and secrets in free text (connection-string credentials, bearer tokens, JWTs, `password=…`, API keys) are replaced with `[REDACTED]`. `LOG_LEVEL` sets the level (default `info`).
@@ -135,16 +135,11 @@ Without a custom domain (decision 0091), the browser reaches the API through the
 
   Vite's proxy keeps the `Origin` header, so the API's origin and CSRF checks still apply.
 
-- **On Render**, the static site `astral-reach-web` (AR-0060) has a rewrite rule that forwards `/api/*` to the API service, listed before the rule that sends every other path to the app:
-
-  ```yaml
-  routes:
-    - type: rewrite
-      source: /api/*
-      destination: https://astral-reach-api.onrender.com/api/*
-  ```
-
-  Render's docs allow a full URL as a rewrite destination and say the browser can't tell the content came from elsewhere. They don't say how POST bodies, `Set-Cookie` or `X-Forwarded-For` behave, so the first deploy is checked by hand (Render setup step 5): sign up, refresh the page, the session persists, and `TRUST_PROXY_HOPS` still matches once the rewrite's hop is counted. If the rewrite can't carry the session, the fallback from 0091 applies: the API service also serves the built web app, so both share one address, and a follow-up ticket does that.
+- **On Render**, the API service also serves the built web app (AR-0376, [0117](../../docs/lore/decisions/0117-api-serves-the-web-app.md)), so the game has one address, `https://astral-reach-api.onrender.com`, and `WEB_ORIGIN` is that address. A static site with an `/api/*` rewrite (AR-0060) carried the session but added three proxy hops, which would have given every player the same IP.
+  - `http/web-app.ts` is mounted last, before the 404, only when `WEB_APP_DIR` is set (`apps/web/dist` on Render). `/api/*`, `/health` and `/ready` always reach the API.
+  - Real files are served as they are. Files under `/assets/` (content-hashed by Vite) get `Cache-Control: public, max-age=31536000, immutable`; every other page gets `no-cache`. Any other `GET` or `HEAD` gets `index.html` for client-side routing; a missing file under `/assets/` is a JSON 404.
+  - Pages carry the API's security headers with their own content security policy (`WEB_APP_CONTENT_SECURITY_POLICY`): the app's own scripts, styles, images and API calls, and no framing.
+  - To try it locally: `npx nx run-many -t build -p api web`, then start the API with `WEB_APP_DIR=apps/web/dist` and `WEB_ORIGIN` set to the API's own address (for example `http://localhost:3011` with `PORT=3011`).
 
 - `same-origin.db.test.ts` puts a forwarding proxy in front of the API as the web app's origin and runs sign-up, sign-in, refresh and `/api/me` through it.
 
@@ -205,18 +200,19 @@ The API runs as a Render web service defined by [`render.yaml`](../../render.yam
 
 Every variable is set on Render, never in the repo. Values marked _dashboard_ are prompted for when the blueprint is first applied (`sync: false`); the others are in `render.yaml`.
 
-| Variable                     | Value on Render                                                                                                             | Set in                     |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| `APP_ENV`                    | `production` (database `astral-reach-production`; dev tools off)                                                            | `render.yaml`              |
-| `PORT`                       | `10000`, Render's default                                                                                                   | `render.yaml`              |
-| `LOG_LEVEL`                  | `info`                                                                                                                      | `render.yaml`              |
-| `TRUST_PROXY_HOPS`           | `3`: Render's proxies add three `X-Forwarded-For` entries (measured, below)                                                 | `render.yaml`              |
-| `NX_DAEMON`                  | `false`: no Nx background daemon during the build                                                                           | `render.yaml`              |
-| `MONGODB_URI`                | The `astral-reach-api` user's SRV connection string (below)                                                                 | dashboard (secret)         |
-| `WEB_ORIGIN`                 | The web app's address: the `astral-reach-web` static site, `https://astral-reach-web.onrender.com`                          | dashboard                  |
-| `ACCESS_TOKEN_SIGNING_KEY`   | The Ed25519 key that signs access tokens, one line of JWK JSON from `npm run auth:keygen`. Its own key, never the local one | dashboard (secret)         |
-| `ACCESS_TOKEN_PREVIOUS_KEYS` | Optional, only during a key rotation (below)                                                                                | dashboard                  |
-| `TERMS_VERSION`              | Optional; defaults to `1`. Raise it when the Terms change (E37)                                                             | `render.yaml` or dashboard |
+| Variable                     | Value on Render                                                                                                                                                | Set in                     |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `APP_ENV`                    | `production` (database `astral-reach-production`; dev tools off)                                                                                               | `render.yaml`              |
+| `PORT`                       | `10000`, Render's default                                                                                                                                      | `render.yaml`              |
+| `LOG_LEVEL`                  | `info`                                                                                                                                                         | `render.yaml`              |
+| `TRUST_PROXY_HOPS`           | `3`: Render's proxies add three `X-Forwarded-For` entries (measured, below)                                                                                    | `render.yaml`              |
+| `NX_DAEMON`                  | `false`: no Nx background daemon during the build                                                                                                              | `render.yaml`              |
+| `MONGODB_URI`                | The `astral-reach-api` user's SRV connection string (below)                                                                                                    | dashboard (secret)         |
+| `WEB_APP_DIR`                | `apps/web/dist`: the built web app this service serves (AR-0376)                                                                                               | `render.yaml`              |
+| `WEB_ORIGIN`                 | The web app's address, which is this service's own: `https://astral-reach-api.onrender.com` ([0117](../../docs/lore/decisions/0117-api-serves-the-web-app.md)) | `render.yaml`              |
+| `ACCESS_TOKEN_SIGNING_KEY`   | The Ed25519 key that signs access tokens, one line of JWK JSON from `npm run auth:keygen`. Its own key, never the local one                                    | dashboard (secret)         |
+| `ACCESS_TOKEN_PREVIOUS_KEYS` | Optional, only during a key rotation (below)                                                                                                                   | dashboard                  |
+| `TERMS_VERSION`              | Optional; defaults to `1`. Raise it when the Terms change (E37)                                                                                                | `render.yaml` or dashboard |
 
 Node comes from `.nvmrc` (26). Locally, the same names live in the git-ignored `.env` (see `.env.example`).
 
@@ -231,21 +227,21 @@ The project `astral-reach` and its free M0 cluster already exist ([0107](../../d
 
 ### Render setup
 
-1. In Render, **New → Blueprint**, connect the GitHub repo, and pick `main`. Render reads `render.yaml` and proposes `astral-reach-api` and the `astral-reach-web` static site. (An existing Blueprint picks up a new service when `render.yaml` changes on `main`; if it doesn't, use **Manual Sync** on the Blueprint.)
-2. When prompted, enter `MONGODB_URI`, `WEB_ORIGIN` and `ACCESS_TOKEN_SIGNING_KEY`, then **Apply**. The first deploy fails until Atlas allows Render's outbound ranges (Atlas setup step 3); add them, then **Manual Deploy → Deploy latest commit**.
+1. In Render, **New → Blueprint**, connect the GitHub repo, and pick `main`. Render reads `render.yaml` and proposes `astral-reach-api`, which runs the API and serves the web app. (An existing Blueprint picks up changes when `render.yaml` changes on `main`; if it doesn't, use **Manual Sync** on the Blueprint.) The `astral-reach-web` static site from AR-0060 is no longer in the blueprint: Render doesn't delete it, so delete it under its **Settings → Delete Static Site**.
+2. When prompted, enter `MONGODB_URI` and `ACCESS_TOKEN_SIGNING_KEY`, then **Apply**. The first deploy fails until Atlas allows Render's outbound ranges (Atlas setup step 3); add them, then **Manual Deploy → Deploy latest commit**.
 3. Check the service's URL (`https://astral-reach-api.onrender.com` or similar): `/health` and `/ready` return 200. `/ready` proves Atlas is reachable.
 4. **Check `TRUST_PROXY_HOPS`.** Open `/health` in a browser, then search the service's **Logs** for `forwardedEntries`: only public requests have it (Render's own health checks don't). It counts the `X-Forwarded-For` entries the API received, never the addresses. It was `3` on 2026-12-24, from a desktop connection and from mobile data ([0114](../../docs/lore/decisions/0114-trust-proxy-hops-on-render.md)). Check from mobile data too, since a VPN or work proxy adds an entry of its own. If Render's count changes, set `TRUST_PROXY_HOPS` to it in `render.yaml`: too low and every player shares one rate-limit key, too high and a client can pick its own IP.
 
-5. **Check the web app** (AR-0060) at `https://astral-reach-web.onrender.com` (or the address Render gave it; `WEB_ORIGIN` must match it exactly):
-   - Sign up, reload the page and stay signed in: the rewrite carries POST bodies and the refresh cookie.
+5. **Check the web app** (AR-0060, AR-0376) at `https://astral-reach-api.onrender.com`, the same address as the API:
+   - Sign up or sign in, reload the page and stay signed in.
    - Open a deep link such as `/account` directly: the app loads.
-   - `curl -I` the page and a file under `/assets/`: the page answers `Cache-Control: no-cache` and the asset `public, max-age=31536000, immutable`. If both headers arrive on assets, Render merges overlapping rules; replace the page rule's `/*` with `/` and `/index.html`.
-   - Search the API's **Logs** for `forwardedEntries` on a request that came through the site: if the rewrite adds a hop, raise `TRUST_PROXY_HOPS` to match ([0114](../../docs/lore/decisions/0114-trust-proxy-hops-on-render.md)).
-   - If the rewrite can't carry the session, 0091's fallback applies (the API serves the built app); open a ticket for it.
+   - `curl -I` the page and a file under `/assets/`: the page answers `Cache-Control: no-cache` and the asset `public, max-age=31536000, immutable`.
+   - Search the **Logs** for `forwardedEntries` on a request from the app: it should match `TRUST_PROXY_HOPS` (3) like a direct request (step 4).
+   - The browser console shows no content security policy errors.
 
 A `sync: false` variable added to `render.yaml` after the service exists isn't prompted for: add it by hand under the service's **Environment** before merging, or the deploy stops at startup with `… is required` (Render keeps serving the last good deploy).
 
-After that, every merge to `main` that touches the API or the web app (see each service's `buildFilter` in `render.yaml`) deploys that service once CI passes.
+After that, every merge to `main` that touches the API or the web app (see the `buildFilter` in `render.yaml`) deploys the service once CI passes.
 
 ## Postman
 

@@ -90,7 +90,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0376](AR-0376-api-serves-the-web-app.md) — API serves the web app (E05)
 - [AR-0031](AR-0031-google-sign-in.md) — Google sign-in (E03)
 - [AR-0032](AR-0032-discord-sign-in.md) — Discord sign-in (E03)
 - [AR-0033](AR-0033-linking-sign-in-methods.md) — Linking sign-in methods (E03)
@@ -396,6 +395,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
 
 ### Done
+- [AR-0376](done/AR-0376-api-serves-the-web-app.md) — API serves the web app (E05)
 - [AR-0067](done/AR-0067-template-writing-guide.md) — Template writing guide (E06)
 - [AR-0373](done/AR-0373-new-text-types-in-pinned-galaxies.md) — New text types in pinned galaxies (E06)
 - [AR-0375](done/AR-0375-replaced-galaxies-keep-old-texts.md) — Replaced galaxies keep old texts (E06)

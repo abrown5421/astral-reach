@@ -1,4 +1,4 @@
-// Checks the Render blueprint (AR-0023, AR-0060) without new dependencies: it must parse as YAML
+// Checks the Render blueprint (AR-0023, AR-0060, AR-0376) without new dependencies: it must parse as YAML
 // (Prettier's YAML parser, already a dev dependency) and keep the settings each service's deploy
 // relies on. CI runs it in the lint job; `npm run check:render` runs it locally.
 
@@ -42,7 +42,12 @@ function expectValues(name, block, required) {
 
 const all = services();
 const api = all.get('astral-reach-api');
-const web = all.get('astral-reach-web');
+
+/** The value of an env var set in the file (`- key: NAME` then `value: …`), if any. */
+function envValue(block, key) {
+  const match = block.match(new RegExp(`- key: ${key}\\n\\s+value:\\s*'?([^'#\\n]*?)'?\\s*$`, 'm'));
+  return match?.[1];
+}
 
 if (api === undefined) errors.push('The astral-reach-api service must be declared.');
 else {
@@ -55,8 +60,24 @@ else {
     healthCheckPath: '/health',
     startCommand: 'node apps/api/dist/main.js',
   });
+  // The service builds and serves the web app too (AR-0376, 0117).
+  const build = valueOf(api, 'buildCommand') ?? '';
+  if (!/npx nx run-many -t build -p api web\b/.test(build))
+    errors.push('astral-reach-api: buildCommand must build the API and the web app with Nx.');
+  if (!/^\s+- apps\/web\/\*\*\s*$/m.test(api))
+    errors.push('astral-reach-api: buildFilter must include apps/web/**.');
+  const expectedEnv = {
+    WEB_APP_DIR: 'apps/web/dist',
+    WEB_ORIGIN: 'https://astral-reach-api.onrender.com',
+    TRUST_PROXY_HOPS: '3',
+  };
+  for (const [key, expected] of Object.entries(expectedEnv)) {
+    const actual = envValue(api, key);
+    if (actual !== expected)
+      errors.push(`astral-reach-api: ${key} must be "${expected}" (found ${actual ?? 'nothing'}).`);
+  }
   // Secrets are set in the dashboard: each must be `sync: false`, never a value in the file.
-  for (const secret of ['MONGODB_URI', 'WEB_ORIGIN', 'ACCESS_TOKEN_SIGNING_KEY']) {
+  for (const secret of ['MONGODB_URI', 'ACCESS_TOKEN_SIGNING_KEY']) {
     const block = api.match(new RegExp(`- key: ${secret}\\n(\\s+\\S.*\\n?)`, 'm'));
     if (!block) errors.push(`astral-reach-api: ${secret} must be declared.`);
     else if (!/^\s+sync: false\s*$/.test(block[1] ?? '')) {
@@ -67,43 +88,10 @@ else {
   }
 }
 
-if (web === undefined) errors.push('The astral-reach-web static site must be declared.');
-else {
-  expectValues('astral-reach-web', web, {
-    type: 'web',
-    runtime: 'static',
-    branch: 'main',
-    autoDeployTrigger: 'checksPass',
-    staticPublishPath: './apps/web/dist',
-  });
-  for (const key of ['plan', 'region', 'startCommand']) {
-    if (valueOf(web, key) !== undefined)
-      errors.push(`astral-reach-web: static sites don't take ${key}.`);
-  }
-  if (!/npx nx run web:build/.test(valueOf(web, 'buildCommand') ?? ''))
-    errors.push('astral-reach-web: buildCommand must build the web app with Nx.');
-  // The API rewrite (0091) must come before the app fallback, which would otherwise catch /api.
-  const rewrites = [
-    ...web.matchAll(/- type: rewrite\n\s+source: (\S+)\n\s+destination: (\S+)/g),
-  ].map((m) => [m[1], m[2]]);
-  const apiRule = rewrites.findIndex(
-    ([s, d]) => s === '/api/*' && d === 'https://astral-reach-api.onrender.com/api/*',
-  );
-  const fallback = rewrites.findIndex(([s, d]) => s === '/*' && d === '/index.html');
-  if (apiRule < 0) errors.push('astral-reach-web: /api/* must be rewritten to the API service.');
-  if (fallback < 0) errors.push('astral-reach-web: /* must fall back to /index.html.');
-  if (apiRule >= 0 && fallback >= 0 && fallback < apiRule)
-    errors.push('astral-reach-web: the /api/* rewrite must come before the /* fallback.');
-  const headers = [...web.matchAll(/- path: (\S+)\n\s+name: (\S+)\n\s+value: (.+)/g)].map(
-    (m) => `${m[1]} ${m[2]}: ${m[3].trim()}`,
-  );
-  for (const header of [
-    '/* Cache-Control: no-cache',
-    '/assets/* Cache-Control: public, max-age=31536000, immutable',
-  ]) {
-    if (!headers.includes(header))
-      errors.push(`astral-reach-web: the header "${header}" is missing.`);
-  }
+// The API serves the web app (0117): a second service would bring back the extra proxy hops.
+for (const name of all.keys()) {
+  if (name !== 'astral-reach-api')
+    errors.push(`${name}: only astral-reach-api is expected; the API serves the web app (0117).`);
 }
 
 if (/"d"\s*:/.test(source)) errors.push(`${FILE} must not contain a private key.`);
