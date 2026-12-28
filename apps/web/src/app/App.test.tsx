@@ -55,6 +55,29 @@ describe('App routes', () => {
     );
   });
 
+  it('frames signed-in pages with the slim bar: brand home, navigation and sign-out', async () => {
+    fakeFetch({ 'GET /api/me': () => Response.json(profile()) });
+    renderApp('/account', signedIn());
+    const bar = await screen.findByRole('banner');
+    const brand = within(bar).getByRole('link', { name: 'Astral Reach' });
+    expect(brand.getAttribute('href')).toBe('/galaxies');
+    // The emblem is decoration beside the written name.
+    expect(brand.querySelector('img')?.getAttribute('alt')).toBe('');
+    const nav = within(bar).getByRole('navigation', { name: 'Main' });
+    expect(within(nav).getByRole('link', { name: 'Account' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
+    expect(within(bar).getByRole('button', { name: 'Sign out' })).toBeDefined();
+  });
+
+  it('shows the bar without navigation on pages anyone can open', async () => {
+    fakeFetch({});
+    renderApp('/reset-password', signedOut());
+    const bar = await screen.findByRole('banner');
+    expect(within(bar).getByRole('link', { name: 'Astral Reach' })).toBeDefined();
+    expect(within(bar).queryByRole('navigation')).toBeNull();
+  });
+
   it('says so when the account has no Commanders', async () => {
     fakeFetch({ 'GET /api/me': () => Response.json(profile({ commanders: [] })) });
     renderApp('/galaxies', signedIn());

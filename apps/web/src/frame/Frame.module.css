@@ -4,18 +4,45 @@
   flex-direction: column;
 }
 
+/* The slim steel bar (AR-0379; 0118): smoked shell over the atmosphere, a brushed-steel bottom edge. */
 .header {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-6);
-  padding: var(--space-3) var(--space-6);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-bg-1);
+  min-height: 3.5rem;
+  padding: var(--space-2) var(--space-6);
+  background: var(--overlay-90);
+}
+
+.header::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: var(--gradient-steel);
+  opacity: 0.6;
 }
 
 .brand {
-  font-weight: var(--font-weight-bold);
-  letter-spacing: 0.08em;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-display);
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--color-text-display);
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-heavy);
+  letter-spacing: var(--tracking-display);
   text-transform: uppercase;
 }
 
@@ -28,19 +55,26 @@
 }
 
 .link {
-  color: var(--color-text-muted);
-  text-decoration: none;
-  padding: var(--space-1) var(--space-2);
+  display: inline-block;
+  padding: var(--space-2) var(--space-1);
   border-bottom: 2px solid transparent;
+  color: var(--color-text-body);
+  font-family: var(--font-interface);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-label);
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color var(--duration-fast) var(--easing-standard);
 }
 
 .link:hover {
-  color: var(--color-text);
+  color: var(--color-text-display);
 }
 
 /* The current page is marked by weight and an underline, not color alone. */
 .active {
-  color: var(--color-text);
+  color: var(--color-text-display);
   font-weight: var(--font-weight-bold);
   border-bottom-color: var(--color-primary);
 }
