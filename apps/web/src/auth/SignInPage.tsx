@@ -41,6 +41,7 @@ export function SignInPage() {
 
   return (
     <>
+      <p className={styles.kicker}>Commander authentication</p>
       <h1>Sign in</h1>
       {signedOutReason === 'session-ended' && (
         <Notice tone="warning" title="Your session ended. Sign in again." />

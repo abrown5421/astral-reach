@@ -1,0 +1,142 @@
+/* The split sign-in layout (AR-0380; 0118). */
+.frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(26rem, 1fr);
+  min-height: 100vh;
+}
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-right: 1px solid var(--color-border-subtle);
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+}
+
+.brand {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-7) var(--space-6) var(--space-8);
+  text-align: center;
+}
+
+/* A soft dark pool behind the brand, so stars never sit on the lettering. */
+.brand::before {
+  content: '';
+  position: absolute;
+  inset: -10% -15%;
+  z-index: -1;
+  background: radial-gradient(closest-side, var(--color-bg-0) 45%, transparent);
+}
+
+.emblem {
+  height: auto;
+  filter: drop-shadow(var(--glow-gold));
+}
+
+.wordmark {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-display);
+  font-family: var(--font-display);
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-heavy);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--line-height-tight);
+  text-transform: uppercase;
+}
+
+.tagline {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-interface);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-tagline);
+  text-transform: uppercase;
+}
+
+.separator {
+  margin-right: var(--space-3);
+  color: var(--color-accent);
+}
+
+.side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-7) var(--space-6);
+  background: var(--overlay-60);
+}
+
+/* The form panel: steel with two cut corners, drawn on layers behind the content. */
+.panel {
+  --cut: var(--clip-corner);
+  --shape: polygon(
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut))
+  );
+
+  position: relative;
+  isolation: isolate;
+  width: min(28rem, 100%);
+  padding: var(--space-6);
+}
+
+.panel::before,
+.panel::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  clip-path: var(--shape);
+}
+
+.panel::before {
+  inset: 0;
+  background: var(--color-border-strong);
+}
+
+.panel::after {
+  inset: 1px;
+  background: var(--gradient-elevated);
+}
+
+/* Narrow windows: the brand above the form. */
+@media (width < 64rem) {
+  .frame {
+    grid-template-columns: 1fr;
+  }
+
+  .hero {
+    min-height: 18rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .brand {
+    padding: var(--space-5);
+  }
+
+  .emblem {
+    width: 7rem;
+  }
+
+  .wordmark {
+    font-size: var(--font-size-2xl);
+  }
+}

@@ -1,0 +1,33 @@
+.field {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.space {
+  fill: var(--color-bg-space);
+}
+
+.stars {
+  fill: var(--color-text-display);
+}
+
+.glints {
+  stroke: var(--color-text-display);
+  stroke-width: 0.6;
+}
+
+/* A thin band of cold light along the planet's edge, and the haze of its atmosphere. */
+.atmosphere {
+  fill: none;
+  stroke: var(--color-atmosphere-glow);
+  stroke-width: 18;
+  opacity: 0.35;
+}
+
+.rim {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 1.5;
+  opacity: 0.5;
+}

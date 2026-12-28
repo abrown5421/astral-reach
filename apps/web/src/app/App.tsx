@@ -11,6 +11,7 @@ import { SessionCacheReset } from '../auth/SessionCacheReset';
 import { SignInPage } from '../auth/SignInPage';
 import { SignUpPage } from '../auth/SignUpPage';
 import { AppFrame, PublicFrame } from '../frame/AppFrame';
+import { AuthFrame } from '../frame/AuthFrame';
 import { SmallScreenGate } from '../frame/SmallScreenNotice';
 import { MyGalaxies } from '../galaxies/MyGalaxies';
 import { HudPage } from '../hud/HudPage';
@@ -44,7 +45,7 @@ export function App() {
       <Routes>
         <Route path={PATHS.home} element={<HomeRedirect />} />
         <Route element={<RequireSignedOut />}>
-          <Route element={<PublicFrame />}>
+          <Route element={<AuthFrame />}>
             <Route path={PATHS.signIn} element={<SignInPage />} />
             <Route path={PATHS.signUp} element={<SignUpPage />} />
           </Route>
