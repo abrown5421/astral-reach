@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | fix |
 | Epic | E05 Web client shell |
-| Status | Backlog |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0379](done/AR-0379-emblem-and-pre-game-bar.md) |
-| Canon | [0092](../lore/decisions/0092-web-client-conventions.md), [0118](../lore/decisions/0118-cold-steel-visual-identity.md) |
+| Depends on | [AR-0379](AR-0379-emblem-and-pre-game-bar.md) |
+| Canon | [0092](../../lore/decisions/0092-web-client-conventions.md), [0118](../../lore/decisions/0118-cold-steel-visual-identity.md) |
 | Branch | `fix-ar-0382-pre-game-page-layout` |
-| PR | — |
+| PR | [#94](https://github.com/abrown5421/astral-reach/pull/94) |
 
 ## Context
 
@@ -24,8 +24,8 @@ On My galaxies and Account, the email warning spans the 72rem page column, but t
 
 ## Acceptance criteria
 
-- [ ] On Account and My galaxies, the sections line up with the warning's left and right edges at 1440 and 2560 px wide.
-- [ ] The gap between the warning and the heading matches the gap between the heading and the content, on both pages, with and without the warning.
+- [x] On Account and My galaxies, the sections line up with the warning's left and right edges at 1440 and 2560 px wide.
+- [x] The gap between the warning and the heading matches the gap between the heading and the content, on both pages, with and without the warning.
 
 ## Test plan
 
@@ -42,3 +42,5 @@ On My galaxies and Account, the email warning spans the 72rem page column, but t
 ## Notes
 
 Part of the account menu and Insignia design round of 2026-12-28.
+
+Built with: Signed-in pages now share one centered column (`--width-page`, 72rem). The email warning, the heading and the Account sections line up edge to edge, with one gap between each; text fields stay at `--width-field` (36rem). Notices and panels no longer add extra space under their last paragraph. `scrollbar-gutter: stable` keeps the column from shifting between pages with and without a scrollbar.

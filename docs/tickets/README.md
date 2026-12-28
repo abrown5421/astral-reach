@@ -395,7 +395,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0365](AR-0365-spend-alerts.md) — Spend alerts (E37)
 - [AR-0366](AR-0366-release-process.md) — Release process (E37)
 - [AR-0367](AR-0367-production-hardening.md) — Production hardening (E37)
-- [AR-0382](AR-0382-pre-game-page-layout.md) — Pre-game page layout (E05)
 - [AR-0383](AR-0383-account-menu.md) — Account menu (E05)
 - [AR-0384](AR-0384-insignia-schema-and-parts.md) — Insignia schema and part catalog (E38)
 - [AR-0385](AR-0385-insignia-api.md) — Insignia API (E38)
@@ -406,6 +405,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0382](done/AR-0382-pre-game-page-layout.md) — Pre-game page layout (E05)
 - [AR-0381](done/AR-0381-command-depths.md) — Command depths (E05)
 - [AR-0380](done/AR-0380-sign-in-and-sign-up-design.md) — Sign-in and sign-up design (E05)
 - [AR-0379](done/AR-0379-emblem-and-pre-game-bar.md) — Emblem, favicon and pre-game bar (E05)

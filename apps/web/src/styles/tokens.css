@@ -191,6 +191,12 @@
   --space-7: 3rem;
   --space-8: 4rem;
 
+  /* Page widths: the pre-game column (warnings, headings and sections share it) and narrow cards. */
+  --width-page: 72rem;
+  --width-card: 28rem;
+  /* Text fields and their help text stay readable inside wide sections. */
+  --width-field: 36rem;
+
   /* ── Type (fonts.css loads the faces) ───────────────────────────────────────────────── */
   /* Display: the game title, A.R.I. identity, major milestones. Orbitron. */
   --font-display: 'Orbitron', 'Oxanium', system-ui, sans-serif;

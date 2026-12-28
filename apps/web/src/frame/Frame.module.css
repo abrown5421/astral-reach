@@ -82,13 +82,25 @@
 .main {
   flex: 1;
   width: 100%;
-  max-width: 72rem;
+  max-width: var(--width-page);
   margin: 0 auto;
   padding: var(--space-6);
 }
 
+/* Signed-in pages (AR-0382): one centered column; the email warning, the heading and the sections
+   share its width, with one gap between each. */
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.column h1 {
+  margin: 0;
+}
+
 .narrow {
-  max-width: 28rem;
+  max-width: var(--width-card);
 }
 
 .signOut {

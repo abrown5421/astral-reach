@@ -64,6 +64,15 @@ describe('design tokens', () => {
     expect(stripComments(fontsCss).match(/font-display:\s*swap/g)).toHaveLength(4);
   });
 
+  it('gives pre-game pages one column: the frame sets it and the pages fill it (AR-0382)', () => {
+    const frame = componentStyles['../frame/Frame.module.css'] ?? '';
+    const account = componentStyles['../account/AccountPage.module.css'] ?? '';
+    expect(frame).toMatch(/max-width: var\(--width-page\)/);
+    expect([...account.matchAll(/max-width: ([^;]+);/g)].map((m) => m[1])).toEqual([
+      'var(--width-field)',
+    ]);
+  });
+
   it('computes known contrast ratios', () => {
     expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 5);
     expect(contrastRatio('#777777', '#ffffff')).toBeCloseTo(4.48, 2);

@@ -52,7 +52,7 @@ New endpoints go in their area's folder with `api.injectEndpoints`.
 
 ## Styles
 
-**The favicon set** (`public/`: `favicon.ico` at 16, 32 and 48 px, `favicon-32.png`, `icon-192.png`, and `apple-touch-icon.png` on Vacuum 950) is made from the same artwork and linked from `index.html` (AR-0379). **The slim bar** (`src/frame/AppFrame.tsx`) heads every signed-in page outside a galaxy: the emblem and wordmark (linking home), navigation and sign-out. Verify-email and reset-password pages show it without navigation.
+**The favicon set** (`public/`: `favicon.ico` at 16, 32 and 48 px, `favicon-32.png`, `icon-192.png`, and `apple-touch-icon.png` on Vacuum 950) is made from the same artwork and linked from `index.html` (AR-0379). **The slim bar** (`src/frame/AppFrame.tsx`) heads every signed-in page outside a galaxy: the emblem and wordmark (linking home), navigation and sign-out. Verify-email and reset-password pages show it without navigation. Below the bar, signed-in pages share one centered column (`--width-page`, AR-0382): the email warning, the page heading and the sections line up and are spaced by one gap; text fields inside stay at `--width-field`.
 
 **The sign-in layout** (`src/frame/AuthFrame.tsx`, AR-0380) splits sign-in and sign-up: the emblem, the wordmark and the tagline (Explore • Expand • Endure) over a starfield at the left, the form in a cut-corner steel panel at the right; narrow windows stack them. The starfield (`src/brand/Starfield.tsx`) is an SVG drawn from the sim's seeded RNG with a fixed seed, so it's the same on every load and costs no image download. Each form keeps a plain heading ("Sign in", "Create an account") under a short in-world kicker ("Commander authentication", "Enlistment").
 

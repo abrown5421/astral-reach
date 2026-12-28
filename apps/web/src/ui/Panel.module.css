@@ -105,3 +105,8 @@
 .body {
   padding: var(--depth-panel-space, var(--space-4));
 }
+
+/* The last paragraph or list adds no space below the panel's padding. */
+.body > :last-child {
+  margin-bottom: 0;
+}
