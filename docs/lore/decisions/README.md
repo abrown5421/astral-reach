@@ -150,3 +150,4 @@ What this commits us to, enables, or rules out. Which canon docs it affects.
 | 0118 | [Visual identity: Cold Steel](0118-cold-steel-visual-identity.md) | Technical, Design | Accepted |
 | 0119 | [Command Depths: Overview, Focus, Detail](0119-command-depths.md) | Design | Accepted |
 | 0120 | [The account menu and the Insignia](0120-account-menu-and-insignia.md) | Design, Technical | Accepted |
+| 0121 | [Insignia unlocks and the builder](0121-insignia-unlocks-and-builder.md) | Design | Accepted |
