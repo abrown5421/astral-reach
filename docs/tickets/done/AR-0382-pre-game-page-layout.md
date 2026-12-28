@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | fix |
 | Epic | E05 Web client shell |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0379](done/AR-0379-emblem-and-pre-game-bar.md) |
-| Canon | [0092](../lore/decisions/0092-web-client-conventions.md), [0118](../lore/decisions/0118-cold-steel-visual-identity.md) |
+| Depends on | [AR-0379](AR-0379-emblem-and-pre-game-bar.md) |
+| Canon | [0092](../../lore/decisions/0092-web-client-conventions.md), [0118](../../lore/decisions/0118-cold-steel-visual-identity.md) |
 | Branch | `fix-ar-0382-pre-game-page-layout` |
-| PR | — |
+| PR | [#94](https://github.com/abrown5421/astral-reach/pull/94) |
 
 ## Context
 

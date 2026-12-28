@@ -83,7 +83,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0382](AR-0382-pre-game-page-layout.md) — Pre-game page layout (E05)
+*(none)*
 
 ### In review
 *(none)*
@@ -405,6 +405,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0382](done/AR-0382-pre-game-page-layout.md) — Pre-game page layout (E05)
 - [AR-0381](done/AR-0381-command-depths.md) — Command depths (E05)
 - [AR-0380](done/AR-0380-sign-in-and-sign-up-design.md) — Sign-in and sign-up design (E05)
 - [AR-0379](done/AR-0379-emblem-and-pre-game-bar.md) — Emblem, favicon and pre-game bar (E05)
