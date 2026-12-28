@@ -1,7 +1,7 @@
 // Small inline icons (AR-0050, AR-0378): thin engineered line drawings (0118) in `currentColor`, so
 // they take the text color. Meaning is never shown by color alone: each tone has its own shape
 // (circle, check, triangle, octagon), and every use comes with text.
-export type IconName = 'info' | 'success' | 'warning' | 'danger' | 'close';
+export type IconName = 'info' | 'success' | 'warning' | 'danger' | 'close' | 'lock';
 
 const PATHS: Record<IconName, readonly string[]> = {
   // A circle with an "i".
@@ -17,6 +17,8 @@ const PATHS: Record<IconName, readonly string[]> = {
     'M10.25 5.75l-4.5 4.5',
   ],
   close: ['M3.5 3.5l9 9', 'M12.5 3.5l-9 9'],
+  // A padlock: locked Insignia parts (AR-0387).
+  lock: ['M3.25 7.25h9.5v7h-9.5Z', 'M5.25 7.25v-2.5a2.75 2.75 0 0 1 5.5 0v2.5', 'M8 10v1.75'],
 };
 
 export function Icon({ name, size = 16 }: { readonly name: IconName; readonly size?: number }) {

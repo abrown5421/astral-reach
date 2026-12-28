@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E38 Insignia |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | AR-0385, AR-0386 |
 | Canon | [0120](../lore/decisions/0120-account-menu-and-insignia.md) |
@@ -24,7 +24,7 @@ Players build their Insignia on the Account page (0120).
 
 ## Acceptance criteria
 
-- [ ] A player builds, saves and reloads an Insignia, sees it in the account menu, and can return to initials.
+- [x] A player builds, saves and reloads an Insignia, sees it in the account menu, and can return to initials.
 
 ## Test plan
 
@@ -40,4 +40,4 @@ Players build their Insignia on the Account page (0120).
 
 ## Notes
 
-
+Built with: The Account page has an Insignia panel (`InsigniaBuilder.tsx`): a 160 px live preview with a spoken summary ("Octagon frame, Quartered field, Gear symbol"), then tabs for Frame, Field, Symbol and Colors. Each picker is a radio group drawn as small Insignia (arrow keys move through it); colors are four swatch groups over the Cold Steel palette. Earned parts the player doesn't own show disabled with "Locked: how"; store parts are hidden and retired parts show only while in use. Save sends `PUT /api/me/insignia`, Undo goes back to the saved one, and Use initials sends `DELETE`. API problems show on the panel. A saved Succession Mark is kept untouched (its picker is AR-0389). The app's router is declarative and can't block navigation, so `useLeaveGuard` (`app/leave-guard.tsx`) catches same-site link clicks while there are unsaved changes and asks first, and asks the browser before a reload or closed tab; the browser's back button isn't caught.
