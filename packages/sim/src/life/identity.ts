@@ -5,8 +5,8 @@
 // inputs, and combat character (0059 88o: cohesion from collectivism and discipline, doctrine from
 // the archetype).
 //
-// Scavenger Clans arise only near wreckage (a ruin or anomaly site, AR-0078; history adds more in
-// AR-0087). Every Penal Colony carries a link to the Enclave that exiled it: a living spacefaring
+// Scavenger Clans arise only near wreckage (a ruin or anomaly site, AR-0078). History's wreckage
+// (AR-0087, `wreckageFacts`) is computed from the Enclaves, so it can't pick archetypes. Every Penal Colony carries a link to the Enclave that exiled it: a living spacefaring
 // Enclave, or a vanished one (`vanished-<id>`).
 
 import type { Rng, Seed } from '../rng/index.js';
