@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E07 Galaxy generation |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0071](done/AR-0071-planetary-systems.md), [AR-0064](done/AR-0064-template-engine.md) |
-| Canon | [0054](../lore/decisions/0054-exploring-a-system.md) (designations), [0009](../lore/decisions/0009-galaxy-lifecycle-and-encounters.md) (galaxy names), [0093](../lore/decisions/0093-template-text-storage.md) |
+| Depends on | [AR-0071](AR-0071-planetary-systems.md), [AR-0064](AR-0064-template-engine.md) |
+| Canon | [0054](../../lore/decisions/0054-exploring-a-system.md) (designations), [0009](../../lore/decisions/0009-galaxy-lifecycle-and-encounters.md) (galaxy names), [0093](../../lore/decisions/0093-template-text-storage.md) |
 | Branch | `feat-ar-0075-names-and-designations` |
-| PR | |
+| PR | [#113](https://github.com/abrown5421/astral-reach/pull/113) |
 
 ## Context
 
