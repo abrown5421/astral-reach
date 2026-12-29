@@ -70,3 +70,10 @@ export {
   type SpaceLife,
   type SurfaceLife,
 } from './biosphere.js';
+export {
+  generateBodySpecies,
+  isSapient,
+  sapienceScore,
+  type CognitiveTraits,
+  type SpeciesInput,
+} from './species.js';

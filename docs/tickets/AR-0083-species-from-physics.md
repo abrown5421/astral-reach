@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E08 Life and civilization generation |
-| Status | Backlog |
+| Status | In progress |
 | Size | L |
 | Depends on | [AR-0082](done/AR-0082-biospheres.md) |
 | Canon | [0095](../lore/decisions/0095-life-generation.md), [0036](../lore/decisions/0036-quick-resolutions-batch-1.md) (Q60), [0032](../lore/decisions/0032-life-layers-and-enclaves.md), [life and civilizations](../lore/world/life-and-civilizations.md) (principles 1, 2, 7) |
@@ -28,10 +28,10 @@ Physics shapes life: a species' traits come from its home world (very high gravi
 
 ## Acceptance criteria
 
-- [ ] Traits follow physics consistently (tested with paired worlds that differ in one factor).
-- [ ] Exotic kinds appear where allowed.
-- [ ] Disposition and hunting flags are present for every UL.
-- [ ] Sapience is derived from several traits.
+- [x] Traits follow physics consistently (tested with paired worlds that differ in one factor).
+- [x] Exotic kinds appear where allowed.
+- [x] Disposition and hunting flags are present for every UL.
+- [x] Sapience is derived from several traits.
 
 ## Test plan
 
@@ -51,3 +51,12 @@ Physics shapes life: a species' traits come from its home world (very high gravi
 ## Notes
 
 The writing layer explains traits through the environment; the facts passed to it come from here.
+
+Built with: `life/species.ts`: `generateBodySpecies(systemSeed, tools, input)` derives each biosphere species from its home world through explicit rules. IDs are `<bodyId>:sp<n>`, surface life first.
+- **Physics:** gravity sets size, mass, body plan, strength and speed; the star's temperature sets eyes; radiation sets durability and senses; air and water set senses and communication; tolerances center on the home world.
+- **Fixed draws:** each species draws a fixed list of numbers from its own stream, so worlds that differ in one factor differ only where that factor matters. The tests check this with paired worlds.
+- **Kinds of life:** a world's first species is a producer. A few species are synthetic (rogue machines). Energy life is formless.
+- **UL:** every UL gets a Disposition, a Threat, hunting and food flags (only carbon-and-water life is edible), disease risk and genome inputs.
+- **Sapience:** comes from five cognitive traits (`isSapient`) and counts a hive's collective mind. Wild species never reach it; only an Enclave home's founder (`enclaveHome`, AR-0085) does.
+
+The numbers are `tuning.life.species` (Q116). Species aren't part of the v1 fixture until AR-0090.

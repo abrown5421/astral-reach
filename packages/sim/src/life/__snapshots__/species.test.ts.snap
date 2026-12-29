@@ -1,0 +1,266 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`species from physics (AR-0083) > is deterministic and produces known species for known seeds 1`] = `
+[
+  {
+    "behavior": {
+      "adaptability": 81.5,
+      "aggression": 1.1,
+      "cooperation": 54.4,
+      "curiosity": 10.3,
+      "groupStructure": "solitary",
+      "territoriality": 15.2,
+    },
+    "biochemistry": "carbon-methane",
+    "body": {
+      "durability": 75.2,
+      "lengthMeters": 1.274748,
+      "locomotion": [
+        "rooted",
+      ],
+      "massKg": 28.835046,
+      "plan": "sessile",
+      "senses": [
+        "hearing",
+        "chemical",
+      ],
+      "speed": 1,
+      "strength": 77,
+    },
+    "cognition": {
+      "abstractThought": 4.3,
+      "collectiveIntelligence": 0.1,
+      "communication": [
+        "chemical",
+        "vibration",
+      ],
+      "individualIntelligence": 4.4,
+      "languageComplexity": 2.1,
+      "selfAwareness": 3,
+      "toolUse": 2,
+    },
+    "form": "individual",
+    "genome": {
+      "complexity": 67.4,
+      "stabilityBudget": 86.7,
+    },
+    "habitat": "underground",
+    "harvest": {
+      "diseaseRisk": 0.0143,
+      "edible": false,
+      "huntable": false,
+      "nutrition": 0,
+    },
+    "homeBodyId": "b12",
+    "id": "b12:sp1",
+    "lifecycle": {
+      "lifespanGameYears": {
+        "max": 7.639,
+        "min": 4.113,
+      },
+      "reproduction": "asexual",
+      "reproductionRate": 74.4,
+    },
+    "metabolism": {
+      "energySource": "chemosynthesis",
+      "trophicRole": "producer",
+    },
+    "tolerance": {
+      "gravityG": {
+        "max": 3.587,
+        "min": 1.26,
+      },
+      "pressureBar": {
+        "max": 42.8211,
+        "min": 6.8514,
+      },
+      "radiationEarthRadiation": {
+        "max": 3.13,
+        "min": 0,
+      },
+      "temperatureKelvin": {
+        "max": 89.6,
+        "min": 1,
+      },
+    },
+    "unclassified": {
+      "disposition": "friendly",
+      "threat": 0.4,
+    },
+  },
+  {
+    "behavior": {
+      "adaptability": 78.6,
+      "aggression": 50.7,
+      "cooperation": 29.4,
+      "curiosity": 62.1,
+      "groupStructure": "solitary",
+      "territoriality": 36.2,
+    },
+    "biochemistry": "carbon-methane",
+    "body": {
+      "durability": 58.2,
+      "lengthMeters": 0.097349,
+      "locomotion": [
+        "burrowing",
+      ],
+      "massKg": 0.012842,
+      "plan": "multipedal",
+      "senses": [
+        "hearing",
+        "chemical",
+      ],
+      "speed": 55.8,
+      "strength": 75.1,
+    },
+    "cognition": {
+      "abstractThought": 24.2,
+      "collectiveIntelligence": 10.7,
+      "communication": [
+        "chemical",
+        "vibration",
+      ],
+      "individualIntelligence": 15.9,
+      "languageComplexity": 17.3,
+      "selfAwareness": 20.1,
+      "toolUse": 11.8,
+    },
+    "form": "individual",
+    "genome": {
+      "complexity": 43,
+      "stabilityBudget": 79,
+    },
+    "habitat": "underground",
+    "harvest": {
+      "diseaseRisk": 0.0155,
+      "edible": false,
+      "huntable": false,
+      "nutrition": 0,
+    },
+    "homeBodyId": "b12",
+    "id": "b12:sp2",
+    "lifecycle": {
+      "lifespanGameYears": {
+        "max": 1.632,
+        "min": 0.879,
+      },
+      "reproduction": "sexual",
+      "reproductionRate": 79.3,
+    },
+    "metabolism": {
+      "energySource": "consumption",
+      "trophicRole": "predator",
+    },
+    "tolerance": {
+      "gravityG": {
+        "max": 3.556,
+        "min": 1.26,
+      },
+      "pressureBar": {
+        "max": 42.8211,
+        "min": 6.8514,
+      },
+      "radiationEarthRadiation": {
+        "max": 3.071,
+        "min": 0,
+      },
+      "temperatureKelvin": {
+        "max": 88.1,
+        "min": 1,
+      },
+    },
+    "unclassified": {
+      "disposition": "neutral",
+      "threat": 2.3,
+    },
+  },
+  {
+    "behavior": {
+      "adaptability": 32.1,
+      "aggression": 0,
+      "cooperation": 85.5,
+      "curiosity": 32.5,
+      "groupStructure": "hive",
+      "territoriality": 13.6,
+    },
+    "biochemistry": "carbon-methane",
+    "body": {
+      "durability": 61.9,
+      "lengthMeters": 0.024991,
+      "locomotion": [
+        "flying",
+      ],
+      "massKg": 0.000217,
+      "plan": "amorphous",
+      "senses": [
+        "infrared",
+        "hearing",
+        "chemical",
+      ],
+      "speed": 1.5,
+      "strength": 72.9,
+    },
+    "cognition": {
+      "abstractThought": 2,
+      "collectiveIntelligence": 6.6,
+      "communication": [
+        "vocal",
+        "chemical",
+        "visual",
+      ],
+      "individualIntelligence": 1,
+      "languageComplexity": 4.8,
+      "selfAwareness": 4,
+      "toolUse": 6.3,
+    },
+    "form": "collective",
+    "genome": {
+      "complexity": 44.2,
+      "stabilityBudget": 42.2,
+    },
+    "habitat": "air",
+    "harvest": {
+      "diseaseRisk": 0.0004,
+      "edible": false,
+      "huntable": false,
+      "nutrition": 0,
+    },
+    "homeBodyId": "b12",
+    "id": "b12:sp3",
+    "lifecycle": {
+      "lifespanGameYears": {
+        "max": 0.722,
+        "min": 0.389,
+      },
+      "reproduction": "asexual",
+      "reproductionRate": 94.4,
+    },
+    "metabolism": {
+      "energySource": "photosynthesis",
+      "trophicRole": "producer",
+    },
+    "tolerance": {
+      "gravityG": {
+        "max": 3.068,
+        "min": 1.26,
+      },
+      "pressureBar": {
+        "max": 42.8211,
+        "min": 6.8514,
+      },
+      "radiationEarthRadiation": {
+        "max": 2.141,
+        "min": 0,
+      },
+      "temperatureKelvin": {
+        "max": 64.8,
+        "min": 2.8,
+      },
+    },
+    "unclassified": {
+      "disposition": "friendly",
+      "threat": 0,
+    },
+  },
+]
+`;
