@@ -26,6 +26,7 @@ import { requestContextMiddleware } from './request-context.js';
 import {
   uncountedRateLimits,
   unusedTextStore,
+  unusedInviteStore,
   unusedAccountStore,
   unusedEmailTokens,
   unusedMailer,
@@ -236,6 +237,7 @@ describe('request IDs and access logs', () => {
       mailer: unusedMailer,
       rateLimits: uncountedRateLimits,
       texts: unusedTextStore,
+      invites: unusedInviteStore,
     });
     const server = await listen(created, 0);
     servers.push(server);

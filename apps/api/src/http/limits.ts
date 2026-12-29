@@ -88,6 +88,17 @@ export const JOIN_LIMIT = defineRateLimit({
   by: ['account'],
 });
 
+/**
+ * Invite code attempts (AR-0095), per IP on top of the per-account join limit, so guessing codes
+ * across many accounts stays hopeless (Q117).
+ */
+export const INVITE_ATTEMPT_LIMIT = defineRateLimit({
+  name: 'invite-attempt',
+  windowMs: tuning.lifecycle.joinRateLimitWindow.value,
+  max: tuning.lifecycle.inviteAttemptMax.value,
+  by: ['ip'],
+});
+
 export const PASSWORD_CHANGE_LIMIT = defineRateLimit({
   name: 'password-change',
   windowMs: tuning.engine.signInRateLimitWindow.value,

@@ -16,6 +16,7 @@
 // real time, so documents dated on the default clock (2026-01-01) are already expired, and the
 // rate-limit test speeds the monitor up to once a second for the whole server.
 
+import { createInviteStore, INVITES, type InviteStore } from '../stores/invites.js';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll } from 'vitest';
@@ -76,6 +77,8 @@ export interface TestApi {
   readonly accounts: AccountStore;
   /** Stored text records (AR-0066). */
   readonly texts: TextStore;
+  /** Invite codes (AR-0095). */
+  readonly invites: InviteStore;
   /** The refresh-token store the app uses. */
   readonly refreshTokens: RefreshTokenStore;
   /** Email verification and reset tokens. */
@@ -199,6 +202,7 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
   const refreshTokens = createRefreshTokenStore(database.collection(REFRESH_TOKENS));
   const emailTokens = createEmailTokenStore(database.collection(EMAIL_TOKENS));
   const texts = createTextStore(database.collection(TEXTS));
+  const invites = createInviteStore(database.collection(INVITES));
   const devOutbox = database.collection(DEV_OUTBOX);
   const devClock = createDevClockStore(database.collection(DEV_CLOCK));
   const devScenarios = createDevScenarioStore(database.collection(DEV_SCENARIOS));
@@ -227,6 +231,7 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
       devScenarios,
       scenarios: options.scenarios ?? memoryScenarioLibrary({}),
       texts,
+      invites,
       ...(options.aiWriter === undefined ? {} : { aiWriter: options.aiWriter }),
       ...(options.rules === undefined ? {} : { rules: options.rules }),
       ...(options.templates === undefined ? {} : { templates: options.templates }),
@@ -257,6 +262,7 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
     devScenarios,
     accounts,
     texts,
+    invites,
     refreshTokens,
     emailTokens,
     tokens,

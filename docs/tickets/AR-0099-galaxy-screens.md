@@ -6,7 +6,7 @@
 | Epic | E09 Galaxy lifecycle |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0093](done/AR-0093-begin-expedition.md), [AR-0095](AR-0095-invite-codes.md), [AR-0053](done/AR-0053-routing-and-app-frame.md) |
+| Depends on | [AR-0093](done/AR-0093-begin-expedition.md), [AR-0095](done/AR-0095-invite-codes.md), [AR-0053](done/AR-0053-routing-and-app-frame.md) |
 | Canon | [0009](../lore/decisions/0009-galaxy-lifecycle-and-encounters.md), [0096](../lore/decisions/0096-lifecycle-details.md), [0092](../lore/decisions/0092-web-client-conventions.md) |
 | Branch | `feat-ar-0099-galaxy-screens` |
 | PR | |

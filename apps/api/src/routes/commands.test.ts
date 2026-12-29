@@ -13,6 +13,7 @@ import { devToolsAllowed, type AppEnv } from '../settings.js';
 import {
   uncountedRateLimits,
   unusedTextStore,
+  unusedInviteStore,
   unusedAccountStore,
   unusedEmailTokens,
   unusedMailer,
@@ -50,6 +51,7 @@ async function start(appEnv: AppEnv) {
     mailer: unusedMailer,
     rateLimits: uncountedRateLimits,
     texts: unusedTextStore,
+    invites: unusedInviteStore,
   });
   const server = await listen(app, 0);
   servers.push(server);

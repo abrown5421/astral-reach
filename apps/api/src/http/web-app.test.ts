@@ -17,6 +17,7 @@ import {
   unusedMailer,
   unusedRefreshTokens,
   unusedTextStore,
+  unusedInviteStore,
 } from '../testing/stubs.js';
 import { CONTENT_SECURITY_POLICY } from './security-headers.js';
 import {
@@ -72,6 +73,7 @@ async function start(webAppDir: string | null = dir) {
     mailer: unusedMailer,
     rateLimits: uncountedRateLimits,
     texts: unusedTextStore,
+    invites: unusedInviteStore,
     logger: createMemoryLogger(),
   });
   const server = await listen(app, 0);

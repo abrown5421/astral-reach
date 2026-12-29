@@ -17,6 +17,7 @@ import {
   unusedMailer,
   unusedRefreshTokens,
   unusedTextStore,
+  unusedInviteStore,
 } from '../testing/stubs.js';
 import { errorHandler } from './errors.js';
 import { DEFAULT_LIMIT } from './limits.js';
@@ -233,6 +234,7 @@ describe('the default limit in the app', () => {
       mailer: unusedMailer,
       rateLimits: store,
       texts: unusedTextStore,
+      invites: unusedInviteStore,
     });
     return serve(app);
   }

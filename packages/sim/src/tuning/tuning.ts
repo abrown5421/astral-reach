@@ -1776,6 +1776,21 @@ export const tuning = defineTuning({
       description: 'The window (real milliseconds) the join limit counts over.',
       source: { question: 'Q117' },
     }),
+    inviteCodeCap: entry({
+      schema: z.number().int().min(1),
+      value: 3,
+      unit: 'count',
+      description: 'How many unrevoked invite codes one Commander can hold at a time (0096 Y6).',
+      source: { question: 'Q117' },
+    }),
+    inviteAttemptMax: entry({
+      schema: z.number().int().min(1),
+      value: 10,
+      unit: 'count',
+      description:
+        'How many invite codes one IP address may try per join window, on top of the per-account join limit: guessing stays hopeless.',
+      source: { question: 'Q117' },
+    }),
     joinAttempts: entry({
       schema: z.number().int().min(1).max(100),
       value: 40,

@@ -1,5 +1,6 @@
 // Stand-ins for app dependencies in tests that don't exercise them.
 
+import type { InviteStore } from '../stores/invites.js';
 import type { GalaxyState } from '@astral-reach/sim';
 import type { AccountStore } from '../stores/accounts.js';
 import type { Mailer } from '../email/mailer.js';
@@ -27,6 +28,14 @@ export const unusedTextStore: TextStore = {
   findMany: unused('texts.findMany'),
   recordFirstReads: unused('texts.recordFirstReads'),
   deleteGalaxy: unused('texts.deleteGalaxy'),
+};
+
+/** An invite store for app tests that never use invite codes: every call fails. */
+export const unusedInviteStore: InviteStore = {
+  create: unused('invites.create'),
+  activeFor: unused('invites.activeFor'),
+  findActive: unused('invites.findActive'),
+  revoke: unused('invites.revoke'),
 };
 
 /** Rate-limit counters for app tests without a database: every request is the first one. */

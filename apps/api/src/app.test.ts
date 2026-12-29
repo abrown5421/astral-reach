@@ -11,6 +11,7 @@ import { listen } from './server.js';
 import {
   uncountedRateLimits,
   unusedTextStore,
+  unusedInviteStore,
   unusedAccountStore,
   unusedEmailTokens,
   unusedMailer,
@@ -61,6 +62,7 @@ async function start(overrides: Partial<AppDeps> = {}): Promise<Started> {
     mailer: unusedMailer,
     rateLimits: uncountedRateLimits,
     texts: unusedTextStore,
+    invites: unusedInviteStore,
     logger,
     ...overrides,
   });

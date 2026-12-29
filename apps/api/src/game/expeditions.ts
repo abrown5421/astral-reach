@@ -92,18 +92,105 @@ export function checkRequirements(account: PlayerAccount, termsVersion: string):
   }
 }
 
+/** What one placement attempt in a galaxy did. */
+type Placement =
+  | {
+      readonly kind: 'placed' | 'found';
+      readonly state: GalaxyState;
+      readonly commanderId: string;
+      readonly now: number;
+    }
+  | { readonly kind: 'full' }
+  | { readonly kind: 'raced' };
+
 /** Places the account's new Commander, links it, and answers where. */
 export async function beginExpedition(
   deps: ExpeditionDeps,
   account: PlayerAccount,
   logger: Logger,
 ): Promise<Expedition> {
-  const { galaxies, accounts, serverNow } = deps;
+  checkRequirements(account, deps.termsVersion);
+  const linked = new Set(account.commanders.map((commander) => commander.galaxyId));
+  const placer = createPlacer(deps, account);
+  for (let attempt = 1; attempt <= tuning.lifecycle.joinAttempts.value; attempt++) {
+    const galaxyId = await chooseGalaxy(deps, linked, logger);
+    const placement = await placer(galaxyId);
+    if (placement.kind === 'full' || placement.kind === 'raced') continue; // choose again
+    return finish(deps, account, placement, 'expedition-begun', attempt, logger);
+  }
+  throw new ApiError('CONFLICT', 'Galaxies are filling fast right now. Try again in a moment.');
+}
+
+/**
+ * Places the account's new Commander in one given galaxy (joining by invite code, AR-0095), or
+ * refuses: 409 `GALAXY_CLOSED` once it's closed or full, `ALREADY_IN_GALAXY` if the account is in
+ * it already.
+ */
+export async function joinGalaxy(
+  deps: ExpeditionDeps,
+  account: PlayerAccount,
+  galaxyId: string,
+  logger: Logger,
+): Promise<Expedition> {
+  checkRequirements(account, deps.termsVersion);
+  if (account.commanders.some((commander) => commander.galaxyId === galaxyId)) {
+    throw new ApiError('CONFLICT', 'You already have a Commander in that galaxy.', {
+      reason: 'ALREADY_IN_GALAXY',
+    });
+  }
+  const placer = createPlacer(deps, account);
+  for (let attempt = 1; attempt <= tuning.lifecycle.joinAttempts.value; attempt++) {
+    const placement = await placer(galaxyId);
+    if (placement.kind === 'raced') continue;
+    if (placement.kind === 'full') {
+      throw new ApiError('CONFLICT', 'That galaxy is no longer taking new Commanders.', {
+        reason: 'GALAXY_CLOSED',
+      });
+    }
+    return finish(deps, account, placement, 'expedition-joined', attempt, logger);
+  }
+  throw new ApiError('CONFLICT', 'That galaxy is busy right now. Try again in a moment.');
+}
+
+/** Links the placed Commander to the account, logs it and answers. */
+async function finish(
+  deps: ExpeditionDeps,
+  account: PlayerAccount,
+  placement: Extract<Placement, { readonly state: GalaxyState }>,
+  message: string,
+  attempt: number,
+  logger: Logger,
+): Promise<Expedition> {
+  const { state, commanderId, now } = placement;
+  const commander = state.commanders[commanderId];
+  await linkCommander(deps.accounts, account.accountId, {
+    galaxyId: state.galaxyId,
+    commanderId,
+    joinedAt: commander?.joinedAt ?? now,
+  });
+  logger.info(placement.kind === 'placed' ? message : 'expedition-relinked', {
+    accountId: account.accountId,
+    galaxyId: state.galaxyId,
+    commanderId,
+    regionIndex: commander?.start?.regionIndex ?? null,
+    commanderCount: Object.keys(state.commanders).length,
+    status: state.enrollment.status,
+    attempt,
+  });
+  return { state, commanderId, now, placed: placement.kind === 'placed' };
+}
+
+/**
+ * One placement attempt in a galaxy, for this account: load, check room, pick a random unused
+ * region, `addCommander`, save. Finds (rather than adds) a Commander an earlier request placed for
+ * the account but didn't link. Arrival systems are worked out once per galaxy and region.
+ */
+function createPlacer(
+  deps: ExpeditionDeps,
+  account: PlayerAccount,
+): (galaxyId: string) => Promise<Placement> {
   const randomInt = deps.randomInt ?? ((max: number) => secureRandomInt(max));
   const arrivalSystemOf = deps.arrivalSystemOf ?? generatedArrivalSystem;
-  checkRequirements(account, deps.termsVersion);
-
-  const linked = new Set(account.commanders.map((commander) => commander.galaxyId));
   const arrivals = new Map<string, string>();
   const arrivalOf = (state: GalaxyState, regionIndex: number): string => {
     const key = `${state.galaxyId}/${regionIndex}`;
@@ -114,12 +201,9 @@ export async function beginExpedition(
     }
     return arrival;
   };
-  const attempts = tuning.lifecycle.joinAttempts.value;
 
-  for (let attempt = 1; attempt <= attempts; attempt++) {
-    const galaxyId = await chooseGalaxy(deps, linked, logger);
-
-    // What this attempt did, set by `apply` (which runs once per load).
+  return async (galaxyId) => {
+    // What the attempt did, set by `apply` (which runs once per load).
     let outcome: Outcome = { kind: 'full' };
     const apply = (state: GalaxyState, now: number): CommandResult => {
       const mine = Object.values(state.commanders).find((c) => c.accountId === account.accountId);
@@ -128,7 +212,7 @@ export async function beginExpedition(
         return { ok: false, rejection: { code: 'CONFLICT', message: 'Already placed.' } };
       }
       if (!hasRoom(state, now)) {
-        // The write path has already closed it if it was due: save that, then choose again.
+        // The write path has already closed it if it was due: save that.
         outcome = { kind: 'full' };
         return { ok: true, state: closeEnrollmentIfDue(state, now), events: [] };
       }
@@ -158,31 +242,26 @@ export async function beginExpedition(
     try {
       written = await writeGalaxy(deps, galaxyId, null, apply, { attempts: 1 });
     } catch (error) {
-      if (error instanceof ApiError && error.code === 'CONFLICT') continue; // raced: go again
+      if (error instanceof ApiError && error.code === 'CONFLICT') return { kind: 'raced' };
       throw error;
     }
     const done = outcome as Outcome;
-    if (done.kind === 'full') continue; // closed (or found closed): choose again
-
-    const state = written.ok ? written.state : await loadGalaxy(galaxies, galaxyId);
-    const now = written.ok ? written.now : serverNow();
-    await linkCommander(accounts, account.accountId, {
-      galaxyId,
+    if (done.kind === 'full') return done;
+    if (written.ok) {
+      return {
+        kind: done.kind,
+        state: written.state,
+        commanderId: done.commanderId,
+        now: written.now,
+      };
+    }
+    return {
+      kind: done.kind,
+      state: await loadGalaxy(deps.galaxies, galaxyId),
       commanderId: done.commanderId,
-      joinedAt: state.commanders[done.commanderId]?.joinedAt ?? now,
-    });
-    logger.info(done.kind === 'placed' ? 'expedition-begun' : 'expedition-relinked', {
-      accountId: account.accountId,
-      galaxyId,
-      commanderId: done.commanderId,
-      regionIndex: state.commanders[done.commanderId]?.start?.regionIndex ?? null,
-      commanderCount: Object.keys(state.commanders).length,
-      status: state.enrollment.status,
-      attempt,
-    });
-    return { state, commanderId: done.commanderId, now, placed: done.kind === 'placed' };
-  }
-  throw new ApiError('CONFLICT', 'Galaxies are filling fast right now. Try again in a moment.');
+      now: deps.serverNow(),
+    };
+  };
 }
 
 /**
