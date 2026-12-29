@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | fix |
 | Epic | E03 Accounts and auth |
-| Status | Backlog |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0032](done/AR-0032-discord-sign-in.md) |
-| Canon | [0052](../lore/decisions/0052-authentication-and-accounts.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) |
+| Depends on | [AR-0032](AR-0032-discord-sign-in.md) |
+| Canon | [0052](../../lore/decisions/0052-authentication-and-accounts.md), [0053](../../lore/decisions/0053-in-house-auth-and-age-limit.md) |
 | Branch | `fix-ar-0401-discord-rate-limit-diagnostics` |
-| PR | |
+| PR | [#141](https://github.com/abrown5421/astral-reach/pull/141) |
 
 ## Context
 
@@ -25,9 +25,9 @@ On Render, Discord sign-in failed with "That sign-in didn't work" and the log `D
 
 ## Acceptance criteria
 
-- [ ] A 429 is logged as `rate-limit` or `cloudflare-block` with its wait and ray ID.
-- [ ] A short rate limit is retried once; a block or a long wait isn't.
-- [ ] The player sees the "busy" message for an unresolved 429.
+- [x] A 429 is logged as `rate-limit` or `cloudflare-block` with its wait and ray ID.
+- [x] A short rate limit is retried once; a block or a long wait isn't.
+- [x] The player sees the "busy" message for an unresolved 429.
 
 ## Test plan
 
@@ -46,3 +46,11 @@ On Render, Discord sign-in failed with "That sign-in didn't work" and the log `D
 ## Notes
 
 If the log shows `cloudflare-block`, the fix is an outbound address of our own (a static-IP proxy such as QuotaGuard, or Render's dedicated IPs), not code.
+
+Built with: Discord's 429s are now logged by kind, and a short rate limit is retried once.
+- **Code:** `auth/discord.ts`. `OAuthFailure` gains a `busy` reason and log `details`; the callback's `oauth-identity-refused` warning spreads them in.
+- **`kind: rate-limit`:** Discord's own JSON answer. The log has `retryAfterSeconds`, `rateLimitScope` and `global`, and a wait of 2 seconds or less is retried once. A 429 means Discord didn't use the code, so the retry is safe.
+- **`kind: cloudflare-block`:** a non-JSON page, Cloudflare refusing the server's outbound address. It's logged with `cloudflareError` (1015 when shown), `retryAfter` and `cfRay`, and isn't retried.
+- **Other refusals** log `discordError`, Discord's OAuth error code (for example `invalid_grant`), never its description or body.
+- **The player sees** `error=busy`: "That sign-in service is busy right now. Wait a minute, then try again."
+- **User-Agent:** requests to Discord send `AstralReach (https://github.com/abrown5421/astral-reach, 1.0)`. Real Discord answered it normally.

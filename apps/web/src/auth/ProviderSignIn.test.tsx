@@ -70,6 +70,7 @@ describe('provider sign-in', () => {
     ['email-in-use', /An account already uses that email address/],
     ['account-unavailable', 'This account can no longer sign in.'],
     ['not-configured', "That sign-in method isn't available right now."],
+    ['busy', 'That sign-in service is busy right now. Wait a minute, then try again.'],
   ])('says what happened when a provider sign-in comes back with error=%s', async (code, text) => {
     routes();
     renderApp(`/sign-in?error=${code}`, signedOut());

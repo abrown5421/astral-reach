@@ -29,6 +29,10 @@ export const PROVIDER_ERRORS: Readonly<
 > = {
   cancelled: { tone: 'info', title: 'Sign-in was cancelled.' },
   failed: { tone: 'danger', title: "That sign-in didn't work. Try again." },
+  busy: {
+    tone: 'warning',
+    title: 'That sign-in service is busy right now. Wait a minute, then try again.',
+  },
   'email-in-use': {
     tone: 'warning',
     title:
