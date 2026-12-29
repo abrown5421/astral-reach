@@ -151,3 +151,5 @@ What this commits us to, enables, or rules out. Which canon docs it affects.
 | 0119 | [Command Depths: Overview, Focus, Detail](0119-command-depths.md) | Design | Accepted |
 | 0120 | [The account menu and the Insignia](0120-account-menu-and-insignia.md) | Design, Technical | Accepted |
 | 0121 | [Insignia unlocks and the builder](0121-insignia-unlocks-and-builder.md) | Design | Accepted |
+| 0122 | [Sound effects](0122-sound-effects.md) | Design, Technical | Accepted |
+| 0123 | [A living sign-in backdrop](0123-living-sign-in-backdrop.md) | Design | Accepted |

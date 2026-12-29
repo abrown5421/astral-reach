@@ -1,0 +1,51 @@
+# AR-0394 — Sound cue catalog and player
+
+| Field | Value |
+|-------|-------|
+| Type | feat |
+| Epic | E39 Sound effects |
+| Status | Backlog |
+| Size | M |
+| Depends on | none |
+| Canon | [0122](../lore/decisions/0122-sound-effects.md), [0092](../lore/decisions/0092-web-client-conventions.md) |
+| Branch | `feat-ar-0394-sound-cue-catalog-and-player` |
+| PR | |
+
+## Context
+
+Every later sound ticket plays a Sound Cue through one player. This ticket builds the catalog of all 50 cues and the player that turns a cue name into sound, with no files yet: until AR-0395 adds them, every cue resolves to silence.
+
+## Requirements
+
+1. A sound module in `apps/web/src/sound/` holds the **cue catalog** from 0122: all 50 cues with their category (Interface, Notifications, Events), base volume, priority, whether a file exists, and fallback cue. `CueId` is a union type of the 50 names, so a misspelled cue doesn't compile.
+2. **Sound settings** are kept per browser in local storage: on or off, master volume, and a volume per category. They're validated with Zod on read (bad or missing data gives the defaults: on, master 60%, categories 100%) and carry a version number. A hook reads and changes them; AR-0396 builds the controls.
+3. **The player** uses the Web Audio API. One shared audio context, created lazily and resumed on the first click or key press. Files are fetched from `/sounds/<cue>.mp3` and decoded on first use, then cached. A failed fetch or decode is logged once and treated as a missing file.
+4. `playCue(cue)` (and a `useSound()` hook returning it) resolves the cue. If its file is missing, it plays the fallback, or nothing. The gain is base volume × category volume × master volume, and it's silent when sound is off.
+5. **Limits from 0122:** the same cue at most once per 150 ms; at most four overlapping sounds, where a higher-priority cue stops the lowest-priority one playing; in a hidden tab, only Notifications play.
+6. `playBatch(cues)` plays only the highest-priority cue of a group, for many events arriving at once.
+7. Nothing in this module may change game state or be read by game code (0122).
+
+## Acceptance criteria
+
+- [ ] All 50 cues from 0122 are in the catalog with the listed fallbacks.
+- [ ] With the context unlocked, `playCue` plays the resolved file at the right gain; before the first click or key press it plays nothing and doesn't throw.
+- [ ] Missing files use their fallback; a missing file with no fallback is silent.
+- [ ] The repeat, overlap, hidden-tab and batch rules behave as in 0122.
+- [ ] Settings survive a reload, and corrupt stored settings fall back to the defaults.
+
+## Test plan
+
+**Automated:**
+- Unit tests with a fake `AudioContext` and `fetch`: cue resolution and fallbacks, gain, mute, the 150 ms repeat rule, the four-sound cap with priority eviction, the hidden-tab rule, batches, and settings parsing (valid, corrupt, older version).
+- A test that the catalog matches 0122's table (names, categories, fallbacks), and that no fallback chain loops.
+
+**Manual:**
+- Browser: in the dev gallery, a temporary list of cues; with no files yet, pressing each plays nothing and logs nothing worse than one "missing file" note per cue.
+
+## Out of scope
+
+- The sound files (AR-0395), the settings screen (AR-0396), and wiring cues to the UI and events (AR-0397, AR-0398).
+
+## Notes
+
+Keep the module free of React except the hooks, so the player logic tests without rendering. The gallery list can stay as a "Sound" gallery section once AR-0395 adds files.
