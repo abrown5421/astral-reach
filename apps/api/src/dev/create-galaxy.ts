@@ -9,7 +9,12 @@
 // Running it again with the same name finds the existing galaxy. Refused outside local and test,
 // like every dev tool (0051). E04's scenarios replace this.
 
-import { createGalaxyState, CURRENT_GENERATOR_VERSION, rootSeed } from '@astral-reach/sim';
+import {
+  createGalaxyState,
+  CURRENT_GENERATOR_VERSION,
+  rootSeed,
+  placeCommanders,
+} from '@astral-reach/sim';
 import { createServerClock } from '../clock.js';
 import { openDatabase, collectionsFor, databaseNameFor } from '../database/index.js';
 import { createLogger } from '../logging/logger.js';
@@ -33,10 +38,11 @@ async function main(): Promise<void> {
     const galaxies = createGalaxyStore(database.collection(GALAXIES));
     const accounts = createAccountStore(database.collection(ACCOUNTS));
     const now = createServerClock({ appEnv: settings.appEnv })();
-    const state = {
-      ...createGalaxyState(rootSeed(name), CURRENT_GENERATOR_VERSION, now),
-      commanders: Object.fromEntries(DEV_COMMANDERS.map((id) => [id, { id, joinedAt: now }])),
-    };
+    const state = placeCommanders(
+      createGalaxyState(rootSeed(name), CURRENT_GENERATOR_VERSION, now),
+      DEV_COMMANDERS,
+      now,
+    );
     const created = await galaxies.create(state);
     const existing = created.ok ? created : await galaxies.load(state.galaxyId);
     if (!existing.ok)

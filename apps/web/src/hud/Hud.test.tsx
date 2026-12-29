@@ -18,7 +18,7 @@ function view(notes: string[] = [], pendingTimers: { label: string; endsAt: numb
     texts: {},
     parts: {
       galaxy: { galaxyId: GALAXY_ID, createdAt: START, commanderCount: 2 },
-      self: { id: 'commander-a', joinedAt: START },
+      self: { id: 'commander-a', joinedAt: START, status: 'active', start: null },
       devNotes: { notes, pendingTimers },
     },
   };

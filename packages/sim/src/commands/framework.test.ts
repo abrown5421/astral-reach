@@ -1,3 +1,4 @@
+import { placedCommander } from '../galaxy/index.js';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { z } from 'zod';
 import { createGalaxyState, nextId, type GalaxyState } from '../galaxy/index.js';
@@ -19,7 +20,7 @@ const joinGalaxy = defineCommand('join-galaxy', {}, (state, _command, { now, com
   return {
     state: {
       ...state,
-      commanders: { ...state.commanders, [commanderId]: { id: commanderId, joinedAt: now } },
+      commanders: { ...state.commanders, [commanderId]: placedCommander(commanderId, now) },
     },
     events: [{ kind: 'commander-joined', data: { commanderId } }],
   };
@@ -84,7 +85,7 @@ describe('valid commands', () => {
     if (!result.ok) return;
     expect(JSON.stringify(before)).toBe(snapshot);
     expect(result.state).not.toBe(before);
-    expect(result.state.commanders).toEqual({ [ME]: { id: ME, joinedAt: NOW + 5 } });
+    expect(result.state.commanders).toEqual({ [ME]: placedCommander(ME, NOW + 5) });
     expect(result.state.sequence).toBe(before.sequence + 1);
     expect(result.events).toEqual<GameEvent[]>([
       {

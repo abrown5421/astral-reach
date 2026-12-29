@@ -1,3 +1,4 @@
+import { placedCommander } from '../galaxy/index.js';
 import { describe, expect, it } from 'vitest';
 import { applyCommand, defineCommandRegistry } from '../commands/index.js';
 import { createGalaxyState, type GalaxyState } from '../galaxy/index.js';
@@ -15,7 +16,7 @@ function galaxy(): GalaxyState {
   const state = createGalaxyState(rootSeed('dev-test'), 1, T0);
   return {
     ...state,
-    commanders: { a: { id: 'a', joinedAt: T0 }, b: { id: 'b', joinedAt: T0 } },
+    commanders: { a: placedCommander('a', T0), b: placedCommander('b', T0) },
   };
 }
 

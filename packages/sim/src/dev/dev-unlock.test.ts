@@ -1,3 +1,4 @@
+import { placedCommander } from '../galaxy/index.js';
 import { describe, expect, it } from 'vitest';
 import { applyAction } from '../actions/index.js';
 import { createGalaxyState, type GalaxyState } from '../galaxy/index.js';
@@ -10,7 +11,7 @@ const devViews = defineViewParts({ ...BASE_VIEW_PARTS, ...DEV_VIEW_PARTS });
 
 function galaxy(): GalaxyState {
   const state = createGalaxyState(rootSeed('dev-unlock-test'), 1, T0);
-  return { ...state, commanders: { a: { id: 'a', joinedAt: T0 }, b: { id: 'b', joinedAt: T0 } } };
+  return { ...state, commanders: { a: placedCommander('a', T0), b: placedCommander('b', T0) } };
 }
 
 function grant(state: GalaxyState, payload: Record<string, unknown>) {

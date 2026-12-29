@@ -1,3 +1,4 @@
+import { placedCommander } from '../galaxy/index.js';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { changeKind, defineChangeKinds, entityPath, recordChange } from '../changes/index.js';
@@ -133,7 +134,7 @@ const commands = defineCommandRegistry([
       : {
           state: {
             ...state,
-            commanders: { ...state.commanders, [commanderId]: { id: commanderId, joinedAt: now } },
+            commanders: { ...state.commanders, [commanderId]: placedCommander(commanderId, now) },
           },
           events: [],
         },

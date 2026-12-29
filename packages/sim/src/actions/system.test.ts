@@ -2,17 +2,29 @@ import { describe, expect, it } from 'vitest';
 import { withoutKey } from '../testing/without-key.js';
 import { applyCommand, defineCommandRegistry } from '../commands/index.js';
 import { DEV_ACTIONS, DEV_COMMAND_DEFINITIONS } from '../dev/dev.js';
-import { createGalaxyState, GALAXY_DOCUMENT, type GalaxyState } from '../galaxy/index.js';
+import {
+  createGalaxyState,
+  GALAXY_DOCUMENT,
+  placedCommander,
+  type GalaxyState,
+} from '../galaxy/index.js';
 import { rootSeed } from '../seed/index.js';
 import { migrate } from '../storage/index.js';
 import { applyAction } from './framework.js';
 import { SYSTEM_ACTIONS } from './system.js';
 
 const T0 = 1_767_225_600_000;
+const ACCOUNT = 'account-11111111111111111111111111111111';
 
 function galaxy(): GalaxyState {
   const state = createGalaxyState(rootSeed('system-actions'), 1, T0);
-  return { ...state, commanders: { a: { id: 'a', joinedAt: T0 }, b: { id: 'b', joinedAt: T0 } } };
+  return {
+    ...state,
+    commanders: {
+      a: { ...placedCommander('a', T0), accountId: ACCOUNT },
+      b: placedCommander('b', T0),
+    },
+  };
 }
 
 const ownerless = { type: 'mark-commander-ownerless', commanderId: 'a' };
@@ -21,8 +33,13 @@ describe('mark-commander-ownerless', () => {
   it('marks the Commander ownerless, keeps it in the galaxy, and reports a system event', () => {
     const result = applyAction(SYSTEM_ACTIONS, galaxy(), ownerless, { now: T0 + 5 });
     if (!result.ok) throw new Error(result.rejection.message);
-    expect(result.state.commanders['a']).toEqual({ id: 'a', joinedAt: T0, ownerlessSince: T0 + 5 });
-    expect(result.state.commanders['b']).toEqual({ id: 'b', joinedAt: T0 });
+    // Its status follows, and the link to the gone account is dropped (AR-0092).
+    expect(result.state.commanders['a']).toEqual({
+      ...placedCommander('a', T0),
+      status: 'ownerless',
+      ownerlessSince: T0 + 5,
+    });
+    expect(result.state.commanders['b']).toEqual(placedCommander('b', T0));
     expect(result.events.map((e) => [e.kind, e.data])).toEqual([
       ['system', { action: 'mark-commander-ownerless', payload: { commanderId: 'a' } }],
       ['commander-ownerless', { commanderId: 'a' }],
@@ -65,19 +82,24 @@ describe('mark-commander-ownerless', () => {
 
 describe('galaxy document version 2', () => {
   it('migrates a version 1 galaxy: every Commander stays owned', () => {
-    const { enrollment, ...withEnrollment } = galaxy();
-    const current = withoutKey(withEnrollment, 'templateVersion');
-    const v1 = { ...current, schemaVersion: 1 };
+    const { enrollment, ...rest } = galaxy();
+    const current = withoutKey(withoutKey(rest, 'commanders'), 'templateVersion');
+    const v1 = {
+      ...current,
+      schemaVersion: 1,
+      commanders: { a: { id: 'a', joinedAt: T0 }, b: { id: 'b', joinedAt: T0 } },
+    };
     const migrated = migrate(GALAXY_DOCUMENT, v1);
     if (!migrated.ok) throw new Error(migrated.error.message);
     expect(migrated.fromVersion).toBe(1);
-    // Through version 2 (owned Commanders), 3 (AR-0063: template version 1) and the current
-    // version 4 (AR-0091: closed since its start).
+    // Through version 2 (owned Commanders), 3 (AR-0063: template version 1), 4 (AR-0091: closed
+    // since its start) and the current version 5 (AR-0092: active, times at the galaxy's latest).
     expect(migrated.value).toEqual({
       ...current,
-      schemaVersion: 4,
+      schemaVersion: 5,
       templateVersion: 1,
       enrollment,
+      commanders: { a: placedCommander('a', T0), b: placedCommander('b', T0) },
     });
   });
 });

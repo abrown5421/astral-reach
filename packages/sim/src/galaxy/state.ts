@@ -41,14 +41,48 @@ export const CommanderStateV1Schema = z.object({
   joinedAt: RealTimestampSchema,
 });
 
-/** A Commander in the galaxy. Placeholder shape: later epics extend it. */
-export const CommanderStateSchema = CommanderStateV1Schema.extend({
+/** A Commander in version 2–4 of the galaxy document. */
+export const CommanderStateV2Schema = CommanderStateV1Schema.extend({
   /**
    * Set when the Commander's account was deleted or closed (AR-0037, decision 0112): the
    * Commander stays in the galaxy with no owner, and E09 makes it dormant and subject to neglect
    * decay. Absent while someone owns it.
    */
   ownerlessSince: RealTimestampSchema.optional(),
+});
+
+/** Whether a Commander has an owner: `ownerless` once its account is deleted or closed (0112). */
+export const CommanderStatusSchema = z.enum(['active', 'ownerless']);
+export type CommanderStatus = z.infer<typeof CommanderStatusSchema>;
+
+/** A Commander's starting region (AR-0076): its index (1–25) and the arrival system there. */
+export const CommanderStartSchema = z.object({
+  regionIndex: z.number().int().min(1).max(25),
+  arrivalSystemId: z.string().min(1),
+});
+export type CommanderStart = z.infer<typeof CommanderStartSchema>;
+
+/**
+ * A Commander in the galaxy (AR-0092): a player's role in it. Later epics add their starting
+ * state through starting parts (commanders/), mostly outside this record.
+ */
+export const CommanderStateSchema = CommanderStateV2Schema.extend({
+  status: CommanderStatusSchema,
+  /**
+   * The Player Account that owns it (`account-…`), recorded by Begin Expedition (E09). Absent for
+   * Commanders placed by dev tools and scenarios (their accounts link from the account side) and
+   * once the Commander is ownerless.
+   */
+  accountId: z
+    .string()
+    .regex(/^account-[0-9a-f]{32}$/)
+    .optional(),
+  /** Where it started; absent for Commanders placed by dev tools, scenarios and tests. */
+  start: CommanderStartSchema.optional(),
+  /** The last command the Commander sent (0096 Y1: activity); `joinedAt` until then. */
+  lastActivityAt: RealTimestampSchema,
+  /** The last time the Commander's player looked at the galaxy (the "while you were away" report). */
+  lastVisitAt: RealTimestampSchema,
 });
 export type CommanderState = z.infer<typeof CommanderStateSchema>;
 
@@ -77,7 +111,7 @@ export const GalaxyStateV1Schema = versionedSchema(1, {
 export const GalaxyStateV2Schema = GalaxyStateV1Schema.extend({
   schemaVersion: z.literal(2),
   /** Commanders in this galaxy, keyed by ID. */
-  commanders: z.record(CommanderIdSchema, CommanderStateSchema),
+  commanders: z.record(CommanderIdSchema, CommanderStateV2Schema),
 });
 
 /**
@@ -112,8 +146,17 @@ export const GalaxyStateV4Schema = GalaxyStateV3Schema.extend({
   enrollment: EnrollmentSchema,
 });
 
+/**
+ * Version 5 (AR-0092): Commanders record their status, account, starting region and activity and
+ * visit times. Otherwise the same as version 4.
+ */
+export const GalaxyStateV5Schema = GalaxyStateV4Schema.extend({
+  schemaVersion: z.literal(5),
+  commanders: z.record(CommanderIdSchema, CommanderStateSchema),
+});
+
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV4Schema;
+export const GalaxyStateSchema = GalaxyStateV5Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -150,7 +193,7 @@ export function createGalaxyState(
     enrollment = { status: 'closed', windowEndsAt: now, closedAt: now },
   } = options;
   return GalaxyStateSchema.parse({
-    schemaVersion: 4,
+    schemaVersion: 5,
     generatorVersion,
     templateVersion,
     galaxyId,
@@ -180,4 +223,12 @@ export function nextId(
     throw new Error(`An ID prefix is lowercase words joined by hyphens (got "${prefix}").`);
   }
   return { id: `${prefix}-${state.sequence}`, state: { ...state, sequence: state.sequence + 1 } };
+}
+
+/**
+ * A Commander placed directly at `now`, as dev tools, scenarios and tests do: active, with no
+ * account or starting region. Begin Expedition uses `addCommander` (commanders/) instead.
+ */
+export function placedCommander(id: CommanderId, now: number): CommanderState {
+  return { id, joinedAt: now, status: 'active', lastActivityAt: now, lastVisitAt: now };
 }
