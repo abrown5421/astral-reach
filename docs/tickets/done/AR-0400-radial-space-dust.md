@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0399](done/AR-0399-living-sign-in-backdrop.md) |
-| Canon | [0124](../lore/decisions/0124-radial-dust-and-sound-files.md), [0123](../lore/decisions/0123-living-sign-in-backdrop.md) |
+| Depends on | [AR-0399](AR-0399-living-sign-in-backdrop.md) |
+| Canon | [0124](../../lore/decisions/0124-radial-dust-and-sound-files.md), [0123](../../lore/decisions/0123-living-sign-in-backdrop.md) |
 | Branch | `feat-ar-0400-radial-space-dust` |
-| PR | |
+| PR | [#132](https://github.com/abrown5421/astral-reach/pull/132) |
 
 ## Context
 
