@@ -6,7 +6,7 @@
 | Epic | E08 Life and civilization generation |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0084](done/AR-0084-populations.md), [AR-0087](done/AR-0087-seeded-history.md), [AR-0088](AR-0088-nutrillium-bonded-species.md), [AR-0079](done/AR-0079-generator-version-1.md) |
+| Depends on | [AR-0084](done/AR-0084-populations.md), [AR-0087](done/AR-0087-seeded-history.md), [AR-0088](done/AR-0088-nutrillium-bonded-species.md), [AR-0079](done/AR-0079-generator-version-1.md) |
 | Canon | [0032](../lore/decisions/0032-life-layers-and-enclaves.md) (never generate), [0095](../lore/decisions/0095-life-generation.md) (L6), [0061](../lore/decisions/0061-no-unwinnable-states.md), [0051](../lore/decisions/0051-dev-workflow-and-testing.md) |
 | Branch | `test-ar-0090-life-invariants-and-generator-v1` |
 | PR | |

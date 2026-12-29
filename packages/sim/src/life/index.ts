@@ -119,3 +119,10 @@ export {
   type SeededHistory,
   type WreckageFact,
 } from './history.js';
+export {
+  BONDED_PLACES,
+  bondedSpeciesOn,
+  placeBondedSpecies,
+  type BondedPlace,
+  type BondedSpeciesPlacement,
+} from './bonded.js';

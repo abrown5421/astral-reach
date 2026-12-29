@@ -46,6 +46,8 @@ export interface SpeciesInput {
   readonly biosphere: Biosphere;
   /** True for an Enclave's home body (AR-0085): its first species is the sapient founder. */
   readonly enclaveHome?: boolean;
+  /** The body's Nutrillium-Bonded Species (AR-0088, `bondedSpeciesOn`). */
+  readonly bondedSpeciesIds?: readonly string[];
 }
 
 /** How many numbers each species draws, in order (`ROLL` names them). */
@@ -141,7 +143,19 @@ export function generateBodySpecies(
       }),
     );
   }
-  return out;
+  const bonded = new Set(input.bondedSpeciesIds ?? []);
+  return out.map((s) => (bonded.has(s.id) ? bond(tools, bodySeed, s) : s));
+}
+
+/** Marks a Nutrillium-Bonded Species, from its own stream so no other species changes. */
+function bond(tools: GenerationTools, bodySeed: Seed, species: Species): Species {
+  const [lo, hi] = tuning.life.bonded.value.affinity;
+  const rng = tools.rng(tools.seeds.stream(bodySeed, 'species-bonded', species.id));
+  return {
+    ...species,
+    nutrilliumBonded: true,
+    genome: { ...species.genome, nutrilliumAffinity: round(rng.range(lo, hi), 1) },
+  };
 }
 
 interface Context {
@@ -331,7 +345,12 @@ function speciesFrom(rng: Rng, rolls: readonly number[], ctx: Context): Species 
     },
     unclassified,
     harvest: { huntable, edible, nutrition: round(nutrition, 1), diseaseRisk },
-    genome: { complexity: round(complexity, 1), stabilityBudget: round(stabilityBudget, 1) },
+    nutrilliumBonded: false,
+    genome: {
+      complexity: round(complexity, 1),
+      stabilityBudget: round(stabilityBudget, 1),
+      nutrilliumAffinity: 0,
+    },
   });
 }
 

@@ -322,6 +322,11 @@ const HarvestSchema = z.strictObject({
 const GenomeSchema = z.strictObject({
   complexity: mechanical(percent(), 'Sequencing time.', 'percent'),
   stabilityBudget: mechanical(percent(), 'The Stability Budget it brings to a hybrid.', 'percent'),
+  nutrilliumAffinity: mechanical(
+    percent(),
+    "How deeply Nutrillium runs in its biology: a hybrid's ore yield (E32); 0 unless bonded.",
+    'percent',
+  ),
 });
 
 export const SpeciesSchema = z.strictObject({
@@ -342,6 +347,10 @@ export const SpeciesSchema = z.strictObject({
   /** Unclassified Life only; null for a sapient species (an Enclave's people). */
   unclassified: UnclassifiedSchema.nullable(),
   harvest: HarvestSchema,
+  nutrilliumBonded: mechanical(
+    z.boolean(),
+    'A Nutrillium-Bonded Species (0064): the rare ingredient of a Nutrillium hybrid.',
+  ),
   genome: GenomeSchema,
 });
 export type Species = z.infer<typeof SpeciesSchema>;
