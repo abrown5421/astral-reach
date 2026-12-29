@@ -6,7 +6,7 @@
 | Epic | E09 Galaxy lifecycle |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0094](done/AR-0094-closing-enrollment.md), [AR-0097](AR-0097-neglect-decay-engine.md) |
+| Depends on | [AR-0094](done/AR-0094-closing-enrollment.md), [AR-0097](done/AR-0097-neglect-decay-engine.md) |
 | Canon | [0007](../lore/decisions/0007-galaxy-capacity.md), [0010](../lore/decisions/0010-permanent-galaxies-neglect-decay.md), [0096](../lore/decisions/0096-lifecycle-details.md), [CLAUDE.md](../../CLAUDE.md) testing rules |
 | Branch | `test-ar-0100-lifecycle-tests` |
 | PR | |

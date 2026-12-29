@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E09 Galaxy lifecycle |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0096](done/AR-0096-activity-tracking.md), [AR-0010](done/AR-0010-timer-engine.md) |
-| Canon | [0010](../lore/decisions/0010-permanent-galaxies-neglect-decay.md), [0011](../lore/decisions/0011-home-world-and-hold-strength.md), [0096](../lore/decisions/0096-lifecycle-details.md) (Y5), [galaxy lifecycle](../lore/world/galaxy-lifecycle.md) |
+| Depends on | [AR-0096](AR-0096-activity-tracking.md), [AR-0010](AR-0010-timer-engine.md) |
+| Canon | [0010](../../lore/decisions/0010-permanent-galaxies-neglect-decay.md), [0011](../../lore/decisions/0011-home-world-and-hold-strength.md), [0096](../../lore/decisions/0096-lifecycle-details.md) (Y5), [galaxy lifecycle](../../lore/world/galaxy-lifecycle.md) |
 | Branch | `feat-ar-0097-neglect-decay-engine` |
-| PR | |
+| PR | [#151](https://github.com/abrown5421/astral-reach/pull/151) |
 
 ## Context
 
