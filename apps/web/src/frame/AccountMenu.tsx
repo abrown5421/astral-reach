@@ -10,7 +10,7 @@ import { useProfileQuery } from '../account/profile-api';
 import { PATHS } from '../app/paths';
 import { selectSession } from '../auth/session';
 import { Insignia } from '../brand/Insignia';
-import { updateSoundSettings, useSoundSettings } from '../sound';
+import { playCue, updateSoundSettings, useSoundSettings } from '../sound';
 import { Button, ButtonLink, Sidebar } from '../ui';
 import styles from './AccountMenu.module.css';
 
@@ -103,7 +103,11 @@ function SoundToggle() {
       type="button"
       className={styles.sound}
       aria-pressed={!enabled}
-      onClick={() => updateSoundSettings({ enabled: !enabled })}
+      onClick={() => {
+        updateSoundSettings({ enabled: !enabled });
+        // Heard only when unmuting, which confirms that sound is back.
+        playCue('ui-toggle');
+      }}
     >
       {enabled ? 'Sound on' : 'Sound off'}
       <span className="visually-hidden">{enabled ? ', press to mute' : ', press to unmute'}</span>

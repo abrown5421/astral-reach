@@ -7,6 +7,7 @@ import { ApiErrorState } from '../app/ErrorView';
 import { usePageTitle } from '../app/page-title';
 import { PATHS } from '../app/paths';
 import { asApiError, formErrors } from '../auth/form-errors';
+import { playCue } from '../sound';
 import { SoundPanel } from './SoundPanel';
 import { Button, ConfirmDialog, LoadingState, Notice, Panel, TextField, useToast } from '../ui';
 import {
@@ -55,6 +56,7 @@ function ProfilePanel({ profile }: { readonly profile: ProfileResponse }) {
     const problem = displayNameProblem(name);
     if (problem !== undefined) {
       setError(problem);
+      playCue('ui-error');
       return;
     }
     const result = await update({ displayName: name });

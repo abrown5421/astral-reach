@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0397](AR-0397-interface-sounds.md) — Interface sounds (E39)
 
 ### In review
 *(none)*
@@ -378,7 +378,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0389](AR-0389-succession-mark.md) — Succession Mark (E38)
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 - [AR-0393](AR-0393-required-checks-doc.md) — Required checks in the procedures (E04)
-- [AR-0397](AR-0397-interface-sounds.md) — Interface sounds (E39)
 - [AR-0398](AR-0398-notice-and-event-sounds.md) — Notice and event sounds (E39)
 
 ### Done

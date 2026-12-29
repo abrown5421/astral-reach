@@ -1,10 +1,12 @@
 // Sidebar (AR-0383, 0120): a panel that slides in from the right over the page, for menus such as
 // the account menu. It's a modal dialog like Dialog: focus moves to its close button and stays
 // inside, Escape or a click on the backdrop closes it, and focus returns to what opened it.
-// Reduced motion turns the slide off (the duration tokens are zero).
+// Reduced motion turns the slide off (the duration tokens are zero). Opening and closing play the
+// panel cues (AR-0397); `cues` changes them, and `cues={null}` silences both.
 import { useId, useRef, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { trapKeys, useModal } from './Dialog';
+import type { PanelCues } from './cues';
 import { Icon } from './Icon';
 import styles from './Sidebar.module.css';
 
@@ -17,13 +19,15 @@ export interface SidebarProps {
   readonly children: ReactNode;
   /** Pinned to the bottom, such as a sign-out button. */
   readonly footer?: ReactNode;
+  /** The open and close cues (default the panel cues); null for none. */
+  readonly cues?: PanelCues | null | undefined;
 }
 
-export function Sidebar({ open, title, id, onClose, children, footer }: SidebarProps) {
+export function Sidebar({ open, title, id, onClose, children, footer, cues }: SidebarProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  useModal(open, closeRef);
+  useModal(open, closeRef, cues);
   if (!open) return null;
 
   function onBackdrop(event: MouseEvent<HTMLDivElement>) {

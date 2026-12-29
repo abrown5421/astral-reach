@@ -2,6 +2,7 @@
 // hint and error, wired for screen readers (label `for`, aria-describedby, aria-invalid). Errors
 // carry an icon and text, never color alone.
 import { useId, type ReactNode } from 'react';
+import { playPartCue, type CueProp } from './cues';
 import styles from './Field.module.css';
 import { Icon } from './Icon';
 
@@ -188,9 +189,11 @@ export interface CheckboxProps {
   readonly hint?: string | undefined;
   readonly error?: string | undefined;
   readonly disabled?: boolean;
+  /** The cue a change plays (default `ui-toggle`, after `onChange`); null for none. */
+  readonly cue?: CueProp;
 }
 
-export function Checkbox({ label, checked, onChange, hint, error, disabled }: CheckboxProps) {
+export function Checkbox({ label, checked, onChange, hint, error, disabled, cue }: CheckboxProps) {
   const { id, hintId, errorId, describedBy } = useFieldIds(hint, error);
   return (
     <div className={styles.field}>
@@ -201,7 +204,10 @@ export function Checkbox({ label, checked, onChange, hint, error, disabled }: Ch
           type="checkbox"
           checked={checked}
           disabled={disabled}
-          onChange={(event) => onChange(event.target.checked)}
+          onChange={(event) => {
+            onChange(event.target.checked);
+            playPartCue(cue, 'ui-toggle');
+          }}
           aria-describedby={describedBy}
           aria-invalid={error === undefined ? undefined : true}
         />
