@@ -6,7 +6,7 @@
 | Epic | E08 Life and civilization generation |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0086](AR-0086-enclave-identity.md), [AR-0064](done/AR-0064-template-engine.md) |
+| Depends on | [AR-0086](done/AR-0086-enclave-identity.md), [AR-0064](done/AR-0064-template-engine.md) |
 | Canon | [0054](../lore/decisions/0054-exploring-a-system.md) (native names), [0035](../lore/decisions/0035-ai-characterization.md) (AI-2), [0093](../lore/decisions/0093-template-text-storage.md), template guide ([AR-0067](done/AR-0067-template-writing-guide.md)) |
 | Branch | `feat-ar-0089-native-names-and-life-text` |
 | PR | |
