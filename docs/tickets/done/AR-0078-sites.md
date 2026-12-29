@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E07 Galaxy generation |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0076](done/AR-0076-starting-regions.md) |
-| Canon | [0094](../lore/decisions/0094-galaxy-shape-and-generation.md) (G5, G6), [0021](../lore/decisions/0021-opening-arc.md), [0057](../lore/decisions/0057-the-arrival-derelict.md), [0080](../lore/decisions/0080-the-line-of-defection.md) (55d), [glossary: Site](../lore/glossary.md) |
+| Depends on | [AR-0076](AR-0076-starting-regions.md) |
+| Canon | [0094](../../lore/decisions/0094-galaxy-shape-and-generation.md) (G5, G6), [0021](../../lore/decisions/0021-opening-arc.md), [0057](../../lore/decisions/0057-the-arrival-derelict.md), [0080](../../lore/decisions/0080-the-line-of-defection.md) (55d), [glossary: Site](../../lore/glossary.md) |
 | Branch | `feat-ar-0078-sites` |
-| PR | |
+| PR | [#116](https://github.com/abrown5421/astral-reach/pull/116) |
 
 ## Context
 
@@ -23,7 +23,7 @@ Places of interest are placed by generation, each with its own seed; their conte
 4. Sites are queryable by system and by area.
 5. Sites are generated content: never stored; only changes to them are (0080 says the same for Stations).
 6. All numbers are provisional entries in the tuning module tagged **Q115** (AR-0004).
-7. Pure and deterministic in `packages/sim`, using only seeded streams (AR-0001, AR-0002); nothing generated is stored ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 5, 6).
+7. Pure and deterministic in `packages/sim`, using only seeded streams (AR-0001, AR-0002); nothing generated is stored ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 5, 6).
 
 ## Acceptance criteria
 

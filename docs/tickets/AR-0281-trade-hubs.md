@@ -6,7 +6,7 @@
 | Epic | E28 Trade and currency |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0278](AR-0278-offers-and-counters.md), [AR-0078](AR-0078-sites.md) |
+| Depends on | [AR-0278](AR-0278-offers-and-counters.md), [AR-0078](done/AR-0078-sites.md) |
 | Canon | [0077](../lore/decisions/0077-trade.md) |
 | Branch | `feat-ar-0281-trade-hubs` |
 | PR | |

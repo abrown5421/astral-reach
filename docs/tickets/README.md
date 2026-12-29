@@ -83,7 +83,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0078](AR-0078-sites.md) — Sites (E07)
+*(none)*
 
 ### In review
 *(none)*
@@ -390,6 +390,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0393](AR-0393-required-checks-doc.md) — Required checks in the procedures (E04)
 
 ### Done
+- [AR-0078](done/AR-0078-sites.md) — Sites (E07)
 - [AR-0077](done/AR-0077-arrival-system-guarantees.md) — Arrival system guarantees (E07)
 - [AR-0076](done/AR-0076-starting-regions.md) — Starting regions (E07)
 - [AR-0075](done/AR-0075-names-and-designations.md) — Names and designations (E07)
