@@ -32,11 +32,18 @@ export interface OAuthIdentity {
 
 /** Why a provider's answer was refused, as the sign-in page's `?error=` names it. */
 export class OAuthFailure extends Error {
-  readonly reason: 'failed' | 'email-unverified';
-  constructor(reason: OAuthFailure['reason'], message: string) {
+  readonly reason: 'failed' | 'email-unverified' | 'busy';
+  /** What the provider's refusal said, for the log (AR-0401); never anything secret. */
+  readonly details: Readonly<Record<string, string | number | boolean>>;
+  constructor(
+    reason: OAuthFailure['reason'],
+    message: string,
+    details: OAuthFailure['details'] = {},
+  ) {
     super(message);
     this.name = 'OAuthFailure';
     this.reason = reason;
+    this.details = details;
   }
 }
 

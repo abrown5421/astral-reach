@@ -148,6 +148,7 @@ export type AuthProvidersResponse = z.infer<typeof AuthProvidersResponseSchema>;
  * - `email-unverified`: the provider hasn't verified the email (Discord requires it);
  * - `account-unavailable`: the identity's account can no longer sign in;
  * - `not-configured`: this server has no client set up for the provider.
+ * - `busy`: the provider rate-limited this server (AR-0401); try again in a minute.
  */
 export const SocialSignInErrorSchema = z.enum([
   'cancelled',
@@ -156,6 +157,7 @@ export const SocialSignInErrorSchema = z.enum([
   'email-unverified',
   'account-unavailable',
   'not-configured',
+  'busy',
 ]);
 export type SocialSignInError = z.infer<typeof SocialSignInErrorSchema>;
 

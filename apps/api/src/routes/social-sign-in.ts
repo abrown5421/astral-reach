@@ -141,6 +141,7 @@ export function socialSignInRoutes(deps: SocialSignInDeps): Router {
         provider: name,
         reason,
         message: error instanceof Error ? error.message : 'unknown',
+        ...(error instanceof OAuthFailure ? error.details : {}),
       });
       return fail(res, reason);
     }

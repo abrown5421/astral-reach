@@ -13,7 +13,7 @@ import {
 } from '@astral-reach/sim';
 import { createHash } from 'node:crypto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DISCORD_TOKEN_URL, DISCORD_USER_URL } from '../auth/discord.js';
+import { DISCORD_TOKEN_URL, DISCORD_USER_AGENT, DISCORD_USER_URL } from '../auth/discord.js';
 import { OAUTH_COOKIE, PENDING_COOKIE } from '../auth/oauth.js';
 import { REFRESH_COOKIE } from '../auth/session.js';
 import { newAccountId, type PlayerAccount } from '../stores/accounts.js';
@@ -26,11 +26,19 @@ const csrf = { [CSRF_HEADER]: CSRF_HEADER_VALUE };
 /** What the recorded Discord user endpoint answers next, and the PKCE challenge it expects. */
 let next: { challenge: string; user: Record<string, unknown> } | null = null;
 let tokenRequests = 0;
+/** Answers the token endpoint gives before the real check, one per request (AR-0401). */
+let tokenAnswers: (() => Response)[] = [];
+let userAgents: (string | null)[] = [];
+/** Where this test's log entries start. */
+let logMark = 0;
 
 const recordedDiscord: typeof fetch = async (input, init) => {
   const url = input instanceof Request ? input.url : String(input);
+  userAgents.push(new Headers(init?.headers).get('user-agent'));
   if (url === DISCORD_TOKEN_URL) {
     tokenRequests += 1;
+    const queued = tokenAnswers.shift();
+    if (queued !== undefined) return queued();
     const form = new URLSearchParams(String(init?.body));
     const challenge = createHash('sha256')
       .update(form.get('code_verifier') ?? '')
@@ -77,7 +85,44 @@ beforeEach(() => {
   counter += 1;
   next = null;
   tokenRequests = 0;
+  tokenAnswers = [];
+  userAgents = [];
+  logMark = api().logger.entries.length;
 });
+
+/** Discord's own rate limit: JSON with the wait in seconds. */
+const rateLimited = (seconds: number) => () =>
+  Response.json(
+    { message: 'You are being rate limited.', retry_after: seconds, global: false },
+    {
+      status: 429,
+      headers: {
+        'retry-after': String(Math.ceil(seconds)),
+        'x-ratelimit-scope': 'user',
+        'cf-ray': 'a71b0000000000aa-ORD',
+      },
+    },
+  );
+
+/** Cloudflare refusing the whole address: an HTML page, error 1015. */
+const cloudflareBlocked = () =>
+  new Response(
+    '<!DOCTYPE html><html><head><title>Access denied | discord.com used Cloudflare to restrict access</title></head><body><h1>Error 1015</h1><p>You are being rate limited</p></body></html>',
+    {
+      status: 429,
+      headers: {
+        'content-type': 'text/html; charset=UTF-8',
+        'retry-after': '600',
+        'cf-ray': 'a71b0000000000bb-ORD',
+      },
+    },
+  );
+
+/** This test's log line from the callback refusing the identity, if any. */
+const refusal = () =>
+  api()
+    .logger.entries.slice(logMark)
+    .find((entry) => entry.msg === 'oauth-identity-refused');
 
 function cookiesOf(response: Response): Record<string, string> {
   const cookies: Record<string, string> = {};
@@ -253,8 +298,84 @@ describe('Discord sign-in', () => {
     expect((await api().accounts.findById(existing.accountId))?.identities.discord).toBeUndefined();
   });
 
+  it('names itself to Discord on every request', async () => {
+    await signInWithDiscord();
+    expect(userAgents).toEqual([DISCORD_USER_AGENT, DISCORD_USER_AGENT]);
+  });
+
+  it('waits out a short Discord rate limit once, then signs in', async () => {
+    tokenAnswers = [rateLimited(0.05)];
+    const response = await signInWithDiscord();
+    expect(landing(response)).toBe(`${TEST_WEB_ORIGIN}/sign-up/continue`);
+    expect(tokenRequests).toBe(2);
+    expect(refusal()).toBeUndefined();
+  });
+
+  it('sends the player back as busy when the rate limit holds after the retry', async () => {
+    tokenAnswers = [rateLimited(0.05), rateLimited(0.05)];
+    const response = await signInWithDiscord();
+    expect(landing(response)).toBe(`${TEST_WEB_ORIGIN}/sign-in?error=busy`);
+    expect(tokenRequests).toBe(2);
+    expect(refusal()).toMatchObject({
+      provider: 'discord',
+      reason: 'busy',
+      status: 429,
+      kind: 'rate-limit',
+      retryAfterSeconds: 0.05,
+      rateLimitScope: 'user',
+      global: false,
+      cfRay: 'a71b0000000000aa-ORD',
+      retried: true,
+    });
+  });
+
+  it('does not sit through a long rate limit', async () => {
+    tokenAnswers = [rateLimited(30)];
+    const response = await signInWithDiscord();
+    expect(landing(response)).toBe(`${TEST_WEB_ORIGIN}/sign-in?error=busy`);
+    expect(tokenRequests).toBe(1);
+    expect(refusal()).toMatchObject({ kind: 'rate-limit', retryAfterSeconds: 30, retried: false });
+  });
+
+  it('names a Cloudflare block on the address and does not retry it', async () => {
+    tokenAnswers = [cloudflareBlocked];
+    const response = await signInWithDiscord();
+    expect(landing(response)).toBe(`${TEST_WEB_ORIGIN}/sign-in?error=busy`);
+    expect(tokenRequests).toBe(1);
+    expect(refusal()).toMatchObject({
+      reason: 'busy',
+      status: 429,
+      kind: 'cloudflare-block',
+      cloudflareError: '1015',
+      retryAfter: '600',
+      cfRay: 'a71b0000000000bb-ORD',
+      retried: false,
+    });
+    expect(JSON.stringify(refusal())).not.toContain('<html');
+  });
+
+  it("logs Discord's OAuth error code for any other refusal", async () => {
+    tokenAnswers = [
+      () =>
+        Response.json(
+          { error: 'invalid_grant', error_description: 'Invalid "code" in request.' },
+          { status: 400 },
+        ),
+    ];
+    const response = await signInWithDiscord();
+    expect(landing(response)).toBe(`${TEST_WEB_ORIGIN}/sign-in?error=failed`);
+    expect(refusal()).toMatchObject({
+      reason: 'failed',
+      status: 400,
+      discordError: 'invalid_grant',
+    });
+    expect(JSON.stringify(refusal())).not.toContain('Invalid');
+  });
+
   it('never logs the code, the access token or the client secret', async () => {
     await signInWithDiscord({ verified: false });
+    tokenAnswers = [cloudflareBlocked];
+    await signInWithDiscord();
     await signInWithDiscord();
     const logged = JSON.stringify(api().logger.entries);
     expect(logged).not.toContain('good-code');
