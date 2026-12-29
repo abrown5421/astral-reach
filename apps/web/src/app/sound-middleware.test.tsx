@@ -1,10 +1,12 @@
-import { screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { profileApi } from '../account/profile-api';
 import { viewApi } from '../galaxy/view-api';
 import { sessionStarted } from '../auth/session';
-import { setSoundPlayer, type SoundPlayer } from '../sound';
+import { setSoundPlayer, SoundPlayer, type CueId } from '../sound';
+import { ToastProvider, useToast, type ToastInput } from '../ui';
+import { eventsReceived } from '../galaxy/feed';
 import { COMMAND_CUES, commandCue } from './sound-middleware';
 import { makeStore } from './store';
 import { apiError, fakeFetch, GALAXY_ID, profile, session } from './test-fetch';
@@ -37,15 +39,22 @@ function signedIn() {
 
 describe('sounds for the server’s answers', () => {
   let played: string[];
+  let batches: number;
   beforeEach(() => {
     played = [];
-    setSoundPlayer({
+    batches = 0;
+    // The real batch rule (only the highest-priority cue) over a recording `play`.
+    const fake = {
       play: (cue: string) => {
         played.push(cue);
         return Promise.resolve();
       },
-      playBatch: () => Promise.resolve(),
-    } as unknown as SoundPlayer);
+      playBatch(cues: readonly (CueId | null)[]) {
+        batches++;
+        return SoundPlayer.prototype.playBatch.call(this as unknown as SoundPlayer, cues);
+      },
+    };
+    setSoundPlayer(fake as unknown as SoundPlayer);
   });
   afterEach(() => {
     setSoundPlayer(null);
@@ -109,5 +118,79 @@ describe('sounds for the server’s answers', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add note' }));
     expect(await screen.findByText('first')).toBeDefined();
     expect(played).toEqual(['ui-confirm']);
+  });
+
+  it('plays events that arrive together as one batch: only the highest-priority cue', () => {
+    const store = signedIn();
+    const at = (kind: string, data: unknown = {}) => ({
+      kind,
+      data,
+      at: START,
+      gameDate: { year: 1, month: 1, day: 1, hour: 0, dayOfYear: 1 },
+      commanderId: null,
+    });
+    store.dispatch(
+      eventsReceived({
+        galaxyId: GALAXY_ID,
+        events: [at('dev-timer-fired', { label: 'A' }), at('dev-timer-fired', { label: 'B' })],
+      }),
+    );
+    expect(played).toEqual(['notify-timer-complete']);
+    store.dispatch(
+      eventsReceived({
+        galaxyId: GALAXY_ID,
+        events: [at('dev-timer-fired'), at('commander-ownerless'), at('dev-note-added')],
+      }),
+    );
+    expect(played).toEqual(['notify-timer-complete', 'notify-warning']);
+    store.dispatch(eventsReceived({ galaxyId: GALAXY_ID, events: [at('dev-note-added')] }));
+    store.dispatch(eventsReceived({ galaxyId: GALAXY_ID, events: [] }));
+    expect(played).toHaveLength(2);
+    expect(batches).toBe(3);
+  });
+
+  it('plays nothing when the HUD first loads the view, events and all', async () => {
+    screenWidth(false);
+    fakeFetch({
+      [`GET /api/galaxies/${GALAXY_ID}/view`]: () => Response.json({ view: view(['old note']) }),
+      'GET /api/me': () => Response.json(profile()),
+    });
+    renderApp(`/galaxy/${GALAXY_ID}/bridge`, signedIn());
+    expect(await screen.findByText('old note')).toBeDefined();
+    expect(played).toEqual([]);
+    expect(batches).toBe(0);
+  });
+
+  it('plays a toast’s cue by tone, its own cue, or none', async () => {
+    const toasts: ToastInput[] = [
+      { title: 'Info' },
+      { title: 'Saved', tone: 'success' },
+      { title: 'Careful', tone: 'warning' },
+      { title: 'Broken', tone: 'danger' },
+      { title: 'Quiet', tone: 'danger', cue: null },
+      { title: 'Own', cue: 'progress-unlock' },
+    ];
+    function Show() {
+      const show = useToast();
+      return (
+        <button type="button" onClick={() => toasts.forEach(show)}>
+          Show all
+        </button>
+      );
+    }
+    render(
+      <ToastProvider>
+        <Show />
+      </ToastProvider>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Show all' }));
+    expect(await screen.findByText('Own')).toBeDefined();
+    expect(played).toEqual([
+      'notify-general',
+      'notify-general',
+      'notify-warning',
+      'notify-critical',
+      'progress-unlock',
+    ]);
   });
 });
