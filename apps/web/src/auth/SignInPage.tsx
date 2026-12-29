@@ -7,6 +7,7 @@ import { useSelector } from 'react-redux';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { usePageTitle } from '../app/page-title';
 import { PATHS, returnPath } from '../app/paths';
+import { playCue } from '../sound';
 import { Button, Notice, TextField } from '../ui';
 import { useSignInMutation } from './auth-api';
 import { formErrors, type FormErrors } from './form-errors';
@@ -30,7 +31,10 @@ export function SignInPage() {
       fields['email'] = 'Enter a valid email address.';
     if (password === '') fields['password'] = 'Enter your password.';
     setErrors({ fields });
-    if (Object.keys(fields).length > 0) return;
+    if (Object.keys(fields).length > 0) {
+      playCue('ui-error');
+      return;
+    }
     const result = await signIn({ email: email.trim(), password });
     if ('error' in result) {
       setErrors(formErrors(result.error));

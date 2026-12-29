@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E39 Sound effects |
-| Status | Backlog |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0394](done/AR-0394-sound-cue-catalog-and-player.md), [AR-0050](done/AR-0050-base-ui-components.md), [AR-0052](done/AR-0052-api-client.md) |
-| Canon | [0122](../lore/decisions/0122-sound-effects.md) |
+| Depends on | [AR-0394](AR-0394-sound-cue-catalog-and-player.md), [AR-0050](AR-0050-base-ui-components.md), [AR-0052](AR-0052-api-client.md) |
+| Canon | [0122](../../lore/decisions/0122-sound-effects.md) |
 | Branch | `feat-ar-0397-interface-sounds` |
-| PR | |
+| PR | [#136](https://github.com/abrown5421/astral-reach/pull/136) |
 
 ## Context
 
@@ -29,9 +29,9 @@ Interface cues play on the player's own actions and on the server's answer to a 
 
 ## Acceptance criteria
 
-- [ ] Pressing, toggling, opening and closing play their cues; the silencing prop works.
-- [ ] An accepted command plays `ui-confirm` (or its mapped cue), and a rejected one plays `ui-error`, each once.
-- [ ] A command's submit button plays only the answer's cue, not a click as well.
+- [x] Pressing, toggling, opening and closing play their cues; the silencing prop works.
+- [x] An accepted command plays `ui-confirm` (or its mapped cue), and a rejected one plays `ui-error`, each once.
+- [x] A command's submit button plays only the answer's cue, not a click as well.
 
 ## Test plan
 
@@ -48,3 +48,5 @@ Interface cues play on the player's own actions and on the server's answer to a 
 ## Notes
 
 Keep the click quiet: `ui-click` plays on almost every press, so its base volume sits below the other cues.
+
+Built with: `ui/cues.ts` holds the shared pieces: the `cue` prop type, `playPartCue`, and `usePanelCues`. `usePanelCues` keeps the previous open state in a ref, so StrictMode's repeated effects play nothing twice. `Button` and `ButtonLink` click, while `Tabs` (on choosing another tab) and `Checkbox` (after its change, so turning sound on is heard) toggle. `Dialog`, `ConfirmDialog` and `Sidebar` take `cues` (open and close, or `null`) through `useModal`; their own buttons are silent because the close cue answers them. `app/sound-middleware.ts` listens to the store: a rejected mutation plays `ui-error`, and an accepted `sendCommand` plays `ui-confirm`, or its type's entry in `COMMAND_CUES` (empty for now; PlotCourse adds `travel-plot-course`). Forms play `ui-error` when their own checks fail, and the middleware covers the server's refusals. The dev note's submit button, the sound samples and the mute toggle set their own cues. The unlock notice opens with `progress-unlock` (0122: "something new unlocks").

@@ -1,7 +1,9 @@
 // Tabs (AR-0050), following the WAI-ARIA tabs pattern: one tab stop for the list (roving
 // tabindex), ArrowLeft and ArrowRight move between tabs and select them, Home and End jump to the
-// ends. The selected tab is marked by weight and an underline, not color alone.
+// ends. The selected tab is marked by weight and an underline, not color alone. Choosing another
+// tab plays `ui-toggle` (AR-0397); `cue` changes it, and `cue={null}` silences it.
 import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { playPartCue, type CueProp } from './cues';
 import styles from './Tabs.module.css';
 
 export interface TabItem {
@@ -15,15 +17,24 @@ export interface TabsProps {
   readonly tabs: readonly TabItem[];
   readonly selected: string;
   readonly onSelect: (id: string) => void;
+  /** The cue choosing another tab plays (default `ui-toggle`); null for none. */
+  readonly cue?: CueProp;
 }
 
-export function Tabs({ label, tabs, selected, onSelect }: TabsProps) {
+export function Tabs({ label, tabs, selected, onSelect, cue }: TabsProps) {
   const baseId = useId();
   const refs = useRef(new Map<string, HTMLButtonElement>());
   const index = Math.max(
     0,
     tabs.findIndex((tab) => tab.id === selected),
   );
+  const current = tabs[index];
+
+  function choose(id: string) {
+    if (id === current?.id) return;
+    onSelect(id);
+    playPartCue(cue, 'ui-toggle');
+  }
 
   function move(event: KeyboardEvent) {
     const last = tabs.length - 1;
@@ -41,11 +52,10 @@ export function Tabs({ label, tabs, selected, onSelect }: TabsProps) {
     event.preventDefault();
     const tab = tabs[next];
     if (tab === undefined) return;
-    onSelect(tab.id);
+    choose(tab.id);
     refs.current.get(tab.id)?.focus();
   }
 
-  const current = tabs[index];
   return (
     <div>
       <div role="tablist" aria-label={label} className={styles.list} onKeyDown={move}>
@@ -65,7 +75,7 @@ export function Tabs({ label, tabs, selected, onSelect }: TabsProps) {
               aria-controls={`${baseId}-panel-${tab.id}`}
               tabIndex={isSelected ? 0 : -1}
               className={styles.tab}
-              onClick={() => onSelect(tab.id)}
+              onClick={() => choose(tab.id)}
             >
               {tab.label}
             </button>

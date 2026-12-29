@@ -97,7 +97,7 @@ function Slider({
         {percent}%
       </output>
       {sample !== undefined ? (
-        <Button variant="ghost" disabled={disabled} onClick={sample}>
+        <Button variant="ghost" disabled={disabled} cue={null} onClick={sample}>
           Play a sample<span className="visually-hidden"> of {label}</span>
         </Button>
       ) : (

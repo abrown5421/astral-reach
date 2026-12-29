@@ -2,6 +2,7 @@
 // signed-in area shows this instead of the page until the player accepts the current version.
 import { useState, type FormEvent } from 'react';
 import { usePageTitle } from '../app/page-title';
+import { playCue } from '../sound';
 import { Button, Checkbox, LoadingState, Notice } from '../ui';
 import { useAcceptTermsMutation, useTermsQuery } from './auth-api';
 import { formErrors } from './form-errors';
@@ -18,6 +19,7 @@ export function AcceptTermsPage() {
     event.preventDefault();
     if (!accepted || terms.data === undefined) {
       setError('Accept the Terms of Service to continue.');
+      playCue('ui-error');
       return;
     }
     const result = await accept({ termsVersion: terms.data.version });

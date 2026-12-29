@@ -160,7 +160,8 @@ function DevNotes({ galaxyId, loaded }: PanelContext) {
       ))}
       <form className={styles.inlineForm} onSubmit={(e) => void submit(e)} noValidate>
         <TextField label="Note" value={text} onChange={setText} error={error} />
-        <Button type="submit" busy={isLoading}>
+        {/* The command's answer plays its own cue (AR-0397). */}
+        <Button type="submit" busy={isLoading} cue={null}>
           Add note
         </Button>
       </form>

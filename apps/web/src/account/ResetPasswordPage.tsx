@@ -7,6 +7,7 @@ import { Link, useSearchParams } from 'react-router';
 import { usePageTitle } from '../app/page-title';
 import { PATHS } from '../app/paths';
 import { asApiError, formErrors, type FormErrors } from '../auth/form-errors';
+import { playCue } from '../sound';
 import { Button, Notice, TextField } from '../ui';
 import { useRequestResetMutation, useResetPasswordMutation } from './account-api';
 import styles from '../auth/AuthForm.module.css';
@@ -28,6 +29,7 @@ function RequestReset() {
     event.preventDefault();
     if (!EmailAddressSchema.safeParse(email).success) {
       setErrors({ fields: { email: 'Enter a valid email address.' } });
+      playCue('ui-error');
       return;
     }
     const result = await request(email.trim());
@@ -88,6 +90,7 @@ function SetNewPassword({ token }: { readonly token: string }) {
     const problem = passwordProblem(password);
     if (problem !== undefined) {
       setErrors({ fields: { password: problem } });
+      playCue('ui-error');
       return;
     }
     const result = await reset({ token, password });

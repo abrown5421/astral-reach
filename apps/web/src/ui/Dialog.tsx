@@ -3,6 +3,8 @@
 // Rendered in a portal; the page behind is hidden from screen readers while open.
 // - ConfirmDialog asks before an action (role alertdialog; Cancel gets the focus).
 // - Dialog shows information, like the keyboard shortcuts (role dialog; Close gets the focus).
+// Opening plays `ui-panel-open` and closing `ui-panel-close` (AR-0397); `cues` changes them, and
+// `cues={null}` silences both. The dialog's own buttons don't click: the close cue answers them.
 import {
   useEffect,
   useId,
@@ -13,13 +15,22 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from './Button';
+import { usePanelCues, type PanelCues } from './cues';
 import styles from './Dialog.module.css';
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/** What every modal shares: hide the app, focus a start element, give focus back on close. */
-export function useModal(open: boolean, start: RefObject<HTMLElement | null>) {
+/**
+ * What every modal shares: hide the app, focus a start element, give focus back on close, and
+ * play the open and close cues.
+ */
+export function useModal(
+  open: boolean,
+  start: RefObject<HTMLElement | null>,
+  cues?: PanelCues | null,
+) {
+  usePanelCues(open, cues);
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -63,6 +74,8 @@ export interface ConfirmDialogProps {
   /** A danger confirm button for actions that destroy or can't be undone. */
   readonly danger?: boolean;
   readonly busy?: boolean;
+  /** The open and close cues (default the panel cues); null for none. */
+  readonly cues?: PanelCues | null | undefined;
   readonly onConfirm: () => void;
   readonly onCancel: () => void;
 }
@@ -75,6 +88,7 @@ export function ConfirmDialog({
   cancelLabel = 'Cancel',
   danger = false,
   busy = false,
+  cues,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -82,7 +96,7 @@ export function ConfirmDialog({
   const bodyId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
-  useModal(open, cancelRef);
+  useModal(open, cancelRef, cues);
   if (!open) return null;
 
   return createPortal(
@@ -101,10 +115,15 @@ export function ConfirmDialog({
         </h2>
         <div id={bodyId}>{children}</div>
         <div className={styles.actions}>
-          <Button ref={cancelRef} onClick={onCancel}>
+          <Button ref={cancelRef} cue={null} onClick={onCancel}>
             {cancelLabel}
           </Button>
-          <Button variant={danger ? 'danger' : 'primary'} busy={busy} onClick={onConfirm}>
+          <Button
+            variant={danger ? 'danger' : 'primary'}
+            busy={busy}
+            cue={null}
+            onClick={onConfirm}
+          >
             {confirmLabel}
           </Button>
         </div>
@@ -119,14 +138,23 @@ export interface DialogProps {
   readonly title: string;
   readonly children: ReactNode;
   readonly closeLabel?: string;
+  /** The open and close cues (default the panel cues); null for none. */
+  readonly cues?: PanelCues | null | undefined;
   readonly onClose: () => void;
 }
 
-export function Dialog({ open, title, children, closeLabel = 'Close', onClose }: DialogProps) {
+export function Dialog({
+  open,
+  title,
+  children,
+  closeLabel = 'Close',
+  cues,
+  onClose,
+}: DialogProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  useModal(open, closeRef);
+  useModal(open, closeRef, cues);
   if (!open) return null;
 
   return createPortal(
@@ -144,7 +172,7 @@ export function Dialog({ open, title, children, closeLabel = 'Close', onClose }:
         </h2>
         <div>{children}</div>
         <div className={styles.actions}>
-          <Button ref={closeRef} onClick={onClose}>
+          <Button ref={closeRef} cue={null} onClick={onClose}>
             {closeLabel}
           </Button>
         </div>

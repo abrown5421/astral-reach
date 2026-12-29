@@ -15,6 +15,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { usePageTitle } from '../app/page-title';
 import { PATHS } from '../app/paths';
+import { playCue } from '../sound';
 import { Button, Checkbox, Icon, LoadingState, Notice, Select, TextField, useToast } from '../ui';
 import { useSignInMutation, useSignUpMutation, useTermsQuery } from './auth-api';
 import { asApiError, formErrors, type FormErrors } from './form-errors';
@@ -134,7 +135,10 @@ export function SignUpPage() {
     if (terms.data === undefined)
       fields['acceptTerms'] = 'The Terms of Service could not be loaded.';
     setErrors({ fields });
-    if (Object.keys(fields).length > 0 || terms.data === undefined) return;
+    if (Object.keys(fields).length > 0 || terms.data === undefined) {
+      playCue('ui-error');
+      return;
+    }
 
     const result = await signUp({
       email: email.trim(),

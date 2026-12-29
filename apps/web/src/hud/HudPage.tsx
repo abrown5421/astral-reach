@@ -24,7 +24,7 @@ import { AccountMenu } from '../frame/AccountMenu';
 import { selectFeed } from '../galaxy/feed';
 import { useCommanderViewQuery, type LoadedView } from '../galaxy/view-api';
 import { useViewRefresh, type ViewRefresh } from '../galaxy/view-refresh';
-import { Button, Dialog, LoadingState, Notice, Panel } from '../ui';
+import { Button, Dialog, LoadingState, Notice, Panel, type PanelCues } from '../ui';
 import { EventList, GameDateDisplay, TimerDoneContext, type EventItem } from '../widgets';
 import { eventText } from './event-text';
 import { useHudInterface, type Announcement } from './interface';
@@ -562,6 +562,9 @@ function Feed({ galaxyId }: { readonly galaxyId: string }) {
   );
 }
 
+/** Something new unlocks (0122): the unlock notice opens with its own cue. */
+const UNLOCK_CUES: PanelCues = { open: 'progress-unlock', close: 'ui-panel-close' };
+
 /** The one-time notice for a newly reached interface stage or newly unlocked panels. */
 function UnlockNotice({
   announcement,
@@ -579,7 +582,13 @@ function UnlockNotice({
           ? `New panel: ${(announcement.panels[0] as PanelDefinition).name}`
           : 'New panels';
   return (
-    <Dialog open={announcement !== null} title={title} closeLabel="Continue" onClose={onClose}>
+    <Dialog
+      open={announcement !== null}
+      title={title}
+      closeLabel="Continue"
+      cues={UNLOCK_CUES}
+      onClose={onClose}
+    >
       {announcement?.stage != null && <p>{STAGES[announcement.stage].intro}</p>}
       {announcement !== null && announcement.panels.length > 0 && (
         <dl className={styles.unlocks}>
