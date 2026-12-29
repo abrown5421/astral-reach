@@ -184,3 +184,5 @@ export {
   type SiteKind,
   type SiteMap,
 } from './sites.js';
+export { createGalaxyGeneration, type GalaxyGeneration } from './galaxy.js';
+export { spaceFingerprint } from './fingerprint.js';

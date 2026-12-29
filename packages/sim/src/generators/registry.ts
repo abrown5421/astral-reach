@@ -12,6 +12,11 @@
 // The guard: every registered version has a fixture of its output for known seeds
 // (fixtures/vN.ts, checked by registry.test.ts). If a change makes a fixture fail, either revert
 // it or add a new version with a new fixture; never edit an existing version's fixture.
+//
+// Version 1 bundles spatial generation (E07, AR-0068 – AR-0078) through `space.galaxy`. Later
+// epics that add galaxy-wide landscapes (refining, fold currents, material signatures, life and
+// Enclaves, …) register them under version 1 only while no real galaxy exists, refreshing its
+// fixture in the same ticket; once one does, they go into a new version and v1 stays as it is.
 
 import { z } from 'zod';
 import { createRng, type Rng, type Seed } from '../rng/index.js';
@@ -24,6 +29,7 @@ import {
   streamSeed,
   systemSeed,
 } from '../seed/index.js';
+import { createGalaxyGeneration, spaceFingerprint, type GalaxyGeneration } from '../space/index.js';
 import { GeneratorVersionSchema, type GeneratorVersion } from '../storage/index.js';
 
 /** The seed-derivation rules a generator version uses. */
@@ -51,6 +57,10 @@ export interface Generator {
   readonly seeds: SeedRules;
   /** Output for a known root seed text, compared against the version's fixture. */
   readonly fingerprint: (rootText: string) => GeneratorFingerprint;
+  /** Spatial generation (E07): everything about a galaxy from its seed. */
+  readonly space: {
+    readonly galaxy: (galaxySeed: Seed) => GalaxyGeneration;
+  };
 }
 
 /** Why a generator lookup failed. */
@@ -143,12 +153,39 @@ const V1_SEEDS: SeedRules = {
   stream: streamSeed,
 };
 
-/** Generator version 1: sfc32 (AR-0001) and the cyrb128 seed hierarchy (AR-0002). E07 adds generation. */
+/** Caches a pure fingerprint per seed text: generating whole galaxies takes about a second each. */
+function memoize(
+  fingerprint: (rootText: string) => GeneratorFingerprint,
+): (rootText: string) => GeneratorFingerprint {
+  const cache = new Map<string, GeneratorFingerprint>();
+  return (rootText) => {
+    let out = cache.get(rootText);
+    if (out === undefined) {
+      out = fingerprint(rootText);
+      cache.set(rootText, out);
+    }
+    return out;
+  };
+}
+
+const V1_TOOLS = { rng: createRng, seeds: V1_SEEDS };
+const v1Galaxy = (galaxySeed: Seed) => createGalaxyGeneration(galaxySeed, V1_TOOLS);
+const v1SeedAndRng = seedAndRngFingerprint(V1_SEEDS, createRng);
+
+/**
+ * Generator version 1: sfc32 (AR-0001), the cyrb128 seed hierarchy (AR-0002) and spatial
+ * generation (E07: shape, stars, bodies, physics, regions, deposits, designations, starting regions,
+ * arrival guarantees and sites).
+ */
 export const GENERATOR_V1: Generator = {
   version: 1,
   rng: createRng,
   seeds: V1_SEEDS,
-  fingerprint: seedAndRngFingerprint(V1_SEEDS, createRng),
+  fingerprint: memoize((rootText) => ({
+    ...v1SeedAndRng(rootText),
+    space: spaceFingerprint(v1Galaxy(V1_SEEDS.root(rootText))),
+  })),
+  space: { galaxy: v1Galaxy },
 };
 
 /** Every generator version the game can run. Never remove a version a galaxy may still use. */

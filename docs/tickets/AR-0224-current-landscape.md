@@ -6,7 +6,7 @@
 | Epic | E22 Logistics |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0079](AR-0079-generator-version-1.md) |
+| Depends on | [AR-0079](done/AR-0079-generator-version-1.md) |
 | Canon | [0068](../lore/decisions/0068-logistics.md) |
 | Branch | `feat-ar-0224-current-landscape` |
 | PR | |

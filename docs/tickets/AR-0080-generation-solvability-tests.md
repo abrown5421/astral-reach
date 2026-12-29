@@ -6,7 +6,7 @@
 | Epic | E07 Galaxy generation |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0079](AR-0079-generator-version-1.md) |
+| Depends on | [AR-0079](done/AR-0079-generator-version-1.md) |
 | Canon | [0061](../lore/decisions/0061-no-unwinnable-states.md), [0062](../lore/decisions/0062-no-win-audit-floors.md), [0094](../lore/decisions/0094-galaxy-shape-and-generation.md), [CLAUDE.md](../../CLAUDE.md) testing rules |
 | Branch | `test-ar-0080-generation-solvability-tests` |
 | PR | |
