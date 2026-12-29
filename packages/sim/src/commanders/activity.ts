@@ -7,7 +7,9 @@
 // and system actions never do. Ownerless Commanders (deleted or closed accounts, AR-0037) never get
 // new activity or visits, so they stay dormant. Times only move forward.
 
+import { applyCommand, type CommandRegistry, type CommandResult } from '../commands/index.js';
 import type { CommanderState, GalaxyState } from '../galaxy/index.js';
+import { ensureNeglectWatch } from '../neglect/index.js';
 
 type TimeField = 'lastActivityAt' | 'lastVisitAt';
 
@@ -27,12 +29,33 @@ function touch(
   };
 }
 
-/** Records a command from the Commander at `now`. Unchanged for an ownerless or unknown one. */
+/**
+ * Records a command from the Commander at `now`, and restarts their neglect decay chain (AR-0097)
+ * if it had stopped. Unchanged for an ownerless or unknown one.
+ */
 export function recordActivity(state: GalaxyState, commanderId: string, now: number): GalaxyState {
-  return touch(state, commanderId, 'lastActivityAt', now);
+  const touched = touch(state, commanderId, 'lastActivityAt', now);
+  return touched === state ? state : ensureNeglectWatch(touched, commanderId, now);
 }
 
 /** Records the Commander reading the galaxy at `now`. Unchanged for an ownerless or unknown one. */
 export function recordVisit(state: GalaxyState, commanderId: string, now: number): GalaxyState {
   return touch(state, commanderId, 'lastVisitAt', now);
+}
+
+/**
+ * A command from a player, as the API's command path and the scenario runner apply it: the command,
+ * then (if applied) the Commander's activity and visit at `now`. A rejection records nothing.
+ */
+export function applyPlayerCommand(
+  registry: CommandRegistry,
+  state: GalaxyState,
+  command: unknown,
+  context: { readonly now: number; readonly commanderId: string },
+): CommandResult {
+  const applied = applyCommand(registry, state, command, context);
+  if (!applied.ok) return applied;
+  const { now, commanderId } = context;
+  const active = recordActivity(applied.state, commanderId, now);
+  return { ...applied, state: recordVisit(active, commanderId, now) };
 }

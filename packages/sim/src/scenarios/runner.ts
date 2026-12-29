@@ -10,7 +10,8 @@
 
 import { applyAction } from '../actions/index.js';
 import { addCommander } from '../commanders/index.js';
-import { applyCommand, type GameEvent, type Rejection } from '../commands/index.js';
+import { applyPlayerCommand } from '../commanders/index.js';
+import type { GameEvent, Rejection } from '../commands/index.js';
 import { devClockSkipMs } from '../contract/dev-clock.js';
 import { createGalaxyState, type GalaxyState } from '../galaxy/index.js';
 import { GENERATORS } from '../generators/index.js';
@@ -226,7 +227,7 @@ export function runScenario(
         }
         let result;
         if (step.step === 'command') {
-          result = applyCommand(rules.commands, state, step.command, {
+          result = applyPlayerCommand(rules.commands, state, step.command, {
             now,
             commanderId: actor as string,
           });

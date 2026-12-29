@@ -200,7 +200,8 @@ describe('POST /api/dev/galaxies/:galaxyId/reset', () => {
       generatorVersion: plain.generatorVersion,
       createdAt: now,
       changes: {},
-      timers: [],
+      // Only the Commander's neglect decay timer (AR-0097).
+      timers: [{ kind: 'neglect-decay', owner: 'commander-a' }],
       commanders: { 'commander-a': placedCommander('commander-a', now) },
     });
     expect(await clock()).toMatchObject({ offset: 0 });

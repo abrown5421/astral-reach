@@ -17,6 +17,7 @@ import { STARTING_PARTS, type StartingParts } from '../commanders/index.js';
 import { defineCommandRegistry, type CommandRegistry } from '../commands/index.js';
 import { galaxyNameTexts } from '../space/galaxy-name.js';
 import { defineInlineTexts, type InlineTexts } from '../text/index.js';
+import { neglectTimerKinds, NO_HOLDINGS } from '../neglect/index.js';
 import { defineTimerKinds, type TimerKinds } from '../timers/index.js';
 import {
   BASE_VIEW_PARTS,
@@ -44,7 +45,11 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
   const { dev } = options;
   return Object.freeze({
     commands: defineCommandRegistry(dev ? DEV_COMMAND_DEFINITIONS : []),
-    timerKinds: defineTimerKinds(dev ? { ...DEV_TIMER_KINDS } : {}),
+    // Neglect decay (AR-0097) loses nothing until holdings (E21) fill in the hook.
+    timerKinds: defineTimerKinds({
+      ...neglectTimerKinds(NO_HOLDINGS),
+      ...(dev ? DEV_TIMER_KINDS : {}),
+    }),
     views: defineViewParts(dev ? { ...BASE_VIEW_PARTS, ...DEV_VIEW_PARTS } : BASE_VIEW_PARTS),
     eventVisibility: defineEventVisibility({}),
     inlineTexts: defineInlineTexts([galaxyNameTexts]),

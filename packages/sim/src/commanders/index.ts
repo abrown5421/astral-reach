@@ -10,9 +10,10 @@ export {
 export {
   COMMANDER_RECORD_PART,
   defineStartingParts,
+  NEGLECT_WATCH_PART,
   STARTING_PARTS,
   type StartingContext,
   type StartingPart,
   type StartingParts,
 } from './starting-state.js';
-export { recordActivity, recordVisit } from './activity.js';
+export { applyPlayerCommand, recordActivity, recordVisit } from './activity.js';
