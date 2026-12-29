@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E08 Life and civilization generation |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0081](done/AR-0081-life-trait-model.md), [AR-0073](done/AR-0073-regions.md) |
 | Canon | [0095](../lore/decisions/0095-life-generation.md) (L1, L4), [0065](../lore/decisions/0065-the-home-world.md) (10a), [life and civilizations](../lore/world/life-and-civilizations.md) |
@@ -26,9 +26,9 @@ Whether a world has life, and how much, comes from its physics. Life is also the
 
 ## Acceptance criteria
 
-- [ ] Life rates match targets across many bodies.
-- [ ] The native-life factor flows into habitability.
-- [ ] Barren worlds (no atmosphere, extreme radiation) rarely hold life except hardy or exotic kinds.
+- [x] Life rates match targets across many bodies.
+- [x] The native-life factor flows into habitability.
+- [x] Barren worlds (no atmosphere, extreme radiation) rarely hold life except hardy or exotic kinds.
 
 ## Test plan
 
@@ -46,3 +46,13 @@ Whether a world has life, and how much, comes from its physics. Life is also the
 ## Notes
 
 Arrival systems may have no life at all ("every start differs").
+
+Built with: `life/biosphere.ts`: `generateBiosphere(systemSeed, tools, body, conditions)` gives a body's biosphere from its physics, using its own `('life', 'biosphere')` stream:
+- **surface life:** Biosphere Richness, a Biochemistry set by the mean temperature, whether the life is hardy, a species count and habitats;
+- **space life:** UL in a giant's atmosphere, a belt or a planet's rings.
+
+About 13% of worlds bear life. Airless worlds hold only hardy microbes, under frozen water or, rarely, in rock. Fiercely irradiated worlds hold only energy life. Neither is ever richer than Sparse.
+
+`generateBodyPhysics` now takes the native-life factor from the biosphere by default; the callback receives the body and its conditions. Richness ratings are Microbial and Sparse Ideal, the rest Habitable. `regionSpeciesCounts` spreads species over regions by Terrain and distance from the chemistry's temperature band, and `generateBodyRegions` sets each region's native life from it. `layerSpeciesCounts` puts giant fauna in the upper and middle layers.
+
+The numbers are `tuning.life` entries (Q116). The glossary gained Biosphere. The v1 fixture was refreshed, since no real galaxy exists; three hashes changed and start layouts didn't move. A 100-galaxy sweep held every invariant.

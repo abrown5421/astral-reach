@@ -55,3 +55,18 @@ export {
   type Species,
   type TrophicRole,
 } from './schemas.js';
+export {
+  biochemistryFor,
+  BIOSPHERE_RICHNESS,
+  generateBiosphere,
+  layerSpeciesCounts,
+  regionNativeLife,
+  regionSpeciesCounts,
+  surfaceLifeOdds,
+  type Biosphere,
+  type BiosphereRichness,
+  type LifeConditions,
+  type RegionConditions,
+  type SpaceLife,
+  type SurfaceLife,
+} from './biosphere.js';

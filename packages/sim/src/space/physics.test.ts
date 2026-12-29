@@ -193,8 +193,8 @@ describe('habitability (AR-0072, 0065)', () => {
     if (!row) throw new Error('no habitable world');
     const seed = tools.seeds.root(`system-${row.system}`);
     const planets = generatePlanetarySystem(seed, tools, row.stars);
-    const physics = generateBodyPhysics(seed, tools, row.stars, planets, (id) =>
-      id === row.body.id ? { rating: 'harsh' } : 'none',
+    const physics = generateBodyPhysics(seed, tools, row.stars, planets, (body) =>
+      body.id === row.body.id ? { rating: 'harsh' } : 'none',
     );
     expect(physics.get(row.body.id)?.habitability).toBe('harsh');
     expect(physics.get(row.body.id)?.factors.nativeLife).toBe('harsh');

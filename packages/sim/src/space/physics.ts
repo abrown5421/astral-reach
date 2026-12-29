@@ -3,6 +3,7 @@
 // greenhouse warming and shields radiation; temperature decides whether water is ice or liquid.
 // The six habitability factors and their hidden terraforming ceilings follow (0065 10a–10d).
 
+import { generateBiosphere, type LifeConditions } from '../life/biosphere.js';
 import type { Seed } from '../rng/index.js';
 import { tuning } from '../tuning/index.js';
 import {
@@ -103,7 +104,9 @@ export function generateBodyPhysics(
   tools: GenerationTools,
   stars: SystemStars,
   system: PlanetarySystem,
-  nativeLife: (bodyId: string) => NativeLife = () => 'none',
+  /** The native-life factor from a body's conditions: its biosphere (AR-0082) unless replaced. */
+  nativeLife: (body: Body, conditions: LifeConditions) => NativeLife = (body, conditions) =>
+    generateBiosphere(systemSeed, tools, body, conditions).nativeLife,
   habitability: HabitabilityParams = habitabilityParamsFromTuning(),
 ): Map<string, BodyPhysics> {
   const out = new Map<string, BodyPhysics>();
@@ -130,7 +133,7 @@ function bodyPhysics(
   body: Body,
   /** The body itself, or a moon's planet: what sets the distance from the stars. */
   orbiter: Body,
-  nativeLife: (bodyId: string) => NativeLife,
+  nativeLife: (body: Body, conditions: LifeConditions) => NativeLife,
   habitability: HabitabilityParams,
 ): BodyPhysics {
   const g = tuning.generation;
@@ -179,7 +182,15 @@ function bodyPhysics(
   const waterLevel = levelOf(water, temperature, atmosphere.pressure, g.waterLevels.value);
   const composition = compositionOf(body, rng);
 
-  const life = nativeLife(body.id);
+  const life = nativeLife(body, {
+    bodyId: body.id,
+    surface,
+    gravity,
+    temperature,
+    atmosphere,
+    water: waterLevel,
+    radiation,
+  });
   const factors: FactorRatings = surface
     ? {
         gravity: rateGravity(gravity, habitability),

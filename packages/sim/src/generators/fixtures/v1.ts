@@ -1,6 +1,7 @@
 // Generator version 1 output for FINGERPRINT_SEEDS. NEVER edit once a real galaxy uses version 1:
 // a change in output then needs a new generator version with its own fixture (registry.ts). AR-0079
-// added the spatial summary (`space`) while no real galaxy existed.
+// added the spatial summary (`space`) and AR-0082 native life (biospheres) while no real galaxy
+// existed.
 
 export const GENERATOR_V1_FIXTURE = {
   'astral-reach': {
@@ -56,7 +57,7 @@ export const GENERATOR_V1_FIXTURE = {
           'FZX-0997 Comet 1',
         ],
         deposits: 209,
-        hash: 'd33d2f01f6596580dbf5acbbc6938aa7',
+        hash: '543d18e1eaff08afb3cd4ac72b8cc688',
       },
       starts: {
         arrivals: ['s-10-4:4-19:2', 's-1-6:9-17:0', 's-6-10:7-14:5'],
@@ -130,7 +131,7 @@ export const GENERATOR_V1_FIXTURE = {
           'RLC-0619 Comet 1',
         ],
         deposits: 209,
-        hash: '8efae2a0eebfd5bbf5464c3bc6d53a2e',
+        hash: '077e58e6b1c7a0673f64a59ac6852556',
       },
       starts: {
         arrivals: ['s-1-4:17-8:2', 's-9-8:8-10:3', 's-8-2:2-0:3'],
@@ -199,7 +200,7 @@ export const GENERATOR_V1_FIXTURE = {
           'SBM-0591 Comet 1',
         ],
         deposits: 138,
-        hash: 'c15e569beec4938b613288f656f1aa90',
+        hash: '449729c6a7c9d9137f0dff8898360a23',
       },
       starts: {
         arrivals: ['s-2-5:15-14:2', 's-10-5:9-6:0', 's-6-1:8-15:1'],

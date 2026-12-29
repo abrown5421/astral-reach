@@ -1276,6 +1276,166 @@ export const tuning = defineTuning({
       source: { question: 'Q115' },
     }),
   },
+  // Life generation (AR-0082, 0095). Provisional, tracked as Q116. These feed generation, so they
+  // belong to the generator version.
+  life: {
+    lifeChance: entry({
+      schema: z.strictObject({
+        chemistry: z.strictObject({
+          carbonWater: z.number().min(0).max(1),
+          carbonAmmonia: z.number().min(0).max(1),
+          carbonMethane: z.number().min(0).max(1),
+          silicon: z.number().min(0).max(1),
+          energy: z.number().min(0).max(1),
+        }),
+        atmosphere: z.strictObject({
+          breathable: z.number().min(0).max(1),
+          thin: z.number().min(0).max(1),
+          toxic: z.number().min(0).max(1),
+        }),
+        water: z.strictObject({
+          none: z.number().min(0).max(1),
+          trace: z.number().min(0).max(1),
+          frozen: z.number().min(0).max(1),
+          lakes: z.number().min(0).max(1),
+          seas: z.number().min(0).max(1),
+          oceans: z.number().min(0).max(1),
+        }),
+        strongRadiation: z.number().positive(),
+        strongRadiationFactor: z.number().min(0).max(1),
+        heavyGravity: z.number().positive(),
+        heavyGravityFactor: z.number().min(0).max(1),
+        subsurfaceIce: z.number().min(0).max(1),
+        bareRock: z.number().min(0).max(1),
+        energyRadiation: z.number().positive(),
+      }),
+      value: {
+        chemistry: {
+          carbonWater: 1,
+          carbonAmmonia: 0.9,
+          carbonMethane: 0.75,
+          silicon: 0.35,
+          energy: 0.05,
+        },
+        atmosphere: { breathable: 1, thin: 0.75, toxic: 0.85 },
+        water: { none: 0.35, trace: 0.7, frozen: 0.65, lakes: 0.95, seas: 1, oceans: 1 },
+        strongRadiation: 4,
+        strongRadiationFactor: 0.75,
+        heavyGravity: 3,
+        heavyGravityFactor: 0.5,
+        subsurfaceIce: 0.07,
+        bareRock: 0.008,
+        energyRadiation: 20,
+      },
+      unit: 'fraction',
+      description:
+        "The chance a world bears life (0095 L1: about 10–15% of worlds). A world with air: its chemistry's base chance (set by temperature: carbon and water, ammonia, methane or silicon), times factors for its air and, for carbon-and-water life, its water; strong radiation (Earth multiples) and heavy gravity (g) cut it. An airless world: hardy life under frozen water, or on bare rock. Where radiation reaches `energyRadiation`, with air or without, only energy life can arise.",
+      source: { question: 'Q116' },
+    }),
+    chemistryBands: entry({
+      schema: z.strictObject({
+        carbonWater: z.tuple([z.number().positive(), z.number().positive()]),
+        carbonAmmonia: z.tuple([z.number().positive(), z.number().positive()]),
+        carbonMethane: z.tuple([z.number().positive(), z.number().positive()]),
+        silicon: z.tuple([z.number().positive(), z.number().positive()]),
+      }),
+      value: {
+        carbonWater: [240, 400],
+        carbonAmmonia: [180, 240],
+        carbonMethane: [60, 180],
+        silicon: [400, 1000],
+      },
+      unit: 'amount',
+      description:
+        'The temperatures (kelvin) where each Biochemistry thrives: a world takes the chemistry its mean temperature falls in, and a region holds more species the nearer its temperature is to the band.',
+      source: { question: 'Q116' },
+    }),
+    richness: entry({
+      schema: z.strictObject({
+        poor: z.tuple([weight, weight, weight, weight, weight]),
+        good: z.tuple([weight, weight, weight, weight, weight]),
+        hardyMax: z.number().int().min(0).max(4),
+        species: z.tuple([countRange, countRange, countRange, countRange, countRange]),
+        nativeLife: z.tuple([
+          z.enum(['ideal', 'habitable', 'marginal', 'harsh', 'hostile']),
+          z.enum(['ideal', 'habitable', 'marginal', 'harsh', 'hostile']),
+          z.enum(['ideal', 'habitable', 'marginal', 'harsh', 'hostile']),
+          z.enum(['ideal', 'habitable', 'marginal', 'harsh', 'hostile']),
+          z.enum(['ideal', 'habitable', 'marginal', 'harsh', 'hostile']),
+        ]),
+      }),
+      value: {
+        poor: [60, 28, 9, 3, 0],
+        good: [5, 15, 35, 30, 15],
+        hardyMax: 1,
+        species: [
+          [1, 4],
+          [3, 10],
+          [10, 30],
+          [30, 70],
+          [70, 150],
+        ],
+        nativeLife: ['ideal', 'ideal', 'habitable', 'habitable', 'habitable'],
+      },
+      unit: 'count',
+      description:
+        'Biosphere richness (microbial, sparse, moderate, rich, teeming): pick weights for a world just able to hold life (`poor`) and an ideal one (`good`), blended by how suitable it is; the richest hardy life (airless or energy) may be (an index, 1 = sparse); species per richness; and the native-life habitability rating each richness gives.',
+      source: { question: 'Q116' },
+    }),
+    spaceLife: entry({
+      schema: z.strictObject({
+        giant: z.number().min(0).max(1),
+        belt: z.number().min(0).max(1),
+        rings: z.number().min(0).max(1),
+        species: countRange,
+      }),
+      value: { giant: 0.06, belt: 0.03, rings: 0.04, species: [1, 6] },
+      unit: 'fraction',
+      description:
+        "Space-dwelling Unclassified Life: the chance a gas or ice giant's atmosphere, an asteroid belt, or a planet's rings hold fauna, and how many species they hold.",
+      source: { question: 'Q116' },
+    }),
+    regionPresence: entry({
+      schema: z.strictObject({
+        terrain: z.strictObject({
+          plains: weight,
+          highlands: weight,
+          mountains: weight,
+          desert: weight,
+          ice: weight,
+          wetlands: weight,
+          volcanic: weight,
+          craters: weight,
+          caverns: weight,
+          oceanShelf: weight,
+          ocean: weight,
+        }),
+        bandFalloff: z.number().positive(),
+        jitter: z.tuple([z.number().min(0), z.number().positive()]),
+      }),
+      value: {
+        terrain: {
+          plains: 0.9,
+          highlands: 0.7,
+          mountains: 0.5,
+          desert: 0.35,
+          ice: 0.3,
+          wetlands: 1,
+          volcanic: 0.3,
+          craters: 0.25,
+          caverns: 0.5,
+          oceanShelf: 1,
+          ocean: 0.85,
+        },
+        bandFalloff: 30,
+        jitter: [0.6, 1.3],
+      },
+      unit: 'fraction',
+      description:
+        "The share of a world's species found in a region: by Terrain, times a fall-off for every `bandFalloff` kelvin the region is outside its chemistry's band, times a seeded jitter range. Hardy life under ice or rock ignores terrain.",
+      source: { question: 'Q116' },
+    }),
+  },
   lifecycle: {
     neglectGracePeriod: entry({
       schema: GameDurationSchema,
