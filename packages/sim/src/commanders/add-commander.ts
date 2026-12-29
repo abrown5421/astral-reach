@@ -22,9 +22,14 @@ export interface NewCommander {
 
 export type AddCommanderResult = CommandResult & { readonly commanderId: CommanderId };
 
-/** The ID the next added Commander gets: deterministic, from the galaxy's sequence. */
+/**
+ * The ID the next added Commander gets: `commander-<sequence>`, deterministic, or the next number
+ * up if a Commander placed directly (dev tools, scenarios) already has that one.
+ */
 export function nextCommanderId(state: GalaxyState): CommanderId {
-  return `commander-${state.sequence}`;
+  let n = state.sequence;
+  while (Object.hasOwn(state.commanders, `commander-${n}`)) n += 1;
+  return `commander-${n}`;
 }
 
 /** The Commander's seed: the root of its starting rolls (AR-0002). */

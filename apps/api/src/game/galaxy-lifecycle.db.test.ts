@@ -187,7 +187,7 @@ describe('galaxy summaries', () => {
       0,
     );
 
-    const all = (await api().galaxies.summaries()).map(galaxySummary);
+    const all = (await api().galaxies.summaries()).map((fields) => galaxySummary(fields, now));
     expect(all).toEqual([
       {
         galaxyId: older.galaxyId,

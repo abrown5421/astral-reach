@@ -1,13 +1,17 @@
 // The one write path for a galaxy (architecture rule 3), shared by player commands (AR-0020),
 // dev actions (AR-0041) and system actions (AR-0037):
 //
-//   load → advanceTo(serverNow) → apply → save, retrying from a fresh load on a save conflict
+//   load → advanceTo(serverNow) → close enrollment if due → apply → save, retrying from a fresh
+//   load on a save conflict
 //
+// Enrollment closes lazily (AR-0094): a galaxy at capacity or past its window is stored closed by
+// the next save, whatever caused it.
 // Saves use optimistic concurrency (AR-0017), up to `tuning.engine.commandAttempts` attempts,
 // then a 409. A rule rejection saves nothing. Nothing is kept between requests (rule 4).
 
 import {
   advanceTo,
+  closeEnrollmentIfDue,
   tuning,
   type CommandResult,
   type GalaxyState,
@@ -62,7 +66,7 @@ export async function writeGalaxy(
     const advanced = advanceTo(state, now, rules.timerKinds);
     if (!advanced.ok) throw new ApiError('INTERNAL', advanced.error.message);
 
-    const result = apply(advanced.state, now);
+    const result = apply(closeEnrollmentIfDue(advanced.state, now), now);
     if (!result.ok) return { ok: false, rejection: result.rejection, attempts: attempt };
 
     const saved = await galaxies.save(result.state, state.stateVersion);

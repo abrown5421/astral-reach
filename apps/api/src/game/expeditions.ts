@@ -128,11 +128,9 @@ export async function beginExpedition(
         return { ok: false, rejection: { code: 'CONFLICT', message: 'Already placed.' } };
       }
       if (!hasRoom(state, now)) {
+        // The write path has already closed it if it was due: save that, then choose again.
         outcome = { kind: 'full' };
-        const closed = closeEnrollmentIfDue(state, now);
-        return closed === state
-          ? { ok: false, rejection: { code: 'CONFLICT', message: 'No room.' } }
-          : { ok: true, state: closed, events: [] };
+        return { ok: true, state: closeEnrollmentIfDue(state, now), events: [] };
       }
       const used = usedRegions(state);
       const free = Array.from(
@@ -150,7 +148,8 @@ export async function beginExpedition(
         },
         deps.rules.startingParts,
       );
-      if (!added.ok) return added;
+      // The account and region were checked above: a rejection here is a bug, not a race.
+      if (!added.ok) throw new ApiError('INTERNAL', added.rejection.message);
       outcome = { kind: 'placed', commanderId: added.commanderId };
       return { ...added, state: closeEnrollmentIfDue(added.state, now) };
     };
@@ -237,12 +236,8 @@ async function closeIfDue(deps: ExpeditionDeps, galaxyId: string): Promise<void>
       deps,
       galaxyId,
       null,
-      (state, now) => {
-        const closed = closeEnrollmentIfDue(state, now);
-        return closed === state
-          ? { ok: false, rejection: { code: 'CONFLICT', message: 'Not due.' } }
-          : { ok: true, state: closed, events: [] };
-      },
+      // The write path closes it if it's due (AR-0094); saving stores that.
+      (state, now) => ({ ok: true, state: closeEnrollmentIfDue(state, now), events: [] }),
       { attempts: 1 },
     );
   } catch (error) {

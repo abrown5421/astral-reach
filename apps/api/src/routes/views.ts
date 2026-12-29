@@ -10,7 +10,13 @@
 // results, so two readers (or a reader and a command) never fail because of each other.
 // Nothing is kept between requests and nothing runs in the background (architecture rule 4).
 
-import { advanceTo, timerEndsAt, type GalaxyState, type ViewResponse } from '@astral-reach/sim';
+import {
+  advanceTo,
+  closeEnrollmentIfDue,
+  timerEndsAt,
+  type GalaxyState,
+  type ViewResponse,
+} from '@astral-reach/sim';
 import { Router } from 'express';
 import { readSystemClock, type ServerNow } from '../clock.js';
 import type { GameRules } from '../game/rules.js';
@@ -55,23 +61,18 @@ export function viewRoutes(deps: ViewRouteDeps): Router {
     const due = state.timers.filter((timer) => timerEndsAt(timer) <= now).length;
     const advanced = advanceTo(state, now, rules.timerKinds);
     if (!advanced.ok) throw new ApiError('INTERNAL', advanced.error.message);
+    // Enrollment closes lazily (AR-0094); a read stores it only if it saves for a timer anyway.
+    const current = closeEnrollmentIfDue(advanced.state, now);
 
     let save: SaveOutcome = 'none';
     if (due > 0) {
-      const saved = await galaxies.save(advanced.state, state.stateVersion);
+      const saved = await galaxies.save(current, state.stateVersion);
       if (saved.ok) save = 'saved';
       else if (saved.error.code === 'CONFLICT') save = 'skipped';
       else throw storeError(saved.error);
     }
 
-    const view = await commanderViewBody(
-      advanced.state,
-      commanderId,
-      now,
-      rules,
-      textService,
-      logger,
-    );
+    const view = await commanderViewBody(current, commanderId, now, rules, textService, logger);
     logger.info('view', {
       galaxyId,
       commanderId,
