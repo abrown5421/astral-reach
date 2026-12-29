@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0400](AR-0400-radial-space-dust.md) — Radial space dust (E05)
 
 ### In review
 *(none)*
@@ -383,7 +383,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0396](AR-0396-sound-settings.md) — Sound settings (E39)
 - [AR-0397](AR-0397-interface-sounds.md) — Interface sounds (E39)
 - [AR-0398](AR-0398-notice-and-event-sounds.md) — Notice and event sounds (E39)
-- [AR-0400](AR-0400-radial-space-dust.md) — Radial space dust (E05)
 
 ### Done
 - [AR-0399](done/AR-0399-living-sign-in-backdrop.md) — A living sign-in backdrop (E05)

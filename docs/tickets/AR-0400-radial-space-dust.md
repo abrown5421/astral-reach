@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | [AR-0399](done/AR-0399-living-sign-in-backdrop.md) |
 | Canon | [0124](../lore/decisions/0124-radial-dust-and-sound-files.md), [0123](../lore/decisions/0123-living-sign-in-backdrop.md) |
@@ -25,9 +25,9 @@ The sign-in backdrop's dust all drifts one way, along the dust band. The develop
 
 ## Acceptance criteria
 
-- [ ] Motes move outward in many directions, not along one axis.
-- [ ] Their directions cover every quarter around the center.
-- [ ] Reduced motion still turns the movement off.
+- [x] Motes move outward in many directions, not along one axis.
+- [x] Their directions cover every quarter around the center.
+- [x] Reduced motion still turns the movement off.
 
 ## Test plan
 
@@ -44,3 +44,5 @@ The sign-in backdrop's dust all drifts one way, along the dust band. The develop
 ## Notes
 
 The center sits behind the emblem, where the dark pool behind the brand hides each mote's start.
+
+Built with: Motes now stream outward from `DUST_CENTER` (500, 430 in field units, behind the emblem). Each has its own direction, spaced evenly around the circle with seeded jitter, so every quarter has dust. Each starts 30–90 units out, ends 820 out (past the farthest corner), and takes 40–90 s. A mote fades in over the first fifth of its journey and gathers a little speed (an ease-in curve). Under reduced motion it rests at a seeded point on its ray. Each moving layer (twinkles, motes, streaks, land, clouds) now has its own seed stream, so changing one never reshuffles another; the planet got a one-time new layout. The still stars are unchanged (the snapshot test holds).

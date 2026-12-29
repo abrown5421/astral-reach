@@ -25,6 +25,7 @@ import styles from './Starfield.module.css';
 
 export {
   FIELD_SIZE,
+  DUST_CENTER,
   MOTE_COUNT,
   PLANET,
   STARFIELD_SEED,
@@ -282,6 +283,7 @@ function Motes({ motion: m }: { motion: Motion }) {
           opacity={mote.opacity}
           style={
             {
+              '--mote-opacity': mote.opacity,
               '--mote-from-x': `${mote.from.x}px`,
               '--mote-from-y': `${mote.from.y}px`,
               '--mote-to-x': `${mote.to.x}px`,
