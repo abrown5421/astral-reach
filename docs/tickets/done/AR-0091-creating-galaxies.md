@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E09 Galaxy lifecycle |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0017](done/AR-0017-galaxy-store.md), [AR-0079](done/AR-0079-generator-version-1.md), [AR-0090](done/AR-0090-life-invariants-and-generator-v1.md) |
-| Canon | [0009](../lore/decisions/0009-galaxy-lifecycle-and-encounters.md), [0007](../lore/decisions/0007-galaxy-capacity.md), [0096](../lore/decisions/0096-lifecycle-details.md) (Y3), [galaxy lifecycle](../lore/world/galaxy-lifecycle.md) |
+| Depends on | [AR-0017](AR-0017-galaxy-store.md), [AR-0079](AR-0079-generator-version-1.md), [AR-0090](AR-0090-life-invariants-and-generator-v1.md) |
+| Canon | [0009](../../lore/decisions/0009-galaxy-lifecycle-and-encounters.md), [0007](../../lore/decisions/0007-galaxy-capacity.md), [0096](../../lore/decisions/0096-lifecycle-details.md) (Y3), [galaxy lifecycle](../../lore/world/galaxy-lifecycle.md) |
 | Branch | `feat-ar-0091-creating-galaxies` |
-| PR | |
+| PR | [#145](https://github.com/abrown5421/astral-reach/pull/145) |
 
 ## Context
 
