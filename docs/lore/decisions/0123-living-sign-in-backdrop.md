@@ -1,6 +1,6 @@
 # 0123 — A living sign-in backdrop
 
-Status: Accepted
+Status: Accepted, amended by [0124](0124-radial-dust-and-sound-files.md) (the dust moves radially)
 Date: 2026-12-29
 Area: Design
 Amends: [0118](0118-cold-steel-visual-identity.md) (its motion rule, for the sign-in backdrop only)
