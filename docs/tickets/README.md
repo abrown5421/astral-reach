@@ -32,7 +32,7 @@ Listed in build order: each phase depends mainly on the ones before it. Epic IDs
 | E02 | A. Platform | **API and persistence** | Express, MongoDB, the galaxy store, the one request path, optimistic concurrency, migrations, error handling | [0006](../lore/decisions/0006-tech-stack.md), [0031](../lore/decisions/0031-hosting.md), [0075](../lore/decisions/0075-nx-monorepo.md) | AR-0013 – AR-0023, AR-0368, AR-0369, AR-0372 | Written |
 | E03 | A. Platform | **Accounts and auth** | Email and password, Google and Discord, JWTs with rotated refresh tokens, the age gate, account deletion | [0052](../lore/decisions/0052-authentication-and-accounts.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) | AR-0024 – AR-0038 | Written |
 | E04 | A. Platform | **Dev tools** | Dev clock, scenarios, debug panel, production guard, Postman collection, Playwright harness | [0051](../lore/decisions/0051-dev-workflow-and-testing.md) | AR-0039 – AR-0047, AR-0370, AR-0393 | Written |
-| E05 | A. Platform | **Web client shell** | Vite, React and RTK; the HUD frame, module navigation, interface stages, sign-in screens, base UI parts, the debug panel screen, the Playwright harness | [0001](../lore/decisions/0001-browser-2d-client.md), [0066](../lore/decisions/0066-milestones.md) | AR-0048 – AR-0062, AR-0371, AR-0376 – AR-0383, AR-0392, AR-0399 | Written |
+| E05 | A. Platform | **Web client shell** | Vite, React and RTK; the HUD frame, module navigation, interface stages, sign-in screens, base UI parts, the debug panel screen, the Playwright harness | [0001](../lore/decisions/0001-browser-2d-client.md), [0066](../lore/decisions/0066-milestones.md) | AR-0048 – AR-0062, AR-0371, AR-0376 – AR-0383, AR-0392, AR-0399, AR-0400 | Written |
 | E06 | A. Platform | **Text and templates** | Characterization from seeded facts, and the template writer every text type falls back on | [0035](../lore/decisions/0035-ai-characterization.md) | AR-0063 – AR-0067, AR-0373 – AR-0375 | Written |
 | E07 | B. The world | **Galaxy generation** | Sectors, systems, stars, bodies, deposits, starting regions, arrival-system guarantees, A.R.I. Station placement, derelicts and ruins | [0004](../lore/decisions/0004-seeded-generation.md), [0007](../lore/decisions/0007-galaxy-capacity.md), [0037](../lore/decisions/0037-earth-climate-and-location.md), [0043](../lore/decisions/0043-material-list-size.md), [0044](../lore/decisions/0044-material-list-additions.md), [0074](../lore/decisions/0074-master-material-list.md), [0080](../lore/decisions/0080-the-line-of-defection.md), [0088](../lore/decisions/0088-repair-pool.md) | AR-0068 – AR-0080 | Written |
 | E08 | B. The world | **Life and civilization generation** | The six layers of life, Enclaves and their traits, seeded NPC history, combat character | [0030](../lore/decisions/0030-living-npc-factions.md), [0032](../lore/decisions/0032-life-layers-and-enclaves.md), [0036](../lore/decisions/0036-quick-resolutions-batch-1.md) | AR-0081 – AR-0090 | Written |
@@ -66,7 +66,7 @@ Listed in build order: each phase depends mainly on the ones before it. Epic IDs
 | E36 | G. Writing, safety and launch | **Tuning** | One ticket per numbers question, resolved in playtesting | Open numbers questions | AR-0338 – AR-0362 | Written |
 | E37 | G. Writing, safety and launch | **Launch readiness** | Backups, monitoring, spend alerts, the release process, production hardening (legal documents wait for a launch decision, [0101](../lore/decisions/0101-finishing-the-tickets-and-defaults.md)) | [0031](../lore/decisions/0031-hosting.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md), [0083](../lore/decisions/0083-ai-model-and-spending.md), [0087](../lore/decisions/0087-chat-safety.md) | AR-0363 – AR-0367 | Written |
 | E38 | A. Platform | **Insignia** | The player's avatar: the part catalog, the API, the renderer, the builder, earned parts, the Succession Mark, Insignias in chat (earned parts wait on E11, the Succession Mark on E23, chat on E25) | [0120](../lore/decisions/0120-account-menu-and-insignia.md), [0121](../lore/decisions/0121-insignia-unlocks-and-builder.md) | AR-0384 – AR-0391 | Written |
-| E39 | A. Platform | **Sound effects** | Sound Cues: the catalog and player, the sound files and credits, sound settings, interface sounds, notice and event sounds (the files wait on their licenses) | [0122](../lore/decisions/0122-sound-effects.md) | AR-0394 – AR-0398 | Written |
+| E39 | A. Platform | **Sound effects** | Sound Cues: the catalog and player, the sound files and credits, sound settings, interface sounds, notice and event sounds | [0122](../lore/decisions/0122-sound-effects.md), [0124](../lore/decisions/0124-radial-dust-and-sound-files.md) | AR-0394 – AR-0398 | Written |
 
 Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) in E12. Other numbers use provisional values in the tuning module, resolved by E36 tickets.
 
@@ -91,7 +91,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Blocked
-- [AR-0395](AR-0395-sound-files-and-credits.md) — Sound files and credits (E39): waiting on each file's source and license
+*(none)*
 
 ### Backlog
 - [AR-0031](AR-0031-google-sign-in.md) — Google sign-in (E03)
@@ -379,9 +379,11 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 - [AR-0393](AR-0393-required-checks-doc.md) — Required checks in the procedures (E04)
 - [AR-0394](AR-0394-sound-cue-catalog-and-player.md) — Sound cue catalog and player (E39)
+- [AR-0395](AR-0395-sound-files-and-credits.md) — Sound files and credits (E39)
 - [AR-0396](AR-0396-sound-settings.md) — Sound settings (E39)
 - [AR-0397](AR-0397-interface-sounds.md) — Interface sounds (E39)
 - [AR-0398](AR-0398-notice-and-event-sounds.md) — Notice and event sounds (E39)
+- [AR-0400](AR-0400-radial-space-dust.md) — Radial space dust (E05)
 
 ### Done
 - [AR-0399](done/AR-0399-living-sign-in-backdrop.md) — A living sign-in backdrop (E05)

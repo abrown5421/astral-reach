@@ -1,6 +1,6 @@
 # 0122 — Sound effects
 
-Status: Accepted
+Status: Accepted, amended by [0124](0124-radial-dust-and-sound-files.md) (files committed on the developer's permission; a length cap per cue)
 Date: 2026-12-29
 Area: Design, Technical
 

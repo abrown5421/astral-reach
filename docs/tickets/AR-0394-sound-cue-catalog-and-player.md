@@ -7,7 +7,7 @@
 | Status | Backlog |
 | Size | M |
 | Depends on | none |
-| Canon | [0122](../lore/decisions/0122-sound-effects.md), [0092](../lore/decisions/0092-web-client-conventions.md) |
+| Canon | [0122](../lore/decisions/0122-sound-effects.md), [0124](../lore/decisions/0124-radial-dust-and-sound-files.md), [0092](../lore/decisions/0092-web-client-conventions.md) |
 | Branch | `feat-ar-0394-sound-cue-catalog-and-player` |
 | PR | |
 
@@ -23,7 +23,8 @@ Every later sound ticket plays a Sound Cue through one player. This ticket build
 4. `playCue(cue)` (and a `useSound()` hook returning it) resolves the cue. If its file is missing, it plays the fallback, or nothing. The gain is base volume × category volume × master volume, and it's silent when sound is off.
 5. **Limits from 0122:** the same cue at most once per 150 ms; at most four overlapping sounds, where a higher-priority cue stops the lowest-priority one playing; in a hidden tab, only Notifications play.
 6. `playBatch(cues)` plays only the highest-priority cue of a group, for many events arriving at once.
-7. Nothing in this module may change game state or be read by game code (0122).
+7. **Length (0124):** each cue plays for at most its cap (Interface 0.8 s, Notifications 2.5 s, Events 4 s; milestone, founding and succession 6 s) and fades out over its last quarter-second. Silence at the start of a file is skipped.
+8. Nothing in this module may change game state or be read by game code (0122).
 
 ## Acceptance criteria
 
@@ -31,6 +32,7 @@ Every later sound ticket plays a Sound Cue through one player. This ticket build
 - [ ] With the context unlocked, `playCue` plays the resolved file at the right gain; before the first click or key press it plays nothing and doesn't throw.
 - [ ] Missing files use their fallback; a missing file with no fallback is silent.
 - [ ] The repeat, overlap, hidden-tab and batch rules behave as in 0122.
+- [ ] Cues stop at their length cap with a fade, and start without leading silence.
 - [ ] Settings survive a reload, and corrupt stored settings fall back to the defaults.
 
 ## Test plan
