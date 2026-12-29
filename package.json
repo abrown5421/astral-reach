@@ -24,6 +24,7 @@
     "admin:role": "nx run api:admin-role --output-style=static --",
     "auth:keygen": "node tools/generate-signing-key.mjs",
     "blocklist": "node tools/blocklist.mjs",
+    "sweep:galaxies": "nx run sim:sweep --output-style=static --",
     "affected": "nx affected -t lint typecheck test build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

@@ -162,6 +162,13 @@ function firstPlaceFor(
   return null;
 }
 
+/**
+ * How far (kg) a sum of deposits may fall under a floor and still meet it: a grown deposit tops the
+ * sum up to the floor exactly, but adding the amounts back up in floating point can land a few
+ * units in the last place short (seed "solvable-2", region 21, AR-0080).
+ */
+const SUM_TOLERANCE = 1e-6;
+
 /** Remaining shortfalls in an arrival system's deposits (none once topped up). For AR-0080. */
 export function arrivalShortfalls(bodies: ReadonlyMap<string, BodyDetail>): string[] {
   const problems: string[] = [];
@@ -170,7 +177,7 @@ export function arrivalShortfalls(bodies: ReadonlyMap<string, BodyDetail>): stri
       .flatMap((d) => d.deposits)
       .filter((d) => d.material === material && reachable(d))
       .reduce((s, d) => s + d.amount, 0);
-    if (total < floor)
+    if (total < floor - SUM_TOLERANCE)
       problems.push(`${material}: ${String(Math.round(total))} kg of ${String(floor)}`);
   }
   return problems;

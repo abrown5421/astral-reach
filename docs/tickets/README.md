@@ -83,7 +83,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0080](AR-0080-generation-solvability-tests.md) — Generation solvability tests (E07)
 
 ### In review
 *(none)*
@@ -95,7 +95,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0031](AR-0031-google-sign-in.md) — Google sign-in (E03)
 - [AR-0032](AR-0032-discord-sign-in.md) — Discord sign-in (E03)
 - [AR-0033](AR-0033-linking-sign-in-methods.md) — Linking sign-in methods (E03)
-- [AR-0080](AR-0080-generation-solvability-tests.md) — Generation solvability tests (E07)
 - [AR-0081](AR-0081-life-trait-model.md) — Life trait model (E08)
 - [AR-0082](AR-0082-biospheres.md) — Biospheres (E08)
 - [AR-0083](AR-0083-species-from-physics.md) — Species from physics (E08)
