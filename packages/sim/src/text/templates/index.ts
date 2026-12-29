@@ -4,10 +4,12 @@
 import { defineTemplateVersions } from '../template.js';
 import { TEMPLATES_V1 } from './v1.js';
 import { TEMPLATES_V2 } from './v2.js';
+import { TEMPLATES_V3 } from './v3.js';
 
 export const TEMPLATE_SOURCES: Readonly<Record<number, Readonly<Record<string, string>>>> = {
   1: TEMPLATES_V1,
   2: TEMPLATES_V2,
+  3: TEMPLATES_V3,
 };
 
 export const TEMPLATES = defineTemplateVersions(TEMPLATE_SOURCES);

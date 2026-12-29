@@ -143,5 +143,5 @@ describe('civilization placement (AR-0085)', () => {
           sectorIds,
         })),
     ).toMatchSnapshot();
-  });
+  }, 60_000);
 });

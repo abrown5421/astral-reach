@@ -2,7 +2,16 @@
 // species descriptions, successor bios, events, ...), each with templates in the current template
 // version. Dev-only types live in dev/dev-text.ts.
 
+import { enclaveProfile, speciesDescription } from '../life/life-text.js';
+import { nativeName, speciesCommonName, speciesName } from '../life/names.js';
 import { galaxyName } from '../space/galaxy-name.js';
 import { defineTextTypeRegistry } from './types.js';
 
-export const TEXT_TYPES = defineTextTypeRegistry([galaxyName]);
+export const TEXT_TYPES = defineTextTypeRegistry([
+  galaxyName,
+  nativeName,
+  speciesName,
+  speciesCommonName,
+  speciesDescription,
+  enclaveProfile,
+]);

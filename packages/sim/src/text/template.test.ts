@@ -4,6 +4,7 @@ import { DEV_TEXT_TYPES, devSample } from '../dev/index.js';
 import { rootSeed } from '../seed/index.js';
 import { TEMPLATES_V1_FIXTURE } from './fixtures/templates-v1.js';
 import { TEMPLATES_V2_FIXTURE } from './fixtures/templates-v2.js';
+import { TEMPLATES_V3_FIXTURE } from './fixtures/templates-v3.js';
 import {
   article,
   capitalize,
@@ -52,6 +53,7 @@ interface TemplateFixture {
 const FIXTURES: Readonly<Record<number, TemplateFixture>> = {
   1: TEMPLATES_V1_FIXTURE,
   2: TEMPLATES_V2_FIXTURE,
+  3: TEMPLATES_V3_FIXTURE,
 };
 
 describe('grammar helpers', () => {
