@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E09 Galaxy lifecycle |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | [AR-0092](done/AR-0092-commander-and-starting-state.md), [AR-0020](done/AR-0020-command-path.md), [AR-0037](done/AR-0037-account-deletion.md) |
 | Canon | [0010](../lore/decisions/0010-permanent-galaxies-neglect-decay.md), [0096](../lore/decisions/0096-lifecycle-details.md) (Y1) |
@@ -24,9 +24,9 @@ Neglect decay starts after a grace period without activity, and activity is any 
 
 ## Acceptance criteria
 
-- [ ] Commands update last activity; reads don't.
-- [ ] Reads update last visit.
-- [ ] Ownerless Commanders stay inactive.
+- [x] Commands update last activity; reads don't.
+- [x] Reads update last visit.
+- [x] Ownerless Commanders stay inactive.
 
 ## Test plan
 
@@ -43,3 +43,5 @@ Neglect decay starts after a grace period without activity, and activity is any 
 ## Notes
 
 Saving last visit on reads uses the read path's opportunistic save (AR-0021); a skipped save just means the report may repeat a little next time.
+
+Built with: Built with: sim `recordActivity` and `recordVisit` (`commanders/activity.ts`) move a Commander's `lastActivityAt` / `lastVisitAt` forward, never back, and leave ownerless and unknown Commanders unchanged. The command path records both for applied commands only (a rejection saves nothing, so it records nothing). The read path records the visit in the view's state and saves it only when the stored one is at least `visitSaveInterval` old (5 minutes, engine tuning), so polling doesn't write the galaxy on every read; a skipped save on conflict just leaves the older visit. Sign-ins, reads (for activity), dev actions and system actions never record activity. Commands sent with the dev header count, as any command does. Sim tests for both functions; 6 API tests against a real database (command, rejection and invalid command, reads within and past the interval, ownerless, dev action, a week-long gap). Walk: the new Postman folder Galaxy → Activity passed against the local API.
