@@ -10,6 +10,7 @@ import { HomeRedirect, RequireSession, RequireSignedOut } from '../auth/RequireS
 import { SessionCacheReset } from '../auth/SessionCacheReset';
 import { SignInPage } from '../auth/SignInPage';
 import { SignUpPage } from '../auth/SignUpPage';
+import { ContinueSignUpPage } from '../auth/ContinueSignUpPage';
 import { AppFrame, PublicFrame } from '../frame/AppFrame';
 import { AuthFrame } from '../frame/AuthFrame';
 import { SmallScreenGate } from '../frame/SmallScreenNotice';
@@ -48,6 +49,7 @@ export function App() {
           <Route element={<AuthFrame />}>
             <Route path={PATHS.signIn} element={<SignInPage />} />
             <Route path={PATHS.signUp} element={<SignUpPage />} />
+            <Route path={PATHS.continueSignUp} element={<ContinueSignUpPage />} />
           </Route>
         </Route>
         {/* The email links work signed in or out. */}

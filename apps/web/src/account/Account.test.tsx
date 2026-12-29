@@ -98,8 +98,9 @@ describe('account screens', () => {
     expect(screen.getByText('You signed out.')).toBeDefined();
     expect(store.getState().session.accessToken).toBeNull();
     expect(api.to('POST', '/api/auth/sign-out')).toHaveLength(1);
-    // The signed-out player's data is forgotten.
-    expect(Object.keys(store.getState().api.queries)).toEqual([]);
+    // The signed-out player's data is forgotten; only the sign-in page's provider list is asked for.
+    const queries = Object.keys(store.getState().api.queries);
+    expect(queries.filter((key) => !key.startsWith('providers('))).toEqual([]);
   });
 
   it('mutes and unmutes sound from the account menu, and the Account page agrees (AR-0396)', async () => {

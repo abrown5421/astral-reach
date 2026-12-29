@@ -30,7 +30,8 @@ describe('sign-in', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(screen.getByText('Enter a valid email address.')).toBeDefined();
     expect(screen.getByText('Enter your password.')).toBeDefined();
-    expect(api.requests).toHaveLength(0);
+    // Only the provider list is asked for; no sign-in is sent.
+    expect(api.to('POST', '/api/auth/sign-in')).toHaveLength(0);
   });
 
   it('shows the one neutral refusal and never refreshes on a 401', async () => {

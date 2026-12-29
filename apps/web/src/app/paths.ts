@@ -3,6 +3,8 @@ export const PATHS = {
   home: '/',
   signIn: '/sign-in',
   signUp: '/sign-up',
+  /** Finishing a provider sign-up: the age gate and Terms (AR-0031). */
+  continueSignUp: '/sign-up/continue',
   resetPassword: '/reset-password',
   verifyEmail: '/verify-email',
   account: '/account',

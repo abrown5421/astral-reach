@@ -19,6 +19,7 @@
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll } from 'vitest';
+import type { JWTVerifyGetKey } from 'jose';
 import type { z } from 'zod';
 import { createApp } from '../app.js';
 import { collectionsFor, openDatabase, type Database } from '../database/index.js';
@@ -114,8 +115,12 @@ export interface TestApiOptions {
   readonly scenarios?: ScenarioLibrary;
   /** Settings to override, e.g. `trustProxyHops`, `webOrigin`, `devTools` or `aiText`. */
   readonly settings?: Partial<
-    Pick<Settings, 'trustProxyHops' | 'webOrigin' | 'devTools' | 'aiText'>
+    Pick<Settings, 'trustProxyHops' | 'webOrigin' | 'devTools' | 'aiText' | 'google'>
   >;
+  /** `fetch` for provider sign-in (AR-0031): recorded provider answers. */
+  readonly oauthFetch?: typeof fetch;
+  /** Google's ID-token keys: a local test key set. */
+  readonly googleKeys?: JWTVerifyGetKey;
   /** The AI writer hook (AR-0066); runs only with `aiText` on. */
   readonly aiWriter?: AiTextWriter;
   /** The game rules the app plays by; the test rules by default. */
@@ -216,6 +221,10 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
       ...(options.aiWriter === undefined ? {} : { aiWriter: options.aiWriter }),
       ...(options.rules === undefined ? {} : { rules: options.rules }),
       ...(options.templates === undefined ? {} : { templates: options.templates }),
+      ...(options.oauthFetch === undefined ? {} : { oauthFetch: options.oauthFetch }),
+      ...(options.googleKeys === undefined ? {} : { googleKeys: options.googleKeys }),
+      // Provider tokens and flows follow the test clock too.
+      realNow: clock.serverNow,
     });
     server = await listen(app, 0);
   } catch (error) {
