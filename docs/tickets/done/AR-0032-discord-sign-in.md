@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E03 Accounts and auth |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0026](done/AR-0026-refresh-tokens.md), [AR-0027](done/AR-0027-age-gate-and-terms.md) |
-| Canon | [0052](../lore/decisions/0052-authentication-and-accounts.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) |
+| Depends on | [AR-0026](AR-0026-refresh-tokens.md), [AR-0027](AR-0027-age-gate-and-terms.md) |
+| Canon | [0052](../../lore/decisions/0052-authentication-and-accounts.md), [0053](../../lore/decisions/0053-in-house-auth-and-age-limit.md) |
 | Branch | `feat-ar-0032-discord-sign-in` |
-| PR | |
+| PR | [#139](https://github.com/abrown5421/astral-reach/pull/139) |
 
 ## Context
 
@@ -22,7 +22,7 @@ Discord sign-in through OAuth 2.0, implemented in the API with no SDK.
 3. Existing identity: sign in. New identity: age gate and Terms first (AR-0027), then create the account.
 4. No automatic merge with an existing account that has the same email (as AR-0031).
 5. Client settings and redirect URLs documented for `localhost` and the Render address.
-6. No auth state in memory: everything needed is in the token or MongoDB ([CLAUDE.md](../../CLAUDE.md) architecture rule 4).
+6. No auth state in memory: everything needed is in the token or MongoDB ([CLAUDE.md](../../../CLAUDE.md) architecture rule 4).
 
 ## Acceptance criteria
 
