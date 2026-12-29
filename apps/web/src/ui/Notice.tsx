@@ -1,6 +1,7 @@
 // Notice and Toast (AR-0050). A Notice is an inline message; a Toast is a short-lived one in a
 // corner. Each tone has its own icon and a spoken label ("Warning: …"), so meaning never relies on
-// color. Danger notices interrupt screen readers (role="alert"); the rest are polite.
+// color. Danger notices interrupt screen readers (role="alert"); the rest are polite. A toast plays
+// its tone's cue when shown (AR-0398); `cue` changes it, and `cue: null` silences it.
 import {
   createContext,
   useCallback,
@@ -11,6 +12,8 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { playPartCue, type CueProp } from './cues';
+import type { CueId } from '../sound';
 import { Button } from './Button';
 import { Icon } from './Icon';
 import styles from './Notice.module.css';
@@ -71,8 +74,18 @@ export function Notice({
   );
 }
 
+/** The cue a toast plays by tone (AR-0398; 0122). */
+export const TONE_CUE: Readonly<Record<Tone, CueId>> = {
+  info: 'notify-general',
+  success: 'notify-general',
+  warning: 'notify-warning',
+  danger: 'notify-critical',
+};
+
 export interface ToastInput {
   readonly tone?: Tone;
+  /** The cue it plays instead of its tone's; null for none. */
+  readonly cue?: CueProp;
   readonly title: string;
   readonly body?: string;
   /** How long it stays, in milliseconds; danger toasts stay until dismissed. */
@@ -99,6 +112,8 @@ export function ToastProvider({ children }: { readonly children: ReactNode }) {
   const show = useCallback<ShowToast>((toast) => {
     const id = nextId.current++;
     setToasts((current) => [...current, { ...toast, id }]);
+    // Played as it's shown, not in an effect, so it plays once.
+    playPartCue(toast.cue, TONE_CUE[toast.tone ?? 'info']);
   }, []);
   const value = useMemo(() => show, [show]);
   return (

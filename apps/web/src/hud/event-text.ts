@@ -1,22 +1,43 @@
-// How an event reads in the feed (AR-0056). Systems add their kinds here as they arrive; any other
-// kind gets a plain fallback built from its name, so nothing is ever hidden.
+// How an event reads in the feed (AR-0056) and how it sounds (AR-0398). Systems add their kinds here
+// as they arrive, and each kind must name its cue: choose it from 0122's cue table (the "Plays when"
+// column), or `null` for a silent kind. The type makes `cue` required, so a kind can't skip the
+// choice. Any other kind gets a plain fallback built from its name, silent, so nothing is hidden.
 import type { GameEvent } from '@astral-reach/sim';
+import type { CueId } from '../sound';
 import type { Tone } from '../ui';
 
 export interface EventText {
   readonly text: string;
   readonly tone: Tone;
+  /** The cue the event plays when the client first learns of it; null for silent. */
+  readonly cue: CueId | null;
 }
 
-type Describe = (data: Record<string, unknown>) => EventText;
+export type DescribeEvent = (data: Record<string, unknown>) => EventText;
 
 const str = (value: unknown) => (typeof value === 'string' ? value : '');
 
-const KINDS: Readonly<Record<string, Describe>> = {
-  'dev-note-added': (d) => ({ text: `Dev note added: ${str(d['text'])}`, tone: 'info' }),
-  'dev-timer-scheduled': (d) => ({ text: `Dev timer set: ${str(d['label'])}`, tone: 'info' }),
-  'dev-timer-fired': (d) => ({ text: `Dev timer done: ${str(d['label'])}`, tone: 'success' }),
-  'commander-ownerless': () => ({ text: 'A Commander left their post.', tone: 'warning' }),
+const KINDS: Readonly<Record<string, DescribeEvent>> = {
+  'dev-note-added': (d) => ({
+    text: `Dev note added: ${str(d['text'])}`,
+    tone: 'info',
+    cue: null,
+  }),
+  'dev-timer-scheduled': (d) => ({
+    text: `Dev timer set: ${str(d['label'])}`,
+    tone: 'info',
+    cue: null,
+  }),
+  'dev-timer-fired': (d) => ({
+    text: `Dev timer done: ${str(d['label'])}`,
+    tone: 'success',
+    cue: 'notify-timer-complete',
+  }),
+  'commander-ownerless': () => ({
+    text: 'A Commander left their post.',
+    tone: 'warning',
+    cue: 'notify-warning',
+  }),
 };
 
 /** `dev-note-added` → "Dev note added". */
@@ -31,5 +52,12 @@ export function eventText(event: GameEvent): EventText {
     typeof event.data === 'object' && event.data !== null
       ? (event.data as Record<string, unknown>)
       : {};
-  return describe !== undefined ? describe(data) : { text: fallback(event.kind), tone: 'info' };
+  return describe !== undefined
+    ? describe(data)
+    : { text: fallback(event.kind), tone: 'info', cue: null };
+}
+
+/** The cues of events that arrived together; the player plays only the highest-priority one. */
+export function eventCues(events: readonly GameEvent[]): (CueId | null)[] {
+  return events.map((event) => eventText(event).cue);
 }

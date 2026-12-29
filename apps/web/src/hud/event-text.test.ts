@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import { eventCues, eventText, type DescribeEvent } from './event-text';
+
+const event = (kind: string, data: unknown = {}) => ({
+  kind,
+  data,
+  at: 1,
+  gameDate: { year: 1, month: 1, day: 1, hour: 0, dayOfYear: 1 },
+  commanderId: null,
+});
+
+describe('event sounds', () => {
+  it('names a cue, or silence, for every existing kind; unknown kinds are silent', () => {
+    expect(eventCues(['dev-note-added', 'dev-timer-scheduled'].map((k) => event(k)))).toEqual([
+      null,
+      null,
+    ]);
+    expect(eventText(event('dev-timer-fired', { label: 'Calibration' })).cue).toBe(
+      'notify-timer-complete',
+    );
+    expect(eventText(event('commander-ownerless')).cue).toBe('notify-warning');
+    expect(eventText(event('survey-complete')).cue).toBeNull();
+  });
+
+  it('makes the cue required, so a new kind without one fails typecheck', () => {
+    // @ts-expect-error A kind must name its cue (a CueId, or null for silent).
+    const missing: DescribeEvent = () => ({ text: 'Survey complete', tone: 'info' });
+    // @ts-expect-error The cue must be a cue in the catalog.
+    const unknown: DescribeEvent = () => ({ text: 'Survey complete', tone: 'info', cue: 'beep' });
+    const silent: DescribeEvent = () => ({ text: 'Survey complete', tone: 'info', cue: null });
+    expect([missing, unknown, silent]).toHaveLength(3);
+  });
+});

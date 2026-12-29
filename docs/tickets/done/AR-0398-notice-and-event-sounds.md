@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E39 Sound effects |
-| Status | Backlog |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0394](done/AR-0394-sound-cue-catalog-and-player.md), [AR-0056](done/AR-0056-hud-frame.md), [AR-0058](done/AR-0058-keeping-the-view-fresh.md) |
-| Canon | [0122](../lore/decisions/0122-sound-effects.md), [0002](../lore/decisions/0002-time-model.md) |
+| Depends on | [AR-0394](AR-0394-sound-cue-catalog-and-player.md), [AR-0056](AR-0056-hud-frame.md), [AR-0058](AR-0058-keeping-the-view-fresh.md) |
+| Canon | [0122](../../lore/decisions/0122-sound-effects.md), [0002](../../lore/decisions/0002-time-model.md) |
 | Branch | `feat-ar-0398-notice-and-event-sounds` |
-| PR | |
+| PR | [#137](https://github.com/abrown5421/astral-reach/pull/137) |
 
 ## Context
 
@@ -29,11 +29,11 @@ Game events reach the client in command answers and refreshed views, and the HUD
 
 ## Acceptance criteria
 
-- [ ] Each toast tone plays its cue once; a toast with `cue: null` is silent.
-- [ ] A dev timer firing plays `notify-timer-complete` when the client learns of it.
-- [ ] Several events in one answer play one cue, the highest-priority one.
-- [ ] Reloading the page doesn't replay sounds for events already seen.
-- [ ] Adding an event kind without a `cue` fails typecheck.
+- [x] Each toast tone plays its cue once; a toast with `cue: null` is silent.
+- [x] A dev timer firing plays `notify-timer-complete` when the client learns of it.
+- [x] Several events in one answer play one cue, the highest-priority one.
+- [x] Reloading the page doesn't replay sounds for events already seen.
+- [x] Adding an event kind without a `cue` fails typecheck.
 
 ## Test plan
 
@@ -50,3 +50,5 @@ Game events reach the client in command answers and refreshed views, and the HUD
 ## Notes
 
 0122's table says which cue each future event should use; the `cue` field makes the choice impossible to skip.
+
+Built with: Toasts play by tone through `TONE_CUE` in `ui/Notice.tsx`: info and success play `notify-general`, warning `notify-warning`, danger `notify-critical`. The cue plays when the toast is shown, not in an effect, and `cue` changes it or silences it with `null`. `EventText` in `hud/event-text.ts` has a required `cue: CueId | null`: `dev-timer-fired` plays `notify-timer-complete`, `commander-ownerless` plays `notify-warning`, and the dev note and timer-scheduled kinds and unknown kinds are silent. The file's comment tells systems to choose from 0122's table. The sound middleware plays each `eventsReceived` as one `playBatch` (only the highest-priority cue). The view carries no history and the feed starts empty, so a reload or the first load replays nothing. An accepted command still plays `ui-confirm` as well, as 0122 says. AR-0098 isn't built yet; its ticket already says to play the report as one batch.

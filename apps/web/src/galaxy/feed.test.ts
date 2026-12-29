@@ -36,10 +36,12 @@ describe('the event feed', () => {
     expect(eventText(event('dev-note-added', 1, { text: 'hi' }))).toEqual({
       text: 'Dev note added: hi',
       tone: 'info',
+      cue: null,
     });
     expect(eventText(event('survey-complete', 1))).toEqual({
       text: 'Survey complete',
       tone: 'info',
+      cue: null,
     });
   });
 });
