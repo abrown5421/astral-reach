@@ -47,7 +47,8 @@ describe('the shipped registry', () => {
       const result = GENERATORS.generatorFor(version);
       expect(result.ok && outputOf(result.generator)).toEqual(GENERATOR_FIXTURES[version]);
     }
-  });
+    // Fingerprints generate whole galaxies (about a second each): generous for slow CI runners.
+  }, 120_000);
 
   it('registers the current version, and it is the newest', () => {
     expect(GENERATORS.generatorFor(CURRENT_GENERATOR_VERSION).ok).toBe(true);
