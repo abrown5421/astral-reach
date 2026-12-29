@@ -43,4 +43,4 @@ Players aren't notified while away; on signing in they see a summary of what res
 
 Event text comes from templates (E06); keep report lines short.
 
-Sound ([0122](../lore/decisions/0122-sound-effects.md)): when the report first shows, its events play as one batch (one cue), through the event sounds from [AR-0398](AR-0398-notice-and-event-sounds.md) if that has landed; otherwise AR-0398 wires it.
+Sound ([0122](../lore/decisions/0122-sound-effects.md)): when the report first shows, its events play as one batch (one cue), through the event sounds from [AR-0398](done/AR-0398-notice-and-event-sounds.md) if that has landed; otherwise AR-0398 wires it.

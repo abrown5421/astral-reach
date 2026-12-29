@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E39 Sound effects |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0394](done/AR-0394-sound-cue-catalog-and-player.md), [AR-0056](done/AR-0056-hud-frame.md), [AR-0058](done/AR-0058-keeping-the-view-fresh.md) |
-| Canon | [0122](../lore/decisions/0122-sound-effects.md), [0002](../lore/decisions/0002-time-model.md) |
+| Depends on | [AR-0394](AR-0394-sound-cue-catalog-and-player.md), [AR-0056](AR-0056-hud-frame.md), [AR-0058](AR-0058-keeping-the-view-fresh.md) |
+| Canon | [0122](../../lore/decisions/0122-sound-effects.md), [0002](../../lore/decisions/0002-time-model.md) |
 | Branch | `feat-ar-0398-notice-and-event-sounds` |
-| PR | |
+| PR | [#137](https://github.com/abrown5421/astral-reach/pull/137) |
 
 ## Context
 

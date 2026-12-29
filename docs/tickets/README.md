@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0398](AR-0398-notice-and-event-sounds.md) — Notice and event sounds (E39)
+*(none)*
 
 ### In review
 *(none)*
@@ -380,6 +380,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0393](AR-0393-required-checks-doc.md) — Required checks in the procedures (E04)
 
 ### Done
+- [AR-0398](done/AR-0398-notice-and-event-sounds.md) — Notice and event sounds (E39)
 - [AR-0397](done/AR-0397-interface-sounds.md) — Interface sounds (E39)
 - [AR-0396](done/AR-0396-sound-settings.md) — Sound settings (E39)
 - [AR-0395](done/AR-0395-sound-files-and-credits.md) — Sound files and credits (E39)
