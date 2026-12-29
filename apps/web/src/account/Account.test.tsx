@@ -6,6 +6,8 @@ import { apiError, fakeFetch, profile, session } from '../app/test-fetch';
 import { renderApp } from '../app/test-render';
 import { screenWidth } from '../app/test-screen';
 import { sessionEnded, sessionStarted } from '../auth/session';
+import { getSoundSettings } from '../sound';
+import { reloadSoundSettings } from '../sound/settings';
 import { DELETE_PHRASE } from './AccountPage';
 
 function signedIn() {
@@ -98,6 +100,31 @@ describe('account screens', () => {
     expect(api.to('POST', '/api/auth/sign-out')).toHaveLength(1);
     // The signed-out player's data is forgotten.
     expect(Object.keys(store.getState().api.queries)).toEqual([]);
+  });
+
+  it('mutes and unmutes sound from the account menu, and the Account page agrees (AR-0396)', async () => {
+    localStorage.clear();
+    reloadSoundSettings();
+    fakeFetch({ 'GET /api/me': ok(profile()) });
+    renderApp('/account', signedIn());
+    await screen.findByRole('heading', { name: 'Account' });
+    const enabled = () =>
+      screen.getByRole<HTMLInputElement>('checkbox', { name: 'Sound effects' }).checked;
+    expect(enabled()).toBe(true);
+    await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+    const menu = screen.getByRole('dialog', { name: 'Account menu' });
+    const toggle = within(menu).getByRole('button', { name: /^Sound on/ });
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    await userEvent.click(toggle);
+    expect(
+      within(menu)
+        .getByRole('button', { name: /^Sound off/ })
+        .getAttribute('aria-pressed'),
+    ).toBe('true');
+    expect(getSoundSettings().enabled).toBe(false);
+    expect(enabled()).toBe(false);
+    await userEvent.click(within(menu).getByRole('button', { name: /^Sound off/ }));
+    expect(getSoundSettings().enabled).toBe(true);
   });
 
   it('resets the password from the link while signed in, then signs out', async () => {

@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E39 Sound effects |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | [AR-0394](done/AR-0394-sound-cue-catalog-and-player.md), [AR-0055](done/AR-0055-account-screens.md), [AR-0383](done/AR-0383-account-menu.md) |
 | Canon | [0122](../lore/decisions/0122-sound-effects.md), [0120](../lore/decisions/0120-account-menu-and-insignia.md), [0092](../lore/decisions/0092-web-client-conventions.md) |
@@ -28,10 +28,10 @@ Players need to turn sound off and set its volume, from anywhere in the game (01
 
 ## Acceptance criteria
 
-- [ ] Muting from the sidebar or the Account page silences every cue, and the setting survives a reload.
-- [ ] Each slider changes the volume of its own category only; "Play a sample" plays a cue from that category at the new volume.
-- [ ] "Reset to defaults" restores on, 60% master, and 100% for each category.
-- [ ] Every control is reachable and usable from the keyboard.
+- [x] Muting from the sidebar or the Account page silences every cue, and the setting survives a reload.
+- [x] Each slider changes the volume of its own category only; "Play a sample" plays a cue from that category at the new volume.
+- [x] "Reset to defaults" restores on, 60% master, and 100% for each category.
+- [x] Every control is reachable and usable from the keyboard.
 
 ## Test plan
 
@@ -49,3 +49,5 @@ Players need to turn sound off and set its volume, from anywhere in the game (01
 ## Notes
 
 If a second screen needs a slider later, promote it to a base UI part (AR-0050's rule).
+
+Built with: The Account page has a Sound section (`account/SoundPanel.tsx`) with a "Sound effects" checkbox, a master slider and one slider per category. The sliders are native range inputs, 0–100% in steps of 5, with a visible percent value. Each category has a "Play a sample" button, and the section has "Reset to defaults" and a note that the settings belong to this browser. The sliders are disabled while sound is off. The account menu has a "Sound on" / "Sound off" toggle (`aria-pressed`), so sound can be muted from the galaxy list, the Account page and the HUD. Both write through the settings hook from AR-0394, so changes apply at once and persist in local storage. The gallery's Sound section shows the panel.

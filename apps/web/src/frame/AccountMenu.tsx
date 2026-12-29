@@ -10,6 +10,7 @@ import { useProfileQuery } from '../account/profile-api';
 import { PATHS } from '../app/paths';
 import { selectSession } from '../auth/session';
 import { Insignia } from '../brand/Insignia';
+import { updateSoundSettings, useSoundSettings } from '../sound';
 import { Button, ButtonLink, Sidebar } from '../ui';
 import styles from './AccountMenu.module.css';
 
@@ -88,8 +89,25 @@ function SignedInMenu() {
             </li>
           </ul>
         </nav>
+        <SoundToggle />
       </Sidebar>
     </>
+  );
+}
+
+/** Mute or unmute sound from anywhere (AR-0396, 0122); the Account page has the full controls. */
+function SoundToggle() {
+  const { enabled } = useSoundSettings();
+  return (
+    <button
+      type="button"
+      className={styles.sound}
+      aria-pressed={!enabled}
+      onClick={() => updateSoundSettings({ enabled: !enabled })}
+    >
+      {enabled ? 'Sound on' : 'Sound off'}
+      <span className="visually-hidden">{enabled ? ', press to mute' : ', press to unmute'}</span>
+    </button>
   );
 }
 
