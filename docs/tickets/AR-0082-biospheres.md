@@ -6,7 +6,7 @@
 | Epic | E08 Life and civilization generation |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0081](AR-0081-life-trait-model.md), [AR-0073](AR-0073-regions.md) |
+| Depends on | [AR-0081](AR-0081-life-trait-model.md), [AR-0073](done/AR-0073-regions.md) |
 | Canon | [0095](../lore/decisions/0095-life-generation.md) (L1, L4), [0065](../lore/decisions/0065-the-home-world.md) (10a), [life and civilizations](../lore/world/life-and-civilizations.md) |
 | Branch | `feat-ar-0082-biospheres` |
 | PR | |
