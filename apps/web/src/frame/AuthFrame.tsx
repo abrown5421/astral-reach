@@ -15,7 +15,7 @@ export function AuthFrame() {
   return (
     <div className={styles.frame}>
       <div className={styles.hero}>
-        <Starfield className={styles.stars} horizon />
+        <Starfield className={styles.stars} horizon animated />
         <div className={styles.brand}>
           <Emblem size={220} className={styles.emblem} />
           <p className={styles.wordmark}>{APP_NAME}</p>

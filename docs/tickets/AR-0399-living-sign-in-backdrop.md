@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0380](done/AR-0380-sign-in-and-sign-up-design.md) |
 | Canon | [0123](../lore/decisions/0123-living-sign-in-backdrop.md), [0118](../lore/decisions/0118-cold-steel-visual-identity.md), [0092](../lore/decisions/0092-web-client-conventions.md) |
@@ -29,10 +29,10 @@ The developer asked for movement on the sign-in and sign-up pages to make them v
 
 ## Acceptance criteria
 
-- [ ] The sign-in and sign-up pages show twinkling stars, drifting dust, rare shooting stars and a turning planet with clouds.
-- [ ] Under reduced motion, nothing moves.
-- [ ] The scene is identical across loads, and existing sign-in and sign-up tests pass.
-- [ ] Animation doesn't cause layout work: only transforms and opacity change.
+- [x] The sign-in and sign-up pages show twinkling stars, drifting dust, rare shooting stars and a turning planet with clouds.
+- [x] Under reduced motion, nothing moves.
+- [x] The scene is identical across loads, and existing sign-in and sign-up tests pass.
+- [x] Animation doesn't cause layout work: only transforms and opacity change.
 
 ## Test plan
 
@@ -51,3 +51,13 @@ The developer asked for movement on the sign-in and sign-up pages to make them v
 ## Notes
 
 Keep the number of animated elements modest (a few hundred at most) so low-end laptops stay smooth.
+
+Built with: `Starfield` takes `animated` (the sign-in frame uses it). The seeded scene lives in `brand/starfield-scene.ts`: the stars (unchanged from AR-0380) and the moving layers, seeded from `childSeed(seed, 'motion')`. The moving layers are:
+- 25% of the ordinary stars twinkle on 3–9 s cycles, and the glints pulse;
+- 42 dust motes cross the band in 60–120 s;
+- 3 shooting stars fly on 41, 59 and 73 s cycles;
+- 5 continents with lobes and islands, plus clumped clouds, sit on a 1,400-unit surface that turns every 240 s (land) and 150 s (clouds).
+
+The animated scene is five stacked SVGs sharing one view box, so the still layers (including the blurred atmosphere, whose layer only changes opacity as it breathes) never repaint. The coast is drawn under the land so overlapping shapes show one outline, and a limb shading sits over the surface. CSS moves only transforms and opacity, and reduced motion turns every animation off.
+
+New tokens: `--color-planet-land`, `--color-planet-coast` and `--color-planet-cloud`. The gallery has a "Sign-in backdrop" section. Scenes are cached per seed. The web tests now wait up to 5 s for elements (`src/test-setup.ts`), because the heavier sign-in page timed out the 1 s default under full parallel runs.

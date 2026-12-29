@@ -29,6 +29,7 @@ import {
 } from '../ui';
 import { Avatar } from '../brand/Avatar';
 import { Insignia } from '../brand/Insignia';
+import { Starfield } from '../brand/Starfield';
 import { Amount, EventList, GameDateDisplay, Range, Timer } from '../widgets';
 import styles from './GalleryPage.module.css';
 
@@ -224,6 +225,21 @@ export function GalleryPage() {
         >
           <p>Menus slide in from the right; Escape or the backdrop closes them.</p>
         </Sidebar>
+      </section>
+
+      <section className={styles.section}>
+        <h2>Sign-in backdrop</h2>
+        <p>The starfield behind the sign-in pages, still and animated (AR-0399, 0123).</p>
+        <div className={styles.row}>
+          <figure className={styles.backdrop}>
+            <Starfield horizon />
+            <figcaption>Still</figcaption>
+          </figure>
+          <figure className={styles.backdrop}>
+            <Starfield horizon animated />
+            <figcaption>Animated</figcaption>
+          </figure>
+        </div>
       </section>
 
       <section className={styles.section}>

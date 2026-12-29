@@ -121,7 +121,7 @@ describe('App routes', () => {
     // The separators are hidden from screen readers; commas (visually hidden) stand in for them.
     expect(tagline.textContent).toBe('Explore,•Expand,•Endure');
     expect(tagline.querySelectorAll('[aria-hidden="true"]')).toHaveLength(2);
-    expect(container.querySelector('svg[aria-hidden="true"] circle')).not.toBeNull();
+    expect(container.querySelector('[aria-hidden="true"] svg circle')).not.toBeNull();
   });
 
   it('shows sign-up on the split layout too', async () => {

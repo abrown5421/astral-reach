@@ -1,0 +1,13 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`starfield > keeps the first star of the fixed seed where AR-0380 put it 1`] = `
+[
+  {
+    "glint": false,
+    "opacity": 0.5004808553843759,
+    "r": 0.8801624042913319,
+    "x": 141.9403152540326,
+    "y": 522.4811017978936,
+  },
+]
+`;
