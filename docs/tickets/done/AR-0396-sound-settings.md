@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E39 Sound effects |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0394](done/AR-0394-sound-cue-catalog-and-player.md), [AR-0055](done/AR-0055-account-screens.md), [AR-0383](done/AR-0383-account-menu.md) |
-| Canon | [0122](../lore/decisions/0122-sound-effects.md), [0120](../lore/decisions/0120-account-menu-and-insignia.md), [0092](../lore/decisions/0092-web-client-conventions.md) |
+| Depends on | [AR-0394](AR-0394-sound-cue-catalog-and-player.md), [AR-0055](AR-0055-account-screens.md), [AR-0383](AR-0383-account-menu.md) |
+| Canon | [0122](../../lore/decisions/0122-sound-effects.md), [0120](../../lore/decisions/0120-account-menu-and-insignia.md), [0092](../../lore/decisions/0092-web-client-conventions.md) |
 | Branch | `feat-ar-0396-sound-settings` |
-| PR | |
+| PR | [#135](https://github.com/abrown5421/astral-reach/pull/135) |
 
 ## Context
 

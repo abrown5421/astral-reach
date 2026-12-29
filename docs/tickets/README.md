@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0396](AR-0396-sound-settings.md) — Sound settings (E39)
+*(none)*
 
 ### In review
 *(none)*
@@ -382,6 +382,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0398](AR-0398-notice-and-event-sounds.md) — Notice and event sounds (E39)
 
 ### Done
+- [AR-0396](done/AR-0396-sound-settings.md) — Sound settings (E39)
 - [AR-0395](done/AR-0395-sound-files-and-credits.md) — Sound files and credits (E39)
 - [AR-0394](done/AR-0394-sound-cue-catalog-and-player.md) — Sound cue catalog and player (E39)
 - [AR-0400](done/AR-0400-radial-space-dust.md) — Radial space dust (E05)
