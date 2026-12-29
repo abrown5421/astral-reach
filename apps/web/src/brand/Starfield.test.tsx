@@ -6,6 +6,7 @@ import {
   MOTE_COUNT,
   PLANET,
   STARFIELD_SEED,
+  DUST_CENTER,
   STREAK_COUNT,
   Starfield,
   motion,
@@ -72,17 +73,27 @@ describe('the moving layers (AR-0399)', () => {
     expect(scene.glints).toHaveLength(stars.filter((s) => s.glint).length);
   });
 
-  it('drifts dust along the band, from off the field to off the field, over about a minute', () => {
+  it('streams dust outward from behind the emblem, in every direction, over about a minute (AR-0400)', () => {
     expect(scene.motes).toHaveLength(MOTE_COUNT);
+    const quadrants = new Set<string>();
     for (const m of scene.motes) {
-      expect(m.duration).toBeGreaterThanOrEqual(60);
-      expect(m.duration).toBeLessThanOrEqual(120);
-      // It starts beyond the lower-left end of the band and ends beyond the upper-right end.
-      expect(m.x + m.from.x).toBeLessThan(0);
-      expect(m.y + m.from.y).toBeGreaterThan(FIELD_SIZE);
-      expect(m.x + m.to.x).toBeGreaterThan(FIELD_SIZE);
-      expect(m.y + m.to.y).toBeLessThan(0);
+      expect(m.duration).toBeGreaterThanOrEqual(40);
+      expect(m.duration).toBeLessThanOrEqual(90);
+      const start = { x: m.x + m.from.x - DUST_CENTER.x, y: m.y + m.from.y - DUST_CENTER.y };
+      const end = { x: m.x + m.to.x, y: m.y + m.to.y };
+      // It starts near the center...
+      expect(Math.hypot(start.x, start.y)).toBeLessThan(100);
+      // ...and ends beyond the field.
+      const outside = end.x < 0 || end.x > FIELD_SIZE || end.y < 0 || end.y > FIELD_SIZE;
+      expect(outside).toBe(true);
+      // Its resting point lies on the same ray, between the two.
+      const rest = { x: m.x - DUST_CENTER.x, y: m.y - DUST_CENTER.y };
+      expect(Math.abs(rest.x * start.y - rest.y * start.x)).toBeLessThan(
+        Math.hypot(rest.x, rest.y) * 1.5,
+      );
+      quadrants.add(`${Math.sign(rest.x)},${Math.sign(rest.y)}`);
     }
+    expect(quadrants).toEqual(new Set(['1,1', '1,-1', '-1,1', '-1,-1']));
   });
 
   it('flies a few shooting stars down and to the left, rarely', () => {

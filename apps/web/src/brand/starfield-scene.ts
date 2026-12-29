@@ -65,7 +65,7 @@ export interface Twinkle {
   readonly low: number;
 }
 
-/** A faint mote drifting along the dust band, from beyond the lower left to beyond the upper right. */
+/** A faint mote of dust drifting outward from behind the emblem, on its own direction (0124). */
 export interface Mote {
   /** Where it rests when nothing moves (reduced motion). */
   readonly x: number;
@@ -111,9 +111,13 @@ export const TWINKLE_SHARE = 0.25;
 export const MOTE_COUNT = 42;
 export const STREAK_COUNT = 3;
 
-/** The moving layers for a seed and its stars. Seeded apart from the stars, so they never change. */
+/**
+ * The moving layers for a seed and its stars. Seeded apart from the stars, so they never change, and
+ * each layer from its own stream, so changing one layer never reshuffles another.
+ */
 export function motion(seed: Seed, stars: readonly Star[]): Motion {
-  const rng = createRng(childSeed(seed, 'motion'));
+  const layer = (name: string) => createRng(childSeed(childSeed(seed, 'motion'), name));
+  const rng = layer('twinkles');
   const twinkles: Twinkle[] = [];
   const glints: Twinkle[] = [];
   stars.forEach((star, index) => {
@@ -126,10 +130,10 @@ export function motion(seed: Seed, stars: readonly Star[]): Motion {
   return {
     twinkles,
     glints,
-    motes: Array.from({ length: MOTE_COUNT }, () => mote(rng)),
-    streaks: Array.from({ length: STREAK_COUNT }, (_, i) => streak(rng, i)),
-    land: landShapes(rng),
-    clouds: cloudShapes(rng),
+    motes: motes(layer('motes')),
+    streaks: streaks(layer('streaks')),
+    land: landShapes(layer('land')),
+    clouds: cloudShapes(layer('clouds')),
   };
 }
 
@@ -138,27 +142,37 @@ function cycle(rng: Rng, index: number, min: number, max: number, low: number, h
   return { index, period, delay: -round(rng.range(0, period)), low: round(rng.range(low, high)) };
 }
 
-/** Motes travel this far along the band, measured along either axis. */
-const MOTE_TRAVEL = 1600;
-/** And start this far before the band's lower-left end. */
-const MOTE_START = -300;
+/** Where the dust streams from: behind the emblem, so the dark pool hides each mote's start. */
+export const DUST_CENTER = { x: FIELD_SIZE / 2, y: 430 } as const;
+/** Motes start this close to the center, and end this far out: past the field's farthest corner. */
+const MOTE_NEAR: readonly [number, number] = [30, 90];
+const MOTE_FAR = 820;
 
-function mote(rng: Rng): Mote {
-  const along = rng.range(0, FIELD_SIZE);
-  const spread = bell(rng) * 260;
-  const back = along - MOTE_START;
-  const forward = MOTE_TRAVEL - back;
-  const duration = round(rng.range(60, 120));
-  return {
-    x: round(along + spread * 0.7),
-    y: round(FIELD_SIZE - along + spread * 0.7),
-    r: round(rng.range(0.5, 1.4)),
-    opacity: round(rng.range(0.12, 0.4)),
-    from: { x: round(-back), y: round(back) },
-    to: { x: round(forward), y: round(-forward) },
-    duration,
-    delay: -round(rng.range(0, duration)),
-  };
+/** Directions spread evenly around the circle with seeded jitter, so no quarter is ever empty. */
+function motes(rng: Rng): Mote[] {
+  return Array.from({ length: MOTE_COUNT }, (_, i) => {
+    const angle = ((i + rng.range(0.1, 0.9)) / MOTE_COUNT) * Math.PI * 2;
+    const dx = Math.cos(angle);
+    const dy = Math.sin(angle);
+    const near = rng.range(...MOTE_NEAR);
+    // Where it rests when nothing moves: somewhere out along its path.
+    const rest = rng.range(140, 640);
+    const duration = round(rng.range(40, 90));
+    return {
+      x: round(DUST_CENTER.x + dx * rest),
+      y: round(DUST_CENTER.y + dy * rest),
+      r: round(rng.range(0.5, 1.4)),
+      opacity: round(rng.range(0.15, 0.45)),
+      from: { x: round(dx * (near - rest)), y: round(dy * (near - rest)) },
+      to: { x: round(dx * (MOTE_FAR - rest)), y: round(dy * (MOTE_FAR - rest)) },
+      duration,
+      delay: -round(rng.range(0, duration)),
+    };
+  });
+}
+
+function streaks(rng: Rng): Streak[] {
+  return Array.from({ length: STREAK_COUNT }, (_, i) => streak(rng, i));
 }
 
 /** Long, unequal cycles so the streaks rarely line up: about one every 20 seconds between them. */
