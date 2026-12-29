@@ -5644,6 +5644,704 @@
           ]
         },
         {
+          "name": "Invite codes",
+          "description": "Invite codes (AR-0095), local only: player D begins an expedition and creates a code, player E joins player D's galaxy with it, and player D revokes it so it stops working. Codes also stop working once the galaxy closes. Each run signs up new accounts.",
+          "item": [
+            {
+              "name": "Terms version",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200', () => pm.response.to.have.status(200));",
+                      "pm.environment.set('termsVersion', pm.response.json().version);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/terms",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "terms"]
+                },
+                "description": "The current Terms version, for sign-up."
+              },
+              "response": []
+            },
+            {
+              "name": "Sign up player D",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.environment.set('expeditionDEmail', `expedition-d-${Date.now()}@example.com`);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('202', () => pm.response.to.have.status(202));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Requested-With",
+                    "value": "astral-reach"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "http://localhost:5173"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/sign-up",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-up"]
+                },
+                "description": "Creates player D, unverified; the verification link goes to the dev outbox.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{expeditionDEmail}}\",\n  \"password\": \"nebula-harbor-compass-47\",\n  \"displayName\": \"Explorer D\",\n  \"dateOfBirth\": \"1990-04-02\",\n  \"termsVersion\": \"{{termsVersion}}\",\n  \"acceptTerms\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableCookies": true
+              }
+            },
+            {
+              "name": "Sign in player D",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200', () => pm.response.to.have.status(200));",
+                      "pm.environment.set('expeditionDToken', pm.response.json().accessToken);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Requested-With",
+                    "value": "astral-reach"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "http://localhost:5173"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/sign-in",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
+                },
+                "description": "Signs in for an access token.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{expeditionDEmail}}\",\n  \"password\": \"nebula-harbor-compass-47\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableCookies": true
+              }
+            },
+            {
+              "name": "Read player D's verification email",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 with the verification email', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const message = pm.response.json().messages.find((m) => m.kind === 'verify-email');",
+                      "  pm.environment.set('expeditionDVerifyToken', message.token);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/outbox?to={{expeditionDEmail}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "outbox"],
+                  "query": [
+                    {
+                      "key": "to",
+                      "value": "{{expeditionDEmail}}"
+                    }
+                  ]
+                },
+                "description": "Local and test only: the verification email, as sent."
+              },
+              "response": []
+            },
+            {
+              "name": "Verify player D's email",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200, verified', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/verify-email",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "verify-email"]
+                },
+                "description": "What the web app calls when the player opens the link.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"token\": \"{{expeditionDVerifyToken}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Begin Expedition: player D (201)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('201', () => {",
+                      "  pm.response.to.have.status(201);",
+                      "  pm.environment.set('inviteGalaxyId', pm.response.json().galaxyId);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{expeditionDToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/expeditions",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "expeditions"]
+                },
+                "description": "Player D, the host, joins the enrolling galaxy. Saves `{{inviteGalaxyId}}`."
+              },
+              "response": []
+            },
+            {
+              "name": "Create an invite code (201)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('201 with a readable code', () => {",
+                      "  pm.response.to.have.status(201);",
+                      "  const { invite } = pm.response.json();",
+                      "  pm.expect(invite.code).to.match(/^[A-Z2-9]{5}-[A-Z2-9]{5}$/);",
+                      "  pm.environment.set('inviteCode', invite.code);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{expeditionDToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{inviteGalaxyId}}/invites",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{inviteGalaxyId}}", "invites"]
+                },
+                "description": "Player D creates a code for their galaxy: 10 readable characters, shown `XXXXX-XXXXX`. Saves `{{inviteCode}}`."
+              },
+              "response": []
+            },
+            {
+              "name": "List your invite codes",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 with the code', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const body = pm.response.json();",
+                      "  pm.expect(body.status).to.eql('enrolling');",
+                      "  pm.expect(body.cap).to.eql(3);",
+                      "  pm.expect(body.invites.map((i) => i.code)).to.include(pm.environment.get('inviteCode'));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{expeditionDToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{inviteGalaxyId}}/invites",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{inviteGalaxyId}}", "invites"]
+                },
+                "description": "Player D's codes that aren't revoked, whether the galaxy still enrolls, and how many codes they can hold (3, Q117)."
+              },
+              "response": []
+            },
+            {
+              "name": "Sign up player E",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.environment.set('expeditionEEmail', `expedition-e-${Date.now()}@example.com`);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('202', () => pm.response.to.have.status(202));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Requested-With",
+                    "value": "astral-reach"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "http://localhost:5173"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/sign-up",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-up"]
+                },
+                "description": "Creates player E, unverified; the verification link goes to the dev outbox.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{expeditionEEmail}}\",\n  \"password\": \"nebula-harbor-compass-47\",\n  \"displayName\": \"Explorer E\",\n  \"dateOfBirth\": \"1990-04-02\",\n  \"termsVersion\": \"{{termsVersion}}\",\n  \"acceptTerms\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableCookies": true
+              }
+            },
+            {
+              "name": "Sign in player E",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200', () => pm.response.to.have.status(200));",
+                      "pm.environment.set('expeditionEToken', pm.response.json().accessToken);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Requested-With",
+                    "value": "astral-reach"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "http://localhost:5173"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/sign-in",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
+                },
+                "description": "Signs in for an access token.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{expeditionEEmail}}\",\n  \"password\": \"nebula-harbor-compass-47\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableCookies": true
+              }
+            },
+            {
+              "name": "Read player E's verification email",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 with the verification email', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const message = pm.response.json().messages.find((m) => m.kind === 'verify-email');",
+                      "  pm.environment.set('expeditionEVerifyToken', message.token);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/outbox?to={{expeditionEEmail}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "outbox"],
+                  "query": [
+                    {
+                      "key": "to",
+                      "value": "{{expeditionEEmail}}"
+                    }
+                  ]
+                },
+                "description": "Local and test only: the verification email, as sent."
+              },
+              "response": []
+            },
+            {
+              "name": "Verify player E's email",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200, verified', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/verify-email",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "verify-email"]
+                },
+                "description": "What the web app calls when the player opens the link.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"token\": \"{{expeditionEVerifyToken}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Join by code: player E (201)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('201 in the host\\'s galaxy', () => {",
+                      "  pm.response.to.have.status(201);",
+                      "  const body = pm.response.json();",
+                      "  pm.expect(body.galaxyId).to.eql(pm.environment.get('inviteGalaxyId'));",
+                      "  pm.expect(body.view.commanderId).to.eql(body.commanderId);",
+                      "  pm.expect(JSON.stringify(body)).not.to.include('\"seed\"');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{expeditionEToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/expeditions/join",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "expeditions", "join"]
+                },
+                "description": "Player E types the code (case, spaces and hyphens don't matter) and lands in player D's galaxy.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"code\": \"{{inviteCode}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Join again: player E (409)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('409 ALREADY_IN_GALAXY', () => {",
+                      "  pm.response.to.have.status(409);",
+                      "  pm.expect(pm.response.json().error.details.reason).to.eql('ALREADY_IN_GALAXY');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{expeditionEToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/expeditions/join",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "expeditions", "join"]
+                },
+                "description": "Player E already has a Commander in that galaxy.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"code\": \"{{inviteCode}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Revoke the code (204)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('204', () => pm.response.to.have.status(204));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{expeditionDToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{inviteGalaxyId}}/invites/{{inviteCode}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{inviteGalaxyId}}", "invites", "{{inviteCode}}"]
+                },
+                "description": "Player D revokes the code; it never works again."
+              },
+              "response": []
+            },
+            {
+              "name": "Join with the revoked code (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('404 INVITE_INVALID', () => {",
+                      "  pm.response.to.have.status(404);",
+                      "  pm.expect(pm.response.json().error.details.reason).to.eql('INVITE_INVALID');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{expeditionEToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/expeditions/join",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "expeditions", "join"]
+                },
+                "description": "A revoked, unknown or malformed code gets the same answer. Code attempts are limited to 10 an hour per IP (Q117), on top of the join limit.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"code\": \"{{inviteCode}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Revoke it again (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('404 INVITE_INVALID', () => {",
+                      "  pm.response.to.have.status(404);",
+                      "  pm.expect(pm.response.json().error.details.reason).to.eql('INVITE_INVALID');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{expeditionDToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{inviteGalaxyId}}/invites/{{inviteCode}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{inviteGalaxyId}}", "invites", "{{inviteCode}}"]
+                },
+                "description": "Player D has no such active code any more."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
           "name": "Commands",
           "description": "The command path (AR-0020): POST /api/galaxies/:galaxyId/commands. Create the local galaxy first with `npm run dev:galaxy` (its ID is the environment's galaxyId). Until auth (E03), X-Dev-Commander names the acting Commander; it works only in local and test. The dev commands (dev-note, dev-schedule) exist only in local and test.",
           "item": [

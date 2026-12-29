@@ -40,6 +40,7 @@ import {
   DEFAULT_LIMIT,
   DEV_CHECK_LIMIT,
   DELETE_ACCOUNT_LIMIT,
+  INVITE_ATTEMPT_LIMIT,
   JOIN_LIMIT,
   PASSWORD_CHANGE_LIMIT,
   DISPLAY_NAME_CHANGE_LIMIT,
@@ -60,12 +61,14 @@ import { profileRoutes } from './routes/profile.js';
 import { socialSignInRoutes } from './routes/social-sign-in.js';
 import { accountIdOfCaller, emailVerificationRoutes } from './routes/email-verification.js';
 import { expeditionRoutes } from './routes/expeditions.js';
+import { inviteRoutes } from './routes/invites.js';
 import { viewRoutes } from './routes/views.js';
 import { textRoutes } from './routes/texts.js';
 import { NO_AI_WRITER, type AiTextWriter } from './text/ai-writer.js';
 import { longTextSourcesFor, type LongTextSources } from './text/long-texts.js';
 import { createTextService } from './text/text-service.js';
 import type { TextStore } from './stores/texts.js';
+import type { InviteStore } from './stores/invites.js';
 import { healthRoutes } from './routes/health.js';
 import type { TypedCollection } from './database/collection.js';
 import type { Mailer, OutboxMessage } from './email/mailer.js';
@@ -112,6 +115,8 @@ export interface AppDeps {
   readonly rules?: GameRules;
   /** Stored text records (AR-0066): first reads and AI text. */
   readonly texts: TextStore;
+  /** Invite codes (AR-0095). */
+  readonly invites: InviteStore;
   /** The AI writer hook (AR-0066); runs only with `settings.aiText`. Does nothing by default. */
   readonly aiWriter?: AiTextWriter;
   /** Template versions; the registered ones by default (tests pass their own). */
@@ -258,10 +263,13 @@ export function createApp(deps: AppDeps): Express {
       termsVersion: settings.termsVersion,
       textService,
       requireAccount,
+      invites: deps.invites,
       joinLimit: rateLimit(JOIN_LIMIT, { ...limiter, accountOf: accountIdOfCaller }),
+      inviteAttemptLimit: rateLimit(INVITE_ATTEMPT_LIMIT, limiter),
       ...(deps.arrivalSystemOf === undefined ? {} : { arrivalSystemOf: deps.arrivalSystemOf }),
     }),
   );
+  app.use(inviteRoutes({ galaxies, invites: deps.invites, serverNow }));
   app.use(commandRoutes({ galaxies, rules, serverNow, textService }));
   app.use(viewRoutes({ galaxies, rules, serverNow, textService }));
   app.use(textRoutes({ galaxies, accounts, rules, serverNow, textService, longTexts }));

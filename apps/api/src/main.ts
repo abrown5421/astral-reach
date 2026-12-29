@@ -5,6 +5,7 @@
 // Everything is logged as JSON lines on stdout (AR-0018). Locally, settings come from the repo's
 // `.env` (`npm run api`); on Render, from its environment.
 
+import { createInviteStore, INVITES } from './stores/invites.js';
 import { createApp } from './app.js';
 import { createServerClock, requestClockOffset } from './clock.js';
 import { createDevClockStore, DEV_CLOCK } from './stores/dev-clock.js';
@@ -82,6 +83,7 @@ async function main(logger: Logger, settings: Settings): Promise<void> {
   const refreshTokens = createRefreshTokenStore(database.collection(REFRESH_TOKENS));
   const emailTokens = createEmailTokenStore(database.collection(EMAIL_TOKENS));
   const texts = createTextStore(database.collection(TEXTS));
+  const invites = createInviteStore(database.collection(INVITES));
   const devOutbox = usesDevOutbox(settings.appEnv) ? database.collection(DEV_OUTBOX) : undefined;
   const mailer =
     devOutbox === undefined
@@ -99,6 +101,7 @@ async function main(logger: Logger, settings: Settings): Promise<void> {
     emailTokens,
     mailer,
     texts,
+    invites,
     ...(devOutbox === undefined ? {} : { devOutbox }),
     ...(devClock === undefined ? {} : { devClock }),
     ...(settings.devTools

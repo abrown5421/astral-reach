@@ -201,6 +201,8 @@ describe('listing', () => {
     expect(tuningForQuestion(tuning, 'Q117').map((e) => e.path)).toEqual([
       'lifecycle.joinRateLimitMax',
       'lifecycle.joinRateLimitWindow',
+      'lifecycle.inviteCodeCap',
+      'lifecycle.inviteAttemptMax',
       'lifecycle.enrollmentWindow',
       'lifecycle.neglectGracePeriod',
     ]);
