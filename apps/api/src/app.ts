@@ -16,7 +16,7 @@ import { authenticate } from './auth/authenticate.js';
 import { discordProvider } from './auth/discord.js';
 import { googleKeys, googleProvider } from './auth/google.js';
 import { signingKeys } from './auth/keys.js';
-import { createPendingSignUps, type OAuthProvider } from './auth/oauth.js';
+import { createOAuthFlows, createPendingSignUps, type OAuthProvider } from './auth/oauth.js';
 import { createAccessTokens, type AccessTokens } from './auth/tokens.js';
 import type { ServerNow } from './clock.js';
 import { cors } from './http/cors.js';
@@ -35,6 +35,7 @@ import {
   DEFAULT_LIMIT,
   DEV_CHECK_LIMIT,
   DELETE_ACCOUNT_LIMIT,
+  PASSWORD_CHANGE_LIMIT,
   DISPLAY_NAME_CHANGE_LIMIT,
   INSIGNIA_CHANGE_LIMIT,
   REQUEST_RESET_LIMIT,
@@ -177,7 +178,12 @@ export function createApp(deps: AppDeps): Express {
   app.use(
     profileRoutes({
       ...closing,
+      ...session,
       requireAccount,
+      passwordChangeLimit: rateLimit(PASSWORD_CHANGE_LIMIT, {
+        ...limiter,
+        accountOf: accountIdOfCaller,
+      }),
       nameChangeLimit: rateLimit(DISPLAY_NAME_CHANGE_LIMIT, {
         ...limiter,
         accountOf: accountIdOfCaller,
@@ -186,7 +192,6 @@ export function createApp(deps: AppDeps): Express {
         ...limiter,
         accountOf: accountIdOfCaller,
       }),
-      termsVersion: settings.termsVersion,
       deleteLimit: rateLimit(DELETE_ACCOUNT_LIMIT, { ...limiter, accountOf: accountIdOfCaller }),
     }),
   );
@@ -197,6 +202,8 @@ export function createApp(deps: AppDeps): Express {
       accounts,
       providers,
       pending: createPendingSignUps(keys, serverNow),
+      flows: createOAuthFlows(keys, realNow),
+      requireAccount,
       webOrigin: settings.webOrigin,
       realNow,
       callbackLimit: rateLimit(SIGN_IN_LIMIT, limiter),

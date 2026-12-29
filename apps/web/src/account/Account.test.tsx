@@ -8,7 +8,7 @@ import { screenWidth } from '../app/test-screen';
 import { sessionEnded, sessionStarted } from '../auth/session';
 import { getSoundSettings } from '../sound';
 import { reloadSoundSettings } from '../sound/settings';
-import { DELETE_PHRASE } from './AccountPage';
+import { browser, DELETE_PHRASE } from './AccountPage';
 
 function signedIn() {
   const store = makeStore();
@@ -69,13 +69,15 @@ describe('account screens', () => {
     expect(api.to('POST', '/api/auth/resend-verification')).toHaveLength(1);
   });
 
-  it('changes the password by sending a reset link', async () => {
+  it('sends a reset link for a forgotten password', async () => {
     const api = fakeFetch({
       'GET /api/me': ok(profile()),
       'POST /api/auth/request-reset': ok({ next: 'check-email' }, 202),
     });
     renderApp('/account', signedIn());
-    await userEvent.click(await screen.findByRole('button', { name: 'Change password' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Forgot it? Email me a link' }),
+    );
     expect(
       await screen.findByText('We sent a link to vale@example.com to set a new password.'),
     ).toBeDefined();
@@ -164,7 +166,7 @@ describe('account screens', () => {
       'GET /api/me': ok(profile()),
       'POST /api/me/delete': () =>
         ++attempts === 1
-          ? apiError(403, 'WRONG_PASSWORD')
+          ? apiError(403, 'NOT_ALLOWED', { reason: 'WRONG_PASSWORD' })
           : Response.json({
               accountId: profile().accountId,
               status: 'deleted',
@@ -177,7 +179,11 @@ describe('account screens', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Delete my account…' }));
     const go = screen.getByRole('button', { name: 'Delete my account for good' });
     expect((go as HTMLButtonElement).disabled).toBe(true);
-    await userEvent.type(screen.getByLabelText('Password', { exact: false }), 'wrong one');
+    const deletion = screen.getByRole('region', { name: 'Delete account' });
+    await userEvent.type(
+      within(deletion).getByLabelText('Password', { exact: false }),
+      'wrong one',
+    );
     expect((go as HTMLButtonElement).disabled).toBe(true);
     await userEvent.type(screen.getByLabelText(/to confirm/), DELETE_PHRASE);
     expect((go as HTMLButtonElement).disabled).toBe(false);
@@ -242,5 +248,118 @@ describe('account screens', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Set the password' }));
     expect(await screen.findByText('This link is no longer valid.')).toBeDefined();
     expect(screen.getByRole('link', { name: 'Send a new link' })).toBeDefined();
+  });
+});
+
+describe('sign-in methods (AR-0033)', () => {
+  beforeEach(() => screenWidth(false));
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const methodsPanel = async () => {
+    await screen.findByRole('heading', { name: 'Account' });
+    return screen.getByRole('region', { name: 'Sign-in methods' });
+  };
+
+  it('links a provider that is set up and not linked yet, by leaving for its page', async () => {
+    const assign = vi.spyOn(browser, 'assign').mockImplementation(() => undefined);
+    const api = fakeFetch({
+      'GET /api/me': ok(profile()),
+      'GET /api/auth/providers': ok({ google: false, discord: true }),
+      'POST /api/me/sign-in-methods/discord/link': ok({
+        url: 'https://discord.com/oauth2/authorize?state=s',
+      }),
+    });
+    renderApp('/account', signedIn());
+    const panel = await methodsPanel();
+    expect(within(panel).queryByRole('button', { name: 'Link Google' })).toBeNull();
+    await userEvent.click(await within(panel).findByRole('button', { name: 'Link Discord' }));
+    expect(api.to('POST', '/api/me/sign-in-methods/discord/link')).toHaveLength(1);
+    await vi.waitFor(() =>
+      expect(assign).toHaveBeenCalledWith('https://discord.com/oauth2/authorize?state=s'),
+    );
+  });
+
+  it('removes a method after asking, but never the only one', async () => {
+    let methods = ['password', 'discord'];
+    const api = fakeFetch({
+      'GET /api/me': () => Response.json(profile({ signInMethods: methods })),
+      'DELETE /api/me/sign-in-methods/discord': () => {
+        methods = ['password'];
+        return Response.json(profile({ signInMethods: methods }));
+      },
+    });
+    renderApp('/account', signedIn());
+    const panel = await methodsPanel();
+    await userEvent.click(within(panel).getByRole('button', { name: 'Remove Discord' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove' }));
+    expect(await screen.findByText('Discord removed.')).toBeDefined();
+    expect(api.to('DELETE', '/api/me/sign-in-methods/discord')).toHaveLength(1);
+    const only = within(await methodsPanel()).getByRole('button', {
+      name: 'Remove Email and password',
+    });
+    await vi.waitFor(() => expect((only as HTMLButtonElement).disabled).toBe(true));
+  });
+
+  it('adds a password to an account that signs in with a provider only', async () => {
+    const api = fakeFetch({
+      'GET /api/me': ok(profile({ signInMethods: ['discord'] })),
+      'PUT /api/me/password': ok(session('token-2')),
+    });
+    renderApp('/account', signedIn());
+    const panel = await methodsPanel();
+    expect(within(panel).queryByLabelText('Current password')).toBeNull();
+    await userEvent.type(
+      within(panel).getByLabelText('Password', { exact: false }),
+      'a whole new passphrase',
+    );
+    await userEvent.click(within(panel).getByRole('button', { name: 'Add password' }));
+    expect(await screen.findByText(/Password added/)).toBeDefined();
+    expect(await api.to('PUT', '/api/me/password')[0]?.json()).toEqual({
+      newPassword: 'a whole new passphrase',
+    });
+  });
+
+  it('changes the password with the current one, and says when that is wrong', async () => {
+    const api = fakeFetch({
+      'GET /api/me': ok(profile()),
+      'PUT /api/me/password': () => apiError(403, 'NOT_ALLOWED', { reason: 'WRONG_PASSWORD' }),
+    });
+    renderApp('/account', signedIn());
+    const panel = await methodsPanel();
+    await userEvent.click(within(panel).getByRole('button', { name: 'Change password' }));
+    expect(within(panel).getByText('Enter your current password.')).toBeDefined();
+    expect(api.to('PUT', '/api/me/password')).toHaveLength(0);
+    await userEvent.type(within(panel).getByLabelText('Current password'), 'not it');
+    await userEvent.type(
+      within(panel).getByLabelText('New password', { exact: false }),
+      'a whole new passphrase',
+    );
+    await userEvent.click(within(panel).getByRole('button', { name: 'Change password' }));
+    expect(await within(panel).findByText('That password is wrong.')).toBeDefined();
+    expect(await api.to('PUT', '/api/me/password')[0]?.json()).toEqual({
+      currentPassword: 'not it',
+      newPassword: 'a whole new passphrase',
+    });
+  });
+
+  it.each([
+    ['linked', 'Discord is linked. You can sign in with it now.'],
+    ['identity-taken', 'That Discord account is already linked to another Astral Reach account.'],
+    ['cancelled', 'Linking was cancelled.'],
+    ['busy', 'Discord is busy right now. Wait a minute, then try again.'],
+  ])('says how linking came out: %s', async (result, text) => {
+    fakeFetch({ 'GET /api/me': ok(profile()) });
+    renderApp(`/account?link=${result}&provider=discord`, signedIn());
+    expect(within(await methodsPanel()).getByText(text)).toBeDefined();
+  });
+
+  it('ignores a link result it does not know', async () => {
+    fakeFetch({ 'GET /api/me': ok(profile()) });
+    renderApp('/account?link=<script>&provider=discord', signedIn());
+    const panel = await methodsPanel();
+    expect(within(panel).queryByRole('status')).toBeNull();
   });
 });

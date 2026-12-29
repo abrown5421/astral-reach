@@ -75,3 +75,14 @@ export const DELETE_ACCOUNT_LIMIT = defineRateLimit({
   max: tuning.engine.deleteAccountRateLimitMax.value,
   by: ['ip', 'account'],
 });
+
+/**
+ * Adding or changing the password while signed in, which checks the current one (AR-0033): the
+ * sign-in numbers, per IP and per account.
+ */
+export const PASSWORD_CHANGE_LIMIT = defineRateLimit({
+  name: 'password-change',
+  windowMs: tuning.engine.signInRateLimitWindow.value,
+  max: tuning.engine.signInRateLimitMax.value,
+  by: ['ip', 'account'],
+});

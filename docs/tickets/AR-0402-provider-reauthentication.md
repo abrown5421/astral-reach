@@ -6,7 +6,7 @@
 | Epic | E03 Accounts and auth |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0033](AR-0033-linking-sign-in-methods.md), [AR-0037](done/AR-0037-account-deletion.md) |
+| Depends on | [AR-0033](done/AR-0033-linking-sign-in-methods.md), [AR-0037](done/AR-0037-account-deletion.md) |
 | Canon | [0052](../lore/decisions/0052-authentication-and-accounts.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) |
 | Branch | `feat-ar-0402-provider-reauthentication` |
 | PR | |

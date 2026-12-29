@@ -178,3 +178,42 @@ export type PendingSignUpResponse = z.infer<typeof PendingSignUpResponseSchema>;
 /** `POST /api/auth/social/complete`: the age gate, the Terms and a display name. */
 export const CompleteSignUpRequestSchema = AgeGateSchema.extend({ displayName: DisplayNameSchema });
 export type CompleteSignUpRequest = z.infer<typeof CompleteSignUpRequestSchema>;
+
+/**
+ * `POST /api/me/sign-in-methods/:provider/link` (AR-0033): where to send the browser to link the
+ * provider to the signed-in account. The answer also sets the flow cookie, bound to the account.
+ */
+export const LinkStartResponseSchema = z.strictObject({ url: z.url().max(2000) });
+export type LinkStartResponse = z.infer<typeof LinkStartResponseSchema>;
+
+/**
+ * How linking came out, as the account page's `?link=` names it (with `&provider=`):
+ * - `linked`: the provider is now a way to sign in to this account;
+ * - `identity-taken`: that provider account is already linked to another account (never moved);
+ * - `already-linked`: this account already has a different account at that provider;
+ * - `account-unavailable`: the account can no longer sign in;
+ * - the provider failures sign-in shares: `cancelled`, `failed`, `busy`, `email-unverified`,
+ *   `not-configured`.
+ */
+export const LinkResultSchema = z.enum([
+  'linked',
+  'identity-taken',
+  'already-linked',
+  'account-unavailable',
+  'cancelled',
+  'failed',
+  'busy',
+  'email-unverified',
+  'not-configured',
+]);
+export type LinkResult = z.infer<typeof LinkResultSchema>;
+
+/**
+ * `PUT /api/me/password` (AR-0033): add a password, or change it. Changing needs the current one;
+ * adding needs an email on the account to sign in with. The new one follows AR-0028's rules.
+ */
+export const SetPasswordRequestSchema = z.strictObject({
+  currentPassword: PasswordSchema.optional(),
+  newPassword: PasswordSchema,
+});
+export type SetPasswordRequest = z.infer<typeof SetPasswordRequestSchema>;
