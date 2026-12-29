@@ -6,7 +6,7 @@
 | Epic | E09 Galaxy lifecycle |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0093](AR-0093-begin-expedition.md) |
+| Depends on | [AR-0093](done/AR-0093-begin-expedition.md) |
 | Canon | [0009](../lore/decisions/0009-galaxy-lifecycle-and-encounters.md), [0007](../lore/decisions/0007-galaxy-capacity.md), [galaxy lifecycle](../lore/world/galaxy-lifecycle.md) |
 | Branch | `feat-ar-0094-closing-enrollment` |
 | PR | |
