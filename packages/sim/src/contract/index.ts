@@ -108,6 +108,12 @@ export {
 } from './dev-scenarios.js';
 export { GalaxySummarySchema, type GalaxySummary } from './galaxies.js';
 export {
+  BeginExpeditionResponseSchema,
+  ExpeditionRefusalSchema,
+  type BeginExpeditionResponse,
+  type ExpeditionRefusal,
+} from './expeditions.js';
+export {
   DevGalaxyListResponseSchema,
   DevGalaxyResetResponseSchema,
   DevGalaxyStateResponseSchema,

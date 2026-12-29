@@ -1753,6 +1753,37 @@ export const tuning = defineTuning({
     }),
   },
   lifecycle: {
+    galaxyCapacity: entry({
+      schema: z.number().int().min(1),
+      value: 25,
+      unit: 'count',
+      description:
+        'The most Commanders a galaxy ever takes (0007). Enrollment closes when it is reached; places freed later are never refilled.',
+      source: { settled: '0007' },
+    }),
+    joinRateLimitMax: entry({
+      schema: z.number().int().min(1),
+      value: 5,
+      unit: 'count',
+      description:
+        'How many times one account may begin an expedition (or join by code) per join window.',
+      source: { question: 'Q117' },
+    }),
+    joinRateLimitWindow: entry({
+      schema: z.number().int().min(1000),
+      value: 60 * 60_000,
+      unit: 'realDuration',
+      description: 'The window (real milliseconds) the join limit counts over.',
+      source: { question: 'Q117' },
+    }),
+    joinAttempts: entry({
+      schema: z.number().int().min(1).max(100),
+      value: 40,
+      unit: 'count',
+      description:
+        'How many times Begin Expedition tries to place a Commander before giving up (409): enough for every racer of a full galaxy to land, in it or the next.',
+      source: { engine: 'AR-0093' },
+    }),
     enrollmentWindow: entry({
       schema: GameDurationSchema,
       value: gameYears(21),

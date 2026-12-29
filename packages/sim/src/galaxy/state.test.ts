@@ -8,8 +8,10 @@ import { CURRENT_TEMPLATE_VERSION } from '../text/index.js';
 import { MS_PER_DAY, toRealMs } from '../time/index.js';
 import { tuning } from '../tuning/index.js';
 import {
+  closeEnrollmentIfDue,
   createEnrollingGalaxy,
   createGalaxyState,
+  hasRoom,
   EntityIdSchema,
   placedCommander,
   GALAXY_DOCUMENT,
@@ -253,6 +255,15 @@ describe('Commanders in version 5 (AR-0092)', () => {
 describe('enrollment (AR-0091)', () => {
   const galaxyId = `galaxy-${'ab'.repeat(16)}`;
   const enrolling = createEnrollingGalaxy({ seed, galaxyId, generatorVersion: 1, now: NOW });
+  const full = (): GalaxyState => ({
+    ...enrolling,
+    commanders: Object.fromEntries(
+      Array.from({ length: tuning.lifecycle.galaxyCapacity.value }, (_, i) => [
+        `c-${i}`,
+        placedCommander(`c-${i}`, NOW),
+      ]),
+    ),
+  });
 
   it('opens a galaxy made by Begin Expedition for one enrollment window', () => {
     expect(enrolling.enrollment).toEqual({
@@ -270,6 +281,46 @@ describe('enrollment (AR-0091)', () => {
     expect(() =>
       createEnrollingGalaxy({ seed, galaxyId: 'galaxy-1', generatorVersion: 1, now: NOW }),
     ).toThrow();
+  });
+
+  it('has room while enrolling, under capacity and inside its window', () => {
+    const windowEndsAt = enrolling.enrollment.windowEndsAt;
+    expect(hasRoom(enrolling, NOW)).toBe(true);
+    expect(hasRoom(enrolling, windowEndsAt - 1)).toBe(true);
+    expect(hasRoom(enrolling, windowEndsAt)).toBe(false);
+    expect(hasRoom(full(), NOW)).toBe(false);
+    expect(hasRoom(closeEnrollmentIfDue(full(), NOW), NOW)).toBe(false);
+  });
+
+  it('closes at capacity, counting every Commander ever placed', () => {
+    const closed = closeEnrollmentIfDue(full(), NOW + 7);
+    expect(closed.enrollment).toEqual({
+      status: 'closed',
+      windowEndsAt: enrolling.enrollment.windowEndsAt,
+      closedAt: NOW + 7,
+    });
+    const ownerless = full();
+    const first = Object.keys(ownerless.commanders)[0] ?? '';
+    const gone = {
+      ...ownerless,
+      commanders: {
+        ...ownerless.commanders,
+        [first]: {
+          ...placedCommander(first, NOW),
+          status: 'ownerless' as const,
+          ownerlessSince: NOW,
+        },
+      },
+    };
+    expect(closeEnrollmentIfDue(gone, NOW).enrollment.status).toBe('closed');
+  });
+
+  it('closes at the window end, dated then, and stays closed', () => {
+    const windowEndsAt = enrolling.enrollment.windowEndsAt;
+    expect(closeEnrollmentIfDue(enrolling, windowEndsAt - 1)).toBe(enrolling);
+    const late = closeEnrollmentIfDue(enrolling, windowEndsAt + 5 * MS_PER_DAY);
+    expect(late.enrollment).toEqual({ status: 'closed', windowEndsAt, closedAt: windowEndsAt });
+    expect(closeEnrollmentIfDue(late, windowEndsAt + 9 * MS_PER_DAY)).toBe(late);
   });
 
   it('closes everything else from the start', () => {
