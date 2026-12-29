@@ -77,3 +77,9 @@ export {
   type CognitiveTraits,
   type SpeciesInput,
 } from './species.js';
+export {
+  fitsRegion,
+  generateBodyPopulations,
+  overArrivalCap,
+  type PopulationInput,
+} from './populations.js';

@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E08 Life and civilization generation |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0083](done/AR-0083-species-from-physics.md) |
 | Canon | [0095](../lore/decisions/0095-life-generation.md) (L6), [0032](../lore/decisions/0032-life-layers-and-enclaves.md), [0061](../lore/decisions/0061-no-unwinnable-states.md) |
@@ -26,9 +26,9 @@ Populations place species in regions with baseline sizes. In arrival systems, ho
 
 ## Acceptance criteria
 
-- [ ] Populations exist where biospheres do.
-- [ ] Food chains are consistent (predators have prey).
-- [ ] The arrival-system hostile cap holds for every tested seed.
+- [x] Populations exist where biospheres do.
+- [x] Food chains are consistent (predators have prey).
+- [x] The arrival-system hostile cap holds for every tested seed.
 
 ## Test plan
 
@@ -46,3 +46,11 @@ Populations place species in regions with baseline sizes. In arrival systems, ho
 ## Notes
 
 Keep populations coarse; the game needs presence and threat, not ecology simulation.
+
+Built with: `life/populations.ts`: `generateBodyPopulations(systemSeed, tools, input)` gives a body's seeded baseline populations (`<bodyId>:p<n>`).
+- **Placement:** each region holds its share of the world's species, fitted by habitat. Space-dwelling species live in a giant's upper layers, a belt or a ring system.
+- **Sizes:** follow area, territory and mass (Damuth-style density).
+- **Food chains:** grazers eat producers, omnivores producers and grazers, predators lighter consumers. A consumer with nothing to eat in its place isn't placed; this settles to a fixed point.
+- **Arrival cap:** with `arrival`, hostile UL above `arrivalHostileThreat` (45) isn't placed (`overArrivalCap`).
+
+A space body's first species is now a producer, like a world's first species. The numbers are `tuning.life.populations` (Q116). Tests cover 1,200 systems plus all 50 arrival systems of two galaxies.

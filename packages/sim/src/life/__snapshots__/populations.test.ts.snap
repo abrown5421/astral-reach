@@ -1,0 +1,159 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`populations (AR-0084) > is deterministic and produces known populations for known seeds 1`] = `
+[
+  [
+    {
+      "baselineCount": 2714527879,
+      "bodyId": "b3-m7",
+      "id": "b3-m7:p1",
+      "place": {
+        "kind": "region",
+        "regionId": "r1",
+      },
+      "preyIds": [],
+      "speciesId": "b3-m7:sp2",
+      "territory": 56.9,
+    },
+    {
+      "baselineCount": 95902368,
+      "bodyId": "b3-m7",
+      "id": "b3-m7:p2",
+      "place": {
+        "kind": "region",
+        "regionId": "r1",
+      },
+      "preyIds": [],
+      "speciesId": "b3-m7:sp1",
+      "territory": 37.3,
+    },
+    {
+      "baselineCount": 1151555392,
+      "bodyId": "b3-m7",
+      "id": "b3-m7:p3",
+      "place": {
+        "kind": "region",
+        "regionId": "r1",
+      },
+      "preyIds": [
+        "b3-m7:sp2",
+        "b3-m7:sp1",
+      ],
+      "speciesId": "b3-m7:sp7",
+      "territory": 29.8,
+    },
+    {
+      "baselineCount": 18555091,
+      "bodyId": "b3-m7",
+      "id": "b3-m7:p4",
+      "place": {
+        "kind": "region",
+        "regionId": "r1",
+      },
+      "preyIds": [],
+      "speciesId": "b3-m7:sp5",
+      "territory": 18.7,
+    },
+  ],
+  [
+    {
+      "baselineCount": 16937070677,
+      "bodyId": "b4",
+      "id": "b4:p1",
+      "place": {
+        "kind": "region",
+        "regionId": "r1",
+      },
+      "preyIds": [],
+      "speciesId": "b4:sp119",
+      "territory": 11.7,
+    },
+    {
+      "baselineCount": 2195314,
+      "bodyId": "b4",
+      "id": "b4:p2",
+      "place": {
+        "kind": "region",
+        "regionId": "r1",
+      },
+      "preyIds": [],
+      "speciesId": "b4:sp6",
+      "territory": 40,
+    },
+    {
+      "baselineCount": 3941953,
+      "bodyId": "b4",
+      "id": "b4:p3",
+      "place": {
+        "kind": "region",
+        "regionId": "r1",
+      },
+      "preyIds": [],
+      "speciesId": "b4:sp131",
+      "territory": 79.5,
+    },
+    {
+      "baselineCount": 6284487291,
+      "bodyId": "b4",
+      "id": "b4:p4",
+      "place": {
+        "kind": "region",
+        "regionId": "r1",
+      },
+      "preyIds": [],
+      "speciesId": "b4:sp99",
+      "territory": 51.5,
+    },
+  ],
+  [
+    {
+      "baselineCount": 28361992007,
+      "bodyId": "b5",
+      "id": "b5:p1",
+      "place": {
+        "kind": "region",
+        "regionId": "r1",
+      },
+      "preyIds": [],
+      "speciesId": "b5:sp23",
+      "territory": 27.6,
+    },
+    {
+      "baselineCount": 4078357232,
+      "bodyId": "b5",
+      "id": "b5:p2",
+      "place": {
+        "kind": "region",
+        "regionId": "r1",
+      },
+      "preyIds": [],
+      "speciesId": "b5:sp25",
+      "territory": 31.5,
+    },
+    {
+      "baselineCount": 8939689,
+      "bodyId": "b5",
+      "id": "b5:p3",
+      "place": {
+        "kind": "region",
+        "regionId": "r1",
+      },
+      "preyIds": [],
+      "speciesId": "b5:sp19",
+      "territory": 66.9,
+    },
+    {
+      "baselineCount": 352465786,
+      "bodyId": "b5",
+      "id": "b5:p4",
+      "place": {
+        "kind": "region",
+        "regionId": "r1",
+      },
+      "preyIds": [],
+      "speciesId": "b5:sp31",
+      "territory": 73,
+    },
+  ],
+]
+`;
