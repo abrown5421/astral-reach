@@ -125,3 +125,27 @@ export {
   type Region,
   type Terrain,
 } from './regions.js';
+export {
+  MATERIAL_IDS,
+  MATERIAL_RULES,
+  NOT_GENERATED,
+  RARITIES,
+  type DepositPlace,
+  type MaterialRule,
+  type PlaceContext,
+  type Rarity,
+} from './materials.js';
+export {
+  generateBodyDeposits,
+  generateSystemDeposits,
+  NUTRILLIUM_ORE,
+  ORE_GRADES,
+  RARITY_ZONES,
+  rarityZoneFor,
+  residualHostFor,
+  type BodyDetail,
+  type Deposit,
+  type DepositInput,
+  type OreGrade,
+  type RarityZone,
+} from './deposits.js';

@@ -6,7 +6,7 @@
 | Epic | E13 Exploring and surveying |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0138](AR-0138-scan-point-puzzle.md), [AR-0074](AR-0074-deposits.md) |
+| Depends on | [AR-0138](AR-0138-scan-point-puzzle.md), [AR-0074](done/AR-0074-deposits.md) |
 | Canon | [0078](../lore/decisions/0078-puzzle-layers.md) (98a), [0100](../lore/decisions/0100-surveying-details.md) (S4), [0073](../lore/decisions/0073-regrowth.md) |
 | Branch | `feat-ar-0139-core-samples-and-payoff` |
 | PR | |
