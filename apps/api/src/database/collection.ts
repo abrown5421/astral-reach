@@ -165,6 +165,16 @@ export interface TypedCollection<T extends Document> {
   readonly name: string;
   findOne(filter: Filter<T>): Promise<T | null>;
   find(filter: Filter<T>, options?: FindOptions): Promise<T[]>;
+  /**
+   * Only the fields `schema` names, for every match, parsed with `schema`: a cheap list of large
+   * documents, whose other fields never leave the database. It skips migration, so `schema` must
+   * accept those fields in every stored version it can meet.
+   */
+  findFields<F extends z.ZodObject>(
+    filter: Filter<T>,
+    schema: F,
+    options?: FindOptions,
+  ): Promise<z.output<F>[]>;
   insertOne(document: T): Promise<void>;
   /**
    * Inserts each document whose `filterOf` match doesn't exist yet, in one batched write, and
@@ -272,6 +282,24 @@ export function typedCollection<S extends DocumentSchema>(
       if (options.limit !== undefined) cursor = cursor.limit(options.limit);
       const raws = await cursor.toArray();
       return raws.map(read);
+    },
+    async findFields(filter, fields, options = {}) {
+      const projection = Object.fromEntries(Object.keys(fields.shape).map((key) => [key, 1]));
+      let cursor = collection.find(toFilter(filter), { projection: { ...projection, _id: 0 } });
+      if (options.sort !== undefined) cursor = cursor.sort(options.sort);
+      if (options.limit !== undefined) cursor = cursor.limit(options.limit);
+      const raws = await cursor.toArray();
+      return raws.map((raw) => {
+        const result = fields.safeParse(raw);
+        if (result.success) return result.data;
+        const error = new DocumentValidationError(
+          name,
+          'read',
+          describeIssues(result.error.issues),
+        );
+        logger.error('Invalid stored document', { error });
+        throw error;
+      });
     },
     async insertOne(document) {
       await collection.insertOne(validate(document));

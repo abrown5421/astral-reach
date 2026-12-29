@@ -6301,6 +6301,9 @@
                       "  const g = pm.response.json().galaxies.find((x) => x.galaxyId === pm.environment.get('scenarioGalaxyId'));",
                       "  pm.expect(g.scenario).to.eql('fresh-start');",
                       "  pm.expect(g.commanderCount).to.eql(1);",
+                      "  // Scenario galaxies place their Commanders directly: closed from the start (AR-0091).",
+                      "  pm.expect(g.status).to.eql('closed');",
+                      "  pm.expect(g.windowEndsAt).to.be.a('number');",
                       "});"
                     ]
                   }

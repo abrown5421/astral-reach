@@ -5,7 +5,10 @@ import { CURRENT_GENERATOR_VERSION, GENERATORS } from '../generators/index.js';
 import { rootSeed } from '../seed/index.js';
 import { checkMigrationChain, migrate } from '../storage/index.js';
 import { CURRENT_TEMPLATE_VERSION } from '../text/index.js';
+import { MS_PER_DAY, toRealMs } from '../time/index.js';
+import { tuning } from '../tuning/index.js';
 import {
+  createEnrollingGalaxy,
   createGalaxyState,
   EntityIdSchema,
   GALAXY_DOCUMENT,
@@ -24,7 +27,7 @@ describe('a new galaxy state', () => {
   it('is valid and empty', () => {
     expect(GalaxyStateSchema.safeParse(state).success).toBe(true);
     expect(state).toEqual({
-      schemaVersion: 3,
+      schemaVersion: 4,
       generatorVersion: 1,
       templateVersion: CURRENT_TEMPLATE_VERSION,
       galaxyId: galaxyIdFor(seed),
@@ -36,6 +39,7 @@ describe('a new galaxy state', () => {
       commanders: {},
       changes: {},
       timers: [],
+      enrollment: { status: 'closed', windowEndsAt: NOW, closedAt: NOW },
     });
   });
 
@@ -83,6 +87,7 @@ describe('what is stored', () => {
         'stateVersion',
         'templateVersion',
         'timers',
+        'enrollment',
       ].sort(),
     );
   });
@@ -149,31 +154,89 @@ describe('the galaxy document type', () => {
     const state = createGalaxyState(seed, 1, NOW);
     expect(migrate(GALAXY_DOCUMENT, JSON.parse(JSON.stringify(state)))).toEqual({
       ok: true,
-      fromVersion: 3,
+      fromVersion: 4,
       value: state,
     });
   });
 
   it('migrates a version 2 galaxy to version 3, pinning template version 1 (AR-0063)', () => {
-    const v2 = withoutKey(createGalaxyState(seed, 1, NOW), 'templateVersion');
+    const v3 = withoutKey(createGalaxyState(seed, 1, NOW), 'enrollment');
+    const v2 = withoutKey(v3, 'templateVersion');
     const migrated = migrate(GALAXY_DOCUMENT, { ...v2, schemaVersion: 2 });
     expect(migrated).toEqual({
       ok: true,
       fromVersion: 2,
-      value: { ...v2, schemaVersion: 3, templateVersion: 1 },
+      value: {
+        ...v2,
+        schemaVersion: 4,
+        templateVersion: 1,
+        enrollment: { status: 'closed', windowEndsAt: NOW, closedAt: NOW },
+      },
     });
+  });
+
+  it('migrates a version 3 galaxy to version 4, closed since its start (AR-0091)', () => {
+    const v3 = withoutKey(createGalaxyState(seed, 1, NOW + 5), 'enrollment');
+    const migrated = migrate(GALAXY_DOCUMENT, { ...v3, schemaVersion: 3 });
+    expect(migrated).toEqual({
+      ok: true,
+      fromVersion: 3,
+      value: {
+        ...v3,
+        schemaVersion: 4,
+        enrollment: { status: 'closed', windowEndsAt: NOW + 5, closedAt: NOW + 5 },
+      },
+    });
+  });
+});
+
+describe('enrollment (AR-0091)', () => {
+  const galaxyId = `galaxy-${'ab'.repeat(16)}`;
+  const enrolling = createEnrollingGalaxy({ seed, galaxyId, generatorVersion: 1, now: NOW });
+
+  it('opens a galaxy made by Begin Expedition for one enrollment window', () => {
+    expect(enrolling.enrollment).toEqual({
+      status: 'enrolling',
+      windowEndsAt: NOW + toRealMs(tuning.lifecycle.enrollmentWindow.value),
+    });
+    expect(enrolling.enrollment.windowEndsAt - NOW).toBe(21 * MS_PER_DAY);
+    expect(enrolling.commanders).toEqual({});
+    expect(enrolling.templateVersion).toBe(CURRENT_TEMPLATE_VERSION);
+  });
+
+  it('keeps the ID it is given, not one derived from the seed', () => {
+    expect(enrolling.galaxyId).toBe(galaxyId);
+    expect(enrolling.galaxyId).not.toBe(galaxyIdFor(seed));
+    expect(() =>
+      createEnrollingGalaxy({ seed, galaxyId: 'galaxy-1', generatorVersion: 1, now: NOW }),
+    ).toThrow();
+  });
+
+  it('closes everything else from the start', () => {
+    expect(createGalaxyState(seed, 1, NOW).enrollment.status).toBe('closed');
+  });
+
+  it('pins a given template version', () => {
+    const pinned = createEnrollingGalaxy({
+      seed,
+      galaxyId,
+      generatorVersion: 1,
+      templateVersion: 3,
+      now: NOW,
+    });
+    expect(pinned.templateVersion).toBe(3);
   });
 });
 
 describe('the pinned template version (AR-0063, 0093)', () => {
   it('is the current one for a new galaxy, or the one given', () => {
     expect(createGalaxyState(seed, 1, NOW).templateVersion).toBe(CURRENT_TEMPLATE_VERSION);
-    expect(createGalaxyState(seed, 1, NOW, 7).templateVersion).toBe(7);
+    expect(createGalaxyState(seed, 1, NOW, { templateVersion: 7 }).templateVersion).toBe(7);
   });
 
   it('must be a positive whole number', () => {
     for (const bad of [0, -1, 1.5, '1']) {
-      expect(() => createGalaxyState(seed, 1, NOW, bad as number)).toThrow();
+      expect(() => createGalaxyState(seed, 1, NOW, { templateVersion: bad as number })).toThrow();
     }
   });
 });

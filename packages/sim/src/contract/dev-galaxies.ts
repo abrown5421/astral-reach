@@ -2,7 +2,12 @@
 // Local and test only, under `/api/dev/galaxies`.
 
 import { z } from 'zod';
-import { CommanderIdSchema, GalaxyIdSchema, GalaxyStateSchema } from '../galaxy/index.js';
+import {
+  CommanderIdSchema,
+  GalaxyIdSchema,
+  GalaxyStateSchema,
+  GalaxyStatusSchema,
+} from '../galaxy/index.js';
 import { ScenarioNameSchema } from '../scenarios/index.js';
 import { SeedHexSchema } from '../seed/index.js';
 import { AccountIdSchema } from './accounts.js';
@@ -15,6 +20,9 @@ export const DevGalaxyListResponseSchema = z.strictObject({
       seed: SeedHexSchema,
       generatorVersion: z.number().int(),
       commanderCount: z.number().int().nonnegative(),
+      /** Enrolling or closed (AR-0091), and when the enrollment window ends. */
+      status: GalaxyStatusSchema,
+      windowEndsAt: z.number().int(),
       /** The scenario it was loaded from (AR-0043), or null. */
       scenario: ScenarioNameSchema.nullable(),
       createdAt: z.number().int(),

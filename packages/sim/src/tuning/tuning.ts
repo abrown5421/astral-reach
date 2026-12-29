@@ -1753,6 +1753,14 @@ export const tuning = defineTuning({
     }),
   },
   lifecycle: {
+    enrollmentWindow: entry({
+      schema: GameDurationSchema,
+      value: gameYears(21),
+      unit: 'gameDuration',
+      description:
+        'How long a new galaxy takes new Commanders, unless it fills first (3 real weeks, within the 2–4 weeks of 0096 Y8).',
+      source: { question: 'Q117' },
+    }),
     neglectGracePeriod: entry({
       schema: GameDurationSchema,
       value: gameYears(3),

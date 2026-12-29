@@ -227,7 +227,7 @@ describe('the debug panel', () => {
 
   it('shows the raw galaxy state and resets the galaxy after confirming', async () => {
     const state = {
-      schemaVersion: 3,
+      schemaVersion: 4,
       generatorVersion: CURRENT_GENERATOR_VERSION,
       templateVersion: 1,
       galaxyId: GALAXY_ID,
@@ -239,6 +239,7 @@ describe('the debug panel', () => {
       commanders: {},
       changes: {},
       timers: [],
+      enrollment: { status: 'closed', windowEndsAt: START, closedAt: START },
     };
     const api = fakeFetch(
       routes({

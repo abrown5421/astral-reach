@@ -294,6 +294,8 @@ export function devRoutes(deps: DevRouteDeps): Router {
         seed: seedToHex(state.seed),
         generatorVersion: state.generatorVersion,
         commanderCount: Object.keys(state.commanders).length,
+        status: state.enrollment.status,
+        windowEndsAt: state.enrollment.windowEndsAt,
         scenario: origins.get(state.galaxyId) ?? null,
         createdAt: state.createdAt,
         advancedTo: state.advancedTo,
@@ -347,7 +349,11 @@ export function devRoutes(deps: DevRouteDeps): Router {
       // No scenario: an empty galaxy from the same seed and generator, with the same Commanders.
       const ids = Object.keys(state.commanders);
       const fresh: GalaxyState = {
-        ...createGalaxyState(state.seed, state.generatorVersion, now),
+        // Same ID and enrollment: a galaxy made by Begin Expedition keeps its random ID.
+        ...createGalaxyState(state.seed, state.generatorVersion, now, {
+          galaxyId: state.galaxyId,
+          enrollment: state.enrollment,
+        }),
         commanders: Object.fromEntries(ids.map((id) => [id, { id, joinedAt: now }])),
       };
       await deps.galaxies.overwrite(fresh);
