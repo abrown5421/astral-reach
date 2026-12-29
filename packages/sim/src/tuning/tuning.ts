@@ -1221,6 +1221,30 @@ export const tuning = defineTuning({
         'Arrival systems are searched for around each starting-region center, nearest first, out to each radius in turn (light-years); the last radius stays well inside half of startMinSpacing.',
       source: { question: 'Q115' },
     }),
+    arrivalFloors: entry({
+      schema: z.strictObject({
+        waterIce: z.number().positive(),
+        bauxite: z.number().positive(),
+        copperOre: z.number().positive(),
+        ironOre: z.number().positive(),
+        silicaSand: z.number().positive(),
+        regolith: z.number().positive(),
+        nutrilliumOre: z.number().positive(),
+      }),
+      value: {
+        waterIce: 2000,
+        bauxite: 1000,
+        copperOre: 500,
+        ironOre: 2000,
+        silicaSand: 1000,
+        regolith: 1000,
+        nutrilliumOre: 1500,
+      },
+      unit: 'amount',
+      description:
+        "The least of each guaranteed material (kg) reachable in every arrival system, topped up when the seed falls short: the jump drive repair pool's needs (0056, 0088) and Nutrillium ore for the worst case (residual-grade ore through the crude protocol: the containment chamber, one jump and an NT-8 restock, 0062).",
+      source: { question: 'Q115' },
+    }),
     voidStartClearance: entry({
       schema: z.number().min(0),
       value: 300,

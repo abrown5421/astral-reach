@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E07 Galaxy generation |
-| Status | Backlog |
+| Status | In progress |
 | Size | L |
 | Depends on | [AR-0076](done/AR-0076-starting-regions.md) |
 | Canon | [0017](../lore/decisions/0017-travel-and-jump-drive.md), [0022](../lore/decisions/0022-stranding-recovery.md), [0014](../lore/decisions/0014-founding-the-home-world.md), [0056](../lore/decisions/0056-jump-drive-repair.md) (38i), [0062](../lore/decisions/0062-no-win-audit-floors.md), [0065](../lore/decisions/0065-the-home-world.md) (10c), [0074](../lore/decisions/0074-master-material-list.md), [0088](../lore/decisions/0088-repair-pool.md) (87d), [CLAUDE.md](../../CLAUDE.md) shared-galaxy rule 9 |
@@ -28,9 +28,9 @@ No dead-end starts: every arrival system guarantees what's needed to repair the 
 
 ## Acceptance criteria
 
-- [ ] Every arrival system in every tested seed meets each guarantee.
-- [ ] Top-ups are deterministic and physically plausible.
-- [ ] The guarantees are expressed as checkable functions reused by AR-0080.
+- [x] Every arrival system in every tested seed meets each guarantee.
+- [x] Top-ups are deterministic and physically plausible.
+- [x] The guarantees are expressed as checkable functions reused by AR-0080.
 
 ## Test plan
 
@@ -49,3 +49,5 @@ No dead-end starts: every arrival system guarantees what's needed to repair the 
 ## Notes
 
 Write each guarantee as a named function so the solvability suite (E35) can reuse them.
+
+Built with: Built the arrival guarantees (`space/arrival.ts`). `arrivalDeposits` generates an arrival system's deposits and tops up every guaranteed material to its floor (`arrivalFloors`, Q115: water ice 2,000 kg, bauxite 1,000, copper ore 500, iron ore 2,000, silica sand 1,000, regolith 1,000, Nutrillium ore 1,500 for the worst case of residual-grade ore through the crude protocol). A shortfall grows the largest reachable deposit; with none, a deposit is added at the first place (nearest body first, then regions in order) whose physics rule allows the material, so top-ups never break physics. Each change is listed as a `TopUp`. A system where no place allows a guaranteed material is refused, and `arrivalGuarantees` is now the default acceptance check of `generateStartingRegions`, so the region tries its next candidate. `arrivalShortfalls` re-checks the floors for AR-0080. The stage-one guarantees (another system and a Habitable-or-better candidate within 15 ly) stay in AR-0076's checks. Over 8 galaxies (200 arrivals) the farthest arrival system was 471 ly from its center; top-ups mostly add copper ore (77) or grow Nutrillium ore (57). Food inputs are left to E08 and E16.

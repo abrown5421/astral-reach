@@ -167,3 +167,11 @@ export {
   type ArrivalCheck,
   type StartingRegion,
 } from './starts.js';
+export {
+  arrivalDeposits,
+  arrivalFloors,
+  arrivalGuarantees,
+  arrivalShortfalls,
+  type ArrivalDeposits,
+  type TopUp,
+} from './arrival.js';

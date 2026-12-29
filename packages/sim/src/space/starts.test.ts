@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GENERATOR_V1 } from '../generators/index.js';
 import { tuning } from '../tuning/index.js';
 import {
+  arrivalGuarantees,
   arrivalProblems,
   atLeast,
   candidateFor,
@@ -78,8 +79,9 @@ describe('starting regions (AR-0076)', () => {
     const { seed, shape, field, regions } = galaxies[0] ?? {};
     if (!seed || !shape || !field || !regions) throw new Error('no galaxy');
     const first = regions[0]?.arrivalSystemId;
-    const stricter = generateStartingRegions(seed, tools, shape, field, ({ arrival }) =>
-      arrival.system.id === first ? ['refused for the test'] : [],
+    const guarantees = arrivalGuarantees(tools, shape);
+    const stricter = generateStartingRegions(seed, tools, shape, field, (candidate) =>
+      candidate.arrival.system.id === first ? ['refused for the test'] : guarantees(candidate),
     );
     expect(stricter[0]?.arrivalSystemId).not.toBe(first);
     expect(stricter.slice(1)).toEqual(regions.slice(1));

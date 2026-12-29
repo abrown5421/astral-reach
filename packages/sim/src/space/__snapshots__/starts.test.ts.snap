@@ -16,7 +16,7 @@ exports[`starting regions (AR-0076) > is deterministic and matches the stored fi
   "12 s-5-3:3-6:0 home s-5-3:3-6:4/b5",
   "13 s-3-6:7-2:4 home s-3-6:7-2:0/b3",
   "14 s-7-10:2-11:0 home s-7-10:2-11:0/b5",
-  "15 s-3-4:10-4:2 home s-3-4:10-4:3/b3",
+  "15 s-3-4:10-4:3 home s-3-4:10-4:3/b3",
   "16 s-6-7:14-3:1 home s-6-7:14-3:1/b4",
   "17 s-3-9:15-3:6 home s-3-9:15-3:6/b4",
   "18 s-9-8:18-10:1 home s-9-8:18-10:0/b4",
