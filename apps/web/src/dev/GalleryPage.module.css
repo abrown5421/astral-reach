@@ -56,3 +56,18 @@
   margin: 0;
   color: var(--color-text-muted);
 }
+
+/* A plain button per Sound Cue, so the gallery plays exactly the cue named (AR-0394). */
+.cue {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-2);
+  color: var(--color-text-body);
+  font-family: var(--font-data);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.cue:hover {
+  background: var(--color-bg-3);
+}

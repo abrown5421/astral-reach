@@ -6,7 +6,7 @@
 | Epic | E39 Sound effects |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0394](AR-0394-sound-cue-catalog-and-player.md) |
+| Depends on | [AR-0394](done/AR-0394-sound-cue-catalog-and-player.md) |
 | Canon | [0122](../lore/decisions/0122-sound-effects.md), [0124](../lore/decisions/0124-radial-dust-and-sound-files.md), [0117](../lore/decisions/0117-api-serves-the-web-app.md) |
 | Branch | `chore-ar-0395-sound-files-and-credits` |
 | PR | |
