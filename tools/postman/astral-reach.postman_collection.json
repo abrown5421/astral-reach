@@ -6342,6 +6342,239 @@
           ]
         },
         {
+          "name": "Activity",
+          "description": "Activity tracking (AR-0096), local only, on the dev galaxy (`npm run dev:galaxy`): a dev action and a read leave the Commander's last activity alone; a command moves it (and last visit) to the command's server time.",
+          "item": [
+            {
+              "name": "Times before",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const me = pm.response.json().state.commanders[pm.environment.get('commanderId')];",
+                      "  pm.environment.set('activityBefore', me.lastActivityAt);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{commanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/galaxies/{{galaxyId}}/state",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{galaxyId}}", "state"]
+                },
+                "description": "Local and test only: the dev Commander's stored `lastActivityAt` and `lastVisitAt`. Saves `{{activityBefore}}`."
+              },
+              "response": []
+            },
+            {
+              "name": "Dev action (not activity)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.environment.set('activityNote', `activity ${Date.now()}`);"]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{commanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/galaxies/{{galaxyId}}/actions",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{galaxyId}}", "actions"]
+                },
+                "description": "A dev action changes the galaxy but isn't activity.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"add-dev-note\",\n  \"commanderId\": \"{{commanderId}}\",\n  \"text\": \"{{activityNote}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Read the view (not activity)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{commanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/view",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{galaxyId}}", "view"]
+                },
+                "description": "Reads aren't activity; a read stores the last visit once the stored one is 5 minutes old."
+              },
+              "response": []
+            },
+            {
+              "name": "Times unchanged",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('last activity unchanged', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const me = pm.response.json().state.commanders[pm.environment.get('commanderId')];",
+                      "  pm.expect(me.lastActivityAt).to.eql(Number(pm.environment.get('activityBefore')));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{commanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/galaxies/{{galaxyId}}/state",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{galaxyId}}", "state"]
+                },
+                "description": "`lastActivityAt` is still `{{activityBefore}}`."
+              },
+              "response": []
+            },
+            {
+              "name": "Send a command",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.environment.set('activityNote', `activity ${Date.now()}`);"]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{commanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{galaxyId}}", "commands"]
+                },
+                "description": "An applied command is activity, and its answer is a visit.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"dev-note\",\n  \"text\": \"{{activityNote}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Times after the command",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('last activity moved to the command', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const me = pm.response.json().state.commanders[pm.environment.get('commanderId')];",
+                      "  pm.expect(me.lastActivityAt).to.be.above(Number(pm.environment.get('activityBefore')));",
+                      "  pm.expect(me.lastVisitAt).to.eql(me.lastActivityAt);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{commanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/galaxies/{{galaxyId}}/state",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{galaxyId}}", "state"]
+                },
+                "description": "`lastActivityAt` and `lastVisitAt` are both the command's server time."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
           "name": "Commands",
           "description": "The command path (AR-0020): POST /api/galaxies/:galaxyId/commands. Create the local galaxy first with `npm run dev:galaxy` (its ID is the environment's galaxyId). Until auth (E03), X-Dev-Commander names the acting Commander; it works only in local and test. The dev commands (dev-note, dev-schedule) exist only in local and test.",
           "item": [

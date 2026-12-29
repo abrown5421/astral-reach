@@ -1,6 +1,10 @@
 // The command path (AR-0020), the one way game state changes (architecture rules 2 and 3):
 //
-//   validate → load the galaxy → advanceTo(serverNow) → applyCommand → save → respond
+//   validate → load the galaxy → advanceTo(serverNow) → applyCommand → record activity → save →
+//   respond
+//
+// An applied command sets the acting Commander's last activity and last visit to its server time
+// (AR-0096); a rejected one saves nothing, so it records nothing.
 //
 // The load, advance, apply and save loop is `writeGalaxy` (game/galaxy-write.ts), shared with dev
 // and system actions: saves use optimistic concurrency, retried from a fresh load, then a 409.
@@ -12,6 +16,8 @@
 import {
   applyCommand,
   eventsFor,
+  recordActivity,
+  recordVisit,
   tuning,
   type CommandResponse,
   type GalaxyState,
@@ -74,9 +80,13 @@ export function commandRoutes(deps: CommandRouteDeps): Router {
 
     let written;
     try {
-      written = await writeGalaxy(deps, galaxyId, commanderId, (state, now) =>
-        applyCommand(rules.commands, state, command.data, { now, commanderId }),
-      );
+      written = await writeGalaxy(deps, galaxyId, commanderId, (state, now) => {
+        const applied = applyCommand(rules.commands, state, command.data, { now, commanderId });
+        if (!applied.ok) return applied;
+        // Activity (AR-0096): an applied command is activity, and its answer is a visit.
+        const active = recordActivity(applied.state, commanderId, now);
+        return { ...applied, state: recordVisit(active, commanderId, now) };
+      });
     } catch (error) {
       if (error instanceof ApiError && error.code === 'CONFLICT') {
         log('conflict', tuning.engine.commandAttempts.value);

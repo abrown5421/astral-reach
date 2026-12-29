@@ -15,3 +15,4 @@ export {
   type StartingPart,
   type StartingParts,
 } from './starting-state.js';
+export { recordActivity, recordVisit } from './activity.js';

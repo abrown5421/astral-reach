@@ -62,6 +62,14 @@ export const tuning = defineTuning({
         'How many times the command path loads, applies and saves before giving up on a galaxy that keeps changing underneath it (409).',
       source: { engine: 'AR-0020' },
     }),
+    visitSaveInterval: entry({
+      schema: z.number().int().min(0),
+      value: 5 * 60_000,
+      unit: 'realDuration',
+      description:
+        "How stale (real milliseconds) a Commander's stored last visit must be before a read saves a new one, so polling reads don't write the galaxy each time.",
+      source: { engine: 'AR-0096' },
+    }),
     defaultRateLimitMax: entry({
       schema: z.number().int().min(1),
       value: 300,
