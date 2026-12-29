@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0094](AR-0094-closing-enrollment.md) — Closing enrollment (E09)
+*(none)*
 
 ### In review
 *(none)*
@@ -372,6 +372,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0094](done/AR-0094-closing-enrollment.md) — Closing enrollment (E09)
 - [AR-0093](done/AR-0093-begin-expedition.md) — Begin Expedition (E09)
 - [AR-0092](done/AR-0092-commander-and-starting-state.md) — The Commander and starting state (E09)
 - [AR-0091](done/AR-0091-creating-galaxies.md) — Creating galaxies (E09)

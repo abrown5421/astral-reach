@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E09 Galaxy lifecycle |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0093](done/AR-0093-begin-expedition.md) |
-| Canon | [0009](../lore/decisions/0009-galaxy-lifecycle-and-encounters.md), [0007](../lore/decisions/0007-galaxy-capacity.md), [galaxy lifecycle](../lore/world/galaxy-lifecycle.md) |
+| Depends on | [AR-0093](AR-0093-begin-expedition.md) |
+| Canon | [0009](../../lore/decisions/0009-galaxy-lifecycle-and-encounters.md), [0007](../../lore/decisions/0007-galaxy-capacity.md), [galaxy lifecycle](../../lore/world/galaxy-lifecycle.md) |
 | Branch | `feat-ar-0094-closing-enrollment` |
-| PR | |
+| PR | [#148](https://github.com/abrown5421/astral-reach/pull/148) |
 
 ## Context
 
