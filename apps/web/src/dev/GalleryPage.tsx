@@ -29,6 +29,7 @@ import {
 } from '../ui';
 import { Avatar } from '../brand/Avatar';
 import { Insignia } from '../brand/Insignia';
+import { SoundPanel } from '../account/SoundPanel';
 import { Starfield } from '../brand/Starfield';
 import { CATALOG, CATEGORIES, CATEGORY_LABEL, CUE_IDS, playCue, resolveCue } from '../sound';
 import { Amount, EventList, GameDateDisplay, Range, Timer } from '../widgets';
@@ -234,6 +235,7 @@ export function GalleryPage() {
           Every Sound Cue (AR-0394, 0122). Click anywhere first: browsers keep audio locked until
           then. A cue with no file plays its fallback, shown after the arrow.
         </p>
+        <SoundPanel />
         {CATEGORIES.map((category) => (
           <div key={category}>
             <h3>{CATEGORY_LABEL[category]}</h3>

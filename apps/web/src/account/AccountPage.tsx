@@ -7,6 +7,7 @@ import { ApiErrorState } from '../app/ErrorView';
 import { usePageTitle } from '../app/page-title';
 import { PATHS } from '../app/paths';
 import { asApiError, formErrors } from '../auth/form-errors';
+import { SoundPanel } from './SoundPanel';
 import { Button, ConfirmDialog, LoadingState, Notice, Panel, TextField, useToast } from '../ui';
 import {
   useDeleteAccountMutation,
@@ -33,6 +34,7 @@ export function AccountPage() {
       <h1>Account</h1>
       <ProfilePanel profile={data} />
       <InsigniaBuilder profile={data} />
+      <SoundPanel />
       <SignInMethodsPanel profile={data} />
       <SessionsPanel />
       <DeletePanel />
