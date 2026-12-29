@@ -83,7 +83,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0084](AR-0084-populations.md) — Populations (E08)
+*(none)*
 
 ### In review
 *(none)*
@@ -384,6 +384,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0393](AR-0393-required-checks-doc.md) — Required checks in the procedures (E04)
 
 ### Done
+- [AR-0084](done/AR-0084-populations.md) — Populations (E08)
 - [AR-0083](done/AR-0083-species-from-physics.md) — Species from physics (E08)
 - [AR-0082](done/AR-0082-biospheres.md) — Biospheres (E08)
 - [AR-0081](done/AR-0081-life-trait-model.md) — Life trait model (E08)

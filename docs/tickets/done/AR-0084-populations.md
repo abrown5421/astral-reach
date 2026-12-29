@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E08 Life and civilization generation |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0083](done/AR-0083-species-from-physics.md) |
-| Canon | [0095](../lore/decisions/0095-life-generation.md) (L6), [0032](../lore/decisions/0032-life-layers-and-enclaves.md), [0061](../lore/decisions/0061-no-unwinnable-states.md) |
+| Depends on | [AR-0083](AR-0083-species-from-physics.md) |
+| Canon | [0095](../../lore/decisions/0095-life-generation.md) (L6), [0032](../../lore/decisions/0032-life-layers-and-enclaves.md), [0061](../../lore/decisions/0061-no-unwinnable-states.md) |
 | Branch | `feat-ar-0084-populations` |
-| PR | |
+| PR | [#122](https://github.com/abrown5421/astral-reach/pull/122) |
 
 ## Context
 
@@ -22,7 +22,7 @@ Populations place species in regions with baseline sizes. In arrival systems, ho
 3. **Arrival-system cap:** hostile UL threat in the arrival system stays below a tuned maximum.
 4. Population changes from play (hunting, extermination) are stored changes, not part of this ticket.
 5. All numbers are provisional entries in the tuning module tagged **Q116** (AR-0004).
-6. Pure and deterministic in `packages/sim`, using only seeded streams; nothing generated is stored ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 5, 6).
+6. Pure and deterministic in `packages/sim`, using only seeded streams; nothing generated is stored ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 5, 6).
 
 ## Acceptance criteria
 
