@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E07 Galaxy generation |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0072](done/AR-0072-body-physics-and-habitability.md), [AR-0073](done/AR-0073-regions.md) |
-| Canon | [0094](../lore/decisions/0094-galaxy-shape-and-generation.md) (G3, G4), [0074](../lore/decisions/0074-master-material-list.md), [0022](../lore/decisions/0022-stranding-recovery.md), [0060](../lore/decisions/0060-refining.md), [materials](../lore/world/materials.md), [glossary: Deposit](../lore/glossary.md) |
+| Depends on | [AR-0072](AR-0072-body-physics-and-habitability.md), [AR-0073](AR-0073-regions.md) |
+| Canon | [0094](../../lore/decisions/0094-galaxy-shape-and-generation.md) (G3, G4), [0074](../../lore/decisions/0074-master-material-list.md), [0022](../../lore/decisions/0022-stranding-recovery.md), [0060](../../lore/decisions/0060-refining.md), [materials](../../lore/world/materials.md), [glossary: Deposit](../../lore/glossary.md) |
 | Branch | `feat-ar-0074-deposits` |
-| PR | |
+| PR | [#112](https://github.com/abrown5421/astral-reach/pull/112) |
 
 ## Context
 
@@ -23,7 +23,7 @@ Deposits are what the economy runs on. Physics decides which materials a body ca
 4. Gas giant and atmosphere deposits (hydrogen, helium-3, methane and so on) in their atmosphere layers.
 5. Deposits store no depletion here; depletion and regrowth are stored changes (E15).
 6. All numbers are provisional entries in the tuning module tagged **Q115** (AR-0004).
-7. Pure and deterministic in `packages/sim`, using only seeded streams (AR-0001, AR-0002); nothing generated is stored ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 5, 6).
+7. Pure and deterministic in `packages/sim`, using only seeded streams (AR-0001, AR-0002); nothing generated is stored ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 5, 6).
 
 ## Acceptance criteria
 
