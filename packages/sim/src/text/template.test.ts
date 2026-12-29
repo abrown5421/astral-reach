@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { DEV_TEXT_TYPES, devSample } from '../dev/index.js';
 import { rootSeed } from '../seed/index.js';
 import { TEMPLATES_V1_FIXTURE } from './fixtures/templates-v1.js';
+import { TEMPLATES_V2_FIXTURE } from './fixtures/templates-v2.js';
 import {
   article,
   capitalize,
@@ -38,7 +39,20 @@ function textTypeFor(id: string): TextType | undefined {
   return TEXT_TYPES.get(id) ?? DEV_TEXT_TYPES.get(id);
 }
 
-const FIXTURES: Readonly<Record<number, typeof TEMPLATES_V1_FIXTURE>> = { 1: TEMPLATES_V1_FIXTURE };
+interface TemplateFixture {
+  readonly version: number;
+  readonly fingerprints: Readonly<Record<string, string>>;
+  readonly samples: readonly {
+    readonly type: string;
+    readonly example: number;
+    readonly subject: string;
+    readonly text: string;
+  }[];
+}
+const FIXTURES: Readonly<Record<number, TemplateFixture>> = {
+  1: TEMPLATES_V1_FIXTURE,
+  2: TEMPLATES_V2_FIXTURE,
+};
 
 describe('grammar helpers', () => {
   it('pick "a" or "an" by sound', () => {

@@ -1,0 +1,97 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`designations (AR-0075) > matches the stored fixture 1`] = `
+{
+  "bodies": [
+    [
+      "b1",
+      "PDV-3461 b",
+    ],
+    [
+      "b2",
+      "PDV-3461 c",
+    ],
+    [
+      "b2-m1",
+      "PDV-3461 c-I",
+    ],
+    [
+      "b3",
+      "PDV-3461 d",
+    ],
+    [
+      "b3-m1",
+      "PDV-3461 d-I",
+    ],
+    [
+      "b4",
+      "PDV-3461 e",
+    ],
+    [
+      "b4-m1",
+      "PDV-3461 e-I",
+    ],
+    [
+      "b5",
+      "PDV-3461 f",
+    ],
+    [
+      "b6",
+      "PDV-3461 g",
+    ],
+    [
+      "b6-m1",
+      "PDV-3461 g-I",
+    ],
+    [
+      "b7",
+      "PDV-3461 h",
+    ],
+    [
+      "b7-m1",
+      "PDV-3461 h-I",
+    ],
+    [
+      "b8",
+      "PDV-3461 i",
+    ],
+    [
+      "b9",
+      "PDV-3461 j",
+    ],
+    [
+      "b10",
+      "PDV-3461 k",
+    ],
+    [
+      "b10-m1",
+      "PDV-3461 k-I",
+    ],
+    [
+      "b10-m2",
+      "PDV-3461 k-II",
+    ],
+    [
+      "b10-m3",
+      "PDV-3461 k-III",
+    ],
+    [
+      "b10-m4",
+      "PDV-3461 k-IV",
+    ],
+    [
+      "b10-m5",
+      "PDV-3461 k-V",
+    ],
+  ],
+  "codes": [
+    "JMJ-2139",
+    "JSZ-4671",
+    "TFX-4278",
+  ],
+  "stars": [
+    "PDV-3461",
+  ],
+  "system": "s-6-6:0-0:2",
+}
+`;

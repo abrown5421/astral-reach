@@ -1,0 +1,9 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`galaxy names (AR-0075) > is deterministic per galaxy and varies between galaxies 1`] = `
+[
+  "Ulira Veil",
+  "Torathis Deep",
+  "Thaluvar Drift",
+]
+`;

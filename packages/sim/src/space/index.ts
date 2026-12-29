@@ -149,3 +149,11 @@ export {
   type OreGrade,
   type RarityZone,
 } from './deposits.js';
+export {
+  bodyDesignations,
+  DESIGNATION_LETTERS,
+  roman,
+  starCode,
+  starDesignations,
+} from './designations.js';
+export { GALAXY_NAME_SLOT, galaxyName, galaxyNameSeed, galaxyNameTexts } from './galaxy-name.js';
