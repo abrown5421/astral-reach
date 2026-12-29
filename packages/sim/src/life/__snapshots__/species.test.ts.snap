@@ -42,6 +42,7 @@ exports[`species from physics (AR-0083) > is deterministic and produces known sp
     "form": "individual",
     "genome": {
       "complexity": 67.4,
+      "nutrilliumAffinity": 0,
       "stabilityBudget": 86.7,
     },
     "habitat": "underground",
@@ -65,6 +66,7 @@ exports[`species from physics (AR-0083) > is deterministic and produces known sp
       "energySource": "chemosynthesis",
       "trophicRole": "producer",
     },
+    "nutrilliumBonded": false,
     "tolerance": {
       "gravityG": {
         "max": 3.587,
@@ -128,6 +130,7 @@ exports[`species from physics (AR-0083) > is deterministic and produces known sp
     "form": "individual",
     "genome": {
       "complexity": 43,
+      "nutrilliumAffinity": 0,
       "stabilityBudget": 79,
     },
     "habitat": "underground",
@@ -151,6 +154,7 @@ exports[`species from physics (AR-0083) > is deterministic and produces known sp
       "energySource": "consumption",
       "trophicRole": "predator",
     },
+    "nutrilliumBonded": false,
     "tolerance": {
       "gravityG": {
         "max": 3.556,
@@ -216,6 +220,7 @@ exports[`species from physics (AR-0083) > is deterministic and produces known sp
     "form": "collective",
     "genome": {
       "complexity": 44.2,
+      "nutrilliumAffinity": 0,
       "stabilityBudget": 42.2,
     },
     "habitat": "air",
@@ -239,6 +244,7 @@ exports[`species from physics (AR-0083) > is deterministic and produces known sp
       "energySource": "photosynthesis",
       "trophicRole": "producer",
     },
+    "nutrilliumBonded": false,
     "tolerance": {
       "gravityG": {
         "max": 3.068,

@@ -1635,6 +1635,32 @@ export const tuning = defineTuning({
         "Enclave identity (AR-0086), by Enclave type (pre-spacefaring, Local Spacefarer, Interstellar Power): the technology range (percent, before the archetype's bias), how many cultures and factions; how far (percent) a culture's traits stray from its Enclave's; faction loyalty (percent, lower in unstable Enclaves); how near (light-years) a ruin or anomaly must be for Scavenger Clans to arise; and the chance a Penal Colony's exiler still lives.",
       source: { question: 'Q116' },
     }),
+    bonded: entry({
+      schema: z.strictObject({
+        count: countRange,
+        heldShare: z.number().min(0).max(1),
+        startClearance: z.number().min(0),
+        dangerThreat: z.number().min(0).max(100),
+        hazardRadiation: z.number().positive(),
+        affinity: z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)]),
+        attempts: z.number().int().positive(),
+        candidatesPerPoint: z.number().int().positive(),
+      }),
+      value: {
+        count: [3, 6],
+        heldShare: 0.4,
+        startClearance: 600,
+        dangerThreat: 55,
+        hazardRadiation: 4,
+        affinity: [60, 95],
+        attempts: 120,
+        candidatesPerPoint: 16,
+      },
+      unit: 'amount',
+      description:
+        "Nutrillium-Bonded Species (0064, AR-0088): how many per galaxy; the share placed inside an Interstellar Power's sectors (the rest in dangerous places); how far (light-years) every one lies from the nearest start; what makes a place dangerous (a hostile UL's Threat, percent, or surface radiation, Earth = 1); the range of a bonded species' Nutrillium affinity (percent); and the search's attempts per Bonded Species and systems tried per point.",
+      source: { question: 'Q116' },
+    }),
     history: entry({
       schema: z.strictObject({
         epochYears: z.number().positive(),

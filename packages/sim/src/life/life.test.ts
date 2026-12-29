@@ -96,7 +96,8 @@ const SPECIES: Species = {
   },
   unclassified: { disposition: 'hostile', threat: 65 },
   harvest: { huntable: true, edible: true, nutrition: 60, diseaseRisk: 0.05 },
-  genome: { complexity: 45, stabilityBudget: 60 },
+  nutrilliumBonded: false,
+  genome: { complexity: 45, stabilityBudget: 60, nutrilliumAffinity: 0 },
 };
 
 const ORGANISM: Organism = {
