@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E07 Galaxy generation |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0076](done/AR-0076-starting-regions.md) |
 | Canon | [0094](../lore/decisions/0094-galaxy-shape-and-generation.md) (G5, G6), [0021](../lore/decisions/0021-opening-arc.md), [0057](../lore/decisions/0057-the-arrival-derelict.md), [0080](../lore/decisions/0080-the-line-of-defection.md) (55d), [glossary: Site](../lore/glossary.md) |
@@ -27,9 +27,9 @@ Places of interest are placed by generation, each with its own seed; their conte
 
 ## Acceptance criteria
 
-- [ ] Every arrival system has a derelict site.
-- [ ] Station count and spacing rules hold across seeds.
-- [ ] Ruins and anomalies follow their rates.
+- [x] Every arrival system has a derelict site.
+- [x] Station count and spacing rules hold across seeds.
+- [x] Ruins and anomalies follow their rates.
 
 ## Test plan
 
@@ -47,3 +47,5 @@ Places of interest are placed by generation, each with its own seed; their conte
 ## Notes
 
 Old Commander holdings that decay into derelicts (0010) are stored changes, not generated sites.
+
+Built with: Built `createSiteMap` (`space/sites.ts`): every Site has its own seed for the system that fills it. A derelict orbits a body (seeded pick) in every arrival system. 7–12 A.R.I. Stations (0080) are spread over the disc, at least 700 ly from every start and 1,500 ly from each other (relaxing in 10% steps if no layout fits), each snapped to a real system and orbiting its largest body. Each system rolls for a ruin (on a body with a surface; kinds settlement, outpost, wreck field, since canon has no precursor race) and an anomaly (gravitational, radiation, signal), more often farther from the starts. Queries: `inSystem(system)` and `within(point, radius)`. Found while testing: no system is ever more than about 1,500 ly from its nearest start, so AR-0074's Rarity Zone cuts (250/800/1,600) left the remote zone empty; retuned to 250/600/1,000 ly, which splits systems roughly 4/25/40/30%, with a test that every zone holds a fair share. Defaults where canon is silent: the ruin and anomaly kinds and rates, Station clearance and spacing (numbers belong to Q106), the derelict's and Station's host bodies.

@@ -1,0 +1,16 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`sites (AR-0078) > is deterministic and matches the stored fixture 1`] = `
+[
+  "station-1 s-8-8:5-12:0 b8",
+  "station-2 s-4-8:1-3:3 b8",
+  "station-3 s-4-5:19-13:0 b6",
+  "station-4 s-2-4:13-9:3 b6",
+  "station-5 s-9-6:18-18:0 b10",
+  "station-6 s-5-7:13-18:1 b3",
+  "station-7 s-8-3:3-16:0 b8",
+  "derelict:s-6-10:19-6:1 s-6-10:19-6:1 b9",
+  "derelict:s-4-2:5-2:0 s-4-2:5-2:0 b1",
+  "derelict:s-1-6:18-6:1 s-1-6:18-6:1 b3",
+]
+`;

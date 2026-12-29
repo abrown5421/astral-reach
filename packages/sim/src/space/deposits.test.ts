@@ -27,7 +27,7 @@ import {
 const tools = GENERATOR_V1;
 const N = 600;
 /** One distance inside each Rarity Zone. */
-const DISTANCES = [0, 500, 1200, 3000] as const;
+const DISTANCES = [0, 400, 800, 3000] as const;
 
 interface Sys {
   readonly seed: ReturnType<typeof tools.seeds.root>;
