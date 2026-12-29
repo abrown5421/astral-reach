@@ -378,12 +378,12 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0389](AR-0389-succession-mark.md) — Succession Mark (E38)
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 - [AR-0393](AR-0393-required-checks-doc.md) — Required checks in the procedures (E04)
-- [AR-0395](AR-0395-sound-files-and-credits.md) — Sound files and credits (E39)
 - [AR-0396](AR-0396-sound-settings.md) — Sound settings (E39)
 - [AR-0397](AR-0397-interface-sounds.md) — Interface sounds (E39)
 - [AR-0398](AR-0398-notice-and-event-sounds.md) — Notice and event sounds (E39)
 
 ### Done
+- [AR-0395](done/AR-0395-sound-files-and-credits.md) — Sound files and credits (E39)
 - [AR-0394](done/AR-0394-sound-cue-catalog-and-player.md) — Sound cue catalog and player (E39)
 - [AR-0400](done/AR-0400-radial-space-dust.md) — Radial space dust (E05)
 - [AR-0399](done/AR-0399-living-sign-in-backdrop.md) — A living sign-in backdrop (E05)

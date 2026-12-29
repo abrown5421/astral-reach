@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | chore |
 | Epic | E39 Sound effects |
-| Status | Backlog |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0394](done/AR-0394-sound-cue-catalog-and-player.md) |
-| Canon | [0122](../lore/decisions/0122-sound-effects.md), [0124](../lore/decisions/0124-radial-dust-and-sound-files.md), [0117](../lore/decisions/0117-api-serves-the-web-app.md) |
+| Depends on | [AR-0394](AR-0394-sound-cue-catalog-and-player.md) |
+| Canon | [0122](../../lore/decisions/0122-sound-effects.md), [0124](../../lore/decisions/0124-radial-dust-and-sound-files.md), [0117](../../lore/decisions/0117-api-serves-the-web-app.md) |
 | Branch | `chore-ar-0395-sound-files-and-credits` |
-| PR | |
+| PR | [#134](https://github.com/abrown5421/astral-reach/pull/134) |
 
 ## Context
 
@@ -28,9 +28,9 @@ The developer's sound bank now holds 48 of the 50 sound files; `travel-plot-cour
 
 ## Acceptance criteria
 
-- [ ] All 48 files are committed, each with a credits row.
-- [ ] The catalog-and-folder test passes, and the size limits hold.
-- [ ] In a production-style build served by the API, every committed cue plays.
+- [x] All 48 files are committed, each with a credits row.
+- [x] The catalog-and-folder test passes, and the size limits hold.
+- [x] In a production-style build served by the API, every committed cue plays.
 
 ## Test plan
 
@@ -48,3 +48,5 @@ The developer's sound bank now holds 48 of the 50 sound files; `travel-plot-cour
 ## Notes
 
 Adding a missing cue later is the same steps for one file: the file, its credits row, and its catalog flag. When the developer supplies sources and licenses, a follow-up fills in the credits rows.
+
+Built with: The 48 files from the developer's sound bank are in `apps/web/public/sounds/` (4.4 MB in all). `vessel-damage.mp3` was cut at an MP3 frame boundary from 30.7 s (959 KB) to 4.3 s (135 KB); every other file is as supplied. `CREDITS.md` has a row per file, marked "used with the developer's permission; source to be recorded" until sources and licenses arrive. `src/sound/sound-files.test.ts` checks four things: the catalog's file flags match the folder, every file has a credits row, each file is under 300 KB and the folder under 6 MB, and every file starts with MP3 data. A production build served by the API returns `audio/mpeg` under the app's content security policy, and Chromium decodes the files.
