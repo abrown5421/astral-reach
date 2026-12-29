@@ -24,5 +24,7 @@ export default defineConfig({
     globals: true,
     // Process stylesheets so `?raw` imports carry their text (the token checks read tokens.css).
     css: true,
+    // Shared test settings (the wait for elements to appear).
+    setupFiles: ['src/test-setup.ts'],
   },
 });

@@ -153,6 +153,10 @@
   --color-atmosphere-glow: var(--nutrillium-raw);
   --color-planet-lit: var(--vacuum-600);
   --color-planet-dark: var(--vacuum-1000);
+  /* The planet's surface as it turns (AR-0399): steel land, a cold coastline, pale clouds. */
+  --color-planet-land: var(--steel-800);
+  --color-planet-coast: var(--nutrillium-inactive);
+  --color-planet-cloud: var(--steel-200);
 
   /* ── Gradients, overlays and glows (structure and significance, never body text) ────── */
 

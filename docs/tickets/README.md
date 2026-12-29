@@ -382,9 +382,9 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0396](AR-0396-sound-settings.md) — Sound settings (E39)
 - [AR-0397](AR-0397-interface-sounds.md) — Interface sounds (E39)
 - [AR-0398](AR-0398-notice-and-event-sounds.md) — Notice and event sounds (E39)
-- [AR-0399](AR-0399-living-sign-in-backdrop.md) — A living sign-in backdrop (E05)
 
 ### Done
+- [AR-0399](done/AR-0399-living-sign-in-backdrop.md) — A living sign-in backdrop (E05)
 - [AR-0090](done/AR-0090-life-invariants-and-generator-v1.md) — Life invariants and generator v1 (E08)
 - [AR-0089](done/AR-0089-native-names-and-life-text.md) — Native names and life text (E08)
 - [AR-0088](done/AR-0088-nutrillium-bonded-species.md) — Nutrillium-Bonded Species (E08)
