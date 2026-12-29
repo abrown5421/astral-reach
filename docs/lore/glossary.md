@@ -156,7 +156,7 @@ Canonical terms for Astral Reach. Use these exact words in docs, code, and UI. A
 | **Enrollment Window** | The period during which a galaxy accepts new Commanders. It ends when the galaxy is full or the time runs out. |
 | **Enrolling / Closed** | A galaxy's state: still accepting new Commanders, or closed to them permanently. |
 | **Invite Code** | A code a Commander shares so a friend joins the same enrolling galaxy. Lasts until the galaxy closes or it's revoked; each Commander has a small cap ([0096](decisions/0096-lifecycle-details.md)). |
-| **Starting Region** | One of 25 reserved, widely spaced areas of a galaxy where a Commander's expedition arrives. |
+| **Starting Region** | One of 25 reserved, widely spaced areas of a galaxy where a Commander's expedition arrives: everything within about 250 light-years of its center (provisional, Q116). No spacefaring Enclave holds territory inside one ([0095](decisions/0095-life-generation.md) L6). |
 | **Arrival System** | The system where a Commander's expedition vessel wakes. Has no special status once the home world is founded. |
 | **Home World** | The world a Commander chooses as their civilization's capital. Need not be in the arrival system. Founded once, never moved. Can never be lost, to war or to neglect. |
 | **Founding** | The one-time, permanent act of establishing the home world: a timed task that lands the colony modules in a surveyed region ([0065](decisions/0065-the-home-world.md)). |

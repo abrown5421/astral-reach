@@ -83,3 +83,10 @@ export {
   overArrivalCap,
   type PopulationInput,
 } from './populations.js';
+export {
+  enclaveHomeIn,
+  insideStartingRegion,
+  placeEnclaves,
+  sectorTouchesStartingRegion,
+  type EnclavePlacement,
+} from './enclaves.js';
