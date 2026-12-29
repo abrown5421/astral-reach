@@ -29,6 +29,7 @@ import {
   streamSeed,
   systemSeed,
 } from '../seed/index.js';
+import { createGalaxyLife, lifeFingerprint, type GalaxyLife } from '../life/galaxy-life.js';
 import { createGalaxyGeneration, spaceFingerprint, type GalaxyGeneration } from '../space/index.js';
 import { GeneratorVersionSchema, type GeneratorVersion } from '../storage/index.js';
 
@@ -60,6 +61,10 @@ export interface Generator {
   /** Spatial generation (E07): everything about a galaxy from its seed. */
   readonly space: {
     readonly galaxy: (galaxySeed: Seed) => GalaxyGeneration;
+  };
+  /** Galaxy-level life (E08): Enclaves, their history and Nutrillium-Bonded Species. */
+  readonly life: {
+    readonly galaxy: (galaxySeed: Seed, galaxy: GalaxyGeneration) => GalaxyLife;
   };
 }
 
@@ -173,19 +178,26 @@ const v1Galaxy = (galaxySeed: Seed) => createGalaxyGeneration(galaxySeed, V1_TOO
 const v1SeedAndRng = seedAndRngFingerprint(V1_SEEDS, createRng);
 
 /**
- * Generator version 1: sfc32 (AR-0001), the cyrb128 seed hierarchy (AR-0002) and spatial
- * generation (E07: shape, stars, bodies, physics, regions, deposits, designations, starting regions,
- * arrival guarantees and sites).
+ * Generator version 1: sfc32 (AR-0001), the cyrb128 seed hierarchy (AR-0002), spatial generation
+ * (E07: shape, stars, bodies, physics, regions, deposits, designations, starting regions, arrival
+ * guarantees and sites) and galaxy-level life (E08: Enclaves, seeded history, Nutrillium-Bonded
+ * Species; body life is generated per body on demand).
  */
 export const GENERATOR_V1: Generator = {
   version: 1,
   rng: createRng,
   seeds: V1_SEEDS,
-  fingerprint: memoize((rootText) => ({
-    ...v1SeedAndRng(rootText),
-    space: spaceFingerprint(v1Galaxy(V1_SEEDS.root(rootText))),
-  })),
+  fingerprint: memoize((rootText) => {
+    const seed = V1_SEEDS.root(rootText);
+    const galaxy = v1Galaxy(seed);
+    return {
+      ...v1SeedAndRng(rootText),
+      space: spaceFingerprint(galaxy),
+      life: lifeFingerprint(createGalaxyLife(seed, V1_TOOLS, galaxy)),
+    };
+  }),
   space: { galaxy: v1Galaxy },
+  life: { galaxy: (galaxySeed, galaxy) => createGalaxyLife(galaxySeed, V1_TOOLS, galaxy) },
 };
 
 /** Every generator version the game can run. Never remove a version a galaxy may still use. */

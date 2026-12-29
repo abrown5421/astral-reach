@@ -1,6 +1,6 @@
-// Solvability checks for generation (AR-0080, design rule 11, 0022, 0061, 0062): invariants that must
-// hold for every seed, not just the fixtures. Each problem names the seed text and the invariant, so
-// a failure can be reproduced with `galaxyProblems(generator, seedText)`.
+// Solvability checks for generation (AR-0080, AR-0090, design rule 11, 0022, 0061, 0062): invariants
+// that must hold for every seed, not just the fixtures, life included. Each problem names the seed
+// text and the invariant, so a failure can be reproduced with `galaxyProblems(generator, seedText)`.
 //
 // The CI test runs a fast seed set plus every permanent case; `npm run sweep:galaxies` runs a large
 // sweep on demand (tools/sweep-galaxies.mjs, the `sim:sweep` target), for generator changes.
@@ -115,7 +115,8 @@ export function galaxyProblems(
 
   // Residual Nutrillium ore in every system sampled, enough for the worst-case jump.
   const rng = generator.rng(generator.seeds.stream(galaxySeed, 'solvability', 'sample'));
-  for (const system of sampleSystemsOf(rng, field, shape.radius, sampleSystems)) {
+  const samples = sampleSystemsOf(rng, field, shape.radius, sampleSystems);
+  for (const system of samples) {
     const residual = [...galaxy.bodies(system).values()]
       .flatMap((b) => b.deposits)
       .filter((d) => d.material === NUTRILLIUM_ORE && d.grade === 'residual');
@@ -123,6 +124,12 @@ export function galaxyProblems(
     if (residual.length === 0 || amount < WORST_CASE_JUMP_ORE) {
       fail('residual ore', `${system.id} holds ${amount.toFixed(0)} kg`);
     }
+  }
+
+  // Life (AR-0090): Enclaves, their stance, the starting-region limits, the arrival hostile-UL cap,
+  // Nutrillium-Bonded Species and UL dispositions over the arrival systems and the same samples.
+  for (const p of generator.life.galaxy(galaxySeed, galaxy).problems(samples)) {
+    fail(p.invariant, p.detail);
   }
   return problems;
 }

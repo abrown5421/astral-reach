@@ -1563,6 +1563,7 @@ export const tuning = defineTuning({
         homeRichness: z.enum(['microbial', 'sparse', 'moderate', 'rich', 'teeming']),
         attempts: z.number().int().positive(),
         candidatesPerPoint: z.number().int().positive(),
+        fallbackSystems: z.number().int().positive(),
       }),
       value: {
         count: [50, 80],
@@ -1581,10 +1582,11 @@ export const tuning = defineTuning({
         homeRichness: 'moderate',
         attempts: 80,
         candidatesPerPoint: 12,
+        fallbackSystems: 2000,
       },
       unit: 'amount',
       description:
-        "Civilization placement (AR-0085, 0095 L1, L6): Enclaves per galaxy and Interstellar Powers among them; the Local Spacefarers' share; a starting region's radius (light-years from its center: no spacefaring territory inside); sector range (light-years: most starts should have an Enclave this near); how far a Power's home keeps from every start; sectors per Power and extra systems per Local Spacefarer, within `localReach` light-years of home; seeded clusters (count, spread in light-years, and the share of Enclaves placed around them); the share of pre-spacefaring Enclaves placed near a start; the least Biosphere Richness of a home world; and the search effort (seeded points per Enclave, systems tried near each).",
+        "Civilization placement (AR-0085, 0095 L1, L6): Enclaves per galaxy and Interstellar Powers among them; the Local Spacefarers' share; a starting region's radius (light-years from its center: no spacefaring territory inside); sector range (light-years: most starts should have an Enclave this near); how far a Power's home keeps from every start; sectors per Power and extra systems per Local Spacefarer, within `localReach` light-years of home; seeded clusters (count, spread in light-years, and the share of Enclaves placed around them); the share of pre-spacefaring Enclaves placed near a start; the least Biosphere Richness of a home world; the search effort (seeded points per Enclave, systems tried near each); and how many systems nearest the galaxy's center the no-Enclave fallback searches (AR-0090).",
       source: { question: 'Q116' },
     }),
     archetypes: entry({
@@ -1633,6 +1635,27 @@ export const tuning = defineTuning({
       unit: 'amount',
       description:
         "Enclave identity (AR-0086), by Enclave type (pre-spacefaring, Local Spacefarer, Interstellar Power): the technology range (percent, before the archetype's bias), how many cultures and factions; how far (percent) a culture's traits stray from its Enclave's; faction loyalty (percent, lower in unstable Enclaves); how near (light-years) a ruin or anomaly must be for Scavenger Clans to arise; and the chance a Penal Colony's exiler still lives.",
+      source: { question: 'Q116' },
+    }),
+    invariants: entry({
+      schema: z.strictObject({
+        hostileBelow: z.number().min(0).max(100),
+        friendlyAbove: z.number().min(0).max(100),
+        fallback: z.strictObject({
+          toFriendly: z.tuple([z.number().min(0).max(100)]),
+          toHostile: z.tuple([z.number().min(0).max(100)]),
+        }),
+        minUnclassified: z.number().int().min(1),
+      }),
+      value: {
+        hostileBelow: 35,
+        friendlyAbove: 65,
+        fallback: { toFriendly: [70], toHostile: [25] },
+        minUnclassified: 5,
+      },
+      unit: 'amount',
+      description:
+        'Life invariants (AR-0090, 0032, 0061): an Enclave whose disposition toward outsiders (percent) is below the hostile line counts as Hostile, above the friendly line as Friendly; when every Enclave of a galaxy is one of them, one Enclave takes the fallback disposition instead; and the fewest sampled Unclassified Life species for the not-one-Disposition check to apply.',
       source: { question: 'Q116' },
     }),
     bonded: entry({
