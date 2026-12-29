@@ -48,9 +48,10 @@ export async function writeGalaxy(
   galaxyId: string,
   actor: string | null,
   apply: (state: GalaxyState, now: number) => CommandResult,
+  options: { readonly attempts?: number } = {},
 ): Promise<GalaxyWriteResult> {
   const { galaxies, rules, serverNow } = deps;
-  const maxAttempts = tuning.engine.commandAttempts.value;
+  const maxAttempts = options.attempts ?? tuning.engine.commandAttempts.value;
   let conflict: GalaxyStoreError | undefined;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const loaded = await galaxies.load(galaxyId);

@@ -80,6 +80,14 @@ export const DELETE_ACCOUNT_LIMIT = defineRateLimit({
  * Adding or changing the password while signed in, which checks the current one (AR-0033): the
  * sign-in numbers, per IP and per account.
  */
+/** Beginning expeditions (AR-0093) and joining by code (AR-0095): per account (Q117). */
+export const JOIN_LIMIT = defineRateLimit({
+  name: 'join',
+  windowMs: tuning.lifecycle.joinRateLimitWindow.value,
+  max: tuning.lifecycle.joinRateLimitMax.value,
+  by: ['account'],
+});
+
 export const PASSWORD_CHANGE_LIMIT = defineRateLimit({
   name: 'password-change',
   windowMs: tuning.engine.signInRateLimitWindow.value,

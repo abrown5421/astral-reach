@@ -29,5 +29,10 @@ export {
   type GalaxyStateOptions,
   type GalaxyStatus,
 } from './state.js';
-export { createEnrollingGalaxy, type EnrollingGalaxyInput } from './enrollment.js';
+export {
+  closeEnrollmentIfDue,
+  createEnrollingGalaxy,
+  hasRoom,
+  type EnrollingGalaxyInput,
+} from './enrollment.js';
 export { GALAXY_DOCUMENT } from './document.js';

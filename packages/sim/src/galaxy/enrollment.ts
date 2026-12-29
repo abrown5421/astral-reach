@@ -29,3 +29,26 @@ export function createEnrollingGalaxy(input: EnrollingGalaxyInput): GalaxyState 
     enrollment: { status: 'enrolling', windowEndsAt },
   });
 }
+
+/** Whether a galaxy still takes new Commanders at `now`: enrolling, under capacity, in its window. */
+export function hasRoom(state: GalaxyState, now: number): boolean {
+  return (
+    state.enrollment.status === 'enrolling' &&
+    Object.keys(state.commanders).length < tuning.lifecycle.galaxyCapacity.value &&
+    now < state.enrollment.windowEndsAt
+  );
+}
+
+/**
+ * The galaxy with its enrollment closed if it's due (0007, 0009): at capacity, or once `now` passes
+ * the window end. Every Commander ever placed counts, ownerless or not, so freed places are never
+ * refilled. Closed galaxies stay closed; anything else comes back unchanged.
+ */
+export function closeEnrollmentIfDue(state: GalaxyState, now: number): GalaxyState {
+  const { enrollment } = state;
+  if (enrollment.status === 'closed') return state;
+  const full = Object.keys(state.commanders).length >= tuning.lifecycle.galaxyCapacity.value;
+  if (!full && now < enrollment.windowEndsAt) return state;
+  const closedAt = full ? now : Math.min(now, enrollment.windowEndsAt);
+  return { ...state, enrollment: { ...enrollment, status: 'closed', closedAt } };
+}

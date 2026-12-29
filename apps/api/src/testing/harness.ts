@@ -127,7 +127,16 @@ export interface TestApiOptions {
   readonly rules?: GameRules;
   /** Template versions (AR-0066); the registered ones by default. */
   readonly templates?: TemplateVersions;
+  /**
+   * A starting region's arrival system (AR-0093). Tests use a quick stand-in by default
+   * (`arrival-<region>`); pass `'generated'` for the real one (about half a second a galaxy).
+   */
+  readonly arrivalSystemOf?: 'generated' | ((state: GalaxyState, regionIndex: number) => string);
 }
+
+/** The stand-in arrival system tests use: no generation. */
+export const testArrivalSystem = (_state: GalaxyState, regionIndex: number): string =>
+  `arrival-${regionIndex}`;
 
 /** Thrown when a response has the wrong status or a body that doesn't match its schema. */
 export class ResponseMismatchError extends Error {
@@ -222,6 +231,9 @@ export async function startTestApi(options: TestApiOptions = {}): Promise<TestAp
       ...(options.rules === undefined ? {} : { rules: options.rules }),
       ...(options.templates === undefined ? {} : { templates: options.templates }),
       ...(options.oauthFetch === undefined ? {} : { oauthFetch: options.oauthFetch }),
+      ...(options.arrivalSystemOf === 'generated'
+        ? {}
+        : { arrivalSystemOf: options.arrivalSystemOf ?? testArrivalSystem }),
       ...(options.googleKeys === undefined ? {} : { googleKeys: options.googleKeys }),
       // Provider tokens and flows follow the test clock too.
       realNow: clock.serverNow,
