@@ -248,6 +248,9 @@ Canonical terms for Astral Reach. Use these exact words in docs, code, and UI. A
 | **Habitable Zone** | The band of orbits around a system's stars where a world could hold liquid water, set by the brightness the planets receive ([0094](decisions/0094-galaxy-shape-and-generation.md) G3). |
 | **Body Type** | What kind of body something in a system is: Rocky, Super-Earth, Ocean, Ice, Gas Giant, Ice Giant, Dwarf, Asteroid Belt or Comet. Rocky worlds are common near the star, giants and ice beyond the snow line. Moons are Rocky or Ice ([0094](decisions/0094-galaxy-shape-and-generation.md) G3). |
 | **Composition Class** | What a body is mostly made of: Metal-rich, Silicate, Carbon-rich, Ice-rich or Gaseous. It sets which deposits can appear there ([0094](decisions/0094-galaxy-shape-and-generation.md) G3). |
+| **Terrain** | What a region's ground is like: Plains, Highlands, Mountains, Desert, Ice, Wetlands, Volcanic, Craters, Caverns, Ocean Shelf or Ocean. Set by the world's physics; it shapes the build grid and ground battles. |
+| **Climate** | A region's typical temperature: Frozen, Cold, Temperate, Hot or Scorching. The world's mean temperature, warmer at the equator and colder at the poles; thick air evens it out. |
+| **Atmosphere Layer** | One of a gas or ice giant's three harvestable depths (Upper, Middle, Deep), each with its own pressure and temperature. Giants have atmosphere layers instead of regions. |
 | **Organism** | Life layer 1: an individual living entity (stats, anatomy, genetics, survival behavior). |
 | **Culture** | Life layer 4: shared identity, language, traditions, and values of intelligent beings. |
 | **Civilization** | Life layer 5: an organized state, empire, or interstellar polity with infrastructure, governance, technology, and territory. A Commander's people form a civilization; so does each Enclave's state. See [life and civilizations](world/life-and-civilizations.md). |

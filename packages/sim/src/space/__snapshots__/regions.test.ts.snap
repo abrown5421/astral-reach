@@ -1,0 +1,100 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`regions (AR-0073) > is deterministic and matches the stored fixture 1`] = `
+{
+  "bodyId": "b1",
+  "regions": [
+    [
+      "r1",
+      "desert",
+      "scorching",
+      "radiation+extreme-heat",
+      [
+        "r2",
+        "r3",
+        "r4",
+        "r6",
+      ],
+    ],
+    [
+      "r2",
+      "desert",
+      "scorching",
+      "radiation+extreme-heat",
+      [
+        "r1",
+        "r4",
+        "r5",
+      ],
+    ],
+    [
+      "r3",
+      "plains",
+      "scorching",
+      "storms+radiation+extreme-heat",
+      [
+        "r1",
+        "r5",
+        "r6",
+      ],
+    ],
+    [
+      "r4",
+      "mountains",
+      "scorching",
+      "radiation+extreme-heat",
+      [
+        "r1",
+        "r2",
+        "r7",
+      ],
+    ],
+    [
+      "r5",
+      "volcanic",
+      "scorching",
+      "quakes+volcanism+storms+radiation+extreme-heat",
+      [
+        "r2",
+        "r3",
+        "r7",
+        "r8",
+      ],
+    ],
+    [
+      "r6",
+      "mountains",
+      "scorching",
+      "radiation+extreme-heat",
+      [
+        "r1",
+        "r3",
+        "r8",
+      ],
+    ],
+    [
+      "r7",
+      "desert",
+      "scorching",
+      "radiation+extreme-heat",
+      [
+        "r4",
+        "r5",
+        "r8",
+      ],
+    ],
+    [
+      "r8",
+      "desert",
+      "scorching",
+      "quakes+radiation+extreme-heat",
+      [
+        "r5",
+        "r6",
+        "r7",
+      ],
+    ],
+  ],
+  "slots": 2,
+}
+`;
