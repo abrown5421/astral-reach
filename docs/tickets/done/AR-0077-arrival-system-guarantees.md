@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E07 Galaxy generation |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0076](done/AR-0076-starting-regions.md) |
-| Canon | [0017](../lore/decisions/0017-travel-and-jump-drive.md), [0022](../lore/decisions/0022-stranding-recovery.md), [0014](../lore/decisions/0014-founding-the-home-world.md), [0056](../lore/decisions/0056-jump-drive-repair.md) (38i), [0062](../lore/decisions/0062-no-win-audit-floors.md), [0065](../lore/decisions/0065-the-home-world.md) (10c), [0074](../lore/decisions/0074-master-material-list.md), [0088](../lore/decisions/0088-repair-pool.md) (87d), [CLAUDE.md](../../CLAUDE.md) shared-galaxy rule 9 |
+| Depends on | [AR-0076](AR-0076-starting-regions.md) |
+| Canon | [0017](../../lore/decisions/0017-travel-and-jump-drive.md), [0022](../../lore/decisions/0022-stranding-recovery.md), [0014](../../lore/decisions/0014-founding-the-home-world.md), [0056](../../lore/decisions/0056-jump-drive-repair.md) (38i), [0062](../../lore/decisions/0062-no-win-audit-floors.md), [0065](../../lore/decisions/0065-the-home-world.md) (10c), [0074](../../lore/decisions/0074-master-material-list.md), [0088](../../lore/decisions/0088-repair-pool.md) (87d), [CLAUDE.md](../../../CLAUDE.md) shared-galaxy rule 9 |
 | Branch | `feat-ar-0077-arrival-system-guarantees` |
-| PR | |
+| PR | [#115](https://github.com/abrown5421/astral-reach/pull/115) |
 
 ## Context
 
@@ -24,7 +24,7 @@ No dead-end starts: every arrival system guarantees what's needed to repair the 
 5. Food guarantee inputs (huntable life or not) are left to E08 and E16; this ticket only reserves what they need.
 6. If the seeded result falls short, **top up deterministically** (add or enlarge a deposit on a suitable body, or move to the next candidate arrival system) so the guarantee always holds without breaking physics.
 7. All numbers are provisional entries in the tuning module tagged **Q115** (AR-0004).
-8. Pure and deterministic in `packages/sim`, using only seeded streams (AR-0001, AR-0002); nothing generated is stored ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 5, 6).
+8. Pure and deterministic in `packages/sim`, using only seeded streams (AR-0001, AR-0002); nothing generated is stored ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 5, 6).
 
 ## Acceptance criteria
 
