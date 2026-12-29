@@ -13,6 +13,7 @@ import {
 } from '@astral-reach/sim';
 import type { JWTVerifyGetKey } from 'jose';
 import { authenticate } from './auth/authenticate.js';
+import { discordProvider } from './auth/discord.js';
 import { googleKeys, googleProvider } from './auth/google.js';
 import { signingKeys } from './auth/keys.js';
 import { createPendingSignUps, type OAuthProvider } from './auth/oauth.js';
@@ -131,6 +132,9 @@ export function createApp(deps: AppDeps): Express {
       keys: deps.googleKeys ?? googleKeys(),
       realNow,
     });
+  }
+  if (settings.discord !== undefined) {
+    providers.discord = discordProvider(settings.discord, { fetch: oauthFetch });
   }
   const rules = deps.rules ?? gameRulesFor(settings.devTools);
   const textService = createTextService({

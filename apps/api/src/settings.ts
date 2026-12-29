@@ -62,6 +62,10 @@ export const SettingsSchema = z.object({
   // them the provider is off. The secret is secret: .env locally, the Render dashboard deployed.
   GOOGLE_CLIENT_ID: z.string().trim().min(1).optional(),
   GOOGLE_CLIENT_SECRET: z.string().trim().min(1).optional(),
+  // Discord sign-in (AR-0032): the application's OAuth2 client from Discord's developer portal.
+  // Both or neither, like Google's.
+  DISCORD_CLIENT_ID: z.string().trim().min(1).optional(),
+  DISCORD_CLIENT_SECRET: z.string().trim().min(1).optional(),
   // Dev tools (AR-0039, 0051): on by default in local and test, off in staging and production.
   // Turning them on in staging or production stops the API at startup.
   DEV_TOOLS: z.enum(['on', 'off']).optional(),
@@ -104,6 +108,8 @@ export interface Settings {
   readonly termsVersion: string;
   /** Google's OAuth client (AR-0031); absent when Google sign-in is off. */
   readonly google?: OAuthClient;
+  /** Discord's OAuth client (AR-0032); absent when Discord sign-in is off. */
+  readonly discord?: OAuthClient;
   /** Whether dev tools are on (AR-0039): only ever true in local and test. */
   readonly devTools: boolean;
   /** Whether the AI writer hook runs (AR-0066); off means templates only. */
@@ -171,11 +177,14 @@ export function loadSettings(env: Environment): Settings {
     TERMS_VERSION,
     GOOGLE_CLIENT_ID,
     GOOGLE_CLIENT_SECRET,
+    DISCORD_CLIENT_ID,
+    DISCORD_CLIENT_SECRET,
     DEV_TOOLS,
     AI_TEXT,
     DATABASE_NAME,
   } = result.data;
   const google = oauthClient('GOOGLE', GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET);
+  const discord = oauthClient('DISCORD', DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET);
   if (DEV_TOOLS === 'on' && !devToolsAllowed(APP_ENV)) {
     throw new SettingsError([
       `DEV_TOOLS: dev tools are refused when APP_ENV is ${APP_ENV}. Remove DEV_TOOLS or set it to off.`,
@@ -198,6 +207,7 @@ export function loadSettings(env: Environment): Settings {
     accessTokenPreviousKeys: ACCESS_TOKEN_PREVIOUS_KEYS ?? [],
     termsVersion: TERMS_VERSION,
     ...(google === undefined ? {} : { google }),
+    ...(discord === undefined ? {} : { discord }),
     devTools: DEV_TOOLS === undefined ? devToolsAllowed(APP_ENV) : DEV_TOOLS === 'on',
     aiText: AI_TEXT === undefined ? aiTextByDefault(APP_ENV) : AI_TEXT === 'on',
     ...(DATABASE_NAME === undefined ? {} : { databaseName: DATABASE_NAME }),

@@ -24,7 +24,7 @@ const PENDING = {
 
 function routes(extra: Parameters<typeof fakeFetch>[0] = {}) {
   return fakeFetch({
-    'GET /api/auth/providers': () => Response.json({ google: true }),
+    'GET /api/auth/providers': () => Response.json({ google: true, discord: true }),
     'GET /api/auth/terms': () => Response.json({ version: 'test-1' }),
     'GET /api/auth/social/pending': () => Response.json(PENDING),
     'POST /api/auth/social/complete': () => Response.json(session('token-new')),
@@ -47,15 +47,17 @@ describe('provider sign-in', () => {
     window.localStorage.clear();
   });
 
-  it('offers "Continue with Google" on sign-in and sign-up, as a link to the API', async () => {
+  it('offers "Continue with Google" and "Continue with Discord" as links to the API', async () => {
     routes();
     renderApp('/sign-in', signedOut());
     const link = await screen.findByRole('link', { name: 'Continue with Google' });
     expect(link.getAttribute('href')).toBe('/api/auth/google/start?return=%2Fgalaxies');
+    const discord = screen.getByRole('link', { name: 'Continue with Discord' });
+    expect(discord.getAttribute('href')).toBe('/api/auth/discord/start?return=%2Fgalaxies');
   });
 
   it('shows no provider buttons when the API has none set up', async () => {
-    routes({ 'GET /api/auth/providers': () => Response.json({ google: false }) });
+    routes({ 'GET /api/auth/providers': () => Response.json({ google: false, discord: false }) });
     renderApp('/sign-up', signedOut());
     expect(await screen.findByRole('heading', { name: 'Create an account' })).toBeDefined();
     await screen.findByLabelText('Year');

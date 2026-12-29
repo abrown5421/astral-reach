@@ -20,7 +20,10 @@ import { asApiError, formErrors, type FormErrors } from './form-errors';
 import { markRefused, REFUSED_MESSAGE, refusedBefore } from './SignUpPage';
 import styles from './AuthForm.module.css';
 
-export const PROVIDER_LABEL: Readonly<Record<SignInProvider, string>> = { google: 'Google' };
+export const PROVIDER_LABEL: Readonly<Record<SignInProvider, string>> = {
+  google: 'Google',
+  discord: 'Discord',
+};
 
 export function ContinueSignUpPage() {
   usePageTitle('Finish creating your account');

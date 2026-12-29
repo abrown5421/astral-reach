@@ -67,3 +67,8 @@ services:
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
+      # Discord sign-in's OAuth2 client (AR-0032), from Discord's developer portal. Dashboard.
+      - key: DISCORD_CLIENT_ID
+        sync: false
+      - key: DISCORD_CLIENT_SECRET
+        sync: false

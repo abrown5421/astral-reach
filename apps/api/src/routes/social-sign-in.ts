@@ -1,4 +1,4 @@
-// Provider sign-in routes (AR-0031; 0052, 0053). Each provider the server has a client for gets:
+// Provider sign-in routes (AR-0031, AR-0032; 0052, 0053). Each provider the server has a client for gets:
 //
 // - GET /api/auth/:provider/start?return=<path>: starts a flow (auth/oauth.ts) and redirects to
 //   the provider.
@@ -61,11 +61,15 @@ export interface SocialSignInDeps extends SessionDeps {
 export const CONTINUE_SIGN_UP_PATH = '/sign-up/continue';
 
 function identityOf(provider: SignInProvider, account: PlayerAccount): string | undefined {
-  return provider === 'google' ? account.identities.google?.subject : undefined;
+  return provider === 'google'
+    ? account.identities.google?.subject
+    : account.identities.discord?.userId;
 }
 
 function identitiesFor(identity: OAuthIdentity, now: number): PlayerAccount['identities'] {
-  return { google: { subject: identity.id, addedAt: now } };
+  return identity.provider === 'google'
+    ? { google: { subject: identity.id, addedAt: now } }
+    : { discord: { userId: identity.id, addedAt: now } };
 }
 
 export function socialSignInRoutes(deps: SocialSignInDeps): Router {
@@ -76,7 +80,10 @@ export function socialSignInRoutes(deps: SocialSignInDeps): Router {
   const fail = (res: Response, reason: SocialSignInError) => land(res, `/sign-in?error=${reason}`);
 
   router.get('/api/auth/providers', (_req, res) => {
-    const body: AuthProvidersResponse = { google: providers.google !== undefined };
+    const body: AuthProvidersResponse = {
+      google: providers.google !== undefined,
+      discord: providers.discord !== undefined,
+    };
     res.json(body);
   });
 

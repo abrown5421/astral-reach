@@ -125,12 +125,18 @@ export const ResetPasswordSchema = z.strictObject({
   password: PasswordSchema,
 });
 
-/** The sign-in providers (AR-0031): standard OAuth 2.0 / OpenID Connect, handled by the API. */
-export const SignInProviderSchema = z.enum(['google']);
+/**
+ * The sign-in providers (AR-0031, AR-0032): standard OAuth 2.0 / OpenID Connect, handled by the
+ * API.
+ */
+export const SignInProviderSchema = z.enum(['google', 'discord']);
 export type SignInProvider = z.infer<typeof SignInProviderSchema>;
 
 /** `GET /api/auth/providers`: which providers this server has set up (client ID and secret). */
-export const AuthProvidersResponseSchema = z.strictObject({ google: z.boolean() });
+export const AuthProvidersResponseSchema = z.strictObject({
+  google: z.boolean(),
+  discord: z.boolean(),
+});
 export type AuthProvidersResponse = z.infer<typeof AuthProvidersResponseSchema>;
 
 /**

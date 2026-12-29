@@ -8,6 +8,7 @@ import styles from './AuthForm.module.css';
 
 const PROVIDERS: readonly { readonly id: SignInProvider; readonly label: string }[] = [
   { id: 'google', label: 'Google' },
+  { id: 'discord', label: 'Discord' },
 ];
 
 /** The API address that starts a provider's sign-in. */
