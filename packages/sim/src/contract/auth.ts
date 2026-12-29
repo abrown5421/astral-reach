@@ -180,8 +180,9 @@ export const CompleteSignUpRequestSchema = AgeGateSchema.extend({ displayName: D
 export type CompleteSignUpRequest = z.infer<typeof CompleteSignUpRequestSchema>;
 
 /**
- * `POST /api/me/sign-in-methods/:provider/link` (AR-0033): where to send the browser to link the
- * provider to the signed-in account. The answer also sets the flow cookie, bound to the account.
+ * `POST /api/me/sign-in-methods/:provider/link` (AR-0033) and `POST /api/me/reauth/:provider`
+ * (AR-0402): where to send the browser for the provider's flow. The answer also sets the flow
+ * cookie, bound to the signed-in account.
  */
 export const LinkStartResponseSchema = z.strictObject({ url: z.url().max(2000) });
 export type LinkStartResponse = z.infer<typeof LinkStartResponseSchema>;
@@ -217,3 +218,24 @@ export const SetPasswordRequestSchema = z.strictObject({
   newPassword: PasswordSchema,
 });
 export type SetPasswordRequest = z.infer<typeof SetPasswordRequestSchema>;
+
+/**
+ * How a re-authentication came out (AR-0402), as the account page's `?reauth=` names it (with
+ * `&provider=`):
+ * - `confirmed`: the linked account signed in again; the next five minutes may delete the account;
+ * - `wrong-identity`: a different account at that provider came back;
+ * - `account-unavailable`: the account can no longer sign in;
+ * - the provider failures sign-in shares: `cancelled`, `failed`, `busy`, `email-unverified`,
+ *   `not-configured`.
+ */
+export const ReauthResultSchema = z.enum([
+  'confirmed',
+  'wrong-identity',
+  'account-unavailable',
+  'cancelled',
+  'failed',
+  'busy',
+  'email-unverified',
+  'not-configured',
+]);
+export type ReauthResult = z.infer<typeof ReauthResultSchema>;

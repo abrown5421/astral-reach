@@ -16,7 +16,12 @@ import { authenticate } from './auth/authenticate.js';
 import { discordProvider } from './auth/discord.js';
 import { googleKeys, googleProvider } from './auth/google.js';
 import { signingKeys } from './auth/keys.js';
-import { createOAuthFlows, createPendingSignUps, type OAuthProvider } from './auth/oauth.js';
+import {
+  createOAuthFlows,
+  createPendingSignUps,
+  createReauthProofs,
+  type OAuthProvider,
+} from './auth/oauth.js';
 import { createAccessTokens, type AccessTokens } from './auth/tokens.js';
 import type { ServerNow } from './clock.js';
 import { cors } from './http/cors.js';
@@ -167,6 +172,7 @@ export function createApp(deps: AppDeps): Express {
 
   app.use(healthRoutes(ping));
   const limiter = { store: rateLimits, serverNow };
+  const reauthProofs = createReauthProofs(keys, serverNow);
   const requireAccount = authenticate({ devTools: settings.devTools, tokens, accounts });
   const session = { tokens, refreshTokens, serverNow, termsVersion: settings.termsVersion };
   app.use('/api/galaxies', rateLimit(DEFAULT_LIMIT, limiter), requireAccount);
@@ -180,6 +186,7 @@ export function createApp(deps: AppDeps): Express {
       ...closing,
       ...session,
       requireAccount,
+      reauthProofs,
       passwordChangeLimit: rateLimit(PASSWORD_CHANGE_LIMIT, {
         ...limiter,
         accountOf: accountIdOfCaller,
@@ -203,6 +210,7 @@ export function createApp(deps: AppDeps): Express {
       providers,
       pending: createPendingSignUps(keys, serverNow),
       flows: createOAuthFlows(keys, realNow),
+      reauthProofs,
       requireAccount,
       webOrigin: settings.webOrigin,
       realNow,

@@ -363,3 +363,87 @@ describe('sign-in methods (AR-0033)', () => {
     expect(within(panel).queryByRole('status')).toBeNull();
   });
 });
+
+describe('deleting after re-authenticating (AR-0402)', () => {
+  beforeEach(() => screenWidth(false));
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const deletion = async () => {
+    await screen.findByRole('heading', { name: 'Account' });
+    return screen.getByRole('region', { name: 'Delete account' });
+  };
+
+  it('offers a Discord-only account to confirm with Discord, by leaving for its page', async () => {
+    const assign = vi.spyOn(browser, 'assign').mockImplementation(() => undefined);
+    const api = fakeFetch({
+      'GET /api/me': ok(profile({ signInMethods: ['discord'] })),
+      'GET /api/auth/providers': ok({ google: true, discord: true }),
+      'POST /api/me/reauth/discord': ok({ url: 'https://discord.com/oauth2/authorize?state=r' }),
+    });
+    renderApp('/account', signedIn());
+    const panel = await deletion();
+    await userEvent.click(within(panel).getByRole('button', { name: 'Delete my account…' }));
+    expect(within(panel).queryByLabelText('Password', { exact: false })).toBeNull();
+    expect(within(panel).queryByRole('button', { name: 'Confirm with Google' })).toBeNull();
+    await userEvent.click(
+      await within(panel).findByRole('button', { name: 'Confirm with Discord' }),
+    );
+    expect(api.to('POST', '/api/me/reauth/discord')).toHaveLength(1);
+    await vi.waitFor(() =>
+      expect(assign).toHaveBeenCalledWith('https://discord.com/oauth2/authorize?state=r'),
+    );
+  });
+
+  it('finishes without a password after coming back confirmed', async () => {
+    const api = fakeFetch({
+      'GET /api/me': ok(profile({ signInMethods: ['discord'] })),
+      'POST /api/me/delete': ok({
+        accountId: profile().accountId,
+        status: 'deleted',
+        final: true,
+        ownerlessCommanders: 0,
+      }),
+    });
+    renderApp('/account?reauth=confirmed&provider=discord', signedIn());
+    const panel = await deletion();
+    expect(within(panel).getByText(/Confirmed with Discord/)).toBeDefined();
+    const go = within(panel).getByRole('button', { name: 'Delete my account for good' });
+    expect((go as HTMLButtonElement).disabled).toBe(true);
+    await userEvent.type(within(panel).getByLabelText(/to confirm/), DELETE_PHRASE);
+    await userEvent.click(go);
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeDefined();
+    expect(await api.to('POST', '/api/me/delete')[0]?.json()).toEqual({});
+  });
+
+  it('says when the confirmation has expired, and offers to confirm again', async () => {
+    fakeFetch({
+      'GET /api/me': ok(profile({ signInMethods: ['discord'] })),
+      'GET /api/auth/providers': ok({ google: false, discord: true }),
+      'POST /api/me/delete': () => apiError(403, 'NOT_ALLOWED', { reason: 'REAUTH_REQUIRED' }),
+    });
+    renderApp('/account?reauth=confirmed&provider=discord', signedIn());
+    const panel = await deletion();
+    await userEvent.type(within(panel).getByLabelText(/to confirm/), DELETE_PHRASE);
+    await userEvent.click(
+      within(panel).getByRole('button', { name: 'Delete my account for good' }),
+    );
+    expect(
+      await within(panel).findByText('The confirmation has expired. Confirm again.'),
+    ).toBeDefined();
+    expect(within(panel).queryByText(/Confirmed with Discord/)).toBeNull();
+    expect(within(panel).getByRole('button', { name: 'Confirm with Discord' })).toBeDefined();
+  });
+
+  it('says when another Discord account came back, and keeps the form waiting', async () => {
+    fakeFetch({ 'GET /api/me': ok(profile({ signInMethods: ['discord'] })) });
+    renderApp('/account?reauth=wrong-identity&provider=discord', signedIn());
+    const panel = await deletion();
+    expect(within(panel).getByText(/wasn't the Discord account linked to this one/)).toBeDefined();
+    const go = within(panel).getByRole('button', { name: 'Delete my account for good' });
+    await userEvent.type(within(panel).getByLabelText(/to confirm/), DELETE_PHRASE);
+    expect((go as HTMLButtonElement).disabled).toBe(true);
+  });
+});

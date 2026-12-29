@@ -3,7 +3,7 @@
 // requests (architecture rule 4):
 //
 // - The flow's secrets (state, PKCE verifier, nonce), what it's for (signing in, or linking to the
-//   signed-in account, AR-0033) and where to return afterward live in a short-lived httpOnly
+//   signed-in account, AR-0033, or re-authenticating it, AR-0402) and where to return afterward live in a short-lived httpOnly
 //   cookie, a JWT the API signs, set when the flow starts and cleared at the callback.
 //   SameSite=Lax, because the callback is a top-level navigation from the provider's site.
 // - A new identity has no account yet: the age gate and Terms come first (AR-0027). Until then it
@@ -120,6 +120,8 @@ const ALGORITHM = 'EdDSA';
 export const FlowIntentSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('sign-in') }),
   z.strictObject({ kind: z.literal('link'), accountId: z.string().min(1) }),
+  // Proving it's the account's owner again before a sensitive change (AR-0402).
+  z.strictObject({ kind: z.literal('reauth'), accountId: z.string().min(1) }),
 ]);
 export type FlowIntent = z.infer<typeof FlowIntentSchema>;
 
@@ -295,6 +297,73 @@ export function createPendingSignUps(keys: SigningKeys, serverNow: ServerNow): P
     },
     clear(req, res) {
       res.append('Set-Cookie', cookie(req, PENDING_COOKIE, '', 0));
+    },
+  };
+}
+
+// The re-authentication proof (AR-0402).
+
+export const REAUTH_COOKIE = 'ar_reauth';
+const REAUTH_PATH = '/api/me';
+/** Five minutes to finish what the re-authentication was for. */
+export const REAUTH_SECONDS = 5 * 60;
+const REAUTH_AUDIENCE = 'astral-reach:reauth';
+
+export interface ReauthProofs {
+  /** Signs a proof that the account's owner just signed in with a linked provider again. */
+  set(req: Request, res: Response, accountId: string): Promise<void>;
+  /** The account the request's proof is for, if it's present, signed by us and unexpired. */
+  read(req: Request): Promise<string | null>;
+  clear(req: Request, res: Response): void;
+}
+
+function reauthCookie(req: Request, value: string, maxAgeSeconds: number): string {
+  return serializeCookie(REAUTH_COOKIE, value, {
+    path: REAUTH_PATH,
+    maxAgeSeconds,
+    httpOnly: true,
+    secure: req.secure,
+    // Only ever read by the app's own requests.
+    sameSite: 'Strict',
+  });
+}
+
+/**
+ * Re-authentication proofs: a JWT signed with the access-token key under its own audience, in an
+ * httpOnly cookie for `/api/me` only. It names one account and lasts five minutes.
+ */
+export function createReauthProofs(keys: SigningKeys, serverNow: ServerNow): ReauthProofs {
+  return {
+    async set(req, res, accountId) {
+      const now = Math.floor(serverNow() / 1000);
+      const token = await new SignJWT({})
+        .setProtectedHeader({ alg: ALGORITHM, kid: keys.signingKeyId, typ: 'JWT' })
+        .setSubject(accountId)
+        .setIssuer(ISSUER)
+        .setAudience(REAUTH_AUDIENCE)
+        .setIssuedAt(now)
+        .setExpirationTime(now + REAUTH_SECONDS)
+        .sign(keys.privateKey);
+      res.append('Set-Cookie', reauthCookie(req, token, REAUTH_SECONDS));
+    },
+    async read(req) {
+      const token = parseCookies(req.get('cookie'))[REAUTH_COOKIE];
+      if (token === undefined || token === '') return null;
+      try {
+        const { payload } = await jwtVerify(token, keyOf(keys), {
+          algorithms: [ALGORITHM],
+          issuer: ISSUER,
+          audience: REAUTH_AUDIENCE,
+          requiredClaims: ['sub', 'exp'],
+          currentDate: new Date(serverNow()),
+        });
+        return payload.sub ?? null;
+      } catch {
+        return null;
+      }
+    },
+    clear(req, res) {
+      res.append('Set-Cookie', reauthCookie(req, '', 0));
     },
   };
 }

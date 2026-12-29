@@ -181,10 +181,13 @@ describe('POST /api/me/delete', () => {
     expect(error.details).toEqual({ reason: 'NO_PASSWORD' });
   });
 
-  it('needs the password field and a signed-in account', async () => {
+  it('needs the password, or a re-authentication, and a signed-in account', async () => {
     const p = await player();
-    await refusal(await post('/api/me/delete', {}, p.auth), 400);
+    const error = await refusal(await post('/api/me/delete', {}, p.auth), 403);
+    expect(error.details).toEqual({ reason: 'REAUTH_REQUIRED' });
+    await refusal(await post('/api/me/delete', { password: '' }, p.auth), 400);
     await refusal(await post('/api/me/delete', { password: PASSWORD }, {}), 401);
+    expect((await api().accounts.findById(p.account.accountId))?.status).toBe('active');
   });
 
   it(`allows ${tuning.engine.deleteAccountRateLimitMax.value} attempts a window, then 429`, async () => {

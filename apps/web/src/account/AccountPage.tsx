@@ -1,13 +1,16 @@
 // The account (AR-0055): the profile (display name, email and its verification), the Insignia
 // builder (AR-0387), sign-in methods (linking Google or Discord, removing a method, adding or
-// changing the password; AR-0033), signing out, and deleting the account.
+// changing the password; AR-0033), signing out, and deleting the account (with the password, or by
+// signing in again with a linked provider; AR-0402).
 import {
   displayNameProblem,
   LinkResultSchema,
   PASSWORD_MIN,
   passwordProblem,
+  ReauthResultSchema,
   SignInProviderSchema,
   type LinkResult,
+  type ReauthResult,
   type ProfileResponse,
   type SignInMethod,
   type SignInProvider,
@@ -28,6 +31,7 @@ import {
   useSetPasswordMutation,
   useSignOutEverywhereMutation,
   useStartLinkMutation,
+  useStartReauthMutation,
   useUnlinkMethodMutation,
   useSignOutMutation,
   useUpdateProfileMutation,
@@ -56,7 +60,7 @@ export function AccountPage() {
       <SoundPanel />
       <SignInMethodsPanel profile={data} />
       <SessionsPanel />
-      <DeletePanel />
+      <DeletePanel profile={data} />
     </div>
   );
 }
@@ -392,22 +396,104 @@ function SessionsPanel() {
   );
 }
 
-function DeletePanel() {
+/** What the delete panel says when a provider sends the player back from re-authenticating. */
+export function reauthResultNotice(
+  result: ReauthResult,
+  provider: SignInProvider,
+): { readonly tone: Tone; readonly title: string } {
+  const name = METHOD_NAMES[provider];
+  switch (result) {
+    case 'confirmed':
+      return {
+        tone: 'success',
+        title: `Confirmed with ${name}. Finish within 5 minutes, or confirm again.`,
+      };
+    case 'wrong-identity':
+      return {
+        tone: 'warning',
+        title: `That wasn't the ${name} account linked to this one. Try again with that account.`,
+      };
+    case 'account-unavailable':
+      return { tone: 'danger', title: 'This account can no longer sign in.' };
+    case 'cancelled':
+      return { tone: 'info', title: 'Confirming was cancelled.' };
+    case 'busy':
+      return {
+        tone: 'warning',
+        title: `${name} is busy right now. Wait a minute, then try again.`,
+      };
+    case 'email-unverified':
+      return {
+        tone: 'warning',
+        title: `Verify your email address with ${name} first, then try again.`,
+      };
+    case 'not-configured':
+      return { tone: 'warning', title: `${name} sign-in isn't available right now.` };
+    case 'failed':
+      return { tone: 'danger', title: "Confirming didn't work. Try again." };
+  }
+}
+
+/** The `?reauth=` result in the address, if it's one the API sends. */
+function useReauthResult() {
+  const [params] = useSearchParams();
+  const result = ReauthResultSchema.safeParse(params.get('reauth'));
+  const provider = SignInProviderSchema.safeParse(params.get('provider'));
+  return result.success && provider.success
+    ? { result: result.data, provider: provider.data }
+    : null;
+}
+
+function DeletePanel({ profile }: { readonly profile: ProfileResponse }) {
   const navigate = useNavigate();
+  const toast = useToast();
+  const reauth = useReauthResult();
+  const providers = useProvidersQuery(undefined).data;
   const [remove, { isLoading }] = useDeleteAccountMutation();
-  const [open, setOpen] = useState(false);
+  const [startReauth, starting] = useStartReauthMutation();
+  // Coming back confirmed opens the form, ready to finish without a password, until the API says
+  // the proof is gone (expired, or never there), when the form asks again.
+  const [stale, setStale] = useState(false);
+  const confirmedBy = !stale && reauth?.result === 'confirmed' ? reauth.provider : null;
+  const notice =
+    reauth === null || (stale && reauth.result === 'confirmed')
+      ? null
+      : reauthResultNotice(reauth.result, reauth.provider);
+  const [open, setOpen] = useState(reauth !== null);
   const [password, setPassword] = useState('');
   const [phrase, setPhrase] = useState('');
   const [error, setError] = useState<string | undefined>();
-  const confirmed = phrase.trim().toLowerCase() === DELETE_PHRASE;
+  const hasPassword = profile.signInMethods.includes('password');
+  const confirmable = SignInProviderSchema.options.filter(
+    (provider) => providers?.[provider] === true && profile.signInMethods.includes(provider),
+  );
+  const typed = phrase.trim().toLowerCase() === DELETE_PHRASE;
+  const proven = confirmedBy !== null || password !== '';
+
+  async function confirmWith(provider: SignInProvider) {
+    const result = await startReauth(provider);
+    if ('error' in result) {
+      toast({ tone: 'danger', title: asApiError(result.error).message });
+      return;
+    }
+    browser.assign(result.data.url);
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!confirmed || password === '') return;
-    const result = await remove(password);
+    if (!typed || !proven) return;
+    const result = await remove(password === '' ? undefined : password);
     if ('error' in result) {
       const e = asApiError(result.error);
-      setError(e.details?.['reason'] === 'WRONG_PASSWORD' ? 'That password is wrong.' : e.message);
+      const reason = e.details?.['reason'];
+      if (reason === 'REAUTH_REQUIRED') setStale(true);
+      setError(
+        reason === 'WRONG_PASSWORD'
+          ? 'That password is wrong.'
+          : reason === 'REAUTH_REQUIRED'
+            ? 'The confirmation has expired. Confirm again.'
+            : e.message,
+      );
       return;
     }
     void navigate(PATHS.signIn, { replace: true });
@@ -431,15 +517,36 @@ function DeletePanel() {
         </Button>
       ) : (
         <form className={styles.form} onSubmit={(e) => void submit(e)} noValidate>
+          {notice !== null && <Notice {...notice} />}
           {error !== undefined && <Notice tone="danger" title={error} />}
-          <TextField
-            label="Password"
-            type="password"
-            autoComplete="current-password"
-            hint="Your password again, to prove it's you."
-            value={password}
-            onChange={setPassword}
-          />
+          {confirmedBy === null && hasPassword && (
+            <TextField
+              label="Password"
+              type="password"
+              autoComplete="current-password"
+              hint="Your password again, to prove it's you."
+              value={password}
+              onChange={setPassword}
+            />
+          )}
+          {confirmedBy === null && confirmable.length > 0 && (
+            <div className={styles.actions}>
+              <span className={styles.muted}>
+                {hasPassword
+                  ? 'Or prove it’s you by signing in again:'
+                  : 'Prove it’s you by signing in again:'}
+              </span>
+              {confirmable.map((provider) => (
+                <Button
+                  key={provider}
+                  busy={starting.isLoading && starting.originalArgs === provider}
+                  onClick={() => void confirmWith(provider)}
+                >
+                  Confirm with {METHOD_NAMES[provider]}
+                </Button>
+              ))}
+            </div>
+          )}
           <TextField
             label={`Type "${DELETE_PHRASE}" to confirm`}
             value={phrase}
@@ -451,7 +558,7 @@ function DeletePanel() {
               variant="danger"
               busy={isLoading}
               busyLabel="Deleting…"
-              disabled={!confirmed || password === ''}
+              disabled={!typed || !proven}
             >
               Delete my account for good
             </Button>

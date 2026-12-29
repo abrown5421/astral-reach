@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E03 Accounts and auth |
-| Status | Backlog |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0033](done/AR-0033-linking-sign-in-methods.md), [AR-0037](done/AR-0037-account-deletion.md) |
-| Canon | [0052](../lore/decisions/0052-authentication-and-accounts.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) |
+| Depends on | [AR-0033](AR-0033-linking-sign-in-methods.md), [AR-0037](AR-0037-account-deletion.md) |
+| Canon | [0052](../../lore/decisions/0052-authentication-and-accounts.md), [0053](../../lore/decisions/0053-in-house-auth-and-age-limit.md) |
 | Branch | `feat-ar-0402-provider-reauthentication` |
-| PR | |
+| PR | [#144](https://github.com/abrown5421/astral-reach/pull/144) |
 
 ## Context
 
@@ -25,9 +25,9 @@ Deleting an account asks for the password again (AR-0037). Accounts made with Go
 
 ## Acceptance criteria
 
-- [ ] An account with only Google or only Discord can delete itself after re-authenticating.
-- [ ] Another identity, another account's proof, or an expired proof is refused.
-- [ ] Accounts with a password can still delete with it.
+- [x] An account with only Google or only Discord can delete itself after re-authenticating.
+- [x] Another identity, another account's proof, or an expired proof is refused.
+- [x] Accounts with a password can still delete with it.
 
 ## Test plan
 
@@ -45,3 +45,9 @@ Deleting an account asks for the password again (AR-0037). Accounts made with Go
 ## Notes
 
 Fixes the gap noted in `apps/api/README.md` ("Accounts without a password get 403 `NO_PASSWORD` until Google and Discord re-authentication").
+
+Built with: Accounts without a password can delete themselves by signing in again with a linked provider.
+- **Start:** `POST /api/me/reauth/:provider` (signed in, provider linked) answers `{url}`, with a `reauth` intent in the signed flow cookie (AR-0033).
+- **Callback:** only if the identity that comes back is the one linked to the account does it set `ar_reauth`, a signed proof (`createReauthProofs`): its own audience, five minutes, `Path=/api/me`, `SameSite=Strict`. It lands on `/account?reauth=<ReauthResult>&provider=…`; another identity is `wrong-identity`.
+- **Deletion:** `POST /api/me/delete` with `{}` reads the proof, which must name this account (else `REAUTH_REQUIRED`), and clears it. A password still works as before.
+- **Web:** the delete panel offers "Confirm with Google/Discord" for each linked provider, opens ready to finish after a confirmed return, and asks again if the API says the proof is gone.

@@ -5,8 +5,12 @@
 import { z } from 'zod';
 
 /** `POST /api/me/delete`: the password again, to prove it's the player. */
+/**
+ * `POST /api/me/delete`: the password again, or, without it, a fresh re-authentication with a
+ * linked provider (AR-0402), which the API reads from its own cookie.
+ */
 export const DeleteAccountRequestSchema = z.strictObject({
-  password: z.string().min(1).max(1024),
+  password: z.string().min(1).max(1024).optional(),
 });
 export type DeleteAccountRequest = z.infer<typeof DeleteAccountRequestSchema>;
 
