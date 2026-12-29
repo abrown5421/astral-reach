@@ -205,6 +205,7 @@ describe('listing', () => {
       'lifecycle.inviteAttemptMax',
       'lifecycle.enrollmentWindow',
       'lifecycle.neglectGracePeriod',
+      'lifecycle.neglectDecayPace',
     ]);
   });
 });

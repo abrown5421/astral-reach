@@ -14,10 +14,8 @@
 // The acting Commander comes from galaxy-request.ts, shared with the read path (AR-0021).
 
 import {
-  applyCommand,
+  applyPlayerCommand,
   eventsFor,
-  recordActivity,
-  recordVisit,
   tuning,
   type CommandResponse,
   type GalaxyState,
@@ -80,13 +78,10 @@ export function commandRoutes(deps: CommandRouteDeps): Router {
 
     let written;
     try {
-      written = await writeGalaxy(deps, galaxyId, commanderId, (state, now) => {
-        const applied = applyCommand(rules.commands, state, command.data, { now, commanderId });
-        if (!applied.ok) return applied;
-        // Activity (AR-0096): an applied command is activity, and its answer is a visit.
-        const active = recordActivity(applied.state, commanderId, now);
-        return { ...applied, state: recordVisit(active, commanderId, now) };
-      });
+      // An applied command is activity, and its answer is a visit (AR-0096).
+      written = await writeGalaxy(deps, galaxyId, commanderId, (state, now) =>
+        applyPlayerCommand(rules.commands, state, command.data, { now, commanderId }),
+      );
     } catch (error) {
       if (error instanceof ApiError && error.code === 'CONFLICT') {
         log('conflict', tuning.engine.commandAttempts.value);

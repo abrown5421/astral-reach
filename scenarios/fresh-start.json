@@ -8,7 +8,10 @@
     { "step": "add-commander", "label": "a" },
     {
       "step": "expect",
-      "state": { "commanders": { "commander-a": { "id": "commander-a" } }, "timers": [] }
+      "state": {
+        "commanders": { "commander-a": { "id": "commander-a" } },
+        "timers": [{ "kind": "neglect-decay", "owner": "commander-a" }]
+      }
     }
   ]
 }

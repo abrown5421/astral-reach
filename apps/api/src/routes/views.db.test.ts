@@ -300,7 +300,8 @@ describe('concurrency', () => {
 
       // Whichever saved first, the timer resolved once and the note is kept.
       const saved = await stored(raced, galaxy.galaxyId);
-      expect(saved.timers).toEqual([]);
+      // The command started the Commander's neglect decay chain (AR-0097); nothing else is left.
+      expect(saved.timers.map((timer) => timer.kind)).toEqual(['neglect-decay']);
       const final = await viewOk(await read(raced, galaxy.galaxyId));
       expect(final.notes.notes).toEqual(['timer: ping', 'during']);
     } finally {

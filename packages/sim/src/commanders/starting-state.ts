@@ -8,6 +8,7 @@
 // combination.
 
 import type { CommanderId, CommanderStart, GalaxyState } from '../galaxy/index.js';
+import { ensureNeglectWatch } from '../neglect/index.js';
 import type { Rng } from '../rng/index.js';
 
 /** What a starting part is given for the Commander being added. */
@@ -72,5 +73,11 @@ export function defineStartingParts(parts: readonly StartingPart[]): StartingPar
   return Object.freeze({ parts: Object.freeze(all) });
 }
 
+/** Every Commander's neglect decay chain (AR-0097), first checked when the grace period ends. */
+export const NEGLECT_WATCH_PART: StartingPart = {
+  id: 'neglect-watch',
+  apply: (state, { commanderId, now }) => ensureNeglectWatch(state, commanderId, now),
+};
+
 /** The game's starting parts. Later epics add theirs here. */
-export const STARTING_PARTS = defineStartingParts([]);
+export const STARTING_PARTS = defineStartingParts([NEGLECT_WATCH_PART]);

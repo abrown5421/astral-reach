@@ -52,7 +52,17 @@ const EVERY_STEP: Scenario = scenario([
     view: { parts: { devNotes: { notes: ['hello', 'timer: ping'], pendingTimers: [] } } },
   },
   { step: 'expect', as: 'b', view: { parts: { devNotes: { notes: ['granted'] } } } },
-  { step: 'expect', state: { commanders: { 'commander-a': { id: 'commander-a' } }, timers: [] } },
+  // Each Commander's neglect decay timer (AR-0097) is all that's left.
+  {
+    step: 'expect',
+    state: {
+      commanders: { 'commander-a': { id: 'commander-a' } },
+      timers: [
+        { kind: 'neglect-decay', owner: 'commander-a' },
+        { kind: 'neglect-decay', owner: 'commander-b' },
+      ],
+    },
+  },
 ]);
 
 describe('runScenario', () => {
@@ -91,7 +101,7 @@ describe('runScenario', () => {
     );
     if (!run.ok) throw new Error(run.error.message);
     expect(run.now).toBe(BASE + MS_PER_HOUR);
-    expect(run.state.timers).toEqual([]);
+    expect(run.state.timers.map((timer) => timer.kind)).toEqual(['neglect-decay']);
     expect(run.events.at(-1)?.kind).toBe('dev-timer-fired');
   });
 

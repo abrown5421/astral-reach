@@ -1823,6 +1823,14 @@ export const tuning = defineTuning({
         'How long a Commander can be away before neglect decay starts (about 3 real days, 0013).',
       source: { question: 'Q117' },
     }),
+    neglectDecayPace: entry({
+      schema: GameDurationSchema,
+      value: gameYears(2),
+      unit: 'gameDuration',
+      description:
+        'How often an absent Commander loses a holding once the grace period is over (about every 2 real days): a week away costs about two outer holdings, never the home world.',
+      source: { question: 'Q117' },
+    }),
   },
 });
 
