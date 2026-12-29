@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E09 Galaxy lifecycle |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0093](done/AR-0093-begin-expedition.md) |
-| Canon | [0009](../lore/decisions/0009-galaxy-lifecycle-and-encounters.md), [0096](../lore/decisions/0096-lifecycle-details.md) (Y6), [glossary: Invite Code](../lore/glossary.md) |
+| Depends on | [AR-0093](AR-0093-begin-expedition.md) |
+| Canon | [0009](../../lore/decisions/0009-galaxy-lifecycle-and-encounters.md), [0096](../../lore/decisions/0096-lifecycle-details.md) (Y6), [glossary: Invite Code](../../lore/glossary.md) |
 | Branch | `feat-ar-0095-invite-codes` |
-| PR | |
+| PR | [#149](https://github.com/abrown5421/astral-reach/pull/149) |
 
 ## Context
 
