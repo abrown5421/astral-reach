@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E39 Sound effects |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | none |
 | Canon | [0122](../lore/decisions/0122-sound-effects.md), [0124](../lore/decisions/0124-radial-dust-and-sound-files.md), [0092](../lore/decisions/0092-web-client-conventions.md) |
@@ -28,12 +28,12 @@ Every later sound ticket plays a Sound Cue through one player. This ticket build
 
 ## Acceptance criteria
 
-- [ ] All 50 cues from 0122 are in the catalog with the listed fallbacks.
-- [ ] With the context unlocked, `playCue` plays the resolved file at the right gain; before the first click or key press it plays nothing and doesn't throw.
-- [ ] Missing files use their fallback; a missing file with no fallback is silent.
-- [ ] The repeat, overlap, hidden-tab and batch rules behave as in 0122.
-- [ ] Cues stop at their length cap with a fade, and start without leading silence.
-- [ ] Settings survive a reload, and corrupt stored settings fall back to the defaults.
+- [x] All 50 cues from 0122 are in the catalog with the listed fallbacks.
+- [x] With the context unlocked, `playCue` plays the resolved file at the right gain; before the first click or key press it plays nothing and doesn't throw.
+- [x] Missing files use their fallback; a missing file with no fallback is silent.
+- [x] The repeat, overlap, hidden-tab and batch rules behave as in 0122.
+- [x] Cues stop at their length cap with a fade, and start without leading silence.
+- [x] Settings survive a reload, and corrupt stored settings fall back to the defaults.
 
 ## Test plan
 
@@ -51,3 +51,10 @@ Every later sound ticket plays a Sound Cue through one player. This ticket build
 ## Notes
 
 Keep the module free of React except the hooks, so the player logic tests without rendering. The gallery list can stay as a "Sound" gallery section once AR-0395 adds files.
+
+Built with: `apps/web/src/sound/` holds three parts:
+- `catalog.ts`: the 50 cues with their category, volume, priority, file flag, fallback and 0124 length cap, plus `resolveCue`.
+- `settings.ts`: Zod-checked settings in local storage under `astral-reach.sound` (version 1), the `useSoundSettings` hook, and `gainFor`.
+- `player.ts`: `SoundPlayer`, on Web Audio with an injectable environment for tests. It implements the repeat (150 ms), four-voice priority, hidden-tab, batch, length-cap with a 0.25 s fade, and leading-silence rules.
+
+`index.ts` holds the shared player, `playCue`, `playBatch`, `useSound`, and `installSoundUnlock`. `main.tsx` calls the unlock; the first click or key press then preloads the Interface and Notifications cues. The file flags follow the developer's sound bank (48 files; `travel-plot-course` and `travel-jump-cancel` have none). Until AR-0395 commits the files, every fetch fails once with a warning and the cue stays silent. The gallery has a Sound section with a button per cue, showing each fallback.

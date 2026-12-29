@@ -30,6 +30,7 @@ import {
 import { Avatar } from '../brand/Avatar';
 import { Insignia } from '../brand/Insignia';
 import { Starfield } from '../brand/Starfield';
+import { CATALOG, CATEGORIES, CATEGORY_LABEL, CUE_IDS, playCue, resolveCue } from '../sound';
 import { Amount, EventList, GameDateDisplay, Range, Timer } from '../widgets';
 import styles from './GalleryPage.module.css';
 
@@ -225,6 +226,37 @@ export function GalleryPage() {
         >
           <p>Menus slide in from the right; Escape or the backdrop closes them.</p>
         </Sidebar>
+      </section>
+
+      <section className={styles.section}>
+        <h2>Sound</h2>
+        <p>
+          Every Sound Cue (AR-0394, 0122). Click anywhere first: browsers keep audio locked until
+          then. A cue with no file plays its fallback, shown after the arrow.
+        </p>
+        {CATEGORIES.map((category) => (
+          <div key={category}>
+            <h3>{CATEGORY_LABEL[category]}</h3>
+            <div className={styles.row}>
+              {CUE_IDS.filter((cue) => CATALOG[cue].category === category).map((cue) => {
+                const plays = resolveCue(cue);
+                return (
+                  <button
+                    key={cue}
+                    type="button"
+                    className={styles.cue}
+                    onClick={() => {
+                      playCue(cue);
+                    }}
+                  >
+                    {cue}
+                    {plays !== cue && <span> → {plays ?? 'silent'}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </section>
 
       <section className={styles.section}>
