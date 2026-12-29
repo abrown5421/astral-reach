@@ -6,7 +6,7 @@
 | Epic | E08 Life and civilization generation |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0083](AR-0083-species-from-physics.md) |
+| Depends on | [AR-0083](done/AR-0083-species-from-physics.md) |
 | Canon | [0095](../lore/decisions/0095-life-generation.md) (L6), [0032](../lore/decisions/0032-life-layers-and-enclaves.md), [0061](../lore/decisions/0061-no-unwinnable-states.md) |
 | Branch | `feat-ar-0084-populations` |
 | PR | |

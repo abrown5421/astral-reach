@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E08 Life and civilization generation |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0082](done/AR-0082-biospheres.md) |
-| Canon | [0095](../lore/decisions/0095-life-generation.md), [0036](../lore/decisions/0036-quick-resolutions-batch-1.md) (Q60), [0032](../lore/decisions/0032-life-layers-and-enclaves.md), [life and civilizations](../lore/world/life-and-civilizations.md) (principles 1, 2, 7) |
+| Depends on | [AR-0082](AR-0082-biospheres.md) |
+| Canon | [0095](../../lore/decisions/0095-life-generation.md), [0036](../../lore/decisions/0036-quick-resolutions-batch-1.md) (Q60), [0032](../../lore/decisions/0032-life-layers-and-enclaves.md), [life and civilizations](../../lore/world/life-and-civilizations.md) (principles 1, 2, 7) |
 | Branch | `feat-ar-0083-species-from-physics` |
-| PR | |
+| PR | [#121](https://github.com/abrown5421/astral-reach/pull/121) |
 
 ## Context
 
@@ -24,7 +24,7 @@ Physics shapes life: a species' traits come from its home world (very high gravi
 5. Food and medicine inputs: whether it can be **hunted** and **eaten**, its nutritional value, and its **disease risk** (inputs for E16).
 6. Genetics inputs: a seeded genome profile for later sequencing (E32).
 7. All numbers are provisional entries in the tuning module tagged **Q116** (AR-0004).
-8. Pure and deterministic in `packages/sim`, using only seeded streams; nothing generated is stored ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 5, 6).
+8. Pure and deterministic in `packages/sim`, using only seeded streams; nothing generated is stored ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 5, 6).
 
 ## Acceptance criteria
 

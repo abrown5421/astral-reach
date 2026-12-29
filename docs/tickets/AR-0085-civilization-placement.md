@@ -6,7 +6,7 @@
 | Epic | E08 Life and civilization generation |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0083](AR-0083-species-from-physics.md), [AR-0076](done/AR-0076-starting-regions.md) |
+| Depends on | [AR-0083](done/AR-0083-species-from-physics.md), [AR-0076](done/AR-0076-starting-regions.md) |
 | Canon | [0095](../lore/decisions/0095-life-generation.md) (L1, L4, L6), [0032](../lore/decisions/0032-life-layers-and-enclaves.md), [0009](../lore/decisions/0009-galaxy-lifecycle-and-encounters.md), [0094](../lore/decisions/0094-galaxy-shape-and-generation.md) |
 | Branch | `feat-ar-0085-civilization-placement` |
 | PR | |
