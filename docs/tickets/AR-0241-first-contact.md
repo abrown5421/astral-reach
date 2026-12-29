@@ -6,7 +6,7 @@
 | Epic | E24 Encounters and diplomacy |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0240](AR-0240-traces-and-detection.md), [AR-0089](AR-0089-native-names-and-life-text.md) |
+| Depends on | [AR-0240](AR-0240-traces-and-detection.md), [AR-0089](done/AR-0089-native-names-and-life-text.md) |
 | Canon | [0009](../lore/decisions/0009-galaxy-lifecycle-and-encounters.md), [0054](../lore/decisions/0054-exploring-a-system.md), [0101](../lore/decisions/0101-finishing-the-tickets-and-defaults.md), [0099](../lore/decisions/0099-favor-numbers.md) |
 | Branch | `feat-ar-0241-first-contact` |
 | PR | |
