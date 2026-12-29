@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E08 Life and civilization generation |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0005](done/AR-0005-versioned-documents-and-migrations.md) |
 | Canon | [0095](../lore/decisions/0095-life-generation.md) (L3), [0032](../lore/decisions/0032-life-layers-and-enclaves.md), [life and civilizations](../lore/world/life-and-civilizations.md), [life model sketch](../lore/world/life-model-sketch.md) |
@@ -28,10 +28,10 @@ Life needs one clean data model before anything is generated. The sketch has ove
 
 ## Acceptance criteria
 
-- [ ] Schemas validate sample data for each layer.
-- [ ] Every trait is tagged.
-- [ ] No overlapping fields remain.
-- [ ] Units follow the naming rules.
+- [x] Schemas validate sample data for each layer.
+- [x] Every trait is tagged.
+- [x] No overlapping fields remain.
+- [x] Units follow the naming rules.
 
 ## Test plan
 
@@ -48,3 +48,7 @@ Life needs one clean data model before anything is generated. The sketch has ove
 ## Notes
 
 Keep the trait list lean; adding a trait later is cheap, removing one used by text is not.
+
+Built with: `packages/sim/src/life/` holds the life model as Zod schemas for the six layers: Organism, Species, Population, and an Enclave's Culture, Civilization and Faction, gathered in `EnclaveSchema`. Every field is tagged in the `lifeTraits` registry as mechanical, descriptive or a reference (an ID). Numeric traits carry a unit that appears in the field name; percentages are 0–100 and odds 0–1. A test walks every schema and fails on an untagged field, a number without a unit, a misnamed unit, or a trait name used twice.
+
+The sketch's overlapping fields are each merged into one field: adaptability, cooperation, diplomatic disposition and technology level, and individualism vs. collectivism became one collectivism scale. Species hold no head counts and no single intelligence score; sapience comes from six cognition traits. `unclassified` holds a UL's Disposition and Threat and is null for sapient species. The vocabularies include non-carbon, synthetic and energy Biochemistries and collective and distributed Life Forms. The glossary gained Biochemistry, Life Form and Threat, and the sketch now says the schemas are the definition.

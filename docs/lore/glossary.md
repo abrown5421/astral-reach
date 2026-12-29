@@ -273,6 +273,9 @@ Canonical terms for Astral Reach. Use these exact words in docs, code, and UI. A
 | **Feral** | Crew and colonist slang for Unclassified Life. Used in dialogue and flavor text; code and system text say UL. |
 | **Disposition** | How Unclassified Life behaves toward others: Hostile (attacks on sight), Neutral (attacks when provoked), Friendly (pacifistic). |
 | **Sapience** | Self-awareness, abstract thought, tool and language use: the threshold where a population becomes an Enclave. |
+| **Biochemistry** | The chemistry a species is built on: carbon and water, carbon and ammonia, carbon and methane, silicon, synthetic, or energy. Only carbon-and-water life can be eaten by people or carry disease to them ([0095](decisions/0095-life-generation.md) L3). |
+| **Life Form** | How a species is organized as a living thing: individual, colonial (many fused bodies), collective (many bodies sharing one mind, a hive) or distributed (one organism with no center). |
+| **Threat** | How dangerous an encounter with a kind of Unclassified Life is, 0–100, beside its Disposition. Capped in arrival systems ([0095](decisions/0095-life-generation.md) L6). |
 | **Encounter** | Contact between a Commander's civilization and another civilization. A *player encounter* is one with another Commander. |
 | **Foothold** | An established human presence. Creating humanity's newest foothold is the player's overarching goal. |
 | **Characterization** | The written side of generated things: names, histories, personalities, descriptions, bios, event write-ups. Built from seeded facts; written by template or by AI, never used by the rules. Template text is regenerated on demand from a pinned template version; AI text is stored once per galaxy ([0035](decisions/0035-ai-characterization.md), [0093](decisions/0093-template-text-storage.md)). |
