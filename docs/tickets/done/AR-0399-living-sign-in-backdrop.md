@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E05 Web client shell |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0380](done/AR-0380-sign-in-and-sign-up-design.md) |
-| Canon | [0123](../lore/decisions/0123-living-sign-in-backdrop.md), [0118](../lore/decisions/0118-cold-steel-visual-identity.md), [0092](../lore/decisions/0092-web-client-conventions.md) |
+| Depends on | [AR-0380](AR-0380-sign-in-and-sign-up-design.md) |
+| Canon | [0123](../../lore/decisions/0123-living-sign-in-backdrop.md), [0118](../../lore/decisions/0118-cold-steel-visual-identity.md), [0092](../../lore/decisions/0092-web-client-conventions.md) |
 | Branch | `feat-ar-0399-living-sign-in-backdrop` |
-| PR | |
+| PR | [#130](https://github.com/abrown5421/astral-reach/pull/130) |
 
 ## Context
 
