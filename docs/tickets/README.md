@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0031](AR-0031-google-sign-in.md) — Google sign-in (E03)
+*(none)*
 
 ### In review
 *(none)*
@@ -378,6 +378,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0031](done/AR-0031-google-sign-in.md) — Google sign-in (E03)
 - [AR-0393](done/AR-0393-required-checks-doc.md) — Required checks in the procedures (E04)
 - [AR-0398](done/AR-0398-notice-and-event-sounds.md) — Notice and event sounds (E39)
 - [AR-0397](done/AR-0397-interface-sounds.md) — Interface sounds (E39)
