@@ -1,0 +1,78 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`civilization placement (AR-0085) > is deterministic and places known Enclaves for a known seed 1`] = `
+[
+  {
+    "homeBodyId": "b3",
+    "homeSystemId": "s-4-1:12-17:0",
+    "id": "enclave-1",
+    "sectorIds": [
+      "s-4-1",
+      "s-4-2",
+    ],
+    "systemIds": [
+      "s-4-1:12-17:0",
+    ],
+    "type": "interstellar-power",
+  },
+  {
+    "homeBodyId": "b4",
+    "homeSystemId": "s-6-1:13-18:0",
+    "id": "enclave-2",
+    "sectorIds": [
+      "s-6-1",
+    ],
+    "systemIds": [
+      "s-6-1:13-18:0",
+    ],
+    "type": "interstellar-power",
+  },
+  {
+    "homeBodyId": "b7",
+    "homeSystemId": "s-5-9:10-8:1",
+    "id": "enclave-3",
+    "sectorIds": [
+      "s-5-9",
+      "s-6-9",
+    ],
+    "systemIds": [
+      "s-5-9:10-8:1",
+    ],
+    "type": "interstellar-power",
+  },
+  {
+    "homeBodyId": "b4",
+    "homeSystemId": "s-4-6:13-15:2",
+    "id": "enclave-4",
+    "sectorIds": [
+      "s-4-6",
+      "s-3-6",
+    ],
+    "systemIds": [
+      "s-4-6:13-15:2",
+    ],
+    "type": "interstellar-power",
+  },
+  {
+    "homeBodyId": "b4",
+    "homeSystemId": "s-7-5:12-18:4",
+    "id": "enclave-5",
+    "sectorIds": [],
+    "systemIds": [
+      "s-7-5:12-18:4",
+    ],
+    "type": "local-spacefarer",
+  },
+  {
+    "homeBodyId": "b5",
+    "homeSystemId": "s-4-3:16-13:1",
+    "id": "enclave-6",
+    "sectorIds": [],
+    "systemIds": [
+      "s-4-3:16-13:1",
+      "s-4-3:16-13:0",
+    ],
+    "type": "local-spacefarer",
+  },
+]
+`;

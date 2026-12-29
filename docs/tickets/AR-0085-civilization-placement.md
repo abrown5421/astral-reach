@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E08 Life and civilization generation |
-| Status | Backlog |
+| Status | In progress |
 | Size | L |
 | Depends on | [AR-0083](done/AR-0083-species-from-physics.md), [AR-0076](done/AR-0076-starting-regions.md) |
 | Canon | [0095](../lore/decisions/0095-life-generation.md) (L1, L4, L6), [0032](../lore/decisions/0032-life-layers-and-enclaves.md), [0009](../lore/decisions/0009-galaxy-lifecycle-and-encounters.md), [0094](../lore/decisions/0094-galaxy-shape-and-generation.md) |
@@ -28,10 +28,10 @@ Enclave civilizations are placed at galaxy level because Interstellar Powers spa
 
 ## Acceptance criteria
 
-- [ ] Counts and type shares match targets.
-- [ ] L6 limits hold for every tested seed.
-- [ ] Territories don't overlap at the start.
-- [ ] Most starts have an Enclave within sector range.
+- [x] Counts and type shares match targets.
+- [x] L6 limits hold for every tested seed.
+- [x] Territories don't overlap at the start.
+- [x] Most starts have an Enclave within sector range.
 
 ## Test plan
 
@@ -49,3 +49,15 @@ Enclave civilizations are placed at galaxy level because Interstellar Powers spa
 ## Notes
 
 Interstellar Powers' home systems should sit away from starts, near the disc's richer zones.
+
+Built with: `life/enclaves.ts`: `placeEnclaves(galaxySeed, tools, galaxy)` places 50–80 Enclaves: about 60% pre-spacefaring, 30% Local Spacefarers and 4–8 Interstellar Powers. It takes about 0.1 s per galaxy.
+- **Homes:** each home is a world with at least Moderate, non-hardy life. Its founder is that world's first species, generated as sapient. Each placement records its `homePosition`.
+- **Spread:** Enclaves cluster around seeded centers, and some pre-spacefaring Enclaves are placed near starts.
+- **L6 limits:**
+  - no spacefaring territory in an arrival system or within 250 ly of a start center (`insideStartingRegion`);
+  - Local Spacefarers hold one to four systems within 60 ly and may border a starting region;
+  - Powers hold one or two whole sectors that touch no starting region, with homes at least 700 ly from every start;
+  - pre-spacefaring Enclaves hold one world anywhere.
+- **No overlap:** spacefaring territories never overlap.
+
+The numbers are `tuning.life.enclaves` (Q116). The glossary's Starting Region entry now gives the 250 ly extent.
