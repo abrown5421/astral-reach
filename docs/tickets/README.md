@@ -83,7 +83,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0074](AR-0074-deposits.md) — Deposits (E07)
 
 ### In review
 *(none)*
@@ -95,7 +95,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0031](AR-0031-google-sign-in.md) — Google sign-in (E03)
 - [AR-0032](AR-0032-discord-sign-in.md) — Discord sign-in (E03)
 - [AR-0033](AR-0033-linking-sign-in-methods.md) — Linking sign-in methods (E03)
-- [AR-0074](AR-0074-deposits.md) — Deposits (E07)
 - [AR-0075](AR-0075-names-and-designations.md) — Names and designations (E07)
 - [AR-0076](AR-0076-starting-regions.md) — Starting regions (E07)
 - [AR-0077](AR-0077-arrival-system-guarantees.md) — Arrival system guarantees (E07)

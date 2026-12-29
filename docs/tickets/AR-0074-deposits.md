@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E07 Galaxy generation |
-| Status | Backlog |
+| Status | In progress |
 | Size | L |
 | Depends on | [AR-0072](done/AR-0072-body-physics-and-habitability.md), [AR-0073](done/AR-0073-regions.md) |
 | Canon | [0094](../lore/decisions/0094-galaxy-shape-and-generation.md) (G3, G4), [0074](../lore/decisions/0074-master-material-list.md), [0022](../lore/decisions/0022-stranding-recovery.md), [0060](../lore/decisions/0060-refining.md), [materials](../lore/world/materials.md), [glossary: Deposit](../lore/glossary.md) |
@@ -27,10 +27,10 @@ Deposits are what the economy runs on. Physics decides which materials a body ca
 
 ## Acceptance criteria
 
-- [ ] Deposits only appear where physics allows.
-- [ ] Rare materials become more likely with distance from starts.
-- [ ] Every system has residual Nutrillium ore.
-- [ ] Amounts and grades are deterministic.
+- [x] Deposits only appear where physics allows.
+- [x] Rare materials become more likely with distance from starts.
+- [x] Every system has residual Nutrillium ore.
+- [x] Amounts and grades are deterministic.
 
 ## Test plan
 
@@ -50,3 +50,5 @@ Deposits are what the economy runs on. Physics decides which materials a body ca
 ## Notes
 
 Residual ore amounts must cover the stranding worst case (0062: about 180 kg of ore for one jump with the crude protocol); AR-0080 checks it.
+
+Built with: Built the material table (`space/materials.ts`: 37 generated raw materials from the master list, each with its rarity and a physics rule for where it occurs; the 6 from life, Ferals and salvage are left to E08 and AR-0078) and `generateBodyDeposits` / `generateSystemDeposits` (`space/deposits.ts`). Deposits sit in a region, an Atmosphere Layer, a whole belt or comet, or a solid body's air, with an amount in kg, a Richness, and an Ore Grade for Nutrillium ore. Odds and Richness rise with the Rarity Zone (start < 250 ly, near < 800, far < 1600, remote); every candidate draws the same numbers in every zone, so a farther zone only adds deposits and improves grades. Regolith covers every airless surface. Each system's residual Nutrillium ore (250–600 kg, above the 180 kg stranding worst case) sits on a body picked from the system seed; a system that rolled no bodies now keeps one lone comet so it always has a host (0022). Defaults where canon is silent: the zone distances, Hadalite and Nullstone as special-place materials with flat odds, graded Nutrillium on any solid place, residual ore never on a giant. All numbers are Q115 tuning entries. Glossary: Richness.

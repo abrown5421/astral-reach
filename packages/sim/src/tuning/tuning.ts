@@ -779,10 +779,11 @@ export const tuning = defineTuning({
       source: { question: 'Q115' },
     }),
     cometSlots: entry({
-      schema: z.number().int().min(0),
+      schema: z.number().int().min(1),
       value: 3,
       unit: 'count',
-      description: 'The most comets in a system; each slot holds one with `cometChance`.',
+      description:
+        'The most comets in a system; each slot holds one with `cometChance`. A system with no other body keeps one comet (0022).',
       source: { question: 'Q115' },
     }),
     cometChance: entry({
@@ -1095,6 +1096,113 @@ export const tuning = defineTuning({
       unit: 'amount',
       description:
         "Pressure ranges (bars) of a giant's upper, middle and deep Atmosphere Layers; each layer's pressure is a log-even draw and its temperature warms with depth.",
+      source: { question: 'Q115' },
+    }),
+    rarityZones: entry({
+      schema: z.tuple([z.number().positive(), z.number().positive(), z.number().positive()]),
+      value: [250, 800, 1600],
+      unit: 'distance',
+      description:
+        'Rarity Zone cut points in light-years from the nearest starting-region center: closer than the first is the start zone, then near, far, and remote beyond the last (0094 G4).',
+      source: { question: 'Q115' },
+    }),
+    rarityOdds: entry({
+      schema: z.strictObject({
+        common: z.tuple([weight, weight, weight, weight]),
+        uncommon: z.tuple([weight, weight, weight, weight]),
+        rare: z.tuple([weight, weight, weight, weight]),
+        veryRare: z.tuple([weight, weight, weight, weight]),
+        special: z.number().min(0).max(1),
+      }),
+      value: {
+        common: [0.5, 0.5, 0.5, 0.5],
+        uncommon: [0.15, 0.2, 0.25, 0.25],
+        rare: [0.02, 0.05, 0.1, 0.15],
+        veryRare: [0.003, 0.015, 0.04, 0.08],
+        special: 0.04,
+      },
+      unit: 'fraction',
+      description:
+        'The chance a place where physics allows a material holds a deposit of it, by rarity and Rarity Zone (start, near, far, remote). Special-place materials (Hadalite, Nullstone) use `special` wherever they can occur.',
+      source: { question: 'Q115' },
+    }),
+    richness: entry({
+      schema: z.strictObject({
+        spread: range,
+        byZone: z.tuple([
+          z.number().positive(),
+          z.number().positive(),
+          z.number().positive(),
+          z.number().positive(),
+        ]),
+      }),
+      value: { spread: [0.6, 1.4], byZone: [1, 1.15, 1.35, 1.6] },
+      unit: 'multiplier',
+      description:
+        "A deposit's Richness is a draw from spread times its Rarity Zone's byZone multiplier; it scales the deposit's amount (and, with E15, its yield).",
+      source: { question: 'Q115' },
+    }),
+    depositAmount: entry({
+      schema: z.strictObject({ common: range, uncommon: range, rare: range, veryRare: range }),
+      value: {
+        common: [2000, 20000],
+        uncommon: [1000, 8000],
+        rare: [200, 2000],
+        veryRare: [50, 500],
+      },
+      unit: 'amount',
+      description:
+        "A deposit's amount in kg (what it holds when full) before Richness, as a log-even draw by rarity.",
+      source: { question: 'Q115' },
+    }),
+    depositConditions: entry({
+      schema: z.strictObject({
+        coldIces: z.number().positive(),
+        methaneLakes: z.number().positive(),
+        methaneLakesPressure: z.number().positive(),
+        hydrocarbonChemistry: z.number().positive(),
+        phaseIce: z.number().positive(),
+        highGravity: z.number().positive(),
+      }),
+      value: {
+        coldIces: 100,
+        methaneLakes: 120,
+        methaneLakesPressure: 0.5,
+        hydrocarbonChemistry: 150,
+        phaseIce: 50,
+        highGravity: 2.2,
+      },
+      unit: 'amount',
+      description:
+        'Physical thresholds in the material table (kelvin, bars, Earth gravities): nitrogen ices below coldIces on cold worlds, methane lakes below methaneLakes with at least methaneLakesPressure of air, hydrocarbon chemistry below hydrocarbonChemistry, Phase Ice below phaseIce, Hadalite at highGravity or more.',
+      source: { question: 'Q115' },
+    }),
+    nutrillium: entry({
+      schema: z.strictObject({
+        chance: z.tuple([weight, weight, weight, weight]),
+        grades: z.tuple([
+          z.tuple([weight, weight, weight]),
+          z.tuple([weight, weight, weight]),
+          z.tuple([weight, weight, weight]),
+          z.tuple([weight, weight, weight]),
+        ]),
+        amount: z.strictObject({ poor: range, standard: range, rich: range }),
+        residual: range,
+      }),
+      value: {
+        chance: [0.015, 0.03, 0.05, 0.08],
+        grades: [
+          [0.6, 0.35, 0.05],
+          [0.45, 0.4, 0.15],
+          [0.3, 0.45, 0.25],
+          [0.2, 0.4, 0.4],
+        ],
+        amount: { poor: [500, 2000], standard: [1000, 4000], rich: [2000, 8000] },
+        residual: [250, 600],
+      },
+      unit: 'amount',
+      description:
+        'Nutrillium ore: the chance a solid place holds a graded deposit by Rarity Zone, the poor/standard/rich Ore Grade weights by zone, amounts in kg (before Richness) by grade, and the residual deposit every system keeps (kg; at least the 180 kg the stranding worst case needs, 0062 92d).',
       source: { question: 'Q115' },
     }),
     voidStartClearance: entry({

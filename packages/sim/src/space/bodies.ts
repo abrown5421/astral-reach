@@ -261,7 +261,10 @@ export function generatePlanetarySystem(
 
   const comets: Body[] = [];
   for (let slot = 0; slot < params.cometSlots; slot++) {
-    if (!layout.chance(params.cometChance)) continue;
+    // Every system keeps at least one body (a lone comet), so residual Nutrillium ore always has
+    // somewhere to be (0022). The chance is drawn either way, so no other system changes.
+    const lone = slot === params.cometSlots - 1 && bodies.length === 0 && comets.length === 0;
+    if (!layout.chance(params.cometChance) && !lone) continue;
     const cometOrbit = Math.max(innerEdge, outerEdge) * layout.range(...params.cometOrbit);
     const id = `c${comets.length + 1}`;
     comets.push(

@@ -291,6 +291,7 @@ Canonical terms for Astral Reach. Use these exact words in docs, code, and UI. A
 | **Extractor** | A structure that collects a material from a deposit over time. Improves through better versions. |
 | **Deposit** | A place where a material can be collected. Placed by the seed; runs out and regrows, slower for rarer materials. |
 | **Unowned Deposit** | A deposit outside any civilization's territory. Collecting from it has no consequences. |
+| **Richness** | How rich a deposit is compared with an average one of its material. Richer deposits hold more, and rarer materials grow richer farther from the starting regions ([0094](decisions/0094-galaxy-shape-and-generation.md) G4). |
 | **Regrowth** | The gradual return of a depleted deposit over time. |
 | **Stockpile** | Materials stored at one place: the vessel or a holding. Limited by capacity; available only where it is. |
 | **Storage Capacity** | How much a stockpile can hold. Grows through milestones. |

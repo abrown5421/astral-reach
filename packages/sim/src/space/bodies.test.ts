@@ -156,6 +156,8 @@ describe('planetary systems (AR-0071)', () => {
       GENERATED.filter(({ system }) => system.bodies.every((b) => b.type === 'comet')).length / N;
     expect(empty).toBeGreaterThan(0);
     expect(empty).toBeLessThan(0.06);
+    // An empty system still keeps a lone comet, so residual ore has somewhere to be (0022).
+    expect(GENERATED.every(({ system }) => system.bodies.length > 0)).toBe(true);
     const mean = TOP.filter((b) => b.type !== 'comet').length / N;
     expect(mean).toBeGreaterThan(4);
     expect(mean).toBeLessThan(params.maxPlanets);
