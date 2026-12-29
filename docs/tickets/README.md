@@ -83,7 +83,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0073](AR-0073-regions.md) — Regions (E07)
+*(none)*
 
 ### In review
 *(none)*
@@ -395,6 +395,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0393](AR-0393-required-checks-doc.md) — Required checks in the procedures (E04)
 
 ### Done
+- [AR-0073](done/AR-0073-regions.md) — Regions (E07)
 - [AR-0072](done/AR-0072-body-physics-and-habitability.md) — Body physics and habitability (E07)
 - [AR-0071](done/AR-0071-planetary-systems.md) — Planetary systems (E07)
 - [AR-0070](done/AR-0070-stars.md) — Stars (E07)

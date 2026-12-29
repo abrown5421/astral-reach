@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E07 Galaxy generation |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0072](done/AR-0072-body-physics-and-habitability.md) |
-| Canon | [0065](../lore/decisions/0065-the-home-world.md) (10e), [0070](../lore/decisions/0070-colony-simulation.md), [glossary: Region](../lore/glossary.md) |
+| Depends on | [AR-0072](AR-0072-body-physics-and-habitability.md) |
+| Canon | [0065](../../lore/decisions/0065-the-home-world.md) (10e), [0070](../../lore/decisions/0070-colony-simulation.md), [glossary: Region](../../lore/glossary.md) |
 | Branch | `feat-ar-0073-regions` |
-| PR | |
+| PR | [#111](https://github.com/abrown5421/astral-reach/pull/111) |
 
 ## Context
 
@@ -23,7 +23,7 @@ Each world has about 6–12 seeded regions, each with terrain, climate, deposits
 4. Gas giants have no surface regions; they have orbital slots and atmosphere layers for harvesting.
 5. A region's native life is an input from E08; its deposits come from AR-0074.
 6. All numbers are provisional entries in the tuning module tagged **Q115** (AR-0004).
-7. Pure and deterministic in `packages/sim`, using only seeded streams (AR-0001, AR-0002); nothing generated is stored ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 5, 6).
+7. Pure and deterministic in `packages/sim`, using only seeded streams (AR-0001, AR-0002); nothing generated is stored ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 5, 6).
 
 ## Acceptance criteria
 
