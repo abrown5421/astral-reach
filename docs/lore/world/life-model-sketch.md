@@ -1,6 +1,6 @@
 # Life Model: TypeScript Sketch
 
-Status: Draft. **Illustrative only, not a schema.** Change it freely.
+Status: Draft. **Reference only, superseded.** The Zod schemas in `packages/sim/src/life/` are now the definition of the life model ([0095](../decisions/0095-life-generation.md) L3, AR-0081); this sketch is kept as history.
 Concepts and review notes: [life-and-civilizations.md](life-and-civilizations.md)
 
 The developer's original sketch of the Species, Population, and Civilization model, kept as written. When implemented, it becomes Zod schemas in `packages/sim` (see the CLAUDE.md architecture rules), and this file becomes history.

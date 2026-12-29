@@ -25,3 +25,4 @@ export * from './moderation/index.js';
 export * from './text/index.js';
 export * from './insignia/index.js';
 export * from './space/index.js';
+export * from './life/index.js';
