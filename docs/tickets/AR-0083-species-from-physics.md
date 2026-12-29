@@ -6,7 +6,7 @@
 | Epic | E08 Life and civilization generation |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0082](AR-0082-biospheres.md) |
+| Depends on | [AR-0082](done/AR-0082-biospheres.md) |
 | Canon | [0095](../lore/decisions/0095-life-generation.md), [0036](../lore/decisions/0036-quick-resolutions-batch-1.md) (Q60), [0032](../lore/decisions/0032-life-layers-and-enclaves.md), [life and civilizations](../lore/world/life-and-civilizations.md) (principles 1, 2, 7) |
 | Branch | `feat-ar-0083-species-from-physics` |
 | PR | |

@@ -9,6 +9,12 @@
 // latitude bands get their fair share), then each region borders its nearest neighbors. Deposits
 // arrive with AR-0074 and native life with E08.
 
+import {
+  generateBiosphere,
+  regionNativeLife,
+  regionSpeciesCounts,
+  type RegionConditions,
+} from '../life/biosphere.js';
 import type { Rng, Seed } from '../rng/index.js';
 import { tuning } from '../tuning/index.js';
 import { bodySeedFor, type Body } from './bodies.js';
@@ -111,7 +117,11 @@ export function generateBodyRegions(
   tools: GenerationTools,
   body: Body,
   physics: BodyPhysics,
-  nativeLife: (regionId: string) => NativeLife = () => 'none',
+  /** Each region's native-life factor, in region order: from the body's biosphere (AR-0082) unless replaced. */
+  nativeLife: (regions: readonly RegionConditions[]) => readonly NativeLife[] = (regions) => {
+    const biosphere = generateBiosphere(systemSeed, tools, body, physics);
+    return regionNativeLife(biosphere, regionSpeciesCounts(systemSeed, tools, biosphere, regions));
+  },
 ): BodyRegions {
   if (physics.bodyId !== body.id) throw new Error('physics belongs to another body');
   const rng = tools.rng(
@@ -195,7 +205,7 @@ function surfaceRegions(
   rng: Rng,
   body: Body,
   physics: BodyPhysics,
-  nativeLife: (regionId: string) => NativeLife,
+  nativeLife: (regions: readonly RegionConditions[]) => readonly NativeLife[],
 ): Region[] {
   const g = tuning.generation;
   const [min, max] = regionCountRange(body.radius);
@@ -240,10 +250,11 @@ function surfaceRegions(
   }
 
   const neighbors = adjacency(points, g.regionNeighbors.value);
+  const life = nativeLife(drafts);
   return drafts.map((d, i) => ({
     ...d,
     hazards: hazardsFor(rng, physics, d.terrain, d.climate),
-    nativeLife: nativeLife(d.id),
+    nativeLife: life[i] ?? 'none',
     neighbors: [...(neighbors[i] ?? [])].sort((a, b) => a - b).map((n) => `r${String(n + 1)}`),
   }));
 }

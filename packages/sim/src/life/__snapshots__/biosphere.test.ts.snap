@@ -1,0 +1,211 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`biospheres (AR-0082) > produces known biospheres for known seeds 1`] = `
+[
+  {
+    "body": "b2",
+    "nativeLife": {
+      "rating": "ideal",
+    },
+    "space": null,
+    "surface": {
+      "biochemistry": "carbon-water",
+      "habitats": [
+        "land",
+        "underground",
+      ],
+      "hardy": false,
+      "richness": "sparse",
+      "speciesCount": 8,
+    },
+  },
+  {
+    "body": "b3",
+    "nativeLife": {
+      "rating": "habitable",
+    },
+    "space": null,
+    "surface": {
+      "biochemistry": "silicon",
+      "habitats": [
+        "land",
+        "underground",
+        "air",
+      ],
+      "hardy": false,
+      "richness": "moderate",
+      "speciesCount": 25,
+    },
+  },
+  {
+    "body": "b5",
+    "nativeLife": {
+      "rating": "habitable",
+    },
+    "space": null,
+    "surface": {
+      "biochemistry": "carbon-methane",
+      "habitats": [
+        "land",
+        "underground",
+        "air",
+      ],
+      "hardy": false,
+      "richness": "moderate",
+      "speciesCount": 14,
+    },
+  },
+  {
+    "body": "b6",
+    "nativeLife": {
+      "rating": "habitable",
+    },
+    "space": null,
+    "surface": {
+      "biochemistry": "carbon-methane",
+      "habitats": [
+        "land",
+        "underground",
+      ],
+      "hardy": false,
+      "richness": "rich",
+      "speciesCount": 66,
+    },
+  },
+  {
+    "body": "b4-m4",
+    "nativeLife": {
+      "rating": "ideal",
+    },
+    "space": null,
+    "surface": {
+      "biochemistry": "carbon-water",
+      "habitats": [
+        "underground",
+      ],
+      "hardy": true,
+      "richness": "sparse",
+      "speciesCount": 9,
+    },
+  },
+  {
+    "body": "b5-m6",
+    "nativeLife": {
+      "rating": "ideal",
+    },
+    "space": null,
+    "surface": {
+      "biochemistry": "carbon-water",
+      "habitats": [
+        "underground",
+      ],
+      "hardy": true,
+      "richness": "microbial",
+      "speciesCount": 3,
+    },
+  },
+  {
+    "body": "b6",
+    "nativeLife": {
+      "rating": "habitable",
+    },
+    "space": null,
+    "surface": {
+      "biochemistry": "carbon-methane",
+      "habitats": [
+        "land",
+        "underground",
+      ],
+      "hardy": false,
+      "richness": "rich",
+      "speciesCount": 48,
+    },
+  },
+  {
+    "body": "b7-m1",
+    "nativeLife": {
+      "rating": "ideal",
+    },
+    "space": null,
+    "surface": {
+      "biochemistry": "carbon-water",
+      "habitats": [
+        "underground",
+      ],
+      "hardy": true,
+      "richness": "microbial",
+      "speciesCount": 3,
+    },
+  },
+  {
+    "body": "b10",
+    "nativeLife": {
+      "rating": "habitable",
+    },
+    "space": null,
+    "surface": {
+      "biochemistry": "carbon-methane",
+      "habitats": [
+        "land",
+        "underground",
+      ],
+      "hardy": false,
+      "richness": "moderate",
+      "speciesCount": 20,
+    },
+  },
+  {
+    "body": "b2",
+    "nativeLife": {
+      "rating": "ideal",
+    },
+    "space": null,
+    "surface": {
+      "biochemistry": "energy",
+      "habitats": [
+        "underground",
+      ],
+      "hardy": true,
+      "richness": "microbial",
+      "speciesCount": 3,
+    },
+  },
+  {
+    "body": "b4",
+    "nativeLife": {
+      "rating": "ideal",
+    },
+    "space": null,
+    "surface": {
+      "biochemistry": "carbon-water",
+      "habitats": [
+        "land",
+        "water",
+        "underground",
+        "air",
+      ],
+      "hardy": false,
+      "richness": "sparse",
+      "speciesCount": 10,
+    },
+  },
+  {
+    "body": "b5",
+    "nativeLife": {
+      "rating": "ideal",
+    },
+    "space": null,
+    "surface": {
+      "biochemistry": "carbon-water",
+      "habitats": [
+        "land",
+        "underground",
+        "air",
+      ],
+      "hardy": false,
+      "richness": "microbial",
+      "speciesCount": 4,
+    },
+  },
+]
+`;

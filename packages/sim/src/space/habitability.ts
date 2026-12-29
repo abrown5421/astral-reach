@@ -30,7 +30,7 @@ export type AtmosphereKind = (typeof ATMOSPHERE_KINDS)[number];
 export const WATER_LEVELS = ['none', 'trace', 'frozen', 'lakes', 'seas', 'oceans'] as const;
 export type WaterLevel = (typeof WATER_LEVELS)[number];
 
-/** Native life as a factor: supplied by life generation (E08); `none` until then, which is no hazard. */
+/** Native life as a factor: from the body's biosphere (AR-0082); `none` (a lifeless world) is no hazard. */
 export type NativeLife = 'none' | { readonly rating: HabitabilityTier };
 
 type Range = readonly [number, number];

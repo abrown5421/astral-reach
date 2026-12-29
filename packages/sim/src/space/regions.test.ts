@@ -80,7 +80,7 @@ describe('regions (AR-0073)', () => {
 
   it('keeps every region well formed', () => {
     const problems: string[] = [];
-    for (const { body, regions } of SURFACE) {
+    for (const { body, regions, physics } of SURFACE) {
       const total = regions.regions.reduce((s, r) => s + r.areaShare, 0);
       if (Math.abs(total - 1) > 1e-9) problems.push(`${body.id}: shares sum to ${total}`);
       const ids = regions.regions.map((r) => r.id);
@@ -88,7 +88,11 @@ describe('regions (AR-0073)', () => {
       for (const r of regions.regions) {
         if (r.latitude < -90 || r.latitude > 90) problems.push(`${body.id}/${r.id}: latitude`);
         if (r.band !== bandFor(r.latitude)) problems.push(`${body.id}/${r.id}: band`);
-        if (r.nativeLife !== 'none') problems.push(`${body.id}/${r.id}: native life by default`);
+        // Native life comes from the body's biosphere (AR-0082): a region's is the world's or none.
+        const world = physics.factors.nativeLife;
+        if (r.nativeLife !== 'none' && r.nativeLife.rating !== world) {
+          problems.push(`${body.id}/${r.id}: native life differs from the world's`);
+        }
         const sorted = HAZARDS.filter((h) => r.hazards.includes(h));
         if (sorted.join() !== r.hazards.join()) problems.push(`${body.id}/${r.id}: hazard order`);
       }
