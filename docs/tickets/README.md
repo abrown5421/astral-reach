@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0402](AR-0402-provider-reauthentication.md) — Provider re-authentication (E03)
+*(none)*
 
 ### In review
 *(none)*
@@ -376,6 +376,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0402](done/AR-0402-provider-reauthentication.md) — Provider re-authentication (E03)
 - [AR-0033](done/AR-0033-linking-sign-in-methods.md) — Linking sign-in methods (E03)
 - [AR-0401](done/AR-0401-discord-rate-limit-diagnostics.md) — Discord rate-limit diagnostics (E03)
 - [AR-0032](done/AR-0032-discord-sign-in.md) — Discord sign-in (E03)
