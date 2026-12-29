@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0401](AR-0401-discord-rate-limit-diagnostics.md) — Discord rate-limit diagnostics (E03)
+*(none)*
 
 ### In review
 *(none)*
@@ -377,6 +377,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0401](done/AR-0401-discord-rate-limit-diagnostics.md) — Discord rate-limit diagnostics (E03)
 - [AR-0032](done/AR-0032-discord-sign-in.md) — Discord sign-in (E03)
 - [AR-0031](done/AR-0031-google-sign-in.md) — Google sign-in (E03)
 - [AR-0393](done/AR-0393-required-checks-doc.md) — Required checks in the procedures (E04)

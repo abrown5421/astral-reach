@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | fix |
 | Epic | E03 Accounts and auth |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0032](done/AR-0032-discord-sign-in.md) |
-| Canon | [0052](../lore/decisions/0052-authentication-and-accounts.md), [0053](../lore/decisions/0053-in-house-auth-and-age-limit.md) |
+| Depends on | [AR-0032](AR-0032-discord-sign-in.md) |
+| Canon | [0052](../../lore/decisions/0052-authentication-and-accounts.md), [0053](../../lore/decisions/0053-in-house-auth-and-age-limit.md) |
 | Branch | `fix-ar-0401-discord-rate-limit-diagnostics` |
-| PR | |
+| PR | [#141](https://github.com/abrown5421/astral-reach/pull/141) |
 
 ## Context
 
