@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E09 Galaxy lifecycle |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0007](done/AR-0007-galaxy-state-model.md), [AR-0076](done/AR-0076-starting-regions.md) |
-| Canon | [0052](../lore/decisions/0052-authentication-and-accounts.md) (85c), [0045](../lore/decisions/0045-ship-to-civilization.md), [0047](../lore/decisions/0047-starting-inventory.md), [0036](../lore/decisions/0036-quick-resolutions-batch-1.md) (starting age), [glossary: Commander](../lore/glossary.md) |
+| Depends on | [AR-0007](AR-0007-galaxy-state-model.md), [AR-0076](AR-0076-starting-regions.md) |
+| Canon | [0052](../../lore/decisions/0052-authentication-and-accounts.md) (85c), [0045](../../lore/decisions/0045-ship-to-civilization.md), [0047](../../lore/decisions/0047-starting-inventory.md), [0036](../../lore/decisions/0036-quick-resolutions-batch-1.md) (starting age), [glossary: Commander](../../lore/glossary.md) |
 | Branch | `feat-ar-0092-commander-and-starting-state` |
-| PR | |
+| PR | [#146](https://github.com/abrown5421/astral-reach/pull/146) |
 
 ## Context
 
