@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0096](AR-0096-activity-tracking.md) — Activity tracking (E09)
+*(none)*
 
 ### In review
 *(none)*
@@ -370,6 +370,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0096](done/AR-0096-activity-tracking.md) — Activity tracking (E09)
 - [AR-0095](done/AR-0095-invite-codes.md) — Invite codes (E09)
 - [AR-0094](done/AR-0094-closing-enrollment.md) — Closing enrollment (E09)
 - [AR-0093](done/AR-0093-begin-expedition.md) — Begin Expedition (E09)

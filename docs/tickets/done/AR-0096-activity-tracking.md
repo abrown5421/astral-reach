@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E09 Galaxy lifecycle |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0092](done/AR-0092-commander-and-starting-state.md), [AR-0020](done/AR-0020-command-path.md), [AR-0037](done/AR-0037-account-deletion.md) |
-| Canon | [0010](../lore/decisions/0010-permanent-galaxies-neglect-decay.md), [0096](../lore/decisions/0096-lifecycle-details.md) (Y1) |
+| Depends on | [AR-0092](AR-0092-commander-and-starting-state.md), [AR-0020](AR-0020-command-path.md), [AR-0037](AR-0037-account-deletion.md) |
+| Canon | [0010](../../lore/decisions/0010-permanent-galaxies-neglect-decay.md), [0096](../../lore/decisions/0096-lifecycle-details.md) (Y1) |
 | Branch | `feat-ar-0096-activity-tracking` |
-| PR | |
+| PR | [#150](https://github.com/abrown5421/astral-reach/pull/150) |
 
 ## Context
 
