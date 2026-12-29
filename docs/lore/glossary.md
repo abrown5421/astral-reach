@@ -258,6 +258,7 @@ Canonical terms for Astral Reach. Use these exact words in docs, code, and UI. A
 | **Enclave Archetype** | The seeded template an Enclave's traits are rolled from. Sixteen to start: Hive Collective, Merchant Houses, Theocracy, Warrior Caste, Scholar Council, Nomad Fleets, Machine Collective, Isolationists, Agrarian Commune, Federation, Oligarchy, Mystic Wanderers, Syndicate, Penal Colony, Scavenger Clans, Symbiotic Biosphere ([0095](decisions/0095-life-generation.md)). |
 | **World Affinity** | The kinds of worlds an Enclave archetype favors; weights which archetypes arise on a home world. |
 | **Era Curve** | A spacefaring civilization's seeded rise, peak and decline over game time, computable for any moment. |
+| **Splinter** | A faction that breaks away from its Enclave in seeded history, holding part of its territory until it rejoins. |
 | **Pre-spacefaring** | Enclave type: hasn't left its planet. Knows no Nutrillium. |
 | **Local Spacefarer** | Enclave type: holds one or a few systems. Knows NT-8 at minimum. |
 | **Interstellar Power** | Enclave type: an empire spanning sectors. Knows NT-8 and NT-9. |
