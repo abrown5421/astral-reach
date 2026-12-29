@@ -27,7 +27,11 @@ export type EntityId = z.infer<typeof EntityIdSchema>;
 /** A Commander's ID (assigned by the API from the account; its shape is E03's). */
 export const CommanderIdSchema = z.string().min(1);
 
-/** A galaxy's ID: `galaxy-` and 32 hex digits, derived from its seed (`galaxyIdFor`). */
+/**
+ * A galaxy's ID: `galaxy-` and 32 hex digits. Dev galaxies, scenarios and tests derive it from the
+ * seed (`galaxyIdFor`); galaxies made by Begin Expedition get a random one (AR-0091), so the ID
+ * never reveals the hidden seed.
+ */
 export const GalaxyIdSchema = z.string().regex(/^galaxy-[0-9a-f]{32}$/, 'Not a galaxy ID.');
 export type CommanderId = z.infer<typeof CommanderIdSchema>;
 
@@ -85,13 +89,49 @@ export const GalaxyStateV3Schema = GalaxyStateV2Schema.extend({
   templateVersion: TemplateVersionSchema,
 });
 
+/** Whether a galaxy takes new Commanders (0007, 0009): enrolling, then closed for good. */
+export const GalaxyStatusSchema = z.enum(['enrolling', 'closed']);
+export type GalaxyStatus = z.infer<typeof GalaxyStatusSchema>;
+
+/** A galaxy's enrollment (AR-0091; 0007, 0009, 0096). */
+export const EnrollmentSchema = z.object({
+  status: GalaxyStatusSchema,
+  /** When the enrollment window ends (Q117). Enrollment ends then, or at 25 Commanders. */
+  windowEndsAt: RealTimestampSchema,
+  /** When enrollment ended. Set once the galaxy is closed. */
+  closedAt: RealTimestampSchema.optional(),
+});
+export type Enrollment = z.infer<typeof EnrollmentSchema>;
+
+/**
+ * Version 4 (AR-0091): the galaxy records its enrollment, so the server can find the enrolling
+ * galaxy and close it. Otherwise the same as version 3.
+ */
+export const GalaxyStateV4Schema = GalaxyStateV3Schema.extend({
+  schemaVersion: z.literal(4),
+  enrollment: EnrollmentSchema,
+});
+
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV3Schema;
+export const GalaxyStateSchema = GalaxyStateV4Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
 export function galaxyIdFor(seed: Seed): string {
   return `galaxy-${seedToHex(seed)}`;
+}
+
+export interface GalaxyStateOptions {
+  /** The template version to pin; the current one by default. */
+  readonly templateVersion?: TemplateVersion;
+  /** The galaxy's ID; derived from the seed by default (`galaxyIdFor`). */
+  readonly galaxyId?: string;
+  /**
+   * The galaxy's enrollment. By default it is closed from the start: only Begin Expedition opens
+   * galaxies to new Commanders (`createEnrollingGalaxy`); dev galaxies, scenarios and tests place
+   * their Commanders directly.
+   */
+  readonly enrollment?: Enrollment;
 }
 
 /**
@@ -102,13 +142,18 @@ export function createGalaxyState(
   seed: Seed,
   generatorVersion: GeneratorVersion,
   now: number,
-  templateVersion: TemplateVersion = CURRENT_TEMPLATE_VERSION,
+  options: GalaxyStateOptions = {},
 ): GalaxyState {
+  const {
+    templateVersion = CURRENT_TEMPLATE_VERSION,
+    galaxyId = galaxyIdFor(seed),
+    enrollment = { status: 'closed', windowEndsAt: now, closedAt: now },
+  } = options;
   return GalaxyStateSchema.parse({
-    schemaVersion: 3,
+    schemaVersion: 4,
     generatorVersion,
     templateVersion,
-    galaxyId: galaxyIdFor(seed),
+    galaxyId,
     seed: [...seed],
     createdAt: now,
     advancedTo: now,
@@ -117,6 +162,7 @@ export function createGalaxyState(
     commanders: {},
     changes: {},
     timers: [],
+    enrollment,
   });
 }
 

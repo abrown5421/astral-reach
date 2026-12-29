@@ -199,6 +199,7 @@ describe('listing', () => {
     expect(tuningForQuestion(registry, 'Q90').map((e) => e.entry.value)).toEqual([3]);
     expect(tuningForQuestion(registry, 'Q999')).toEqual([]);
     expect(tuningForQuestion(tuning, 'Q117').map((e) => e.path)).toEqual([
+      'lifecycle.enrollmentWindow',
       'lifecycle.neglectGracePeriod',
     ]);
   });

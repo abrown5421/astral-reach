@@ -106,6 +106,7 @@ export {
   type ScenarioListResponse,
   type ScenarioLoadResponse,
 } from './dev-scenarios.js';
+export { GalaxySummarySchema, type GalaxySummary } from './galaxies.js';
 export {
   DevGalaxyListResponseSchema,
   DevGalaxyResetResponseSchema,

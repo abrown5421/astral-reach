@@ -3,6 +3,7 @@ export {
   CommanderStateSchema,
   CommanderStateV1Schema,
   createGalaxyState,
+  EnrollmentSchema,
   EntityIdSchema,
   galaxyIdFor,
   GalaxyIdSchema,
@@ -10,10 +11,16 @@ export {
   GalaxyStateV1Schema,
   GalaxyStateV2Schema,
   GalaxyStateV3Schema,
+  GalaxyStateV4Schema,
+  GalaxyStatusSchema,
   nextId,
   type CommanderId,
   type CommanderState,
+  type Enrollment,
   type EntityId,
   type GalaxyState,
+  type GalaxyStateOptions,
+  type GalaxyStatus,
 } from './state.js';
+export { createEnrollingGalaxy, type EnrollingGalaxyInput } from './enrollment.js';
 export { GALAXY_DOCUMENT } from './document.js';

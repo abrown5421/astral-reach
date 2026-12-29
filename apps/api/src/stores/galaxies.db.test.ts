@@ -162,12 +162,22 @@ describe('galaxy store', () => {
 
 describe('galaxy store migration on read', () => {
   it('loads a version 1 galaxy migrated to the current version, and stores it on the next save', async () => {
-    // Version 2 (AR-0037) only adds an optional field; version 3 (AR-0063) pins template version 1.
+    // Version 2 (AR-0037) only adds an optional field; version 3 (AR-0063) pins template version 1;
+    // version 4 (AR-0091) closes it since its start.
     const current = newGalaxy();
     const old = Object.fromEntries(
-      Object.entries({ ...current, schemaVersion: 1 }).filter(([key]) => key !== 'templateVersion'),
-    ) as Omit<typeof current, 'templateVersion' | 'schemaVersion'> & { schemaVersion: number };
-    const upgraded = { ...old, schemaVersion: 3, templateVersion: 1 };
+      Object.entries({ ...current, schemaVersion: 1 }).filter(
+        ([key]) => key !== 'templateVersion' && key !== 'enrollment',
+      ),
+    ) as Omit<typeof current, 'templateVersion' | 'schemaVersion' | 'enrollment'> & {
+      schemaVersion: number;
+    };
+    const upgraded = {
+      ...old,
+      schemaVersion: 4,
+      templateVersion: 1,
+      enrollment: { status: 'closed', windowEndsAt: old.createdAt, closedAt: old.createdAt },
+    };
     await raw().insertOne({ ...old });
 
     const loaded = await store().load(old.galaxyId);

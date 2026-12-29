@@ -65,12 +65,19 @@ describe('mark-commander-ownerless', () => {
 
 describe('galaxy document version 2', () => {
   it('migrates a version 1 galaxy: every Commander stays owned', () => {
-    const current = withoutKey(galaxy(), 'templateVersion');
+    const { enrollment, ...withEnrollment } = galaxy();
+    const current = withoutKey(withEnrollment, 'templateVersion');
     const v1 = { ...current, schemaVersion: 1 };
     const migrated = migrate(GALAXY_DOCUMENT, v1);
     if (!migrated.ok) throw new Error(migrated.error.message);
     expect(migrated.fromVersion).toBe(1);
-    // Through version 2 (owned Commanders) to the current version 3 (AR-0063: template version 1).
-    expect(migrated.value).toEqual({ ...current, schemaVersion: 3, templateVersion: 1 });
+    // Through version 2 (owned Commanders), 3 (AR-0063: template version 1) and the current
+    // version 4 (AR-0091: closed since its start).
+    expect(migrated.value).toEqual({
+      ...current,
+      schemaVersion: 4,
+      templateVersion: 1,
+      enrollment,
+    });
   });
 });

@@ -107,6 +107,10 @@ export function storeError(error: GalaxyStoreError): ApiError {
       return new ApiError('ALREADY_EXISTS', 'That galaxy already exists.', {
         galaxyId: error.galaxyId,
       });
+    case 'ENROLLING_EXISTS':
+      return new ApiError('CONFLICT', 'Another galaxy is already enrolling. Try again.', {
+        galaxyId: error.galaxyId,
+      });
     case 'CONFLICT':
       return new ApiError(
         'CONFLICT',

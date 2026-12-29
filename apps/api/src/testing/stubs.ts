@@ -19,6 +19,7 @@ export const unusedGalaxyStore: GalaxyStore<GalaxyState> = {
   create: unused('galaxies.create'),
   overwrite: unused('galaxies.overwrite'),
   list: unused('galaxies.list'),
+  summaries: unused('galaxies.summaries'),
 };
 
 /** A text store for app tests that never resolve text: every call fails. */
