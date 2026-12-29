@@ -5,10 +5,12 @@
 // Candidates are tried nearest the center first. A candidate is accepted only when what no top-up
 // can fix holds: a steady main-sequence star, a body to land on, another system within stage-one
 // range, and a Habitable-or-better home world candidate within that range. Deposits that fall short
-// are topped up by the arrival guarantees (AR-0077), which can add stricter checks through `accept`.
+// are topped up by the arrival guarantees (AR-0077), the default `accept` check: a system where no
+// top-up can meet them is refused too.
 
 import type { Seed } from '../rng/index.js';
 import { tuning } from '../tuning/index.js';
+import { arrivalGuarantees } from './arrival.js';
 import { allBodies } from './bodies.js';
 import { distance, GenerationError, type GalaxyShape, type GenerationTools } from './shape.js';
 import type { StarField, StarSystem } from './stars.js';
@@ -75,7 +77,7 @@ export function generateStartingRegions(
   tools: GenerationTools,
   shape: GalaxyShape,
   field: StarField,
-  accept: ArrivalCheck = () => [],
+  accept: ArrivalCheck = arrivalGuarantees(tools, shape),
 ): StartingRegion[] {
   const g = tuning.generation;
   const range = g.stageOneRange.value;

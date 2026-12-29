@@ -1,0 +1,14 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`arrival guarantees (AR-0077) > is deterministic 1`] = `
+[
+  {
+    "bodyId": "b7-m1",
+    "depositId": "d7",
+    "from": 250.55079583182186,
+    "kind": "grown",
+    "material": "nutrillium-ore",
+    "to": 1500,
+  },
+]
+`;
