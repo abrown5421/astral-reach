@@ -124,3 +124,49 @@ export const ResetPasswordSchema = z.strictObject({
   token: z.string().min(1, 'The link is incomplete.').max(200),
   password: PasswordSchema,
 });
+
+/** The sign-in providers (AR-0031): standard OAuth 2.0 / OpenID Connect, handled by the API. */
+export const SignInProviderSchema = z.enum(['google']);
+export type SignInProvider = z.infer<typeof SignInProviderSchema>;
+
+/** `GET /api/auth/providers`: which providers this server has set up (client ID and secret). */
+export const AuthProvidersResponseSchema = z.strictObject({ google: z.boolean() });
+export type AuthProvidersResponse = z.infer<typeof AuthProvidersResponseSchema>;
+
+/**
+ * Why a provider sign-in came back to the sign-in page, as its `?error=` value:
+ * - `cancelled`: the player said no at the provider;
+ * - `failed`: the answer couldn't be checked (a stale or forged state, a bad token), or the
+ *   provider was unreachable;
+ * - `email-in-use`: a new identity whose email belongs to another account (never merged);
+ * - `email-unverified`: the provider hasn't verified the email (Discord requires it);
+ * - `account-unavailable`: the identity's account can no longer sign in;
+ * - `not-configured`: this server has no client set up for the provider.
+ */
+export const SocialSignInErrorSchema = z.enum([
+  'cancelled',
+  'failed',
+  'email-in-use',
+  'email-unverified',
+  'account-unavailable',
+  'not-configured',
+]);
+export type SocialSignInError = z.infer<typeof SocialSignInErrorSchema>;
+
+/**
+ * `GET /api/auth/social/pending`: a new provider identity waiting for the age and Terms step
+ * (AR-0027) before its account exists. `displayName` is the provider's suggestion, possibly empty.
+ */
+export const PendingSignUpResponseSchema = z.strictObject({
+  provider: SignInProviderSchema,
+  email: EmailAddressSchema.nullable(),
+  emailVerified: z.boolean(),
+  displayName: z.string().max(100),
+  /** The path in the web app to go to once the account exists. */
+  returnTo: z.string().max(500),
+});
+export type PendingSignUpResponse = z.infer<typeof PendingSignUpResponseSchema>;
+
+/** `POST /api/auth/social/complete`: the age gate, the Terms and a display name. */
+export const CompleteSignUpRequestSchema = AgeGateSchema.extend({ displayName: DisplayNameSchema });
+export type CompleteSignUpRequest = z.infer<typeof CompleteSignUpRequestSchema>;

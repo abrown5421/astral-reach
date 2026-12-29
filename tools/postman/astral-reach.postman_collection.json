@@ -2712,6 +2712,200 @@
           ]
         },
         {
+          "name": "Provider sign-in",
+          "description": "Google sign-in (AR-0031). The real trip needs a browser (Google signs the player in), so these requests check what can be checked without one: which providers are set up, the redirect to Google with PKCE, state and nonce, and the refusals. To sign in for real, open `{{baseUrl}}/api/auth/google/start` in a browser (locally through the web app, http://localhost:5173).",
+          "item": [
+            {
+              "name": "Providers",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 with each provider on or off', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json()).to.have.property('google');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/providers",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "providers"]
+                },
+                "description": "Which providers have a client in settings (`GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`); the app shows only these buttons."
+              },
+              "response": []
+            },
+            {
+              "name": "Start Google sign-in (302)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('302 to Google with PKCE, state and nonce, or back to sign-in when Google is off', () => {",
+                      "  pm.response.to.have.status(302);",
+                      "  const location = pm.response.headers.get('Location');",
+                      "  if (location.includes('accounts.google.com')) {",
+                      "    pm.expect(location).to.include('code_challenge_method=S256');",
+                      "    pm.expect(location).to.include('state=');",
+                      "    pm.expect(location).to.include('nonce=');",
+                      "    pm.expect(location).to.include(encodeURIComponent('/api/auth/google/callback'));",
+                      "  } else {",
+                      "    pm.expect(location).to.include('/sign-in?error=not-configured');",
+                      "  }",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/google/start?return=/galaxies",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "google", "start"],
+                  "query": [
+                    {
+                      "key": "return",
+                      "value": "/galaxies"
+                    }
+                  ]
+                },
+                "description": "Starts a flow: sets the short-lived `ar_oauth` cookie (state, PKCE verifier, nonce) and redirects to Google. Redirects aren't followed, so the answer shows where it goes."
+              },
+              "response": [],
+              "protocolProfileBehavior": {
+                "followRedirects": false
+              }
+            },
+            {
+              "name": "Callback with a forged state (302 failed)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('302 back to sign-in with error=failed (or not-configured)', () => {",
+                      "  pm.response.to.have.status(302);",
+                      "  pm.expect(pm.response.headers.get('Location')).to.match(/\\/sign-in\\?error=(failed|not-configured)$/);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/google/callback?code=made-up&state=forged",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "google", "callback"],
+                  "query": [
+                    {
+                      "key": "code",
+                      "value": "made-up"
+                    },
+                    {
+                      "key": "state",
+                      "value": "forged"
+                    }
+                  ]
+                },
+                "description": "A callback whose state doesn't match the flow cookie is refused before any code is exchanged."
+              },
+              "response": [],
+              "protocolProfileBehavior": {
+                "followRedirects": false
+              }
+            },
+            {
+              "name": "No sign-up waiting (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('404 NO_PENDING_SIGN_UP', () => {",
+                      "  pm.response.to.have.status(404);",
+                      "  pm.expect(pm.response.json().error.details.reason).to.equal('NO_PENDING_SIGN_UP');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/social/pending",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "social", "pending"]
+                },
+                "description": "A new Google identity waits here (the `ar_pending_signup` cookie) for the age gate and Terms. Without one, 404."
+              },
+              "response": []
+            },
+            {
+              "name": "Finish a sign-up that is not waiting (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('404 NO_PENDING_SIGN_UP', () => {",
+                      "  pm.response.to.have.status(404);",
+                      "  pm.expect(pm.response.json().error.details.reason).to.equal('NO_PENDING_SIGN_UP');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Requested-With",
+                    "value": "astral-reach"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/social/complete",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "social", "complete"]
+                },
+                "description": "`{displayName, dateOfBirth, termsVersion, acceptTerms: true}` with the CSRF header: creates the account for the waiting identity through the age gate and starts a session. Without a waiting identity, 404.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"displayName\": \"Commander Ada\",\n  \"dateOfBirth\": \"1990-04-02\",\n  \"termsVersion\": \"{{termsVersion}}\",\n  \"acceptTerms\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
           "name": "Profile",
           "description": "The signed-in player's own profile (AR-0035), as the dev account. Each request gets a fresh access token first. Renames are limited to 5 a day per account.",
           "item": [

@@ -6,7 +6,8 @@ import { apiError, fakeFetch, profile, session } from '../app/test-fetch';
 import { renderApp } from '../app/test-render';
 import { screenWidth } from '../app/test-screen';
 import { sessionEnded } from './session';
-import { dateOfBirth, REFUSED_MESSAGE, SIGN_UP_REFUSED_KEY } from './SignUpPage';
+import { dateOfBirth } from './DateOfBirthFields';
+import { REFUSED_MESSAGE, SIGN_UP_REFUSED_KEY } from './SignUpPage';
 
 const PASSWORD = 'orbital-lantern-quarry-91';
 

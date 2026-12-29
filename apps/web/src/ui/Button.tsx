@@ -35,6 +35,8 @@ export interface ButtonLinkProps {
   readonly className?: string | undefined;
   /** The cue a press plays (default `ui-click`); null for none. */
   readonly cue?: CueProp;
+  /** A full page load instead of an in-app route, for addresses the API answers (AR-0031). */
+  readonly reloadDocument?: boolean;
   readonly children: ReactNode;
 }
 
@@ -43,11 +45,13 @@ export function ButtonLink({
   variant = 'standard',
   className,
   cue,
+  reloadDocument = false,
   children,
 }: ButtonLinkProps) {
   return (
     <Link
       to={to}
+      reloadDocument={reloadDocument}
       className={buttonClasses(variant, className)}
       onClick={() => playPartCue(cue, 'ui-click')}
     >

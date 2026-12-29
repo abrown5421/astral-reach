@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0031](AR-0031-google-sign-in.md) — Google sign-in (E03)
 - [AR-0032](AR-0032-discord-sign-in.md) — Discord sign-in (E03)
 - [AR-0033](AR-0033-linking-sign-in-methods.md) — Linking sign-in methods (E03)
 - [AR-0091](AR-0091-creating-galaxies.md) — Creating galaxies (E09)
@@ -379,6 +378,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0031](done/AR-0031-google-sign-in.md) — Google sign-in (E03)
 - [AR-0393](done/AR-0393-required-checks-doc.md) — Required checks in the procedures (E04)
 - [AR-0398](done/AR-0398-notice-and-event-sounds.md) — Notice and event sounds (E39)
 - [AR-0397](done/AR-0397-interface-sounds.md) — Interface sounds (E39)

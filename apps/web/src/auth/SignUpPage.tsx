@@ -16,7 +16,9 @@ import { Link, useNavigate } from 'react-router';
 import { usePageTitle } from '../app/page-title';
 import { PATHS } from '../app/paths';
 import { playCue } from '../sound';
-import { Button, Checkbox, Icon, LoadingState, Notice, Select, TextField, useToast } from '../ui';
+import { Button, Checkbox, LoadingState, Notice, TextField, useToast } from '../ui';
+import { dateOfBirth, DateOfBirthFields } from './DateOfBirthFields';
+import { ProviderButtons } from './ProviderButtons';
 import { useSignInMutation, useSignUpMutation, useTermsQuery } from './auth-api';
 import { asApiError, formErrors, type FormErrors } from './form-errors';
 import styles from './AuthForm.module.css';
@@ -25,22 +27,8 @@ import styles from './AuthForm.module.css';
 export const SIGN_UP_REFUSED_KEY = 'astral-reach:sign-up-refused';
 export const REFUSED_MESSAGE = "We can't create an account for you.";
 
-const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-
-function refusedBefore(): boolean {
+/** Whether this browser was refused before (shared with finishing a provider sign-up). */
+export function refusedBefore(): boolean {
   try {
     return window.localStorage.getItem(SIGN_UP_REFUSED_KEY) === 'yes';
   } catch {
@@ -48,18 +36,12 @@ function refusedBefore(): boolean {
   }
 }
 
-function markRefused() {
+export function markRefused() {
   try {
     window.localStorage.setItem(SIGN_UP_REFUSED_KEY, 'yes');
   } catch {
     // The API's own marker still refuses this browser.
   }
-}
-
-/** `YYYY-MM-DD` from the three fields, or '' while any is empty. */
-export function dateOfBirth(year: string, month: string, day: string): string {
-  if (year.trim() === '' || month === '' || day.trim() === '') return '';
-  return `${year.trim().padStart(4, '0')}-${month.padStart(2, '0')}-${day.trim().padStart(2, '0')}`;
 }
 
 export function SignUpPage() {
@@ -212,29 +194,15 @@ export function SignUpPage() {
           error={errors.fields['password'] ?? pwProblem}
           required
         />
-        <fieldset
-          className={styles.dob}
-          aria-describedby={errors.fields['dateOfBirth'] !== undefined ? 'dob-error' : undefined}
-        >
-          <legend>Date of birth</legend>
-          <TextField label="Day" value={day} onChange={setDay} autoComplete="bday-day" />
-          <Select
-            label="Month"
-            value={month}
-            onChange={setMonth}
-            options={[
-              { value: '', label: 'Choose…' },
-              ...MONTHS.map((m, i) => ({ value: String(i + 1), label: m })),
-            ]}
-          />
-          <TextField label="Year" value={year} onChange={setYear} autoComplete="bday-year" />
-        </fieldset>
-        {errors.fields['dateOfBirth'] !== undefined && (
-          <p id="dob-error" className={styles.error}>
-            <Icon name="danger" />
-            {errors.fields['dateOfBirth']}
-          </p>
-        )}
+        <DateOfBirthFields
+          day={day}
+          month={month}
+          year={year}
+          onDay={setDay}
+          onMonth={setMonth}
+          onYear={setYear}
+          error={errors.fields['dateOfBirth']}
+        />
         <Checkbox
           label={`I accept the Terms of Service${terms.data ? ` (version ${terms.data.version})` : ''}.`}
           hint="The full text is published before launch."
@@ -246,6 +214,7 @@ export function SignUpPage() {
           Create account
         </Button>
       </form>
+      <ProviderButtons returnTo={PATHS.galaxies} />
       <p className={styles.links}>
         Already have an account? <Link to={PATHS.signIn}>Sign in</Link>
       </p>

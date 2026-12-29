@@ -5,9 +5,17 @@
 // runs background work. Everything a request needs is loaded, used and saved within it.
 
 import express, { type Express, type RequestHandler } from 'express';
-import { tuning, type GalaxyState, type TemplateVersions } from '@astral-reach/sim';
+import {
+  tuning,
+  type GalaxyState,
+  type SignInProvider,
+  type TemplateVersions,
+} from '@astral-reach/sim';
+import type { JWTVerifyGetKey } from 'jose';
 import { authenticate } from './auth/authenticate.js';
+import { googleKeys, googleProvider } from './auth/google.js';
 import { signingKeys } from './auth/keys.js';
+import { createPendingSignUps, type OAuthProvider } from './auth/oauth.js';
 import { createAccessTokens, type AccessTokens } from './auth/tokens.js';
 import type { ServerNow } from './clock.js';
 import { cors } from './http/cors.js';
@@ -18,7 +26,7 @@ import { webAppRoutes } from './http/web-app.js';
 import type { Logger } from './logging/logger.js';
 import { gameRulesFor, type GameRules } from './game/rules.js';
 import { loopbackOnly } from './http/loopback.js';
-import { withClockOffset } from './clock.js';
+import { readSystemClock, withClockOffset } from './clock.js';
 import type { DevClockStore } from './stores/dev-clock.js';
 import type { DevScenarioStore } from './stores/dev-scenarios.js';
 import type { ScenarioLibrary } from './dev/scenario-library.js';
@@ -41,6 +49,7 @@ import { devRoutes } from './routes/dev.js';
 import { emailPasswordRoutes } from './routes/email-password.js';
 import { passwordResetRoutes } from './routes/password-reset.js';
 import { profileRoutes } from './routes/profile.js';
+import { socialSignInRoutes } from './routes/social-sign-in.js';
 import { accountIdOfCaller, emailVerificationRoutes } from './routes/email-verification.js';
 import { viewRoutes } from './routes/views.js';
 import { textRoutes } from './routes/texts.js';
@@ -100,15 +109,29 @@ export interface AppDeps {
   readonly templates?: TemplateVersions;
   /** The long text players can open; by default the registered sources for `settings.devTools`. */
   readonly longTexts?: LongTextSources;
+  /** `fetch` for provider sign-in (AR-0031); tests pass recorded answers. */
+  readonly oauthFetch?: typeof fetch;
+  /** Google's ID-token keys; the published set by default (tests pass a local one). */
+  readonly googleKeys?: JWTVerifyGetKey;
+  /** Real time, for provider tokens and flows; `Date.now` by default. */
+  readonly realNow?: () => number;
 }
 
 export function createApp(deps: AppDeps): Express {
   const { settings, ping, logger, galaxies, serverNow, rateLimits, accounts, refreshTokens } = deps;
   const { emailTokens, mailer } = deps;
-  const tokens: AccessTokens = createAccessTokens(
-    signingKeys(settings.accessTokenSigningKey, settings.accessTokenPreviousKeys),
-    serverNow,
-  );
+  const keys = signingKeys(settings.accessTokenSigningKey, settings.accessTokenPreviousKeys);
+  const tokens: AccessTokens = createAccessTokens(keys, serverNow);
+  const realNow = deps.realNow ?? readSystemClock;
+  const oauthFetch = deps.oauthFetch ?? fetch;
+  const providers: Partial<Record<SignInProvider, OAuthProvider>> = {};
+  if (settings.google !== undefined) {
+    providers.google = googleProvider(settings.google, {
+      fetch: oauthFetch,
+      keys: deps.googleKeys ?? googleKeys(),
+      realNow,
+    });
+  }
   const rules = deps.rules ?? gameRulesFor(settings.devTools);
   const textService = createTextService({
     texts: deps.texts,
@@ -164,6 +187,18 @@ export function createApp(deps: AppDeps): Express {
     }),
   );
   app.use(authRoutes({ ...session, accounts, requireAccount }));
+  app.use(
+    socialSignInRoutes({
+      ...session,
+      accounts,
+      providers,
+      pending: createPendingSignUps(keys, serverNow),
+      webOrigin: settings.webOrigin,
+      realNow,
+      callbackLimit: rateLimit(SIGN_IN_LIMIT, limiter),
+      completeLimit: rateLimit(SIGN_UP_LIMIT, limiter),
+    }),
+  );
   const email = { accounts, emailTokens, mailer, serverNow, webOrigin: settings.webOrigin };
   app.use(
     emailVerificationRoutes({

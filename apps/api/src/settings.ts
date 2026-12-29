@@ -58,6 +58,10 @@ export const SettingsSchema = z.object({
   // The current Terms of Service version (AR-0027). Sign-up must accept it; raising it asks every
   // account to accept again at its next sign-in.
   TERMS_VERSION: TermsVersionSchema.default('1'),
+  // Google sign-in (AR-0031): the OAuth client from Google's console. Both or neither; without
+  // them the provider is off. The secret is secret: .env locally, the Render dashboard deployed.
+  GOOGLE_CLIENT_ID: z.string().trim().min(1).optional(),
+  GOOGLE_CLIENT_SECRET: z.string().trim().min(1).optional(),
   // Dev tools (AR-0039, 0051): on by default in local and test, off in staging and production.
   // Turning them on in staging or production stops the API at startup.
   DEV_TOOLS: z.enum(['on', 'off']).optional(),
@@ -98,12 +102,20 @@ export interface Settings {
   readonly accessTokenPreviousKeys: readonly Ed25519PublicJwk[];
   /** The current Terms of Service version (AR-0027). */
   readonly termsVersion: string;
+  /** Google's OAuth client (AR-0031); absent when Google sign-in is off. */
+  readonly google?: OAuthClient;
   /** Whether dev tools are on (AR-0039): only ever true in local and test. */
   readonly devTools: boolean;
   /** Whether the AI writer hook runs (AR-0066); off means templates only. */
   readonly aiText: boolean;
   /** A throwaway test database in place of astral-reach-<APP_ENV> (AR-0062); test only. */
   readonly databaseName?: string;
+}
+
+/** A provider's OAuth client (AR-0031). The secret never appears in logs or errors. */
+export interface OAuthClient {
+  readonly clientId: string;
+  readonly clientSecret: string;
 }
 
 /** Whether an environment may run dev tools at all (0051): local and test only. */
@@ -157,10 +169,13 @@ export function loadSettings(env: Environment): Settings {
     ACCESS_TOKEN_SIGNING_KEY,
     ACCESS_TOKEN_PREVIOUS_KEYS,
     TERMS_VERSION,
+    GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET,
     DEV_TOOLS,
     AI_TEXT,
     DATABASE_NAME,
   } = result.data;
+  const google = oauthClient('GOOGLE', GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET);
   if (DEV_TOOLS === 'on' && !devToolsAllowed(APP_ENV)) {
     throw new SettingsError([
       `DEV_TOOLS: dev tools are refused when APP_ENV is ${APP_ENV}. Remove DEV_TOOLS or set it to off.`,
@@ -182,8 +197,25 @@ export function loadSettings(env: Environment): Settings {
     accessTokenSigningKey: ACCESS_TOKEN_SIGNING_KEY,
     accessTokenPreviousKeys: ACCESS_TOKEN_PREVIOUS_KEYS ?? [],
     termsVersion: TERMS_VERSION,
+    ...(google === undefined ? {} : { google }),
     devTools: DEV_TOOLS === undefined ? devToolsAllowed(APP_ENV) : DEV_TOOLS === 'on',
     aiText: AI_TEXT === undefined ? aiTextByDefault(APP_ENV) : AI_TEXT === 'on',
     ...(DATABASE_NAME === undefined ? {} : { databaseName: DATABASE_NAME }),
   });
+}
+
+/** A provider's client from its two settings: both, or neither (the provider is off). */
+function oauthClient(
+  prefix: string,
+  clientId: string | undefined,
+  clientSecret: string | undefined,
+): OAuthClient | undefined {
+  if (clientId === undefined && clientSecret === undefined) return undefined;
+  if (clientId === undefined || clientSecret === undefined) {
+    const missing = clientId === undefined ? `${prefix}_CLIENT_ID` : `${prefix}_CLIENT_SECRET`;
+    throw new SettingsError([
+      `${missing} is required when the other ${prefix} setting is set (set both, or neither).`,
+    ]);
+  }
+  return { clientId, clientSecret };
 }

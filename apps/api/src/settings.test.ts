@@ -64,6 +64,25 @@ describe('loadSettings', () => {
     }
   });
 
+  it('turns Google sign-in on with both its client settings, and refuses just one', () => {
+    expect(loadSettings(valid).google).toBeUndefined();
+    const google = {
+      GOOGLE_CLIENT_ID: 'client.apps.googleusercontent.com',
+      GOOGLE_CLIENT_SECRET: 'shh',
+    };
+    expect(loadSettings({ ...valid, ...google }).google).toEqual({
+      clientId: 'client.apps.googleusercontent.com',
+      clientSecret: 'shh',
+    });
+    const onlyId = problemsFor({ ...valid, GOOGLE_CLIENT_ID: 'client' });
+    expect(onlyId).toEqual([
+      'GOOGLE_CLIENT_SECRET is required when the other GOOGLE setting is set (set both, or neither).',
+    ]);
+    const onlySecret = problemsFor({ ...valid, GOOGLE_CLIENT_SECRET: 'shh' });
+    expect(onlySecret[0]).toMatch(/^GOOGLE_CLIENT_ID is required/);
+    expect(JSON.stringify(onlySecret)).not.toContain('shh');
+  });
+
   it('refuses to start with DEV_TOOLS=on in staging or production', () => {
     for (const env of ['staging', 'production'] as const) {
       expect(problemsFor({ ...valid, APP_ENV: env, DEV_TOOLS: 'on' })).toEqual([

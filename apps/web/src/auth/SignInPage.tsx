@@ -1,24 +1,54 @@
 // Sign-in (AR-0054): email and password. Failures never say whether an account exists: the API
 // answers one "Wrong email or password." for all of them (0109). After signing in the player goes
-// back where they were (`returnPath`). Google and Discord join when AR-0031 and AR-0032 are built.
-import { EmailAddressSchema } from '@astral-reach/sim';
+// back where they were (`returnPath`). Providers the API has set up get a button (AR-0031); a
+// provider sign-in that fails comes back here with `?error=`, said in plain words.
+import {
+  EmailAddressSchema,
+  SocialSignInErrorSchema,
+  type SocialSignInError,
+} from '@astral-reach/sim';
 import { useState, type FormEvent } from 'react';
 import { useSelector } from 'react-redux';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { usePageTitle } from '../app/page-title';
 import { PATHS, returnPath } from '../app/paths';
 import { playCue } from '../sound';
 import { Button, Notice, TextField } from '../ui';
 import { useSignInMutation } from './auth-api';
 import { formErrors, type FormErrors } from './form-errors';
+import { ProviderButtons } from './ProviderButtons';
 import { selectSession } from './session';
 import styles from './AuthForm.module.css';
+
+/** What each provider sign-in failure says when it comes back here (`?error=`, AR-0031). */
+export const PROVIDER_ERRORS: Readonly<
+  Record<
+    SocialSignInError,
+    { readonly tone: 'info' | 'warning' | 'danger'; readonly title: string }
+  >
+> = {
+  cancelled: { tone: 'info', title: 'Sign-in was cancelled.' },
+  failed: { tone: 'danger', title: "That sign-in didn't work. Try again." },
+  'email-in-use': {
+    tone: 'warning',
+    title:
+      'An account already uses that email address. Sign in to it with your email and password.',
+  },
+  'email-unverified': {
+    tone: 'warning',
+    title: 'Verify your email address with the provider first, then try again.',
+  },
+  'account-unavailable': { tone: 'danger', title: 'This account can no longer sign in.' },
+  'not-configured': { tone: 'warning', title: "That sign-in method isn't available right now." },
+};
 
 export function SignInPage() {
   usePageTitle('Sign in');
   const { signedOutReason } = useSelector(selectSession);
   const location = useLocation();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const providerError = SocialSignInErrorSchema.safeParse(params.get('error'));
   const [signIn, { isLoading }] = useSignInMutation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -51,6 +81,7 @@ export function SignInPage() {
         <Notice tone="warning" title="Your session ended. Sign in again." />
       )}
       {signedOutReason === 'signed-out' && <Notice tone="info" title="You signed out." />}
+      {providerError.success && <Notice {...PROVIDER_ERRORS[providerError.data]} />}
       {signedOutReason === 'account-deleted' && (
         <Notice tone="info" title="Your account was deleted." />
       )}
@@ -78,6 +109,7 @@ export function SignInPage() {
           Sign in
         </Button>
       </form>
+      <ProviderButtons returnTo={returnPath(location.state)} />
       <p className={styles.links}>
         <Link to={PATHS.resetPassword}>Forgot your password?</Link>
       </p>
