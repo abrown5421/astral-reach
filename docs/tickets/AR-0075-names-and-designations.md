@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E07 Galaxy generation |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | [AR-0071](done/AR-0071-planetary-systems.md), [AR-0064](done/AR-0064-template-engine.md) |
 | Canon | [0054](../lore/decisions/0054-exploring-a-system.md) (designations), [0009](../lore/decisions/0009-galaxy-lifecycle-and-encounters.md) (galaxy names), [0093](../lore/decisions/0093-template-text-storage.md) |
@@ -24,8 +24,8 @@ Every star and body has a catalog designation from the seed, like ARC-4471, ARC-
 
 ## Acceptance criteria
 
-- [ ] Designations follow the format and are unique across a galaxy sample.
-- [ ] Galaxy names are deterministic and pass the name filter.
+- [x] Designations follow the format and are unique across a galaxy sample.
+- [x] Galaxy names are deterministic and pass the name filter.
 
 ## Test plan
 
@@ -43,3 +43,5 @@ Every star and body has a catalog designation from the seed, like ARC-4471, ARC-
 ## Notes
 
 Designations are shown alongside any name forever (0054), so keep them short.
+
+Built with: Built catalog designations (`space/designations.ts`) and the galaxy name. `starCode(params, systemId)` derives a star's code from its system ID alone, like BRT-4471: three consonants (no vowels, so no words; every sector prefix passes the name filter) from a one-to-one scramble of the sector, and a four-digit number from a one-to-one scramble of the star's place in the sector, so codes never collide in a galaxy. Multiple systems add A, B, C; planets are lettered outward from b (belts don't take a letter), moons take Roman numerals (b-I), belts and comets are numbered (Belt 1, Comet 1). The galaxy name is the `galaxy-name` text type with its template in new template version 2 (`CURRENT_TEMPLATE_VERSION` is now 2; v2 fixture added), drawn from the galaxy's seed (like "Velathis Expanse"); every one of the 2,560 combinations passes the name filter. It's delivered inline in every view (`galaxy-name:galaxy`); galaxies pinned to version 1 render it from version 2 (0116). Walked against the local API: the dev galaxy (pinned to v1) shows "Lysethra Spiral". Defaults where canon is silent: the consonant-only prefix, the Belt n / Comet n forms, and the name parts.

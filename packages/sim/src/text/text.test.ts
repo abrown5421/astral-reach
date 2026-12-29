@@ -221,9 +221,10 @@ describe('text requests and inline texts', () => {
     expect(() => inline(state, 'cmdr', NOW)).toThrow(/long text/);
   });
 
-  it('are none in the game rules yet', () => {
+  it('carry the galaxy name in the game rules (AR-0075)', () => {
     for (const dev of [false, true]) {
-      expect(gameRules({ dev }).inlineTexts(state, 'cmdr', NOW)).toEqual([]);
+      const requests = gameRules({ dev }).inlineTexts(state, 'cmdr', NOW);
+      expect(requests.map((r) => textSlotId(r.slot))).toEqual(['galaxy-name:galaxy']);
     }
   });
 });

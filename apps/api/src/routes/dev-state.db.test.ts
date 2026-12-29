@@ -244,7 +244,7 @@ describe('replacing a galaxy clears its texts (AR-0375)', () => {
   /** Reads the sample, replaces the galaxy, and checks the next read is a new first read. */
   async function check(galaxyId: string, replace: () => Promise<unknown>) {
     const before = await firstReadAt(galaxyId);
-    expect(await texts(galaxyId)).toHaveLength(1);
+    expect((await texts(galaxyId)).map((t) => t.slot)).toContain('dev-sample:commander-a');
     api().clock.advance(HOUR);
     await replace();
     expect(await texts(galaxyId)).toEqual([]);
@@ -267,9 +267,11 @@ describe('replacing a galaxy clears its texts (AR-0375)', () => {
     const plain = await plainGalaxy();
     const other = await plainGalaxy();
     await firstReadAt(other.galaxyId);
+    const kept = await texts(other.galaxyId);
+    expect(kept.length).toBeGreaterThan(0);
     await check(plain.galaxyId, async () =>
       ok(await send(`/api/dev/galaxies/${plain.galaxyId}/reset`, {})),
     );
-    expect(await texts(other.galaxyId)).toHaveLength(1);
+    expect(await texts(other.galaxyId)).toEqual(kept);
   });
 });

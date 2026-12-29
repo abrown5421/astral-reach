@@ -6,6 +6,7 @@ import {
   CommandResponseSchema,
   createGalaxyState,
   CURRENT_GENERATOR_VERSION,
+  CURRENT_TEMPLATE_VERSION,
   DEV_COMMANDER_HEADER,
   defineInlineTexts,
   defineTemplateVersions,
@@ -282,6 +283,7 @@ const rollCall = defineTextType({
   examples: [{ commanderCount: 1 }],
 });
 const templates = defineTemplateVersions({
+  ...TEMPLATE_SOURCES,
   1: {
     ...TEMPLATE_SOURCES[1],
     'test-roll-call':
@@ -357,16 +359,18 @@ describe('inline text in views and command answers', () => {
 });
 
 describe('a text type added after the galaxy’s template version (0116)', () => {
-  // Version 1 is the real one, without the roll call; version 2 adds it.
+  // The real versions don't have the roll call; the version after the current one adds it.
   const later = defineTemplateVersions({
-    1: { ...TEMPLATE_SOURCES[1] },
-    2: { 'test-roll-call': '{commanderCount|count:Commander:Commanders} on the roll.' },
+    ...TEMPLATE_SOURCES,
+    [CURRENT_TEMPLATE_VERSION + 1]: {
+      'test-roll-call': '{commanderCount|count:Commander:Commanders} on the roll.',
+    },
   });
   const api = useTestApi({ rules, templates: later });
 
-  it('renders in a galaxy pinned to version 1, from the version that introduced it', async () => {
+  it('renders in a galaxy pinned to an older version, from the version that introduced it', async () => {
     const galaxy = await newGalaxy(api());
-    expect(galaxy.templateVersion).toBe(1);
+    expect(galaxy.templateVersion).toBe(CURRENT_TEMPLATE_VERSION);
     const response = await api().request(`/api/galaxies/${galaxy.galaxyId}/view`, {
       headers: as(A),
     });
