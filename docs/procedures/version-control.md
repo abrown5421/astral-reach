@@ -80,5 +80,5 @@ Squash merges on GitHub add ` (#42)` to the subject. That's GitHub's link to the
 ## Main branch protection (once on GitHub)
 
 - Pull requests required; no direct pushes, no force pushes.
-- Required checks: conventions, lint, typecheck, test, build.
+- Required checks: conventions, lint, typecheck, test, build, e2e.
 - Squash merging only; linear history; branches deleted after merge.

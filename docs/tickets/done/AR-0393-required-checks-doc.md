@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | docs |
 | Epic | E04 Dev tools |
-| Status | Backlog |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0062](done/AR-0062-playwright-harness.md) |
-| Canon | [0076](../lore/decisions/0076-version-control-and-ticketing.md) |
+| Depends on | [AR-0062](AR-0062-playwright-harness.md) |
+| Canon | [0076](../../lore/decisions/0076-version-control-and-ticketing.md) |
 | Branch | `docs-ar-0393-required-checks-doc` |
-| PR | — |
+| PR | [#105](https://github.com/abrown5421/astral-reach/pull/105) |
 
 ## Context
 
@@ -21,7 +21,7 @@ On 2026-12-28 the developer approved adding `e2e` to the `protect-main` ruleset'
 
 ## Acceptance criteria
 
-- [ ] The procedure matches the ruleset.
+- [x] The procedure matches the ruleset.
 
 ## Test plan
 
@@ -35,3 +35,5 @@ On 2026-12-28 the developer approved adding `e2e` to the `protect-main` ruleset'
 ## Notes
 
 This changes a process document, so the developer merges it.
+
+Built with: The version-control procedure lists e2e among main's required checks, matching the protect-main ruleset (added 2026-12-28 with the developer's approval).
