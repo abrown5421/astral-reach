@@ -1519,6 +1519,30 @@ export const tuning = defineTuning({
         "Species from physics (AR-0083): the chance a species is synthetic; trophic-role and Life Form weights; typical length (meters) by role (microbes apart), shrunk by gravity to the power `gravitySizeExponent`, with mass `massPerCubicMeter` × length³ (kg); strength, durability and speed bases (percent) before gravity and radiation; each role's typical aggression; cognition caps (simple life, wild animals, and the range an Enclave's founder draws from); sapience (the mean of the cognitive traits must reach `score` and none fall under `floor`); aggression cut-offs for Hostile and Friendly UL (predators lean hostile); threat scale; the masses (kg) that can be hunted; and the disease risk range of carbon-and-water life.",
       source: { question: 'Q116' },
     }),
+    populations: entry({
+      schema: z.strictObject({
+        arrivalHostileThreat: z.number().min(0).max(100),
+        territory: z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)]),
+        densityAt1Kg: z.number().positive(),
+        densityExponent: z.number().positive(),
+        smallestMassKg: z.number().positive(),
+        maxCount: z.number().int().positive(),
+        spaceAreaKm2: z.number().positive(),
+      }),
+      value: {
+        arrivalHostileThreat: 45,
+        territory: [10, 80],
+        densityAt1Kg: 200,
+        densityExponent: 0.75,
+        smallestMassKg: 1e-12,
+        maxCount: 1_000_000_000_000_000,
+        spaceAreaKm2: 1_000_000,
+      },
+      unit: 'amount',
+      description:
+        'Populations (AR-0084): the highest Threat (0–100) a hostile UL may have and still live in an arrival system (0095 L6, design rule 11); the share of its place a population holds (percent); how many individuals live per km² of that share (`densityAt1Kg` for a 1 kg species, falling with mass to the power `densityExponent`; microbes count from `smallestMassKg`), capped at `maxCount`; and the area (km²) a space-dwelling population roams.',
+      source: { question: 'Q116' },
+    }),
   },
   lifecycle: {
     neglectGracePeriod: entry({

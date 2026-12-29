@@ -137,6 +137,7 @@ export function generateBodySpecies(
         input,
         surface: i < surfaceCount ? surface : null,
         founder,
+        firstOfPlace: i === 0 || i === surfaceCount,
       }),
     );
   }
@@ -150,6 +151,8 @@ interface Context {
   /** The world's surface life, or null for a space-dwelling species. */
   readonly surface: SurfaceLife | null;
   readonly founder: boolean;
+  /** The first surface species, or the first space-dwelling one: a producer, the base of its chain. */
+  readonly firstOfPlace: boolean;
 }
 
 function speciesFrom(rng: Rng, rolls: readonly number[], ctx: Context): Species {
@@ -171,10 +174,10 @@ function speciesFrom(rng: Rng, rolls: readonly number[], ctx: Context): Species 
   if (!ctx.founder && !microbial && r('synthetic') < t.syntheticChance) biochemistry = 'synthetic';
   const exotic = biochemistry === 'energy';
 
-  // Food chain: the first species of a world is a producer, so every predator has prey.
+  // Food chain: the first species of a world (and of its space life) is a producer.
   const trophicRole: TrophicRole = ctx.founder
     ? pick(['omnivore', 'predator', 'grazer'], r('role'))
-    : ctx.index === 0 || microbial
+    : ctx.firstOfPlace || microbial
       ? 'producer'
       : weighted(TROPHIC_ROLES, (role) => t.trophicWeights[role], r('role'));
 
