@@ -6,7 +6,7 @@
 | Epic | E07 Galaxy generation |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0076](AR-0076-starting-regions.md) |
+| Depends on | [AR-0076](done/AR-0076-starting-regions.md) |
 | Canon | [0017](../lore/decisions/0017-travel-and-jump-drive.md), [0022](../lore/decisions/0022-stranding-recovery.md), [0014](../lore/decisions/0014-founding-the-home-world.md), [0056](../lore/decisions/0056-jump-drive-repair.md) (38i), [0062](../lore/decisions/0062-no-win-audit-floors.md), [0065](../lore/decisions/0065-the-home-world.md) (10c), [0074](../lore/decisions/0074-master-material-list.md), [0088](../lore/decisions/0088-repair-pool.md) (87d), [CLAUDE.md](../../CLAUDE.md) shared-galaxy rule 9 |
 | Branch | `feat-ar-0077-arrival-system-guarantees` |
 | PR | |

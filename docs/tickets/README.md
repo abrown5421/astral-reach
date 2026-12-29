@@ -83,7 +83,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0076](AR-0076-starting-regions.md) — Starting regions (E07)
+*(none)*
 
 ### In review
 *(none)*
@@ -392,6 +392,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0393](AR-0393-required-checks-doc.md) — Required checks in the procedures (E04)
 
 ### Done
+- [AR-0076](done/AR-0076-starting-regions.md) — Starting regions (E07)
 - [AR-0075](done/AR-0075-names-and-designations.md) — Names and designations (E07)
 - [AR-0074](done/AR-0074-deposits.md) — Deposits (E07)
 - [AR-0073](done/AR-0073-regions.md) — Regions (E07)
