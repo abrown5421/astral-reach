@@ -20,6 +20,13 @@
 //   /account?link=<LinkResult>&provider=<provider>. An identity linked to another account is never
 //   moved (`identity-taken`). A provider email that matches the account's verifies it.
 //
+// Re-authentication (AR-0402):
+// - POST /api/me/reauth/:provider: signed in, with that provider linked. Starts a flow bound to the
+//   account and answers `{ url }`.
+// - The callback checks the identity that comes back is the one linked to the account, sets the
+//   five-minute proof cookie (auth/oauth.ts) and lands on
+//   /account?reauth=<ReauthResult>&provider=<provider>. Account deletion accepts the proof.
+//
 // And, for the pending sign-up:
 // - GET /api/auth/providers: which providers are set up, so the app shows only working buttons.
 // - GET /api/auth/social/pending: the waiting identity (404 when there's none or it expired).
@@ -32,11 +39,12 @@ import {
   type AuthProvidersResponse,
   type LinkResult,
   type LinkStartResponse,
+  type ReauthResult,
   type PendingSignUpResponse,
   type SignInProvider,
   type SocialSignInError,
 } from '@astral-reach/sim';
-import { Router, type RequestHandler, type Response } from 'express';
+import { Router, type Request, type RequestHandler, type Response } from 'express';
 import { passAgeGate } from '../auth/age-gate.js';
 import { callerOf } from '../auth/authenticate.js';
 import {
@@ -49,6 +57,7 @@ import {
   type OAuthIdentity,
   type OAuthProvider,
   type PendingSignUps,
+  type ReauthProofs,
 } from '../auth/oauth.js';
 import { requireCsrfHeader, startSession, type SessionDeps } from '../auth/session.js';
 import { ApiError, validationError } from '../http/errors.js';
@@ -62,6 +71,8 @@ export interface SocialSignInDeps extends SessionDeps {
   readonly pending: PendingSignUps;
   /** The signed flow cookie (auth/oauth.ts). */
   readonly flows: OAuthFlows;
+  /** The re-authentication proof cookie (AR-0402). */
+  readonly reauthProofs: ReauthProofs;
   readonly requireAccount: RequestHandler;
   /** The web app's address, which also serves `/api`: redirect URIs and landing pages. */
   readonly webOrigin: string;
@@ -94,16 +105,20 @@ export function socialSignInRoutes(deps: SocialSignInDeps): Router {
   const fail = (res: Response, reason: SocialSignInError) => land(res, `/sign-in?error=${reason}`);
   const linkLanding = (res: Response, provider: SignInProvider, result: LinkResult) =>
     land(res, `${ACCOUNT_PATH}?link=${result}&provider=${provider}`);
-  /** Where a failed callback goes: the account page for a link, sign-in otherwise. */
+  const reauthLanding = (res: Response, provider: SignInProvider, result: ReauthResult) =>
+    land(res, `${ACCOUNT_PATH}?reauth=${result}&provider=${provider}`);
+  /** Where a failed callback goes: the account page for a link or re-authentication. */
   const failFlow = (
     res: Response,
     provider: SignInProvider,
     flow: OAuthFlow | null,
     reason: SocialSignInError,
-  ) =>
-    flow?.intent.kind === 'link' && reason !== 'email-in-use'
-      ? linkLanding(res, provider, reason)
-      : fail(res, reason);
+  ) => {
+    if (reason === 'email-in-use') return fail(res, reason);
+    if (flow?.intent.kind === 'link') return linkLanding(res, provider, reason);
+    if (flow?.intent.kind === 'reauth') return reauthLanding(res, provider, reason);
+    return fail(res, reason);
+  };
 
   router.get('/api/auth/providers', (_req, res) => {
     const body: AuthProvidersResponse = {
@@ -166,6 +181,52 @@ export function socialSignInRoutes(deps: SocialSignInDeps): Router {
     const body: LinkStartResponse = { url: authorizeUrl(name, provider, flow) };
     res.json(body);
   });
+
+  router.post('/api/me/reauth/:provider', deps.requireAccount, async (req, res) => {
+    const caller = callerOf(res);
+    if (caller.kind !== 'account') {
+      throw new ApiError('UNAUTHENTICATED', 'Sign in with an access token to confirm it is you.');
+    }
+    const found = providerOf(req.params['provider']);
+    if (found === undefined) {
+      throw new ApiError('NOT_FOUND', "That sign-in method isn't available here.", {
+        reason: 'NOT_CONFIGURED',
+      });
+    }
+    const { name, provider } = found;
+    if (identityOf(name, caller.account) === undefined) {
+      throw new ApiError('NOT_FOUND', "This account doesn't sign in with that provider.", {
+        reason: 'NOT_LINKED',
+      });
+    }
+    const flow = await flows.start(req, res, {
+      provider: name,
+      returnTo: ACCOUNT_PATH,
+      intent: { kind: 'reauth', accountId: caller.account.accountId },
+    });
+    const body: LinkStartResponse = { url: authorizeUrl(name, provider, flow) };
+    res.json(body);
+  });
+
+  /** Sets the proof if the identity is the one linked to the account the flow names. */
+  async function reauthenticate(
+    req: Request,
+    res: Response,
+    name: SignInProvider,
+    identity: OAuthIdentity,
+    id: string,
+  ) {
+    const account = await accounts.findById(id);
+    if (account === null || account.status !== 'active' || account.dev === true) {
+      return reauthLanding(res, name, 'account-unavailable');
+    }
+    if (identityOf(name, account) !== identity.id) {
+      requestContext(res).logger.warn('reauth-refused', { accountId: id, provider: name });
+      return reauthLanding(res, name, 'wrong-identity');
+    }
+    await deps.reauthProofs.set(req, res, account.accountId);
+    return reauthLanding(res, name, 'confirmed');
+  }
 
   /** Attaches a provider identity to the account a link flow names, then lands on its page. */
   async function link(res: Response, name: SignInProvider, identity: OAuthIdentity, id: string) {
@@ -244,6 +305,9 @@ export function socialSignInRoutes(deps: SocialSignInDeps): Router {
     }
 
     if (flow.intent.kind === 'link') return link(res, name, identity, flow.intent.accountId);
+    if (flow.intent.kind === 'reauth') {
+      return reauthenticate(req, res, name, identity, flow.intent.accountId);
+    }
 
     const account = await accounts.findByIdentity(name, identity.id);
     if (account !== null) {

@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0402](AR-0402-provider-reauthentication.md) — Provider re-authentication (E03)
 
 ### In review
 *(none)*
@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0402](AR-0402-provider-reauthentication.md) — Provider re-authentication (E03)
 - [AR-0091](AR-0091-creating-galaxies.md) — Creating galaxies (E09)
 - [AR-0092](AR-0092-commander-and-starting-state.md) — The Commander and starting state (E09)
 - [AR-0093](AR-0093-begin-expedition.md) — Begin Expedition (E09)

@@ -179,12 +179,21 @@ export const accountApi = api.injectEndpoints({
       },
       onQueryStarted: endSessionAfter('signed-out'),
     }),
-    deleteAccount: build.mutation<{ final: true }, string>({
+    /** Where to send the browser to prove it's the owner again with a linked provider (AR-0402). */
+    startReauth: build.mutation<LinkStartResponse, SignInProvider>({
+      async queryFn(provider, _api, _extra, baseQuery) {
+        const result = await baseQuery({ url: `me/reauth/${provider}`, method: 'POST' });
+        if (result.error !== undefined) return { error: result.error };
+        return checkResponse('The answer', LinkStartResponseSchema, result.data);
+      },
+    }),
+    /** Deletes with the password, or with no password after re-authenticating (AR-0402). */
+    deleteAccount: build.mutation<{ final: true }, string | undefined>({
       async queryFn(password, _api, _extra, baseQuery) {
         const result = await baseQuery({
           url: 'me/delete',
           method: 'POST',
-          body: { password },
+          body: password === undefined ? {} : { password },
         });
         if (result.error !== undefined) return { error: result.error };
         return checkResponse('The answer', AccountClosedResponseSchema, result.data);
@@ -204,6 +213,7 @@ export const {
   useRequestResetMutation,
   useResetPasswordMutation,
   useStartLinkMutation,
+  useStartReauthMutation,
   useUnlinkMethodMutation,
   useSetPasswordMutation,
   useSignOutMutation,

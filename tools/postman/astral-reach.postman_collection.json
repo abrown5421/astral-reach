@@ -3995,7 +3995,7 @@
         },
         {
           "name": "Account deletion",
-          "description": "Deleting an account (AR-0037): create one, delete it with the password, and see it can no longer sign in, while its email is free again. Run in order.",
+          "description": "Deleting an account (AR-0037): create one, delete it with the password, and see it can no longer sign in, while its email is free again. Run in order. Without a password, the player confirms by signing in again with a linked provider (AR-0402).",
           "item": [
             {
               "name": "Terms version",
@@ -4122,6 +4122,100 @@
                     }
                   }
                 }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete: no password or confirmation (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 REAUTH_REQUIRED', () => {",
+                      "  pm.response.to.have.status(403);",
+                      "  pm.expect(pm.response.json().error.details.reason).to.eql('REAUTH_REQUIRED');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Requested-With",
+                    "value": "astral-reach"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "http://localhost:5173"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{deleteAccessToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/me/delete",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me", "delete"]
+                },
+                "description": "Without a password, deleting needs a fresh re-authentication with a linked provider (AR-0402)."
+              },
+              "response": []
+            },
+            {
+              "name": "Confirm with Discord: not linked (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('404 NOT_LINKED, or NOT_CONFIGURED when Discord is off', () => {",
+                      "  pm.response.to.have.status(404);",
+                      "  pm.expect(['NOT_LINKED', 'NOT_CONFIGURED']).to.include(pm.response.json().error.details.reason);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Requested-With",
+                    "value": "astral-reach"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "http://localhost:5173"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{deleteAccessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/me/reauth/discord",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me", "reauth", "discord"]
+                },
+                "description": "Re-authentication starts only for a provider linked to the account (AR-0402); this one signs in with a password only."
               },
               "response": []
             },

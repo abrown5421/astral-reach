@@ -5,7 +5,8 @@
 // - PATCH /api/me: change the display name (the shared rule: length, visible characters, the
 //   blocklist) and settings. Only a real name change counts against the per-account limit.
 //
-// - POST /api/me/delete (AR-0037): deletes the account for good, after the password again (see
+// - POST /api/me/delete (AR-0037): deletes the account for good, after the password again, or,
+//   without one, a re-authentication with a linked provider in the last five minutes (AR-0402; see
 //   accounts/close-account.ts). The answer says it's final; the client asks first (E05).
 //
 // - PUT /api/me/insignia (AR-0385, 0120): save the player's Insignia, checked against the part
@@ -36,6 +37,7 @@ import {
   type SignInMethod,
 } from '@astral-reach/sim';
 import { closeAccount, type CloseAccountDeps } from '../accounts/close-account.js';
+import type { ReauthProofs } from '../auth/oauth.js';
 import { hashPassword, passwordProblem, verifyPassword } from '../auth/passwords.js';
 import {
   clearRefreshCookie,
@@ -61,6 +63,8 @@ export interface ProfileDeps extends CloseAccountDeps, SessionDeps {
   readonly insigniaChangeLimit: RequestHandler;
   /** Adding or changing the password, which checks the current one: per account and IP. */
   readonly passwordChangeLimit: RequestHandler;
+  /** The re-authentication proof, which confirms a deletion without a password (AR-0402). */
+  readonly reauthProofs: ReauthProofs;
 }
 
 /** The profile as its owner sees it. Never sign-in secrets or provider IDs. */
@@ -288,24 +292,37 @@ export function profileRoutes(deps: ProfileDeps): Router {
 
   const validDeletion: RequestHandler = async (req, res, next) => {
     const parsed = DeleteAccountRequestSchema.safeParse(req.body ?? {});
-    if (!parsed.success) throw validationError(parsed.error, 'Send { "password": "…" }.');
+    if (!parsed.success) {
+      throw validationError(
+        parsed.error,
+        'Send { "password": "…" }, or {} after re-authenticating.',
+      );
+    }
     // Awaited, so a 429 from the limit reaches the error handler.
     await deps.deleteLimit(req, res, next);
   };
 
   router.post('/api/me/delete', requireAccount, validDeletion, async (req, res) => {
     const account = signedInAccount(res);
-    const { password } = DeleteAccountRequestSchema.parse(req.body);
-    const hash = account.identities.password?.hash;
-    if (hash === undefined) {
-      // Provider re-authentication arrives with AR-0402; meanwhile the player can add a password.
-      throw new ApiError('NOT_ALLOWED', 'This account has no password to confirm with.', {
-        reason: 'NO_PASSWORD',
-      });
+    const { password } = DeleteAccountRequestSchema.parse(req.body ?? {});
+    if (password !== undefined) {
+      const hash = account.identities.password?.hash;
+      if (hash === undefined) {
+        throw new ApiError('NOT_ALLOWED', 'This account has no password to confirm with.', {
+          reason: 'NO_PASSWORD',
+        });
+      }
+      if (!(await verifyPassword(password, hash))) {
+        throw new ApiError('NOT_ALLOWED', 'That password is wrong.', { reason: 'WRONG_PASSWORD' });
+      }
+    } else if ((await deps.reauthProofs.read(req)) !== account.accountId) {
+      throw new ApiError(
+        'NOT_ALLOWED',
+        'Confirm it is you first: your password, or sign in again with a linked provider.',
+        { reason: 'REAUTH_REQUIRED' },
+      );
     }
-    if (!(await verifyPassword(password, hash))) {
-      throw new ApiError('NOT_ALLOWED', 'That password is wrong.', { reason: 'WRONG_PASSWORD' });
-    }
+    deps.reauthProofs.clear(req, res);
     const closed = await closeAccount(deps, requestContext(res).logger, account.accountId, {
       reason: 'deleted-by-player',
       by: null,
