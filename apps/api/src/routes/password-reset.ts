@@ -3,7 +3,7 @@
 // - POST /api/auth/request-reset: an email. Always answers 202 `{"next":"check-email"}`. If the
 //   email belongs to an active account with a password, a reset link is sent (an earlier unused
 //   one stops working). Accounts that only sign in with Google or Discord have no password to
-//   reset; they add one by linking (AR-0033). Rate limited per IP and per email.
+//   reset; they add one on the account page (AR-0033). Rate limited per IP and per email.
 // - POST /api/auth/reset-password: the token from the link and a new password (AR-0028's rules,
 //   checked before the link is spent, so a refused password doesn't use it up). Sets the new
 //   hash, marks the email verified (the link proves the player reads it), and revokes every

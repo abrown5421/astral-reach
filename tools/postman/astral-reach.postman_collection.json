@@ -3636,6 +3636,364 @@
           ]
         },
         {
+          "name": "Sign-in methods",
+          "description": "Linking, removing and passwords while signed in (AR-0033): create an account, see the last method can't be removed, change the password, and start linking Discord. Run in order.",
+          "item": [
+            {
+              "name": "Terms version",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.environment.set('methodsEmail', `methods-${Date.now()}@example.com`);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200', () => pm.response.to.have.status(200));",
+                      "pm.environment.set('termsVersion', pm.response.json().version);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/terms",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "terms"]
+                },
+                "description": "Reads the Terms version and picks a fresh email for this walk."
+              },
+              "response": []
+            },
+            {
+              "name": "Sign up",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('202', () => pm.response.to.have.status(202));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Requested-With",
+                    "value": "astral-reach"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "http://localhost:5173"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/sign-up",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-up"]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{methodsEmail}}\",\n  \"password\": \"orbital-lantern-quarry-91\",\n  \"displayName\": \"Many Keys\",\n  \"dateOfBirth\": \"1990-04-02\",\n  \"termsVersion\": \"{{termsVersion}}\",\n  \"acceptTerms\": true\n}"
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Sign in",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200', () => pm.response.to.have.status(200));",
+                      "pm.environment.set('methodsAccessToken', pm.response.json().accessToken);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Requested-With",
+                    "value": "astral-reach"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "http://localhost:5173"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/sign-in",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{methodsEmail}}\",\n  \"password\": \"orbital-lantern-quarry-91\"\n}"
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Remove the only method (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 LAST_SIGN_IN_METHOD', () => {",
+                      "  pm.response.to.have.status(403);",
+                      "  pm.expect(pm.response.json().error.details.reason).to.eql('LAST_SIGN_IN_METHOD');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Requested-With",
+                    "value": "astral-reach"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "http://localhost:5173"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{methodsAccessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/me/sign-in-methods/password",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me", "sign-in-methods", "password"]
+                },
+                "description": "An account always keeps at least one way to sign in."
+              },
+              "response": []
+            },
+            {
+              "name": "Change password: wrong current one (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 WRONG_PASSWORD', () => {",
+                      "  pm.response.to.have.status(403);",
+                      "  pm.expect(pm.response.json().error.details.reason).to.eql('WRONG_PASSWORD');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Requested-With",
+                    "value": "astral-reach"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "http://localhost:5173"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{methodsAccessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/me/password",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me", "password"]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"currentPassword\": \"not-my-password\",\n  \"newPassword\": \"quiet-harbor-signal-47\"\n}"
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Change password (200)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 with a new session', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().accessToken).to.be.a('string');",
+                      "});",
+                      "pm.environment.set('methodsAccessToken', pm.response.json().accessToken);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Requested-With",
+                    "value": "astral-reach"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "http://localhost:5173"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{methodsAccessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/me/password",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me", "password"]
+                },
+                "description": "Changes the password with the current one. Every other session ends; this one gets a new refresh cookie and access token.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"currentPassword\": \"orbital-lantern-quarry-91\",\n  \"newPassword\": \"quiet-harbor-signal-47\"\n}"
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Sign in with the new password (200)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Requested-With",
+                    "value": "astral-reach"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "http://localhost:5173"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/sign-in",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{methodsEmail}}\",\n  \"password\": \"quiet-harbor-signal-47\"\n}"
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Start linking Discord",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 with a Discord URL, or 404 when Discord is off', () => {",
+                      "  if (pm.response.code === 200) {",
+                      "    pm.expect(pm.response.json().url).to.include('https://discord.com/oauth2/authorize');",
+                      "    pm.expect(pm.response.headers.get('Set-Cookie')).to.include('ar_oauth=');",
+                      "  } else {",
+                      "    pm.response.to.have.status(404);",
+                      "    pm.expect(pm.response.json().error.details.reason).to.eql('NOT_CONFIGURED');",
+                      "  }",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Requested-With",
+                    "value": "astral-reach"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "http://localhost:5173"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{methodsAccessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/me/sign-in-methods/discord/link",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me", "sign-in-methods", "discord", "link"]
+                },
+                "description": "Starts linking: the flow cookie (signed, bound to this account) and the URL to send the browser to. Finish it in a browser."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
           "name": "Account deletion",
           "description": "Deleting an account (AR-0037): create one, delete it with the password, and see it can no longer sign in, while its email is free again. Run in order.",
           "item": [

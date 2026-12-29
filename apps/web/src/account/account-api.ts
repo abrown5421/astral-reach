@@ -1,20 +1,28 @@
 // The account's own endpoints (AR-0055): profile changes, email verification, password reset,
-// signing out, and deletion. Endpoints that work without a session, or answer 401 for a wrong
+// sign-in methods (linking, unlinking, adding or changing the password; AR-0033), signing out, and
+// deletion. Endpoints that work without a session, or answer 401 for a wrong
 // password, skip the refresh.
 import {
   AccountClosedResponseSchema,
   EmailVerificationResponseSchema,
+  LinkStartResponseSchema,
   ProfileResponseSchema,
   RequestResetResponseSchema,
+  SessionResponseSchema,
   type Insignia,
+  type LinkStartResponse,
   type ProfileResponse,
   type ProfileUpdate,
+  type SessionResponse,
+  type SetPasswordRequest,
+  type SignInMethod,
+  type SignInProvider,
 } from '@astral-reach/sim';
 import { z } from 'zod';
 import { api } from '../app/api';
 import type { ApiExtraOptions } from '../app/base-query';
 import { checkResponse } from '../app/validate';
-import { sessionEnded, type SignedOutReason } from '../auth/session';
+import { sessionEnded, sessionStarted, type SignedOutReason } from '../auth/session';
 
 const NO_REFRESH: ApiExtraOptions = { skipRefresh: true };
 const NextSignInSchema = z.strictObject({ next: z.literal('sign-in') });
@@ -119,6 +127,37 @@ export const accountApi = api.injectEndpoints({
         if (status === 'signed-in') dispatch(sessionEnded('signed-out'));
       },
     }),
+    /** Where to send the browser to link a provider; the API binds the flow to this account. */
+    startLink: build.mutation<LinkStartResponse, SignInProvider>({
+      async queryFn(provider, _api, _extra, baseQuery) {
+        const result = await baseQuery({
+          url: `me/sign-in-methods/${provider}/link`,
+          method: 'POST',
+        });
+        if (result.error !== undefined) return { error: result.error };
+        return checkResponse('The answer', LinkStartResponseSchema, result.data);
+      },
+    }),
+    unlinkMethod: build.mutation<ProfileResponse, SignInMethod>({
+      async queryFn(method, _api, _extra, baseQuery) {
+        const result = await baseQuery({ url: `me/sign-in-methods/${method}`, method: 'DELETE' });
+        if (result.error !== undefined) return { error: result.error };
+        return checkResponse('The profile', ProfileResponseSchema, result.data);
+      },
+      invalidatesTags: ['Profile'],
+    }),
+    /** Adds or changes the password. A change ends other sessions; this one gets a new token. */
+    setPassword: build.mutation<SessionResponse, SetPasswordRequest>({
+      async queryFn(body, { dispatch }, _extra, baseQuery) {
+        const result = await baseQuery({ url: 'me/password', method: 'PUT', body });
+        if (result.error !== undefined) return { error: result.error };
+        const checked = checkResponse('The session', SessionResponseSchema, result.data);
+        if ('data' in checked) dispatch(sessionStarted(checked.data));
+        return checked;
+      },
+      // A wrong current password answers 403, not 401: no refresh needed.
+      invalidatesTags: ['Profile'],
+    }),
     signOut: build.mutation<null, undefined>({
       async queryFn(_arg, _api, _extra, baseQuery) {
         const result = await baseQuery({ url: 'auth/sign-out', method: 'POST' });
@@ -164,6 +203,9 @@ export const {
   useVerifyEmailMutation,
   useRequestResetMutation,
   useResetPasswordMutation,
+  useStartLinkMutation,
+  useUnlinkMethodMutation,
+  useSetPasswordMutation,
   useSignOutMutation,
   useSignOutEverywhereMutation,
   useDeleteAccountMutation,

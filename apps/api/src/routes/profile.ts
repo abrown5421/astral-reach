@@ -12,11 +12,20 @@
 //   catalog, the account's earned unlocks, and (for a Succession Mark) the account's own galaxies.
 //   DELETE /api/me/insignia returns to the initials form. Both count against the Insignia limit.
 //
+// - DELETE /api/me/sign-in-methods/:method (AR-0033): unlink `password`, `google` or `discord`,
+//   refused if it's the account's last way to sign in (`LAST_SIGN_IN_METHOD`).
+// - PUT /api/me/password (AR-0033): add a password (the account needs an email to sign in with),
+//   or change it with the current one. A change ends every other session: all refresh tokens are
+//   revoked and this browser gets a new session. Both answer a new session.
+//   (Linking a provider starts in routes/social-sign-in.ts.)
+//
 // All need an access token. Other players see a Commander's name in each galaxy; whether this
 // account display name is shown to anyone else is for later views to decide.
 
 import {
   DeleteAccountRequestSchema,
+  SetPasswordRequestSchema,
+  SignInMethodSchema,
   InsigniaSchema,
   insigniaProblems,
   normalizeInsignia,
@@ -27,8 +36,13 @@ import {
   type SignInMethod,
 } from '@astral-reach/sim';
 import { closeAccount, type CloseAccountDeps } from '../accounts/close-account.js';
-import { verifyPassword } from '../auth/passwords.js';
-import { clearRefreshCookie } from '../auth/session.js';
+import { hashPassword, passwordProblem, verifyPassword } from '../auth/passwords.js';
+import {
+  clearRefreshCookie,
+  sessionResponse,
+  startSession,
+  type SessionDeps,
+} from '../auth/session.js';
 import { requestContext } from '../http/request-context.js';
 import { Router, type RequestHandler } from 'express';
 import { mustAcceptTerms } from '../auth/age-gate.js';
@@ -36,7 +50,7 @@ import { callerOf } from '../auth/authenticate.js';
 import { ApiError, validationError } from '../http/errors.js';
 import type { AccountStore, PlayerAccount } from '../stores/accounts.js';
 
-export interface ProfileDeps extends CloseAccountDeps {
+export interface ProfileDeps extends CloseAccountDeps, SessionDeps {
   readonly accounts: AccountStore;
   /** The deletion limit, per account and IP; runs after the body is checked. */
   readonly deleteLimit: RequestHandler;
@@ -45,15 +59,18 @@ export interface ProfileDeps extends CloseAccountDeps {
   readonly nameChangeLimit: RequestHandler;
   /** The Insignia save limit, per account; runs after `requireAccount` and the body check. */
   readonly insigniaChangeLimit: RequestHandler;
-  readonly termsVersion: string;
+  /** Adding or changing the password, which checks the current one: per account and IP. */
+  readonly passwordChangeLimit: RequestHandler;
 }
 
 /** The profile as its owner sees it. Never sign-in secrets or provider IDs. */
+/** The ways an account can sign in, in a fixed order. */
+export function signInMethodsOf(account: PlayerAccount): SignInMethod[] {
+  return SignInMethodSchema.options.filter((method) => account.identities[method] !== undefined);
+}
+
 export function profileOf(account: PlayerAccount, termsVersion: string): ProfileResponse {
-  const methods: SignInMethod[] = [];
-  if (account.identities.password !== undefined) methods.push('password');
-  if (account.identities.google !== undefined) methods.push('google');
-  if (account.identities.discord !== undefined) methods.push('discord');
+  const methods = signInMethodsOf(account);
   return {
     accountId: account.accountId,
     displayName: account.displayName,
@@ -180,6 +197,95 @@ export function profileRoutes(deps: ProfileDeps): Router {
     },
   );
 
+  router.delete('/api/me/sign-in-methods/:method', requireAccount, async (req, res) => {
+    const method = SignInMethodSchema.safeParse(req.params['method']);
+    if (!method.success) {
+      throw new ApiError('NOT_FOUND', "That isn't a sign-in method.", { reason: 'NOT_LINKED' });
+    }
+    const saved = await saveAccount(res, (account) => {
+      if (account.identities[method.data] === undefined) {
+        throw new ApiError('NOT_FOUND', "That sign-in method isn't linked.", {
+          reason: 'NOT_LINKED',
+        });
+      }
+      if (signInMethodsOf(account).length <= 1) {
+        throw new ApiError(
+          'NOT_ALLOWED',
+          "That's your only way to sign in. Add another before removing it.",
+          { reason: 'LAST_SIGN_IN_METHOD' },
+        );
+      }
+      const identities = { ...account.identities };
+      if (method.data === 'password') delete identities.password;
+      else if (method.data === 'google') delete identities.google;
+      else delete identities.discord;
+      return { ...account, identities };
+    });
+    requestContext(res).logger.info('sign-in-method-unlinked', {
+      accountId: saved.accountId,
+      method: method.data,
+    });
+    res.json(profileOf(saved, termsVersion));
+  });
+
+  /** Checks the body before the limit counts it. */
+  const validPassword: RequestHandler = async (req, res, next) => {
+    const parsed = SetPasswordRequestSchema.safeParse(req.body ?? {});
+    if (!parsed.success) throw validationError(parsed.error);
+    // Awaited, so a 429 from the limit reaches the error handler.
+    await deps.passwordChangeLimit(req, res, next);
+  };
+
+  router.put('/api/me/password', requireAccount, validPassword, async (req, res) => {
+    const account = signedInAccount(res);
+    const { currentPassword, newPassword } = SetPasswordRequestSchema.parse(req.body);
+    const current = account.identities.password?.hash;
+    if (current !== undefined) {
+      if (currentPassword === undefined || !(await verifyPassword(currentPassword, current))) {
+        throw new ApiError('NOT_ALLOWED', 'Your current password is wrong.', {
+          reason: 'WRONG_PASSWORD',
+        });
+      }
+    } else if (account.email === null) {
+      throw new ApiError(
+        'NOT_ALLOWED',
+        'A password needs an email on the account to sign in with.',
+        {
+          reason: 'NO_EMAIL',
+        },
+      );
+    }
+    const problem = passwordProblem(newPassword, {
+      email: account.email ?? undefined,
+      displayName: account.displayName,
+    });
+    if (problem !== undefined) {
+      throw new ApiError('VALIDATION', 'The request is invalid.', {
+        issues: [{ path: 'newPassword', message: problem }],
+      });
+    }
+    const hash = await hashPassword(newPassword);
+    const now = deps.serverNow();
+    const saved = await saveAccount(res, (latest) => ({
+      ...latest,
+      identities: { ...latest.identities, password: { hash, changedAt: now } },
+    }));
+    const { logger } = requestContext(res);
+    if (current === undefined) {
+      logger.info('password-added', { accountId: saved.accountId });
+      res.json(await sessionResponse(saved, deps));
+      return;
+    }
+    // A change ends every other session; this browser starts a new one.
+    const revoked = await deps.refreshTokens.revokeAccount(
+      saved.accountId,
+      'password-changed',
+      now,
+    );
+    logger.info('password-changed', { accountId: saved.accountId, revoked });
+    res.json(await startSession(req, res, saved, deps));
+  });
+
   const validDeletion: RequestHandler = async (req, res, next) => {
     const parsed = DeleteAccountRequestSchema.safeParse(req.body ?? {});
     if (!parsed.success) throw validationError(parsed.error, 'Send { "password": "…" }.');
@@ -192,7 +298,7 @@ export function profileRoutes(deps: ProfileDeps): Router {
     const { password } = DeleteAccountRequestSchema.parse(req.body);
     const hash = account.identities.password?.hash;
     if (hash === undefined) {
-      // Provider re-authentication arrives with Google and Discord sign-in (AR-0031, AR-0032).
+      // Provider re-authentication arrives with AR-0402; meanwhile the player can add a password.
       throw new ApiError('NOT_ALLOWED', 'This account has no password to confirm with.', {
         reason: 'NO_PASSWORD',
       });

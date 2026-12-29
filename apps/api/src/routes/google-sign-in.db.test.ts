@@ -154,11 +154,13 @@ async function signInWithGoogle(
     readonly returnTo?: string;
     readonly state?: string;
     readonly cookies?: (flow: Record<string, string>) => Record<string, string>;
+    /** The PKCE challenge the recorded Google expects, if not the one it was sent. */
+    readonly challenge?: string;
   } = {},
 ) {
   const flow = await start(options.returnTo);
   nextAnswer = {
-    challenge: flow.params.get('code_challenge') ?? '',
+    challenge: options.challenge ?? flow.params.get('code_challenge') ?? '',
     nonce: flow.params.get('nonce') ?? '',
     token: idToken(options.claims, options.key),
   };
@@ -329,19 +331,27 @@ describe('Google sign-in', () => {
   });
 
   it('refuses a callback whose PKCE verifier does not match the challenge Google was sent', async () => {
+    const response = await signInWithGoogle({ challenge: 'a-challenge-for-another-verifier' });
+    expect(landing(response)).toBe(`${TEST_WEB_ORIGIN}/sign-in?error=failed`);
+    expect(tokenRequests).toBe(1);
+  });
+
+  it('refuses a flow cookie that was changed, before any code is exchanged (AR-0033)', async () => {
     const response = await signInWithGoogle({
       cookies: (flow) => {
-        const raw = flow[OAUTH_COOKIE] ?? '';
-        const parsed = JSON.parse(Buffer.from(raw, 'base64url').toString()) as Record<
+        const [header = '', payload = '', signature = ''] = (flow[OAUTH_COOKIE] ?? '').split('.');
+        const claims = JSON.parse(Buffer.from(payload, 'base64url').toString()) as Record<
           string,
           unknown
         >;
-        const tampered = { ...parsed, verifier: 'another-verifier-of-the-attackers-choosing' };
-        return { [OAUTH_COOKIE]: Buffer.from(JSON.stringify(tampered)).toString('base64url') };
+        const tampered = Buffer.from(
+          JSON.stringify({ ...claims, verifier: 'another-verifier-of-the-attackers-choosing' }),
+        ).toString('base64url');
+        return { [OAUTH_COOKIE]: `${header}.${tampered}.${signature}` };
       },
     });
     expect(landing(response)).toBe(`${TEST_WEB_ORIGIN}/sign-in?error=failed`);
-    expect(tokenRequests).toBe(1);
+    expect(tokenRequests).toBe(0);
   });
 
   it.each([

@@ -20,6 +20,8 @@ export const RevokedReasonSchema = z.enum([
   'account',
   // The password was reset (AR-0030): every session ends.
   'password-reset',
+  // The player changed the password while signed in (AR-0033): every other session ends.
+  'password-changed',
   // The player deleted the account, or an admin closed it (AR-0037).
   'account-deleted',
   'account-closed',

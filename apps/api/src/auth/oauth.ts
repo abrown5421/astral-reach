@@ -2,9 +2,10 @@
 // with PKCE, a `state` value and (for OpenID Connect) a nonce. Nothing is kept in memory between
 // requests (architecture rule 4):
 //
-// - The flow's secrets (state, PKCE verifier, nonce) and where to return afterward live in a
-//   short-lived httpOnly cookie, set when the flow starts and cleared at the callback. SameSite=Lax,
-//   because the callback is a top-level navigation from the provider's site.
+// - The flow's secrets (state, PKCE verifier, nonce), what it's for (signing in, or linking to the
+//   signed-in account, AR-0033) and where to return afterward live in a short-lived httpOnly
+//   cookie, a JWT the API signs, set when the flow starts and cleared at the callback.
+//   SameSite=Lax, because the callback is a top-level navigation from the provider's site.
 // - A new identity has no account yet: the age gate and Terms come first (AR-0027). Until then it
 //   waits in a pending sign-up token, a JWT the API signs with its own key (a separate audience, so
 //   it can never pass as an access token), in another short-lived httpOnly cookie.
@@ -107,14 +108,28 @@ export const OAUTH_COOKIE = 'ar_oauth';
 const AUTH_PATH = '/api/auth';
 /** Ten minutes to sign in at the provider. */
 export const OAUTH_FLOW_SECONDS = 10 * 60;
+const ISSUER = 'astral-reach-api';
+const FLOW_AUDIENCE = 'astral-reach:oauth-flow';
+const ALGORITHM = 'EdDSA';
 
-const FlowSchema = z.strictObject({
+/**
+ * What the flow is for. Signing in needs nothing more; linking (AR-0033) names the signed-in
+ * account the identity will be attached to, which is why the cookie is signed: an unsigned one
+ * could be forged to attach someone's own identity to another account.
+ */
+export const FlowIntentSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('sign-in') }),
+  z.strictObject({ kind: z.literal('link'), accountId: z.string().min(1) }),
+]);
+export type FlowIntent = z.infer<typeof FlowIntentSchema>;
+
+const FlowSchema = z.object({
   provider: SignInProviderSchema,
   state: z.string().min(1),
   verifier: z.string().min(1),
   nonce: z.string().min(1),
   returnTo: z.string(),
-  startedAt: z.number().int(),
+  intent: FlowIntentSchema,
 });
 export type OAuthFlow = z.infer<typeof FlowSchema>;
 
@@ -128,53 +143,86 @@ function cookie(req: Request, name: string, value: string, maxAgeSeconds: number
   });
 }
 
-/** Starts a flow: new secrets, kept in the flow cookie. Returns them for the authorize URL. */
-export function startFlow(
-  req: Request,
-  res: Response,
-  provider: SignInProvider,
-  returnTo: string,
-  now: number,
-): OAuthFlow {
-  const flow: OAuthFlow = {
-    provider,
-    state: randomSecret(),
-    verifier: randomSecret(),
-    nonce: randomSecret(),
-    returnTo,
-    startedAt: now,
+/** Finds the public key a token names, for `jwtVerify`. */
+function keyOf(keys: SigningKeys) {
+  return (header: JWTHeaderParameters) => {
+    const key = header.kid === undefined ? undefined : keys.publicKeys.get(header.kid);
+    if (key === undefined) throw new errors.JWKSNoMatchingKey();
+    return key;
   };
-  const value = Buffer.from(JSON.stringify(flow)).toString('base64url');
-  res.append('Set-Cookie', cookie(req, OAUTH_COOKIE, value, OAUTH_FLOW_SECONDS));
-  return flow;
+}
+
+export interface OAuthFlows {
+  /** Starts a flow: new secrets, signed into the flow cookie. Returns them for the authorize URL. */
+  start(
+    req: Request,
+    res: Response,
+    flow: {
+      readonly provider: SignInProvider;
+      readonly returnTo: string;
+      readonly intent: FlowIntent;
+    },
+  ): Promise<OAuthFlow>;
+  /**
+   * The flow this browser started, if it's signed by us, for this provider, matches the
+   * callback's state and is still fresh; otherwise null. Clears the cookie either way: a flow is
+   * used once.
+   */
+  finish(
+    req: Request,
+    res: Response,
+    provider: SignInProvider,
+    state: unknown,
+  ): Promise<OAuthFlow | null>;
 }
 
 /**
- * The flow this browser started, if it's for this provider, matches the callback's state and is
- * still fresh; otherwise null. Clears the cookie either way: a flow is used once.
+ * The flow cookie, a JWT signed with the access-token key under its own audience. Timed by real
+ * time (`realNow`), the provider's clock, not the dev clock.
  */
-export function finishFlow(
-  req: Request,
-  res: Response,
-  provider: SignInProvider,
-  state: unknown,
-  now: number,
-): OAuthFlow | null {
-  const raw = parseCookies(req.get('cookie'))[OAUTH_COOKIE];
-  res.append('Set-Cookie', cookie(req, OAUTH_COOKIE, '', 0));
-  if (raw === undefined || typeof state !== 'string') return null;
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(Buffer.from(raw, 'base64url').toString('utf8'));
-  } catch {
-    return null;
-  }
-  const flow = FlowSchema.safeParse(parsed);
-  if (!flow.success) return null;
-  const { data } = flow;
-  if (data.provider !== provider || !sameSecret(data.state, state)) return null;
-  if (now - data.startedAt > OAUTH_FLOW_SECONDS * 1000 || now < data.startedAt) return null;
-  return data;
+export function createOAuthFlows(keys: SigningKeys, realNow: () => number): OAuthFlows {
+  return {
+    async start(req, res, { provider, returnTo, intent }) {
+      const flow: OAuthFlow = {
+        provider,
+        state: randomSecret(),
+        verifier: randomSecret(),
+        nonce: randomSecret(),
+        returnTo,
+        intent,
+      };
+      const now = Math.floor(realNow() / 1000);
+      const token = await new SignJWT({ ...flow })
+        .setProtectedHeader({ alg: ALGORITHM, kid: keys.signingKeyId, typ: 'JWT' })
+        .setIssuer(ISSUER)
+        .setAudience(FLOW_AUDIENCE)
+        .setIssuedAt(now)
+        .setExpirationTime(now + OAUTH_FLOW_SECONDS)
+        .sign(keys.privateKey);
+      res.append('Set-Cookie', cookie(req, OAUTH_COOKIE, token, OAUTH_FLOW_SECONDS));
+      return flow;
+    },
+    async finish(req, res, provider, state) {
+      const token = parseCookies(req.get('cookie'))[OAUTH_COOKIE];
+      res.append('Set-Cookie', cookie(req, OAUTH_COOKIE, '', 0));
+      if (token === undefined || token === '' || typeof state !== 'string') return null;
+      try {
+        const { payload } = await jwtVerify(token, keyOf(keys), {
+          algorithms: [ALGORITHM],
+          issuer: ISSUER,
+          audience: FLOW_AUDIENCE,
+          requiredClaims: ['exp'],
+          currentDate: new Date(realNow()),
+        });
+        const flow = FlowSchema.safeParse(payload);
+        if (!flow.success) return null;
+        if (flow.data.provider !== provider || !sameSecret(flow.data.state, state)) return null;
+        return flow.data;
+      } catch {
+        return null;
+      }
+    },
+  };
 }
 
 // The pending sign-up.
@@ -182,10 +230,7 @@ export function finishFlow(
 export const PENDING_COOKIE = 'ar_pending_signup';
 /** Fifteen minutes to finish the age and Terms step. */
 export const PENDING_SECONDS = 15 * 60;
-const PENDING_ISSUER = 'astral-reach-api';
 const PENDING_AUDIENCE = 'astral-reach:pending-sign-up';
-const ALGORITHM = 'EdDSA';
-
 const PendingClaimsSchema = z.object({
   provider: SignInProviderSchema,
   sub: z.string().min(1),
@@ -222,7 +267,7 @@ export function createPendingSignUps(keys: SigningKeys, serverNow: ServerNow): P
       })
         .setProtectedHeader({ alg: ALGORITHM, kid: keys.signingKeyId, typ: 'JWT' })
         .setSubject(identity.id)
-        .setIssuer(PENDING_ISSUER)
+        .setIssuer(ISSUER)
         .setAudience(PENDING_AUDIENCE)
         .setIssuedAt(Math.floor(now / 1000))
         .setExpirationTime(Math.floor(now / 1000) + PENDING_SECONDS)
@@ -233,21 +278,13 @@ export function createPendingSignUps(keys: SigningKeys, serverNow: ServerNow): P
       const token = parseCookies(req.get('cookie'))[PENDING_COOKIE];
       if (token === undefined || token === '') return null;
       try {
-        const { payload } = await jwtVerify(
-          token,
-          (header: JWTHeaderParameters) => {
-            const key = header.kid === undefined ? undefined : keys.publicKeys.get(header.kid);
-            if (key === undefined) throw new errors.JWKSNoMatchingKey();
-            return key;
-          },
-          {
-            algorithms: [ALGORITHM],
-            issuer: PENDING_ISSUER,
-            audience: PENDING_AUDIENCE,
-            requiredClaims: ['sub', 'exp'],
-            currentDate: new Date(serverNow()),
-          },
-        );
+        const { payload } = await jwtVerify(token, keyOf(keys), {
+          algorithms: [ALGORITHM],
+          issuer: ISSUER,
+          audience: PENDING_AUDIENCE,
+          requiredClaims: ['sub', 'exp'],
+          currentDate: new Date(serverNow()),
+        });
         const claims = PendingClaimsSchema.safeParse(payload);
         if (!claims.success) return null;
         const { provider, sub, email, emailVerified, name, returnTo } = claims.data;
