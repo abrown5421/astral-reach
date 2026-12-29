@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E08 Life and civilization generation |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0083](done/AR-0083-species-from-physics.md), [AR-0085](done/AR-0085-civilization-placement.md) |
-| Canon | [0064](../lore/decisions/0064-nutrillium-hybrids.md) |
+| Depends on | [AR-0083](AR-0083-species-from-physics.md), [AR-0085](AR-0085-civilization-placement.md) |
+| Canon | [0064](../../lore/decisions/0064-nutrillium-hybrids.md) |
 | Branch | `feat-ar-0088-nutrillium-bonded-species` |
-| PR | |
+| PR | [#126](https://github.com/abrown5421/astral-reach/pull/126) |
 
 ## Context
 
@@ -21,7 +21,7 @@ Nutrillium hybrids need a sample from a rare Nutrillium-Bonded Species: life tha
 2. Mark them with a flag and genome inputs for E32.
 3. Never in a starting region.
 4. All numbers are provisional entries in the tuning module tagged **Q116** (AR-0004).
-5. Pure and deterministic in `packages/sim`, using only seeded streams; nothing generated is stored ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 5, 6).
+5. Pure and deterministic in `packages/sim`, using only seeded streams; nothing generated is stored ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 5, 6).
 
 ## Acceptance criteria
 

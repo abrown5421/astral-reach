@@ -83,7 +83,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0088](AR-0088-nutrillium-bonded-species.md) — Nutrillium-Bonded Species (E08)
+*(none)*
 
 ### In review
 *(none)*
@@ -380,6 +380,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0393](AR-0393-required-checks-doc.md) — Required checks in the procedures (E04)
 
 ### Done
+- [AR-0088](done/AR-0088-nutrillium-bonded-species.md) — Nutrillium-Bonded Species (E08)
 - [AR-0087](done/AR-0087-seeded-history.md) — Seeded history (E08)
 - [AR-0086](done/AR-0086-enclave-identity.md) — Enclave identity (E08)
 - [AR-0085](done/AR-0085-civilization-placement.md) — Civilization placement (E08)
