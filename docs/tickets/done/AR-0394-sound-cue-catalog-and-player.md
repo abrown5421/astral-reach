@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E39 Sound effects |
-| Status | In progress |
+| Status | Done |
 | Size | M |
 | Depends on | none |
-| Canon | [0122](../lore/decisions/0122-sound-effects.md), [0124](../lore/decisions/0124-radial-dust-and-sound-files.md), [0092](../lore/decisions/0092-web-client-conventions.md) |
+| Canon | [0122](../../lore/decisions/0122-sound-effects.md), [0124](../../lore/decisions/0124-radial-dust-and-sound-files.md), [0092](../../lore/decisions/0092-web-client-conventions.md) |
 | Branch | `feat-ar-0394-sound-cue-catalog-and-player` |
-| PR | |
+| PR | [#133](https://github.com/abrown5421/astral-reach/pull/133) |
 
 ## Context
 
