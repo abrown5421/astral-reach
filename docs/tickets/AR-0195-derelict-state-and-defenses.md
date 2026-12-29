@@ -6,7 +6,7 @@
 | Epic | E19 The derelict |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0078](AR-0078-sites.md), [AR-0181](AR-0181-forces-model.md) |
+| Depends on | [AR-0078](done/AR-0078-sites.md), [AR-0181](AR-0181-forces-model.md) |
 | Canon | [0057](../lore/decisions/0057-the-arrival-derelict.md), [0036](../lore/decisions/0036-quick-resolutions-batch-1.md) |
 | Branch | `feat-ar-0195-derelict-state-and-defenses` |
 | PR | |

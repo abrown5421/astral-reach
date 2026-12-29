@@ -175,3 +175,12 @@ export {
   type ArrivalDeposits,
   type TopUp,
 } from './arrival.js';
+export {
+  ANOMALY_KINDS,
+  createSiteMap,
+  RUIN_KINDS,
+  SITE_KINDS,
+  type Site,
+  type SiteKind,
+  type SiteMap,
+} from './sites.js';

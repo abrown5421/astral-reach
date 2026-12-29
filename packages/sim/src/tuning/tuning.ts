@@ -1100,7 +1100,7 @@ export const tuning = defineTuning({
     }),
     rarityZones: entry({
       schema: z.tuple([z.number().positive(), z.number().positive(), z.number().positive()]),
-      value: [250, 800, 1600],
+      value: [250, 600, 1000],
       unit: 'distance',
       description:
         'Rarity Zone cut points in light-years from the nearest starting-region center: closer than the first is the start zone, then near, far, and remote beyond the last (0094 G4).',
@@ -1243,6 +1243,28 @@ export const tuning = defineTuning({
       unit: 'amount',
       description:
         "The least of each guaranteed material (kg) reachable in every arrival system, topped up when the seed falls short: the jump drive repair pool's needs (0056, 0088) and Nutrillium ore for the worst case (residual-grade ore through the crude protocol: the containment chamber, one jump and an NT-8 restock, 0062).",
+      source: { question: 'Q115' },
+    }),
+    sites: entry({
+      schema: z.strictObject({
+        ruinChance: z.tuple([weight, weight, weight, weight]),
+        anomalyChance: z.tuple([weight, weight, weight, weight]),
+        stationCount: countRange,
+        stationStartClearance: z.number().positive(),
+        stationMinSpacing: z.number().positive(),
+        stationDiscReach: z.number().positive().max(1),
+      }),
+      value: {
+        ruinChance: [0.002, 0.006, 0.012, 0.02],
+        anomalyChance: [0.003, 0.008, 0.012, 0.016],
+        stationCount: [7, 12],
+        stationStartClearance: 700,
+        stationMinSpacing: 1500,
+        stationDiscReach: 0.9,
+      },
+      unit: 'amount',
+      description:
+        'Sites (0094 G5–G6): the chance a system has a ruin or an anomaly, by Rarity Zone (start, near, far, remote); how many A.R.I. Stations a galaxy has (0080); their least distance from any starting-region center and from each other (light-years; the spacing relaxes if no layout fits); and how far out on the disc they may sit (a fraction of its radius). Station placement numbers belong to Q106.',
       source: { question: 'Q115' },
     }),
     voidStartClearance: entry({

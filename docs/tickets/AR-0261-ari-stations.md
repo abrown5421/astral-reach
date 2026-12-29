@@ -6,7 +6,7 @@
 | Epic | E26 A.R.I. |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0078](AR-0078-sites.md), [AR-0259](AR-0259-ari-stance-and-pledge.md) |
+| Depends on | [AR-0078](done/AR-0078-sites.md), [AR-0259](AR-0259-ari-stance-and-pledge.md) |
 | Canon | [0080](../lore/decisions/0080-the-line-of-defection.md), [0027](../lore/decisions/0027-ari-presence-and-defection.md) |
 | Branch | `feat-ar-0261-ari-stations` |
 | PR | |

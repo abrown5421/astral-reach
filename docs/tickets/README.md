@@ -95,7 +95,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0031](AR-0031-google-sign-in.md) — Google sign-in (E03)
 - [AR-0032](AR-0032-discord-sign-in.md) — Discord sign-in (E03)
 - [AR-0033](AR-0033-linking-sign-in-methods.md) — Linking sign-in methods (E03)
-- [AR-0078](AR-0078-sites.md) — Sites (E07)
 - [AR-0079](AR-0079-generator-version-1.md) — Generator version 1 (E07)
 - [AR-0080](AR-0080-generation-solvability-tests.md) — Generation solvability tests (E07)
 - [AR-0081](AR-0081-life-trait-model.md) — Life trait model (E08)
@@ -391,6 +390,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0393](AR-0393-required-checks-doc.md) — Required checks in the procedures (E04)
 
 ### Done
+- [AR-0078](done/AR-0078-sites.md) — Sites (E07)
 - [AR-0077](done/AR-0077-arrival-system-guarantees.md) — Arrival system guarantees (E07)
 - [AR-0076](done/AR-0076-starting-regions.md) — Starting regions (E07)
 - [AR-0075](done/AR-0075-names-and-designations.md) — Names and designations (E07)
