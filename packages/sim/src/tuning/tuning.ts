@@ -6,6 +6,7 @@
 
 import { gameYears, GameDurationSchema } from '../time/index.js';
 import { z } from 'zod';
+import { ARCHETYPE_VALUES, ArchetypeTableSchema } from './archetypes.js';
 import { defineTuning, entry } from './define.js';
 
 const range = z.tuple([z.number().positive(), z.number().positive()]);
@@ -1583,6 +1584,54 @@ export const tuning = defineTuning({
       unit: 'amount',
       description:
         "Civilization placement (AR-0085, 0095 L1, L6): Enclaves per galaxy and Interstellar Powers among them; the Local Spacefarers' share; a starting region's radius (light-years from its center: no spacefaring territory inside); sector range (light-years: most starts should have an Enclave this near); how far a Power's home keeps from every start; sectors per Power and extra systems per Local Spacefarer, within `localReach` light-years of home; seeded clusters (count, spread in light-years, and the share of Enclaves placed around them); the share of pre-spacefaring Enclaves placed near a start; the least Biosphere Richness of a home world; and the search effort (seeded points per Enclave, systems tried near each).",
+      source: { question: 'Q116' },
+    }),
+    archetypes: entry({
+      schema: ArchetypeTableSchema,
+      value: ARCHETYPE_VALUES,
+      unit: 'amount',
+      description:
+        'The sixteen Enclave Archetypes (0095 L2, AR-0086): weights as each Enclave type (pre-spacefaring, Local Spacefarer, Interstellar Power), World Affinities (multipliers for home-world traits), a world trait some require (Scavenger Clans need wreckage), trait ranges (percent), a technology bias, the odds of a non-interference culture and of accepting surrender, and the governments, values, faction kinds and postures each draws from (tuning/archetypes.ts).',
+      source: { question: 'Q116' },
+    }),
+    identity: entry({
+      schema: z.strictObject({
+        technology: z.tuple([
+          z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)]),
+          z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)]),
+          z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)]),
+        ]),
+        cultures: z.tuple([countRange, countRange, countRange]),
+        factions: z.tuple([countRange, countRange, countRange]),
+        cultureJitter: z.number().min(0),
+        loyalty: z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)]),
+        wreckageRadius: z.number().positive(),
+        livingExiler: z.number().min(0).max(1),
+      }),
+      value: {
+        technology: [
+          [5, 45],
+          [50, 75],
+          [75, 95],
+        ],
+        cultures: [
+          [1, 2],
+          [1, 2],
+          [2, 3],
+        ],
+        factions: [
+          [1, 2],
+          [2, 3],
+          [3, 5],
+        ],
+        cultureJitter: 8,
+        loyalty: [40, 95],
+        wreckageRadius: 150,
+        livingExiler: 0.6,
+      },
+      unit: 'amount',
+      description:
+        "Enclave identity (AR-0086), by Enclave type (pre-spacefaring, Local Spacefarer, Interstellar Power): the technology range (percent, before the archetype's bias), how many cultures and factions; how far (percent) a culture's traits stray from its Enclave's; faction loyalty (percent, lower in unstable Enclaves); how near (light-years) a ruin or anomaly must be for Scavenger Clans to arise; and the chance a Penal Colony's exiler still lives.",
       source: { question: 'Q116' },
     }),
   },

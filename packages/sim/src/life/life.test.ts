@@ -132,6 +132,7 @@ const ENCLAVE: Enclave = {
     expansionism: 40,
     ariOpinion: 20,
     upliftView: 55,
+    exilerId: null,
     combat: { cohesion: 50, posture: 'balanced', retreatThreshold: 30, acceptsSurrender: true },
   },
   cultures: [

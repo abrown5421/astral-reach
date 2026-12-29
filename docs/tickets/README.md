@@ -83,7 +83,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0086](AR-0086-enclave-identity.md) — Enclave identity (E08)
 
 ### In review
 *(none)*
@@ -95,7 +95,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0031](AR-0031-google-sign-in.md) — Google sign-in (E03)
 - [AR-0032](AR-0032-discord-sign-in.md) — Discord sign-in (E03)
 - [AR-0033](AR-0033-linking-sign-in-methods.md) — Linking sign-in methods (E03)
-- [AR-0086](AR-0086-enclave-identity.md) — Enclave identity (E08)
 - [AR-0087](AR-0087-seeded-history.md) — Seeded history (E08)
 - [AR-0088](AR-0088-nutrillium-bonded-species.md) — Nutrillium-Bonded Species (E08)
 - [AR-0089](AR-0089-native-names-and-life-text.md) — Native names and life text (E08)
