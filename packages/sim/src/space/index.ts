@@ -186,3 +186,11 @@ export {
 } from './sites.js';
 export { createGalaxyGeneration, type GalaxyGeneration } from './galaxy.js';
 export { spaceFingerprint } from './fingerprint.js';
+export {
+  formatProblem,
+  galaxyProblems,
+  PERMANENT_CASES,
+  SOLVABILITY_SEEDS,
+  WORST_CASE_JUMP_ORE,
+  type SolvabilityProblem,
+} from './solvability.js';
