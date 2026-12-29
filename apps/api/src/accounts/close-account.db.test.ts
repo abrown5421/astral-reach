@@ -10,6 +10,7 @@ import {
   createGalaxyState,
   rootSeed,
   tuning,
+  placedCommander,
 } from '@astral-reach/sim';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { hashPassword } from '../auth/passwords.js';
@@ -38,7 +39,7 @@ async function player(overrides: Partial<PlayerAccount> = {}) {
   const commanderId = `cmdr-${counter}`;
   const galaxy = {
     ...createGalaxyState(rootSeed(`close-${counter}`), CURRENT_GENERATOR_VERSION, now),
-    commanders: { [commanderId]: { id: commanderId, joinedAt: now } },
+    commanders: { [commanderId]: placedCommander(commanderId, now) },
   };
   const created = await api().galaxies.create(galaxy);
   if (!created.ok) throw new Error(created.error.code);

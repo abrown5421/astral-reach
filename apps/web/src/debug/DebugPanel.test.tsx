@@ -21,7 +21,7 @@ function view() {
     texts: {},
     parts: {
       galaxy: { galaxyId: GALAXY_ID, createdAt: START, commanderCount: 1 },
-      self: { id: 'commander-a', joinedAt: START },
+      self: { id: 'commander-a', joinedAt: START, status: 'active', start: null },
       devNotes: { notes: [], pendingTimers: [] },
     },
   };
@@ -227,7 +227,7 @@ describe('the debug panel', () => {
 
   it('shows the raw galaxy state and resets the galaxy after confirming', async () => {
     const state = {
-      schemaVersion: 4,
+      schemaVersion: 5,
       generatorVersion: CURRENT_GENERATOR_VERSION,
       templateVersion: 1,
       galaxyId: GALAXY_ID,

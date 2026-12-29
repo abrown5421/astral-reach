@@ -11,6 +11,7 @@ import {
   devClockSkipMs,
   gameDateAt,
   rootSeed,
+  placedCommander,
 } from '@astral-reach/sim';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useTestApi } from '../testing/harness.js';
@@ -40,7 +41,7 @@ async function newGalaxy() {
   const now = api().clock.now();
   const state = {
     ...createGalaxyState(rootSeed(`dev-clock-${counter}`), CURRENT_GENERATOR_VERSION, now),
-    commanders: { [A]: { id: A, joinedAt: now } },
+    commanders: { [A]: placedCommander(A, now) },
   };
   const created = await api().galaxies.create(state);
   if (!created.ok) throw new Error(created.error.code);

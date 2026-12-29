@@ -21,7 +21,7 @@ function view(ui: { stage: string; unlocks: string[] }) {
     texts: {},
     parts: {
       galaxy: { galaxyId: GALAXY_ID, createdAt: START, commanderCount: 1 },
-      self: { id: 'commander-a', joinedAt: START },
+      self: { id: 'commander-a', joinedAt: START, status: 'active', start: null },
       interface: ui,
       devNotes: { notes: [], pendingTimers: [] },
     },

@@ -18,6 +18,7 @@ import {
   seedToHex,
   TextResponseSchema,
   type Scenario,
+  placedCommander,
 } from '@astral-reach/sim';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { memoryScenarioLibrary } from '../dev/scenario-library.js';
@@ -68,7 +69,7 @@ async function plainGalaxy() {
   const now = api().clock.now();
   const state = {
     ...createGalaxyState(rootSeed(`dev-state-${counter}`), CURRENT_GENERATOR_VERSION, now),
-    commanders: { 'commander-a': { id: 'commander-a', joinedAt: now } },
+    commanders: { 'commander-a': placedCommander('commander-a', now) },
   };
   const created = await api().galaxies.create(state);
   if (!created.ok) throw new Error(created.error.code);
@@ -200,7 +201,7 @@ describe('POST /api/dev/galaxies/:galaxyId/reset', () => {
       createdAt: now,
       changes: {},
       timers: [],
-      commanders: { 'commander-a': { id: 'commander-a', joinedAt: now } },
+      commanders: { 'commander-a': placedCommander('commander-a', now) },
     });
     expect(await clock()).toMatchObject({ offset: 0 });
   });

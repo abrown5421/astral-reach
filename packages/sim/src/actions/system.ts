@@ -21,10 +21,16 @@ export const markCommanderOwnerless = defineAction(
       return reject('NOT_FOUND', `No Commander ${commanderId} in this galaxy.`);
     }
     if (commander.ownerlessSince !== undefined) return { state, events: [] };
+    // The account is gone: drop the link to it (AR-0092).
+    const owned = { ...commander };
+    delete owned.accountId;
     return {
       state: {
         ...state,
-        commanders: { ...state.commanders, [commanderId]: { ...commander, ownerlessSince: now } },
+        commanders: {
+          ...state.commanders,
+          [commanderId]: { ...owned, status: 'ownerless', ownerlessSince: now },
+        },
       },
       events: [{ kind: 'commander-ownerless', data: { commanderId }, commanderId: null }],
     };

@@ -1,3 +1,4 @@
+import { placedCommander } from '../galaxy/index.js';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import {
@@ -38,7 +39,7 @@ function galaxy(): GalaxyState {
   let state = createGalaxyState(rootSeed('views'), 1, T0);
   state = {
     ...state,
-    commanders: { [A]: { id: A, joinedAt: T0 }, [B]: { id: B, joinedAt: T0 + 5 } },
+    commanders: { [A]: placedCommander(A, T0), [B]: placedCommander(B, T0 + 5) },
   };
   const record = (entity: string, kind: string, data: unknown) => {
     const result = recordChange(state, { entity, kind, data }, T0 + 10, kinds);
@@ -79,7 +80,7 @@ describe('viewFor', () => {
         gameDate: { year: 3, month: 1, day: 1, hour: 0, dayOfYear: 1 },
         parts: {
           galaxy: { galaxyId: state.galaxyId, createdAt: T0, commanderCount: 2 },
-          self: { id: A, joinedAt: T0 },
+          self: { id: A, joinedAt: T0, status: 'active', start: null },
           interface: { stage: 'vessel', unlocks: [] },
         },
       },

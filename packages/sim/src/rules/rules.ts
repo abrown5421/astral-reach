@@ -13,6 +13,7 @@ import {
   DEV_VIEW_PARTS,
 } from '../dev/index.js';
 import type { ActionRegistry } from '../actions/index.js';
+import { STARTING_PARTS, type StartingParts } from '../commanders/index.js';
 import { defineCommandRegistry, type CommandRegistry } from '../commands/index.js';
 import { galaxyNameTexts } from '../space/galaxy-name.js';
 import { defineInlineTexts, type InlineTexts } from '../text/index.js';
@@ -34,6 +35,8 @@ export interface GameRules {
   readonly inlineTexts: InlineTexts;
   /** Dev actions (AR-0041): only with dev tools on; never part of `commands`. */
   readonly devActions: ActionRegistry | undefined;
+  /** What a new Commander starts with (AR-0092), part by part. */
+  readonly startingParts: StartingParts;
 }
 
 /** The rules the game plays by; with `dev`, the dev commands, timers, view parts and actions too. */
@@ -46,5 +49,6 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
     eventVisibility: defineEventVisibility({}),
     inlineTexts: defineInlineTexts([galaxyNameTexts]),
     devActions: dev ? DEV_ACTIONS : undefined,
+    startingParts: STARTING_PARTS,
   });
 }

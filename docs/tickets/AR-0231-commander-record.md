@@ -6,7 +6,7 @@
 | Epic | E23 Commander and succession |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0092](AR-0092-commander-and-starting-state.md) |
+| Depends on | [AR-0092](done/AR-0092-commander-and-starting-state.md) |
 | Canon | [0015](../lore/decisions/0015-succession-of-command.md), [0019](../lore/decisions/0019-commander-death-and-successors.md), [0084](../lore/decisions/0084-succession-details.md) |
 | Branch | `feat-ar-0231-commander-record` |
 | PR | |

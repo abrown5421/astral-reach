@@ -6,7 +6,7 @@
 | Epic | E10 Departments |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0092](AR-0092-commander-and-starting-state.md) |
+| Depends on | [AR-0092](done/AR-0092-commander-and-starting-state.md) |
 | Canon | [0023](../lore/decisions/0023-departments.md), [0024](../lore/decisions/0024-additional-departments.md), [0045](../lore/decisions/0045-ship-to-civilization.md), [0097](../lore/decisions/0097-department-details.md) (D1), [departments](../lore/mechanics/departments.md) |
 | Branch | `feat-ar-0101-departments-and-starting-part` |
 | PR | |

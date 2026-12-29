@@ -3,6 +3,7 @@
 
 import { z } from 'zod';
 import { GameEventSchema } from '../commands/index.js';
+import { CommanderStartSchema, CommanderStatusSchema } from '../galaxy/index.js';
 import { GameDateSchema, RealTimestampSchema } from '../time/index.js';
 import { InlineTextsSchema } from './text.js';
 
@@ -27,6 +28,10 @@ export const GalaxyInfoPartSchema = z.strictObject({
 export const SelfPartSchema = z.strictObject({
   id: z.string(),
   joinedAt: RealTimestampSchema,
+  /** `ownerless` once the account behind it is gone (0112). */
+  status: CommanderStatusSchema,
+  /** The starting region and its arrival system (AR-0092), or null if placed without one. */
+  start: CommanderStartSchema.nullable(),
 });
 
 /** Events as a Commander receives them (already filtered to what they may perceive). */

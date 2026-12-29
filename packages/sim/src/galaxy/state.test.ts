@@ -11,6 +11,7 @@ import {
   createEnrollingGalaxy,
   createGalaxyState,
   EntityIdSchema,
+  placedCommander,
   GALAXY_DOCUMENT,
   galaxyIdFor,
   GalaxyStateSchema,
@@ -27,7 +28,7 @@ describe('a new galaxy state', () => {
   it('is valid and empty', () => {
     expect(GalaxyStateSchema.safeParse(state).success).toBe(true);
     expect(state).toEqual({
-      schemaVersion: 4,
+      schemaVersion: 5,
       generatorVersion: 1,
       templateVersion: CURRENT_TEMPLATE_VERSION,
       galaxyId: galaxyIdFor(seed),
@@ -154,7 +155,7 @@ describe('the galaxy document type', () => {
     const state = createGalaxyState(seed, 1, NOW);
     expect(migrate(GALAXY_DOCUMENT, JSON.parse(JSON.stringify(state)))).toEqual({
       ok: true,
-      fromVersion: 4,
+      fromVersion: 5,
       value: state,
     });
   });
@@ -168,7 +169,7 @@ describe('the galaxy document type', () => {
       fromVersion: 2,
       value: {
         ...v2,
-        schemaVersion: 4,
+        schemaVersion: 5,
         templateVersion: 1,
         enrollment: { status: 'closed', windowEndsAt: NOW, closedAt: NOW },
       },
@@ -183,10 +184,69 @@ describe('the galaxy document type', () => {
       fromVersion: 3,
       value: {
         ...v3,
-        schemaVersion: 4,
+        schemaVersion: 5,
         enrollment: { status: 'closed', windowEndsAt: NOW + 5, closedAt: NOW + 5 },
       },
     });
+  });
+});
+
+describe('Commanders in version 5 (AR-0092)', () => {
+  const withCommanders = (): GalaxyState => ({
+    ...createGalaxyState(seed, 1, NOW),
+    advancedTo: NOW + 100,
+    commanders: {
+      a: placedCommander('a', NOW),
+      b: { ...placedCommander('b', NOW), status: 'ownerless', ownerlessSince: NOW + 50 },
+    },
+  });
+
+  it('migrates version 4 Commanders: status from ownership, times at the latest known', () => {
+    const current = withCommanders();
+    const v4 = {
+      ...current,
+      schemaVersion: 4,
+      commanders: {
+        a: { id: 'a', joinedAt: NOW },
+        b: { id: 'b', joinedAt: NOW, ownerlessSince: NOW + 50 },
+      },
+    };
+    const at = { lastActivityAt: NOW + 100, lastVisitAt: NOW + 100 };
+    expect(migrate(GALAXY_DOCUMENT, v4)).toEqual({
+      ok: true,
+      fromVersion: 4,
+      value: {
+        ...current,
+        commanders: {
+          a: { ...current.commanders['a'], ...at },
+          b: { ...current.commanders['b'], ...at },
+        },
+      },
+    });
+  });
+
+  it('places a Commander directly: active, no account or region, times at its arrival', () => {
+    expect(placedCommander('a', NOW)).toEqual({
+      id: 'a',
+      joinedAt: NOW,
+      status: 'active',
+      lastActivityAt: NOW,
+      lastVisitAt: NOW,
+    });
+  });
+
+  it('checks the account ID and the region', () => {
+    const state = withCommanders();
+    const a = placedCommander('a', NOW);
+    const parse = (commander: object) =>
+      GalaxyStateSchema.safeParse({ ...state, commanders: { a: commander } }).success;
+    expect(parse({ ...a, accountId: `account-${'0'.repeat(32)}` })).toBe(true);
+    expect(parse({ ...a, accountId: 'someone' })).toBe(false);
+    expect(parse({ ...a, start: { regionIndex: 25, arrivalSystemId: 's-1' } })).toBe(true);
+    for (const regionIndex of [0, 26, 1.5]) {
+      expect(parse({ ...a, start: { regionIndex, arrivalSystemId: 's-1' } })).toBe(false);
+    }
+    expect(parse({ ...a, status: 'gone' })).toBe(false);
   });
 });
 

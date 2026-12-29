@@ -12,6 +12,7 @@ import {
   tuning,
   ViewResponseSchema,
   type GalaxyState,
+  placedCommander,
 } from '@astral-reach/sim';
 import { describe, expect, it } from 'vitest';
 import { signingKeys } from './keys.js';
@@ -30,8 +31,8 @@ async function arrange(overrides: Partial<PlayerAccount> = {}) {
   const galaxy: GalaxyState = {
     ...createGalaxyState(rootSeed(`auth-${counter}`), CURRENT_GENERATOR_VERSION, now),
     commanders: {
-      'cmdr-a': { id: 'cmdr-a', joinedAt: now },
-      'cmdr-b': { id: 'cmdr-b', joinedAt: now },
+      'cmdr-a': placedCommander('cmdr-a', now),
+      'cmdr-b': placedCommander('cmdr-b', now),
     },
   };
   const created = await api().galaxies.create(galaxy);

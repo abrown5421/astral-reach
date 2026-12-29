@@ -12,6 +12,7 @@ import {
   toRealMs,
   tuning,
   type GalaxyState,
+  placedCommander,
 } from '@astral-reach/sim';
 import { describe, expect, it } from 'vitest';
 import { createMemoryLogger } from '../logging/logger.js';
@@ -181,7 +182,7 @@ describe('galaxy summaries', () => {
     await api().galaxies.save(
       {
         ...created.state,
-        commanders: { 'commander-x': { id: 'commander-x', joinedAt: now } },
+        commanders: { 'commander-x': placedCommander('commander-x', now) },
       },
       0,
     );

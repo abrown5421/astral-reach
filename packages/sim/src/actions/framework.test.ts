@@ -1,3 +1,4 @@
+import { placedCommander } from '../galaxy/index.js';
 import { describe, expect, it } from 'vitest';
 import { applyCommand, defineCommandRegistry } from '../commands/index.js';
 import { DEV_ACTIONS, DEV_COMMAND_DEFINITIONS, devNotesOf } from '../dev/dev.js';
@@ -15,7 +16,7 @@ const T0 = 1_767_225_600_000;
 
 function galaxy(): GalaxyState {
   const state = createGalaxyState(rootSeed('actions-test'), 1, T0);
-  return { ...state, commanders: { a: { id: 'a', joinedAt: T0 } } };
+  return { ...state, commanders: { a: placedCommander('a', T0) } };
 }
 
 describe('applyAction', () => {

@@ -5,18 +5,20 @@ import {
   GalaxyStateV2Schema,
   GalaxyStateV3Schema,
   GalaxyStateV4Schema,
+  GalaxyStateV5Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 4,
+  currentVersion: 5,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
     2: GalaxyStateV2Schema,
     3: GalaxyStateV3Schema,
     4: GalaxyStateV4Schema,
+    5: GalaxyStateV5Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -41,6 +43,25 @@ export const GALAXY_DOCUMENT = defineDocumentType({
         windowEndsAt: doc.createdAt,
         closedAt: doc.createdAt,
       },
+    })),
+    // 4 → 5 (AR-0092): Commanders record their status and their activity and visit times. Their
+    // status follows `ownerlessSince`; with no record of either time, both start at the galaxy's
+    // latest time, so nobody decays for a past nobody tracked.
+    4: migration(GalaxyStateV4Schema, GalaxyStateV5Schema, (doc) => ({
+      ...doc,
+      schemaVersion: 5 as const,
+      commanders: Object.fromEntries(
+        Object.entries(doc.commanders).map(([id, commander]) => [
+          id,
+          {
+            ...commander,
+            status:
+              commander.ownerlessSince === undefined ? ('active' as const) : ('ownerless' as const),
+            lastActivityAt: doc.advancedTo,
+            lastVisitAt: doc.advancedTo,
+          },
+        ]),
+      ),
     })),
   },
 });

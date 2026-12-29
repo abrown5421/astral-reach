@@ -9,6 +9,7 @@
 // as exceptions.
 
 import { applyAction } from '../actions/index.js';
+import { addCommander } from '../commanders/index.js';
 import { applyCommand, type GameEvent, type Rejection } from '../commands/index.js';
 import { devClockSkipMs } from '../contract/dev-clock.js';
 import { createGalaxyState, type GalaxyState } from '../galaxy/index.js';
@@ -208,7 +209,13 @@ export function runScenario(
         }
         const id = scenarioCommanderId(step.label);
         commanders[step.label] = id;
-        state = { ...state, commanders: { ...state.commanders, [id]: { id, joinedAt: now } } };
+        const added = addCommander(
+          state,
+          { commanderId: id, accountId: null, start: null, now },
+          rules.startingParts,
+        );
+        if (!added.ok) return stepFail('REJECTED', added.rejection.message, added.rejection);
+        state = added.state;
         break;
       }
       case 'command':

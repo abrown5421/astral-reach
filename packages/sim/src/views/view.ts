@@ -65,7 +65,12 @@ export const BASE_VIEW_PARTS = {
   self: viewPart(SelfPartSchema, (state, commanderId) => {
     const self = state.commanders[commanderId];
     if (!self) throw new Error('not in galaxy');
-    return { id: self.id, joinedAt: self.joinedAt };
+    return {
+      id: self.id,
+      joinedAt: self.joinedAt,
+      status: self.status,
+      start: self.start ?? null,
+    };
   }),
   interface: viewPart(InterfacePartSchema, () => ({
     stage: STARTING_INTERFACE.stage,

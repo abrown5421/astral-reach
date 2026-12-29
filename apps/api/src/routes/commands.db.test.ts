@@ -12,6 +12,7 @@ import {
   rootSeed,
   toRealMs,
   type GalaxyState,
+  placedCommander,
 } from '@astral-reach/sim';
 import { describe, expect, it } from 'vitest';
 import { startTestApi, useTestApi, type TestApi } from '../testing/harness.js';
@@ -27,7 +28,7 @@ async function newGalaxy(api: TestApi): Promise<GalaxyState> {
   const now = api.clock.now();
   const state = {
     ...createGalaxyState(rootSeed(`commands-${counter}`), CURRENT_GENERATOR_VERSION, now),
-    commanders: { [A]: { id: A, joinedAt: now }, [B]: { id: B, joinedAt: now } },
+    commanders: { [A]: placedCommander(A, now), [B]: placedCommander(B, now) },
   };
   const created = await api.galaxies.create(state);
   if (!created.ok) throw new Error(created.error.code);

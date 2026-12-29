@@ -6,7 +6,7 @@
 | Epic | E16 Crew survival |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0092](AR-0092-commander-and-starting-state.md), [AR-0154](AR-0154-materials-catalog.md) |
+| Depends on | [AR-0092](done/AR-0092-commander-and-starting-state.md), [AR-0154](AR-0154-materials-catalog.md) |
 | Canon | [0047](../lore/decisions/0047-starting-inventory.md), [0048](../lore/decisions/0048-food-guarantee.md), [0049](../lore/decisions/0049-nt7-clock-and-offline-safeguard.md) |
 | Branch | `feat-ar-0163-starting-manifest` |
 | PR | |

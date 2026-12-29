@@ -59,6 +59,7 @@ import {
   type GalaxyState,
   type ScenarioListResponse,
   type ScenarioLoadResponse,
+  addCommander,
 } from '@astral-reach/sim';
 import { Router, type RequestHandler } from 'express';
 import { z } from 'zod';
@@ -348,14 +349,26 @@ export function devRoutes(deps: DevRouteDeps): Router {
     } else {
       // No scenario: an empty galaxy from the same seed and generator, with the same Commanders.
       const ids = Object.keys(state.commanders);
-      const fresh: GalaxyState = {
-        // Same ID and enrollment: a galaxy made by Begin Expedition keeps its random ID.
-        ...createGalaxyState(state.seed, state.generatorVersion, now, {
-          galaxyId: state.galaxyId,
-          enrollment: state.enrollment,
-        }),
-        commanders: Object.fromEntries(ids.map((id) => [id, { id, joinedAt: now }])),
-      };
+      // Same ID and enrollment: a galaxy made by Begin Expedition keeps its random ID.
+      let fresh: GalaxyState = createGalaxyState(state.seed, state.generatorVersion, now, {
+        galaxyId: state.galaxyId,
+        enrollment: state.enrollment,
+      });
+      // Each Commander starts again from every starting part, keeping its account and region.
+      for (const old of Object.values(state.commanders)) {
+        const added = addCommander(
+          fresh,
+          {
+            commanderId: old.id,
+            accountId: old.accountId ?? null,
+            start: old.start ?? null,
+            now,
+          },
+          deps.rules.startingParts,
+        );
+        if (!added.ok) throw new ApiError('INTERNAL', added.rejection.message);
+        fresh = added.state;
+      }
       await deps.galaxies.overwrite(fresh);
       await deps.texts.deleteGalaxy(fresh.galaxyId);
       response = {
