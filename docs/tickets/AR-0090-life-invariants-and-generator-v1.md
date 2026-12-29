@@ -24,9 +24,9 @@ Generation must never produce a galaxy with no Enclaves, all-hostile or all-frie
 
 ## Acceptance criteria
 
-- [ ] Every seed in the CI set passes every invariant.
-- [ ] Generator v1 fixtures include life.
-- [ ] The large sweep passes on demand.
+- [x] Every seed in the CI set passes every invariant.
+- [x] Generator v1 fixtures include life.
+- [x] The large sweep passes on demand.
 
 ## Test plan
 
@@ -43,3 +43,20 @@ Generation must never produce a galaxy with no Enclaves, all-hostile or all-frie
 ## Notes
 
 Galaxy-level checks need the whole galaxy's Enclave list, which is cheap; species-level checks sample bodies.
+
+Built with: `life/galaxy-life.ts`: generator v1 now has `life.galaxy(galaxySeed, galaxy)`. It returns a `GalaxyLife` (placements, Enclaves, history, Bonded Species), with each part built once on first use, plus `problems(samples)`.
+- **Invariants:**
+  - at least one Enclave;
+  - Enclaves not all Hostile or all Friendly (disposition below 35 or above 65);
+  - L6: no spacefaring territory in an arrival system or starting region, at placement and in history at the start, and no Power sector touching a starting region;
+  - the arrival hostile-UL cap, checked by populations in every arrival system;
+  - Bonded Species in range and far from starts;
+  - sampled UL not all one Disposition.
+- **Adjustments:**
+  - `balanceDispositions` moves one Enclave, picked from a fixed `disposition-fallback` stream, to 70 or 25 when a seed would make them all one stance;
+  - `placeEnclaves` places one pre-spacefaring people at the home world nearest the galaxy's center if its search placed none.
+  - UL Disposition comes from per-body rolls, so it's guarded by the sampled check rather than adjusted.
+- `galaxyProblems` runs the life checks on the same samples, so the CI solvability test and `npm run sweep:galaxies` cover life.
+- The generator v1 fixture gained `life` (Enclave counts, types, first archetypes, hashes of placements and Enclaves, history events over the last 3,000 years, Bonded Species). Space fingerprints are unchanged.
+- **Large sweep:** "Generator v1: 200 galaxies, 200 sampled systems each, 711 s. Every invariant held."
+- Tuning `life.invariants` and `life.enclaves.fallbackSystems` (Q116).
