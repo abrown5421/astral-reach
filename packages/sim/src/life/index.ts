@@ -126,3 +126,30 @@ export {
   type BondedPlace,
   type BondedSpeciesPlacement,
 } from './bonded.js';
+export {
+  bodyNameSubject,
+  enclaveNameSubject,
+  LANGUAGE_BY_ARCHETYPE,
+  LANGUAGE_FAMILIES,
+  nativeName,
+  nativeNameFacts,
+  speciesCommonName,
+  speciesCommonNameFacts,
+  speciesName,
+  speciesNameFacts,
+  speciesNameSubject,
+  type LanguageFamily,
+  type NativeNameFacts,
+  type SpeciesCommonNameFacts,
+  type SpeciesNameFacts,
+} from './names.js';
+export {
+  ARCHETYPE_FACT_KEYS,
+  ARCHETYPE_LABELS,
+  enclaveProfile,
+  enclaveProfileFacts,
+  speciesDescription,
+  speciesDescriptionFacts,
+  type EnclaveProfileFacts,
+  type SpeciesDescriptionFacts,
+} from './life-text.js';
