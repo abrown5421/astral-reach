@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E08 Life and civilization generation |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0081](done/AR-0081-life-trait-model.md), [AR-0073](done/AR-0073-regions.md) |
-| Canon | [0095](../lore/decisions/0095-life-generation.md) (L1, L4), [0065](../lore/decisions/0065-the-home-world.md) (10a), [life and civilizations](../lore/world/life-and-civilizations.md) |
+| Depends on | [AR-0081](AR-0081-life-trait-model.md), [AR-0073](AR-0073-regions.md) |
+| Canon | [0095](../../lore/decisions/0095-life-generation.md) (L1, L4), [0065](../../lore/decisions/0065-the-home-world.md) (10a), [life and civilizations](../../lore/world/life-and-civilizations.md) |
 | Branch | `feat-ar-0082-biospheres` |
-| PR | |
+| PR | [#120](https://github.com/abrown5421/astral-reach/pull/120) |
 
 ## Context
 
@@ -22,7 +22,7 @@ Whether a world has life, and how much, comes from its physics. Life is also the
 3. How many species live on the body and in each region, by richness and region conditions.
 4. Space-dwelling UL (fauna in belts, rings or gas giant atmospheres) where conditions allow.
 5. All numbers are provisional entries in the tuning module tagged **Q116** (AR-0004).
-6. Pure and deterministic in `packages/sim`, using only seeded streams; nothing generated is stored ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 5, 6).
+6. Pure and deterministic in `packages/sim`, using only seeded streams; nothing generated is stored ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 5, 6).
 
 ## Acceptance criteria
 
