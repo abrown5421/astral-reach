@@ -6,7 +6,7 @@
 | Epic | E08 Life and civilization generation |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0085](AR-0085-civilization-placement.md) |
+| Depends on | [AR-0085](done/AR-0085-civilization-placement.md) |
 | Canon | [0095](../lore/decisions/0095-life-generation.md) (L2), [0036](../lore/decisions/0036-quick-resolutions-batch-1.md) (Q60), [0032](../lore/decisions/0032-life-layers-and-enclaves.md), [0033](../lore/decisions/0033-favor-holders-and-internal-factions.md), [0059](../lore/decisions/0059-combat.md) (88o), [0085](../lore/decisions/0085-uplift.md), [0018](../lore/decisions/0018-nutrillium-ore-and-refining.md) |
 | Branch | `feat-ar-0086-enclave-identity` |
 | PR | |

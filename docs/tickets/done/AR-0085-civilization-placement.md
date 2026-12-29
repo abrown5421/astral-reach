@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E08 Life and civilization generation |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0083](done/AR-0083-species-from-physics.md), [AR-0076](done/AR-0076-starting-regions.md) |
-| Canon | [0095](../lore/decisions/0095-life-generation.md) (L1, L4, L6), [0032](../lore/decisions/0032-life-layers-and-enclaves.md), [0009](../lore/decisions/0009-galaxy-lifecycle-and-encounters.md), [0094](../lore/decisions/0094-galaxy-shape-and-generation.md) |
+| Depends on | [AR-0083](AR-0083-species-from-physics.md), [AR-0076](AR-0076-starting-regions.md) |
+| Canon | [0095](../../lore/decisions/0095-life-generation.md) (L1, L4, L6), [0032](../../lore/decisions/0032-life-layers-and-enclaves.md), [0009](../../lore/decisions/0009-galaxy-lifecycle-and-encounters.md), [0094](../../lore/decisions/0094-galaxy-shape-and-generation.md) |
 | Branch | `feat-ar-0085-civilization-placement` |
-| PR | |
+| PR | [#123](https://github.com/abrown5421/astral-reach/pull/123) |
 
 ## Context
 
@@ -24,7 +24,7 @@ Enclave civilizations are placed at galaxy level because Interstellar Powers spa
 5. **Starting-region limits (L6):** no spacefaring territory in any arrival system; no Interstellar Power inside a starting region; Local Spacefarers may border one.
 6. Most starting regions have at least one Enclave within sector range.
 7. All numbers are provisional entries in the tuning module tagged **Q116** (AR-0004).
-8. Pure and deterministic in `packages/sim`, using only seeded streams; nothing generated is stored ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 5, 6).
+8. Pure and deterministic in `packages/sim`, using only seeded streams; nothing generated is stored ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 5, 6).
 
 ## Acceptance criteria
 

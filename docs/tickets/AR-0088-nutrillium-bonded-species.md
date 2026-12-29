@@ -6,7 +6,7 @@
 | Epic | E08 Life and civilization generation |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0083](done/AR-0083-species-from-physics.md), [AR-0085](AR-0085-civilization-placement.md) |
+| Depends on | [AR-0083](done/AR-0083-species-from-physics.md), [AR-0085](done/AR-0085-civilization-placement.md) |
 | Canon | [0064](../lore/decisions/0064-nutrillium-hybrids.md) |
 | Branch | `feat-ar-0088-nutrillium-bonded-species` |
 | PR | |
