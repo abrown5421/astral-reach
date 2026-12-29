@@ -247,6 +247,17 @@ export function placeEnclaves(
     if (!found) continue;
     record('pre-spacefaring', found, [found.system.id], []);
   }
+  // Every galaxy has an Enclave (AR-0090): if the seeded search placed none, the nearest home world
+  // to the galaxy's center (searched outward, no rolls) holds one pre-spacefaring people.
+  if (out.length === 0) {
+    for (const system of field.nearest({ x: 0, y: 0 }, e.fallbackSystems)) {
+      const home = enclaveHomeIn(galaxy, tools, system);
+      if (home) {
+        record('pre-spacefaring', { system, ...home, cluster: null }, [system.id], []);
+        break;
+      }
+    }
+  }
   return out;
 }
 

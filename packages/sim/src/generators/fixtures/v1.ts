@@ -1,7 +1,7 @@
 // Generator version 1 output for FINGERPRINT_SEEDS. NEVER edit once a real galaxy uses version 1:
 // a change in output then needs a new generator version with its own fixture (registry.ts). AR-0079
-// added the spatial summary (`space`) and AR-0082 native life (biospheres) while no real galaxy
-// existed.
+// added the spatial summary (`space`), AR-0082 native life (biospheres) and AR-0090 galaxy-level
+// life (`life`: Enclaves, history, Nutrillium-Bonded Species) while no real galaxy existed.
 
 export const GENERATOR_V1_FIXTURE = {
   'astral-reach': {
@@ -75,6 +75,30 @@ export const GENERATOR_V1_FIXTURE = {
           's-8-5:14-7:5',
         ],
         hash: '394b1ecd434e944c86f744c5aa2fecd2',
+      },
+    },
+    life: {
+      enclaves: {
+        count: 68,
+        types: {
+          'interstellar-power': 5,
+          'local-spacefarer': 20,
+          'pre-spacefaring': 43,
+        },
+        first: [
+          ['enclave-1', 'oligarchy'],
+          ['enclave-2', 'hive-collective'],
+          ['enclave-3', 'machine-collective'],
+        ],
+        hash: '0509ce9a9656aba0aeed9b64cae59e1c',
+      },
+      history: {
+        events: 120,
+        hash: '462a3e4d3fd662b538186d209050a0d4',
+      },
+      bonded: {
+        count: 3,
+        hash: 'a20e96746d47690afd69d2a9d6a1a951',
       },
     },
   },
@@ -151,6 +175,30 @@ export const GENERATOR_V1_FIXTURE = {
         hash: '1433658367c84d19729f15f17b48bc79',
       },
     },
+    life: {
+      enclaves: {
+        count: 50,
+        types: {
+          'interstellar-power': 6,
+          'local-spacefarer': 15,
+          'pre-spacefaring': 29,
+        },
+        first: [
+          ['enclave-1', 'scholar-council'],
+          ['enclave-2', 'machine-collective'],
+          ['enclave-3', 'warrior-caste'],
+        ],
+        hash: 'd005dbc3ccc697947827925830726b5e',
+      },
+      history: {
+        events: 86,
+        hash: 'fba2fce75549a5ae268e4cda6da919b8',
+      },
+      bonded: {
+        count: 5,
+        hash: 'a8cfe69009b9c39c21634edd7d87c54f',
+      },
+    },
   },
   'Sol ☉': {
     galaxy: '71265b64bbcd60eadd6910dec1323d91',
@@ -220,6 +268,30 @@ export const GENERATOR_V1_FIXTURE = {
           's-3-5:9-6:0',
         ],
         hash: '3c7bc71f1f5e0ecc9ca9e2cba39fdf56',
+      },
+    },
+    life: {
+      enclaves: {
+        count: 63,
+        types: {
+          'interstellar-power': 6,
+          'local-spacefarer': 19,
+          'pre-spacefaring': 38,
+        },
+        first: [
+          ['enclave-1', 'federation'],
+          ['enclave-2', 'merchant-houses'],
+          ['enclave-3', 'penal-colony'],
+        ],
+        hash: '2dbd159916905c857b83ef1ad08fd586',
+      },
+      history: {
+        events: 96,
+        hash: 'e62ee206aa4d628286f08722a5c68b2f',
+      },
+      bonded: {
+        count: 5,
+        hash: '5bcec9b4a96bb997365815ce4973368a',
       },
     },
   },

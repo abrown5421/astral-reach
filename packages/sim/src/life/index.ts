@@ -153,3 +153,11 @@ export {
   type EnclaveProfileFacts,
   type SpeciesDescriptionFacts,
 } from './life-text.js';
+export {
+  balanceDispositions,
+  createGalaxyLife,
+  enclaveStance,
+  lifeFingerprint,
+  type GalaxyLife,
+  type LifeProblem,
+} from './galaxy-life.js';

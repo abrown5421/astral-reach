@@ -20,6 +20,9 @@ function stable(value: unknown): string {
 
 const hash = (value: unknown) => seedToHex(rootSeed(stable(value)));
 
+/** A short hash of any generated value, numbers rounded first (for fingerprints beyond space). */
+export const fingerprintHash = hash;
+
 export function spaceFingerprint(galaxy: GalaxyGeneration): Record<string, unknown> {
   const { shape, field } = galaxy;
   const starts = galaxy.starts();
