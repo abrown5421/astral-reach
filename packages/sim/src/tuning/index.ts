@@ -16,3 +16,4 @@ export {
   type TuningUnit,
 } from './define.js';
 export { tuning, type Tuning } from './tuning.js';
+export { WORLD_TRAITS, type ArchetypeTuning, type WorldTrait } from './archetypes.js';

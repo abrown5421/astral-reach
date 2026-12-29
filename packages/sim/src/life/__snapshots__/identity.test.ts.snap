@@ -1,0 +1,297 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Enclave identity (AR-0086) > is deterministic and generates known Enclaves for a known seed 1`] = `
+[
+  {
+    "civilization": {
+      "archetype": "oligarchy",
+      "ariOpinion": 28.9,
+      "combat": {
+        "acceptsSurrender": true,
+        "cohesion": 62.6,
+        "posture": "balanced",
+        "retreatThreshold": 32,
+      },
+      "diplomaticDisposition": 34.6,
+      "exilerId": null,
+      "expansionism": 54.5,
+      "government": "monarchy",
+      "homeBodyId": "b3",
+      "homeSystemId": "s-8-7:10-16:2",
+      "nutrilliumKnowledge": "nt-8-and-nt-9",
+      "speciesIds": [
+        "b3:sp1",
+      ],
+      "stability": 48.4,
+      "technologyLevel": 83.2,
+      "type": "interstellar-power",
+      "upliftView": 34.7,
+    },
+    "cultures": [
+      {
+        "collectivism": 42.7,
+        "discipline": 77.6,
+        "id": "enclave-1:c1",
+        "nonInterference": true,
+        "religiosity": 29.4,
+        "share": 77.1,
+        "speciesIds": [
+          "b3:sp1",
+        ],
+        "values": [
+          "order",
+          "tradition",
+        ],
+      },
+      {
+        "collectivism": 42.5,
+        "discipline": 83.4,
+        "id": "enclave-1:c2",
+        "nonInterference": false,
+        "religiosity": 37.5,
+        "share": 22.9,
+        "speciesIds": [
+          "b3:sp1",
+        ],
+        "values": [
+          "tradition",
+          "trade",
+        ],
+      },
+    ],
+    "factions": [
+      {
+        "civilizationIds": [
+          "enclave-1",
+        ],
+        "id": "enclave-1:f1",
+        "influence": 57.7,
+        "kind": "rebel-cell",
+        "loyalty": 75.3,
+      },
+      {
+        "civilizationIds": [
+          "enclave-1",
+        ],
+        "id": "enclave-1:f2",
+        "influence": 19.9,
+        "kind": "military-order",
+        "loyalty": 75,
+      },
+      {
+        "civilizationIds": [
+          "enclave-1",
+        ],
+        "id": "enclave-1:f3",
+        "influence": 23.7,
+        "kind": "rebel-cell",
+        "loyalty": 43.8,
+      },
+      {
+        "civilizationIds": [
+          "enclave-1",
+        ],
+        "id": "enclave-1:f4",
+        "influence": 14.4,
+        "kind": "rebel-cell",
+        "loyalty": 72.2,
+      },
+    ],
+    "id": "enclave-1",
+  },
+  {
+    "civilization": {
+      "archetype": "federation",
+      "ariOpinion": 8,
+      "combat": {
+        "acceptsSurrender": false,
+        "cohesion": 56.3,
+        "posture": "defensive",
+        "retreatThreshold": 33,
+      },
+      "diplomaticDisposition": 60.1,
+      "exilerId": null,
+      "expansionism": 43.7,
+      "government": "council",
+      "homeBodyId": "b5",
+      "homeSystemId": "s-7-6:13-11:2",
+      "nutrilliumKnowledge": "nt-8-and-nt-9",
+      "speciesIds": [
+        "b5:sp1",
+      ],
+      "stability": 54.7,
+      "technologyLevel": 92.3,
+      "type": "interstellar-power",
+      "upliftView": 69.7,
+    },
+    "cultures": [
+      {
+        "collectivism": 51.3,
+        "discipline": 57,
+        "id": "enclave-2:c1",
+        "nonInterference": false,
+        "religiosity": 42.2,
+        "share": 78.8,
+        "speciesIds": [
+          "b5:sp1",
+        ],
+        "values": [
+          "order",
+          "freedom",
+        ],
+      },
+      {
+        "collectivism": 43.1,
+        "discipline": 55.8,
+        "id": "enclave-2:c2",
+        "nonInterference": true,
+        "religiosity": 31.9,
+        "share": 21.2,
+        "speciesIds": [
+          "b5:sp1",
+        ],
+        "values": [
+          "order",
+          "harmony",
+        ],
+      },
+    ],
+    "factions": [
+      {
+        "civilizationIds": [
+          "enclave-2",
+        ],
+        "id": "enclave-2:f1",
+        "influence": 42.8,
+        "kind": "guild",
+        "loyalty": 77.2,
+      },
+      {
+        "civilizationIds": [
+          "enclave-2",
+        ],
+        "id": "enclave-2:f2",
+        "influence": 48.3,
+        "kind": "political-party",
+        "loyalty": 59.1,
+      },
+      {
+        "civilizationIds": [
+          "enclave-2",
+        ],
+        "id": "enclave-2:f3",
+        "influence": 17,
+        "kind": "political-party",
+        "loyalty": 35.2,
+      },
+      {
+        "civilizationIds": [
+          "enclave-2",
+        ],
+        "id": "enclave-2:f4",
+        "influence": 31.7,
+        "kind": "corporation",
+        "loyalty": 68.3,
+      },
+    ],
+    "id": "enclave-2",
+  },
+  {
+    "civilization": {
+      "archetype": "penal-colony",
+      "ariOpinion": 30,
+      "combat": {
+        "acceptsSurrender": false,
+        "cohesion": 75.5,
+        "posture": "defensive",
+        "retreatThreshold": 24.1,
+      },
+      "diplomaticDisposition": 43.2,
+      "exilerId": "enclave-23",
+      "expansionism": 34.2,
+      "government": "dictatorship",
+      "homeBodyId": "b2",
+      "homeSystemId": "s-8-5:0-3:0",
+      "nutrilliumKnowledge": "nt-8-and-nt-9",
+      "speciesIds": [
+        "b2:sp1",
+      ],
+      "stability": 50.5,
+      "technologyLevel": 80.4,
+      "type": "interstellar-power",
+      "upliftView": 51.4,
+    },
+    "cultures": [
+      {
+        "collectivism": 50.4,
+        "discipline": 88.2,
+        "id": "enclave-3:c1",
+        "nonInterference": false,
+        "religiosity": 19.3,
+        "share": 64.4,
+        "speciesIds": [
+          "b2:sp1",
+        ],
+        "values": [
+          "strength",
+          "order",
+        ],
+      },
+      {
+        "collectivism": 53.7,
+        "discipline": 75.8,
+        "id": "enclave-3:c2",
+        "nonInterference": false,
+        "religiosity": 30.5,
+        "share": 35.6,
+        "speciesIds": [
+          "b2:sp1",
+        ],
+        "values": [
+          "strength",
+          "survival",
+        ],
+      },
+    ],
+    "factions": [
+      {
+        "civilizationIds": [
+          "enclave-3",
+        ],
+        "id": "enclave-3:f1",
+        "influence": 17.5,
+        "kind": "military-order",
+        "loyalty": 35.9,
+      },
+      {
+        "civilizationIds": [
+          "enclave-3",
+        ],
+        "id": "enclave-3:f2",
+        "influence": 55.3,
+        "kind": "guild",
+        "loyalty": 54.9,
+      },
+      {
+        "civilizationIds": [
+          "enclave-3",
+        ],
+        "id": "enclave-3:f3",
+        "influence": 32.2,
+        "kind": "military-order",
+        "loyalty": 36.3,
+      },
+      {
+        "civilizationIds": [
+          "enclave-3",
+        ],
+        "id": "enclave-3:f4",
+        "influence": 39.9,
+        "kind": "rebel-cell",
+        "loyalty": 44.3,
+      },
+    ],
+    "id": "enclave-3",
+  },
+]
+`;

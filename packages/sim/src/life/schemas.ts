@@ -432,6 +432,10 @@ export const CivilizationSchema = z.strictObject({
     'Its View of Uplift: disapproving (0) to approving (100).',
     'percent',
   ),
+  exilerId: reference(
+    id().nullable(),
+    "A Penal Colony's exiler: a living Enclave's ID or `vanished-<id>` for one that is gone; null otherwise.",
+  ),
   combat: CombatCharacterSchema,
 });
 export type Civilization = z.infer<typeof CivilizationSchema>;

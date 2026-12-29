@@ -90,3 +90,9 @@ export {
   sectorTouchesStartingRegion,
   type EnclavePlacement,
 } from './enclaves.js';
+export {
+  archetypeWeights,
+  generateEnclaves,
+  NUTRILLIUM_BY_TYPE,
+  worldTraitsOf,
+} from './identity.js';
