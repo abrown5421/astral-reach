@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E08 Life and civilization generation |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0086](done/AR-0086-enclave-identity.md), [AR-0003](done/AR-0003-game-time.md) |
-| Canon | [0095](../lore/decisions/0095-life-generation.md) (L5), [0030](../lore/decisions/0030-living-npc-factions.md) |
+| Depends on | [AR-0086](AR-0086-enclave-identity.md), [AR-0003](AR-0003-game-time.md) |
+| Canon | [0095](../../lore/decisions/0095-life-generation.md) (L5), [0030](../../lore/decisions/0030-living-npc-factions.md) |
 | Branch | `feat-ar-0087-seeded-history` |
-| PR | |
+| PR | [#125](https://github.com/abrown5421/astral-reach/pull/125) |
 
 ## Context
 
@@ -25,7 +25,7 @@ Enclaves act on their own: each spacefaring civilization's rise, decline, expans
 6. Pre-spacefaring Enclaves are static.
 7. A clear seam for overrides: stored player-caused changes win over the timeline (0030); this ticket provides the hook, not the reactions.
 8. All numbers are provisional entries in the tuning module tagged **Q116** (AR-0004).
-9. Pure and deterministic in `packages/sim`, using only seeded streams; nothing generated is stored ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 5, 6).
+9. Pure and deterministic in `packages/sim`, using only seeded streams; nothing generated is stored ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 5, 6).
 
 ## Acceptance criteria
 
