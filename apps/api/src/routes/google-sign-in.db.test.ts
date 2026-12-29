@@ -237,9 +237,11 @@ describe('Google sign-in', () => {
   it('says which providers are set up, and refuses one that is not', async () => {
     expect(await api().get('/api/auth/providers', AuthProvidersResponseSchema)).toEqual({
       google: true,
+      discord: false,
     });
     expect(await unconfigured().get('/api/auth/providers', AuthProvidersResponseSchema)).toEqual({
       google: false,
+      discord: false,
     });
     const response = await unconfigured().request('/api/auth/google/start', { redirect: 'manual' });
     expect(response.headers.get('location')).toBe(

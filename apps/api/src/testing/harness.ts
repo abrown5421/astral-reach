@@ -115,7 +115,7 @@ export interface TestApiOptions {
   readonly scenarios?: ScenarioLibrary;
   /** Settings to override, e.g. `trustProxyHops`, `webOrigin`, `devTools` or `aiText`. */
   readonly settings?: Partial<
-    Pick<Settings, 'trustProxyHops' | 'webOrigin' | 'devTools' | 'aiText' | 'google'>
+    Pick<Settings, 'trustProxyHops' | 'webOrigin' | 'devTools' | 'aiText' | 'google' | 'discord'>
   >;
   /** `fetch` for provider sign-in (AR-0031): recorded provider answers. */
   readonly oauthFetch?: typeof fetch;

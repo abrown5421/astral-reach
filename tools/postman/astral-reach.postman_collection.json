@@ -2713,7 +2713,7 @@
         },
         {
           "name": "Provider sign-in",
-          "description": "Google sign-in (AR-0031). The real trip needs a browser (Google signs the player in), so these requests check what can be checked without one: which providers are set up, the redirect to Google with PKCE, state and nonce, and the refusals. To sign in for real, open `{{baseUrl}}/api/auth/google/start` in a browser (locally through the web app, http://localhost:5173).",
+          "description": "Google and Discord sign-in (AR-0031, AR-0032). The real trip needs a browser (Google signs the player in), so these requests check what can be checked without one: which providers are set up, the redirect to Google with PKCE, state and nonce, and the refusals. To sign in for real, open `{{baseUrl}}/api/auth/google/start` in a browser (locally through the web app, http://localhost:5173).",
           "item": [
             {
               "name": "Providers",
@@ -2787,6 +2787,50 @@
               "protocolProfileBehavior": {
                 "followRedirects": false
               }
+            },
+            {
+              "name": "Start Discord sign-in (302)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('302 to Discord with PKCE and state, or back to sign-in when Discord is off', () => {",
+                      "  pm.response.to.have.status(302);",
+                      "  const location = pm.response.headers.get('Location');",
+                      "  if (location.includes('discord.com')) {",
+                      "    pm.expect(location).to.include('code_challenge_method=S256');",
+                      "    pm.expect(location).to.include('scope=identify+email');",
+                      "    pm.expect(location).to.include(encodeURIComponent('/api/auth/discord/callback'));",
+                      "  } else {",
+                      "    pm.expect(location).to.include('/sign-in?error=not-configured');",
+                      "  }",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "followRedirects": false
+              },
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/discord/start?return=/galaxies",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "discord", "start"],
+                  "query": [
+                    {
+                      "key": "return",
+                      "value": "/galaxies"
+                    }
+                  ]
+                },
+                "description": "Starts Discord sign-in: the `ar_oauth` flow cookie and a redirect to Discord asking only for `identify email`."
+              },
+              "response": []
             },
             {
               "name": "Callback with a forged state (302 failed)",

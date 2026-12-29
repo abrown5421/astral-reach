@@ -83,6 +83,16 @@ describe('loadSettings', () => {
     expect(JSON.stringify(onlySecret)).not.toContain('shh');
   });
 
+  it('turns Discord sign-in on with both its client settings, and refuses just one', () => {
+    expect(loadSettings(valid).discord).toBeUndefined();
+    expect(
+      loadSettings({ ...valid, DISCORD_CLIENT_ID: '1234', DISCORD_CLIENT_SECRET: 'shh' }).discord,
+    ).toEqual({ clientId: '1234', clientSecret: 'shh' });
+    expect(problemsFor({ ...valid, DISCORD_CLIENT_ID: '1234' })).toEqual([
+      'DISCORD_CLIENT_SECRET is required when the other DISCORD setting is set (set both, or neither).',
+    ]);
+  });
+
   it('refuses to start with DEV_TOOLS=on in staging or production', () => {
     for (const env of ['staging', 'production'] as const) {
       expect(problemsFor({ ...valid, APP_ENV: env, DEV_TOOLS: 'on' })).toEqual([
