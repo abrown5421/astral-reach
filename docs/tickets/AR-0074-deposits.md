@@ -6,7 +6,7 @@
 | Epic | E07 Galaxy generation |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0072](AR-0072-body-physics-and-habitability.md), [AR-0073](AR-0073-regions.md) |
+| Depends on | [AR-0072](done/AR-0072-body-physics-and-habitability.md), [AR-0073](AR-0073-regions.md) |
 | Canon | [0094](../lore/decisions/0094-galaxy-shape-and-generation.md) (G3, G4), [0074](../lore/decisions/0074-master-material-list.md), [0022](../lore/decisions/0022-stranding-recovery.md), [0060](../lore/decisions/0060-refining.md), [materials](../lore/world/materials.md), [glossary: Deposit](../lore/glossary.md) |
 | Branch | `feat-ar-0074-deposits` |
 | PR | |

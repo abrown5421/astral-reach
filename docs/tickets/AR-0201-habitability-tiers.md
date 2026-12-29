@@ -6,7 +6,7 @@
 | Epic | E20 Founding and the home world |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0072](AR-0072-body-physics-and-habitability.md) |
+| Depends on | [AR-0072](done/AR-0072-body-physics-and-habitability.md) |
 | Canon | [0065](../lore/decisions/0065-the-home-world.md) |
 | Branch | `feat-ar-0201-habitability-tiers` |
 | PR | |

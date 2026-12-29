@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { defineTuning, entry } from './define.js';
 
 const range = z.tuple([z.number().positive(), z.number().positive()]);
+const shareRange = z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]);
 
 const weight = z.number().min(0);
 
@@ -262,6 +263,68 @@ export const tuning = defineTuning({
       description:
         'Local and test only: the deliberately low limit on GET /dev/rate-limit-check, so a 429 is easy to see (per IP, per default window).',
       source: { engine: 'AR-0022' },
+    }),
+  },
+  // Habitability (AR-0072, 0065 10a–10d). Provisional, tracked as Q95. Each factor is rated on the
+  // tier scale; a world's tier is its worst factor.
+  habitability: {
+    gravityBands: entry({
+      schema: z.tuple([range, range, range, range]),
+      value: [
+        [0.8, 1.2],
+        [0.6, 1.5],
+        [0.4, 2],
+        [0.2, 3],
+      ],
+      unit: 'multiplier',
+      description:
+        'Surface gravity (Earth = 1) bands for Ideal, Habitable, Marginal and Harsh; outside the last is Hostile.',
+      source: { question: 'Q95' },
+    }),
+    temperatureBands: entry({
+      schema: z.tuple([range, range, range, range]),
+      value: [
+        [278, 298],
+        [258, 313],
+        [243, 323],
+        [193, 363],
+      ],
+      unit: 'amount',
+      description:
+        'Mean surface temperature (kelvin) bands for Ideal, Habitable, Marginal and Harsh; outside the last is Hostile.',
+      source: { question: 'Q95' },
+    }),
+    radiationLimits: entry({
+      schema: z.tuple([z.number(), z.number(), z.number(), z.number()]),
+      value: [2, 5, 20, 100],
+      unit: 'multiplier',
+      description:
+        'Surface radiation (Earth = 1) limits for Ideal, Habitable, Marginal and Harsh; above the last is Hostile.',
+      source: { question: 'Q95' },
+    }),
+    idealPressure: entry({
+      schema: range,
+      value: [0.8, 1.5],
+      unit: 'amount',
+      description:
+        'A breathable atmosphere is Ideal within this pressure (bars) and Habitable elsewhere in the breathable range (0.5–3 bars).',
+      source: { question: 'Q95' },
+    }),
+    crushingPressure: entry({
+      schema: z.number().positive(),
+      value: 30,
+      unit: 'amount',
+      description:
+        'Above this pressure (bars) an atmosphere is Hostile; below it a toxic one is Harsh.',
+      source: { question: 'Q95' },
+    }),
+    ceilingSteps: entry({
+      schema: z.tuple([weight, weight, weight, weight, weight]),
+      value: [0.3, 0.35, 0.2, 0.1, 0.05],
+      unit: 'fraction',
+      description:
+        "Odds that a factor's hidden terraforming ceiling is 0, 1, 2, 3 or 4 tiers better than now (never past Ideal). Gravity can't be terraformed: its ceiling is where it is.",
+      source: { question: 'Q95' },
     }),
   },
   // Galaxy generation (AR-0068, 0094). Provisional, tracked as Q115. These feed generation, so
@@ -742,6 +805,135 @@ export const tuning = defineTuning({
       unit: 'distance',
       description:
         'Planets at least this large (Earth radii) are the large planets known on arrival (0054 8a); moons, belts, comets, dwarfs and smaller planets need scanning.',
+      source: { question: 'Q115' },
+    }),
+    albedo: entry({
+      schema: z.strictObject({ rocky: range, icy: range }),
+      value: { rocky: [0.1, 0.45], icy: [0.45, 0.75] },
+      unit: 'fraction',
+      description:
+        'How much starlight a body reflects (AR-0072): rocky bodies are darker than icy ones. Sets the temperature before any greenhouse warming.',
+      source: { question: 'Q115' },
+    }),
+    greenhouse: entry({
+      schema: z.strictObject({
+        strength: z.number().min(0),
+        nitrogenOxygen: weight,
+        nitrogen: weight,
+        carbonDioxide: weight,
+        methane: weight,
+        sulfurDioxide: weight,
+        hydrogenHelium: weight,
+      }),
+      value: {
+        strength: 0.187,
+        nitrogenOxygen: 1,
+        nitrogen: 0.8,
+        carbonDioxide: 2.6,
+        methane: 2,
+        sulfurDioxide: 1.5,
+        hydrogenHelium: 0.5,
+      },
+      unit: 'multiplier',
+      description:
+        "Greenhouse warming: the bare temperature times strength, times the gas mix's factor, times ln(1 + pressure in bars). Earth gets about 33 K, Venus about 500 K.",
+      source: { question: 'Q115' },
+    }),
+    atmosphere: entry({
+      schema: z.strictObject({
+        minMass: z.number().positive(),
+        pressureSpread: range,
+        stripTemperature: z.number().positive(),
+        oxygenChance: z.number().min(0).max(1),
+      }),
+      value: { minMass: 0.05, pressureSpread: [0.1, 5], stripTemperature: 700, oxygenChance: 0.75 },
+      unit: 'multiplier',
+      description:
+        'Atmospheres: bodies under minMass (Earth masses) hold none; otherwise the pressure in bars is mass^1.3 times a log-even draw from pressureSpread, a tenth of that above stripTemperature (kelvin). A wet world in the habitable zone has oxygenChance of a nitrogen-oxygen mix.',
+      source: { question: 'Q115' },
+    }),
+    atmosphereMix: entry({
+      schema: z.strictObject({
+        hot: z.strictObject({
+          nitrogen: weight,
+          carbonDioxide: weight,
+          methane: weight,
+          sulfurDioxide: weight,
+        }),
+        temperate: z.strictObject({
+          nitrogen: weight,
+          carbonDioxide: weight,
+          methane: weight,
+          sulfurDioxide: weight,
+        }),
+        cold: z.strictObject({
+          nitrogen: weight,
+          carbonDioxide: weight,
+          methane: weight,
+          sulfurDioxide: weight,
+        }),
+      }),
+      value: {
+        hot: { nitrogen: 0.2, carbonDioxide: 0.5, methane: 0, sulfurDioxide: 0.3 },
+        temperate: { nitrogen: 0.55, carbonDioxide: 0.35, methane: 0.05, sulfurDioxide: 0.05 },
+        cold: { nitrogen: 0.5, carbonDioxide: 0.2, methane: 0.3, sulfurDioxide: 0 },
+      },
+      unit: 'fraction',
+      description: 'The main gases of an atmosphere without oxygen, by orbit zone.',
+      source: { question: 'Q115' },
+    }),
+    waterAbundance: entry({
+      schema: z.strictObject({
+        hot: shareRange,
+        temperate: shareRange,
+        cold: shareRange,
+        icy: shareRange,
+        ocean: shareRange,
+      }),
+      value: {
+        hot: [0, 0.2],
+        temperate: [0, 0.85],
+        cold: [0.1, 0.8],
+        icy: [0.5, 1],
+        ocean: [0.9, 1],
+      },
+      unit: 'fraction',
+      description:
+        'How much water a body holds (0 to 1): rocky bodies by orbit zone, icy bodies and ocean worlds by type. Temperature decides whether it is ice or liquid.',
+      source: { question: 'Q115' },
+    }),
+    waterLevels: entry({
+      schema: z.tuple([z.number(), z.number(), z.number(), z.number()]),
+      value: [0.05, 0.15, 0.35, 0.65],
+      unit: 'fraction',
+      description:
+        'Water abundance cut points: under the first is none, then trace, lakes, seas, and oceans above the last (frozen when too cold).',
+      source: { question: 'Q115' },
+    }),
+    radiation: entry({
+      schema: z.strictObject({
+        flares: z.number().positive(),
+        highRadiation: z.number().positive(),
+        magneticFieldMass: z.number().positive(),
+      }),
+      value: { flares: 5, highRadiation: 25, magneticFieldMass: 0.3 },
+      unit: 'multiplier',
+      description:
+        'Surface radiation relative to Earth: starlight received, times flares or highRadiation for active stars, halved by a magnetic field (bodies of at least magneticFieldMass Earth masses) and cut by the atmosphere (1 / (1 + pressure)).',
+      source: { question: 'Q115' },
+    }),
+    composition: entry({
+      schema: z.strictObject({
+        rocky: z.strictObject({ metalRich: weight, silicate: weight, carbonRich: weight }),
+        small: z.strictObject({ metalRich: weight, silicate: weight, carbonRich: weight }),
+      }),
+      value: {
+        rocky: { metalRich: 0.15, silicate: 0.75, carbonRich: 0.1 },
+        small: { metalRich: 0.2, silicate: 0.4, carbonRich: 0.4 },
+      },
+      unit: 'fraction',
+      description:
+        'Composition class odds for rocky planets and for small bodies (dwarfs, belts, rocky moons). Icy bodies are ice-rich and giants gaseous. Composition sets which deposits can appear (AR-0074).',
       source: { question: 'Q115' },
     }),
     voidStartClearance: entry({
