@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0094](AR-0094-closing-enrollment.md) — Closing enrollment (E09)
 
 ### In review
 *(none)*
@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0094](AR-0094-closing-enrollment.md) — Closing enrollment (E09)
 - [AR-0095](AR-0095-invite-codes.md) — Invite codes (E09)
 - [AR-0096](AR-0096-activity-tracking.md) — Activity tracking (E09)
 - [AR-0097](AR-0097-neglect-decay-engine.md) — Neglect decay engine (E09)

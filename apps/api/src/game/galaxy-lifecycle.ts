@@ -15,6 +15,7 @@ import {
   galaxyNameSeed,
   renderTemplate,
   TEMPLATES,
+  tuning,
   type GalaxyState,
   type GalaxySummary,
   type Seed,
@@ -101,13 +102,19 @@ export function galaxyNameOf(
   );
 }
 
-/** A galaxy's summary (AR-0091): what lists show. Never the seed. */
-export function galaxySummary(fields: GalaxySummaryFields): GalaxySummary {
+/**
+ * A galaxy's summary at server time `now` (AR-0091): what lists show. Never the seed. The status is
+ * computed lazily (AR-0094): closed once it's full or past its window, even before a save stores it.
+ */
+export function galaxySummary(fields: GalaxySummaryFields, now: number): GalaxySummary {
+  const count = Object.keys(fields.commanders).length;
+  const due =
+    count >= tuning.lifecycle.galaxyCapacity.value || now >= fields.enrollment.windowEndsAt;
   return {
     galaxyId: fields.galaxyId,
     name: galaxyNameOf(fields),
-    status: fields.enrollment.status,
-    commanderCount: Object.keys(fields.commanders).length,
+    status: due ? 'closed' : fields.enrollment.status,
+    commanderCount: count,
     createdAt: fields.createdAt,
     windowEndsAt: fields.enrollment.windowEndsAt,
   };

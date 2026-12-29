@@ -86,6 +86,15 @@ describe('addCommander (AR-0092)', () => {
     expect(result.state.sequence).toBe(state.sequence + 1);
   });
 
+  it('skips a default ID a directly placed Commander already has', () => {
+    const placed = placeCommanders(galaxy(), ['commander-0', 'commander-1'], T0);
+    expect(placed.sequence).toBe(2);
+    const withGap = { ...placed, sequence: 0 };
+    expect(nextCommanderId(withGap)).toBe('commander-2');
+    const added = addCommander(withGap, { accountId: ACCOUNT_A, start: region(1), now: T0 });
+    expect(added.ok && added.commanderId).toBe('commander-2');
+  });
+
   it('gives every Commander every registered part’s state', () => {
     let state = galaxy();
     for (const [n, accountId] of [ACCOUNT_A, ACCOUNT_B].entries()) {

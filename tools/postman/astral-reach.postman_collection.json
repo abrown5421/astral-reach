@@ -5199,6 +5199,451 @@
           ]
         },
         {
+          "name": "Enrollment closing",
+          "description": "Closing enrollment (AR-0094), local only: a galaxy closes for good at 25 Commanders or at its window end, stored by its next save. Player C begins, the dev clock skips past the window, and player C begins again into a new galaxy; the old one is closed. Ends by resetting the dev clock.",
+          "item": [
+            {
+              "name": "Terms version",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200', () => pm.response.to.have.status(200));",
+                      "pm.environment.set('termsVersion', pm.response.json().version);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/terms",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "terms"]
+                },
+                "description": "The current Terms version, for sign-up."
+              },
+              "response": []
+            },
+            {
+              "name": "Sign up player C",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.environment.set('expeditionCEmail', `expedition-c-${Date.now()}@example.com`);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('202', () => pm.response.to.have.status(202));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Requested-With",
+                    "value": "astral-reach"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "http://localhost:5173"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/sign-up",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-up"]
+                },
+                "description": "Creates player C, unverified; the verification link goes to the dev outbox.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{expeditionCEmail}}\",\n  \"password\": \"nebula-harbor-compass-47\",\n  \"displayName\": \"Explorer C\",\n  \"dateOfBirth\": \"1990-04-02\",\n  \"termsVersion\": \"{{termsVersion}}\",\n  \"acceptTerms\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableCookies": true
+              }
+            },
+            {
+              "name": "Sign in player C",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200', () => pm.response.to.have.status(200));",
+                      "pm.environment.set('expeditionCToken', pm.response.json().accessToken);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Requested-With",
+                    "value": "astral-reach"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "http://localhost:5173"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/sign-in",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
+                },
+                "description": "Signs in for an access token.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{expeditionCEmail}}\",\n  \"password\": \"nebula-harbor-compass-47\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableCookies": true
+              }
+            },
+            {
+              "name": "Read player C's verification email",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 with the verification email', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const message = pm.response.json().messages.find((m) => m.kind === 'verify-email');",
+                      "  pm.environment.set('expeditionCVerifyToken', message.token);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/outbox?to={{expeditionCEmail}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "outbox"],
+                  "query": [
+                    {
+                      "key": "to",
+                      "value": "{{expeditionCEmail}}"
+                    }
+                  ]
+                },
+                "description": "Local and test only: the verification email, as sent."
+              },
+              "response": []
+            },
+            {
+              "name": "Verify player C's email",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200, verified', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/verify-email",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "verify-email"]
+                },
+                "description": "What the web app calls when the player opens the link.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"token\": \"{{expeditionCVerifyToken}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Begin Expedition: player C (201)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('201', () => {",
+                      "  pm.response.to.have.status(201);",
+                      "  pm.environment.set('closingGalaxyId', pm.response.json().galaxyId);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{expeditionCToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/expeditions",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "expeditions"]
+                },
+                "description": "Player C joins the enrolling galaxy (or a new one). Saves `{{closingGalaxyId}}`."
+              },
+              "response": []
+            },
+            {
+              "name": "Skip past the enrollment window (dev clock)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{commanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/clock/skip",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock", "skip"]
+                },
+                "description": "Local and test only: 22 real days (22 game years), past the 3-week enrollment window.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"game\": { \"years\": 22 }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Sign in player C again",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200', () => pm.response.to.have.status(200));",
+                      "pm.environment.set('expeditionCToken', pm.response.json().accessToken);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Requested-With",
+                    "value": "astral-reach"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "http://localhost:5173"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/sign-in",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
+                },
+                "description": "The skip outlived the old access token (tokens follow the dev clock).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{expeditionCEmail}}\",\n  \"password\": \"nebula-harbor-compass-47\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableCookies": true
+              }
+            },
+            {
+              "name": "Begin Expedition: player C, a new galaxy (201)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('201 in a new galaxy', () => {",
+                      "  pm.response.to.have.status(201);",
+                      "  pm.expect(pm.response.json().galaxyId).not.to.eql(pm.environment.get('closingGalaxyId'));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{expeditionCToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/expeditions",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "expeditions"]
+                },
+                "description": "Player C's galaxy is past its window: it closes on the way, and a new galaxy opens for player C."
+              },
+              "response": []
+            },
+            {
+              "name": "The old galaxy is closed (dev list)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('closed at its window end', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const g = pm.response.json().galaxies.find((x) => x.galaxyId === pm.environment.get('closingGalaxyId'));",
+                      "  pm.expect(g.status).to.eql('closed');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{commanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/galaxies",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies"]
+                },
+                "description": "Local and test only: the old galaxy is stored closed, dated at its window end."
+              },
+              "response": []
+            },
+            {
+              "name": "Reset the clock",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{commanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/clock/reset",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock", "reset"]
+                },
+                "description": "Back to real time. The new galaxy keeps its start three weeks ahead, so it enrolls locally for six weeks.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
           "name": "Commands",
           "description": "The command path (AR-0020): POST /api/galaxies/:galaxyId/commands. Create the local galaxy first with `npm run dev:galaxy` (its ID is the environment's galaxyId). Until auth (E03), X-Dev-Commander names the acting Commander; it works only in local and test. The dev commands (dev-note, dev-schedule) exist only in local and test.",
           "item": [
