@@ -6,7 +6,7 @@
 | Epic | E07 Galaxy generation |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0076](AR-0076-starting-regions.md) |
+| Depends on | [AR-0076](done/AR-0076-starting-regions.md) |
 | Canon | [0094](../lore/decisions/0094-galaxy-shape-and-generation.md) (G5, G6), [0021](../lore/decisions/0021-opening-arc.md), [0057](../lore/decisions/0057-the-arrival-derelict.md), [0080](../lore/decisions/0080-the-line-of-defection.md) (55d), [glossary: Site](../lore/glossary.md) |
 | Branch | `feat-ar-0078-sites` |
 | PR | |

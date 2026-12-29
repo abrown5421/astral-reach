@@ -157,3 +157,13 @@ export {
   starDesignations,
 } from './designations.js';
 export { GALAXY_NAME_SLOT, galaxyName, galaxyNameSeed, galaxyNameTexts } from './galaxy-name.js';
+export { bestWorld, generateSystemDetail, type SystemDetail } from './system-detail.js';
+export {
+  arrivalProblems,
+  candidateFor,
+  generateStartingRegions,
+  homeCandidateOf,
+  type ArrivalCandidate,
+  type ArrivalCheck,
+  type StartingRegion,
+} from './starts.js';

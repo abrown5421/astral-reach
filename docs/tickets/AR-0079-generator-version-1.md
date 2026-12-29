@@ -6,7 +6,7 @@
 | Epic | E07 Galaxy generation |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0068](done/AR-0068-galaxy-shape-and-sectors.md), [AR-0069](done/AR-0069-star-placement.md), [AR-0070](done/AR-0070-stars.md), [AR-0071](done/AR-0071-planetary-systems.md), [AR-0072](done/AR-0072-body-physics-and-habitability.md), [AR-0073](done/AR-0073-regions.md), [AR-0074](done/AR-0074-deposits.md), [AR-0075](done/AR-0075-names-and-designations.md), [AR-0076](AR-0076-starting-regions.md), [AR-0077](AR-0077-arrival-system-guarantees.md), [AR-0078](AR-0078-sites.md) |
+| Depends on | [AR-0068](done/AR-0068-galaxy-shape-and-sectors.md), [AR-0069](done/AR-0069-star-placement.md), [AR-0070](done/AR-0070-stars.md), [AR-0071](done/AR-0071-planetary-systems.md), [AR-0072](done/AR-0072-body-physics-and-habitability.md), [AR-0073](done/AR-0073-regions.md), [AR-0074](done/AR-0074-deposits.md), [AR-0075](done/AR-0075-names-and-designations.md), [AR-0076](done/AR-0076-starting-regions.md), [AR-0077](AR-0077-arrival-system-guarantees.md), [AR-0078](AR-0078-sites.md) |
 | Canon | [0051](../lore/decisions/0051-dev-workflow-and-testing.md), [0004](../lore/decisions/0004-seeded-generation.md), [0094](../lore/decisions/0094-galaxy-shape-and-generation.md) |
 | Branch | `feat-ar-0079-generator-version-1` |
 | PR | |

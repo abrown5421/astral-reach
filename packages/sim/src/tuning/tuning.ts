@@ -1205,6 +1205,22 @@ export const tuning = defineTuning({
         'Nutrillium ore: the chance a solid place holds a graded deposit by Rarity Zone, the poor/standard/rich Ore Grade weights by zone, amounts in kg (before Richness) by grade, and the residual deposit every system keeps (kg; at least the 180 kg the stranding worst case needs, 0062 92d).',
       source: { question: 'Q115' },
     }),
+    stageOneRange: entry({
+      schema: z.number().positive(),
+      value: 15,
+      unit: 'distance',
+      description:
+        'Stage-one jump range in light-years: every arrival system has another system and a Habitable-or-better home world candidate within it (0056 38i, 0065 10c).',
+      source: { settled: '0056' },
+    }),
+    arrivalSearchRadius: entry({
+      schema: z.array(z.number().positive()).min(1),
+      value: [100, 250, 500, 800],
+      unit: 'distance',
+      description:
+        'Arrival systems are searched for around each starting-region center, nearest first, out to each radius in turn (light-years); the last radius stays well inside half of startMinSpacing.',
+      source: { question: 'Q115' },
+    }),
     voidStartClearance: entry({
       schema: z.number().min(0),
       value: 300,
