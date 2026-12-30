@@ -11,6 +11,7 @@ import type { LoadedView } from '../galaxy/view-api';
 import { Panel } from '../ui';
 import { InviteCodes } from '../galaxies/InviteCodes';
 import { DepartmentsPanel, departmentsOverview } from '../departments/DepartmentsPanel';
+import { FavorPanel, favorOverview } from '../favor/FavorPanel';
 import { MilestonesPanel, milestonesOverview } from '../milestones/MilestonesPanel';
 import { BridgePanel, bridgeOverview, GalaxyRecord } from './BridgePanel';
 
@@ -116,6 +117,16 @@ const GAME_PANELS: readonly PanelDefinition[] = [
       'Where the civilization stands on the ladder of 21 milestones, and what the next one needs.',
     render: (context) => <MilestonesPanel {...context} />,
     overview: milestonesOverview,
+  },
+  {
+    id: 'favor',
+    name: 'Favor',
+    stage: 'vessel',
+    unlock: null,
+    intro:
+      'Who your people are, how they feel about your rule and why, and what to do when trouble comes.',
+    render: (context) => <FavorPanel {...context} />,
+    overview: favorOverview,
   },
 ];
 

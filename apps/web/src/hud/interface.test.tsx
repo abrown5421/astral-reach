@@ -54,7 +54,13 @@ describe('interface stages and unlocks', () => {
 
   it('hides locked panels and shows the interface stage', async () => {
     open({ stage: 'vessel', unlocks: [] });
-    expect(await navNames()).toEqual(['Overview0', 'Bridge1', 'Departments2', 'Milestones3']);
+    expect(await navNames()).toEqual([
+      'Overview0',
+      'Bridge1',
+      'Departments2',
+      'Milestones3',
+      'Favor4',
+    ]);
     expect(screen.getByText('Interface stage').nextSibling?.textContent).toBe('Vessel');
     expect(screen.queryByRole('dialog')).toBeNull();
   });
@@ -68,7 +74,8 @@ describe('interface stages and unlocks', () => {
       'Bridge1',
       'Departments2',
       'Milestones3',
-      'Dev panel4',
+      'Favor4',
+      'Dev panel5',
     ]);
     await userEvent.click(within(dialog).getByRole('button', { name: 'Continue' }));
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -80,7 +87,8 @@ describe('interface stages and unlocks', () => {
       'Bridge1',
       'Departments2',
       'Milestones3',
-      'Dev panel4',
+      'Favor4',
+      'Dev panel5',
     ]);
     expect(screen.queryByRole('dialog')).toBeNull();
   });
@@ -93,7 +101,8 @@ describe('interface stages and unlocks', () => {
       'Bridge1',
       'Departments2',
       'Milestones3',
-      'Dev panel4',
+      'Favor4',
+      'Dev panel5',
     ]);
     expect(screen.getByText('Interface stage').nextSibling?.textContent).toBe('Home System');
     expect(screen.queryByRole('dialog')).toBeNull();
