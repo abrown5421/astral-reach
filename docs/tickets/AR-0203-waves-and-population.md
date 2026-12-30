@@ -6,7 +6,7 @@
 | Epic | E20 Founding and the home world |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0202](AR-0202-founding.md), [AR-0165](AR-0165-cryo-and-waking.md), [AR-0121](AR-0121-internal-factions.md) |
+| Depends on | [AR-0202](AR-0202-founding.md), [AR-0165](AR-0165-cryo-and-waking.md), [AR-0121](done/AR-0121-internal-factions.md) |
 | Canon | [0065](../lore/decisions/0065-the-home-world.md) |
 | Branch | `feat-ar-0203-waves-and-population` |
 | PR | |

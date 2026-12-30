@@ -9,6 +9,7 @@ import { gameRules } from '../rules/index.js';
 import {
   advance,
   departmentsGalaxy,
+  neutralMorale,
   grantSupply,
   must,
   send,
@@ -83,7 +84,7 @@ describe('raising a department level (AR-0107)', () => {
 
   it('is an Engineering task for the tuned time; the level rises when it completes', () => {
     const world = standInWorld(STAND_IN_KINDS, PLACEHOLDER_LEVEL_HOOKS);
-    const started = must(world, departmentsGalaxy('raise'), raise('science'), T0);
+    const started = must(world, neutralMorale(departmentsGalaxy('raise')), raise('science'), T0);
     const [task] = tasksOf(started.state, 'a').running;
     expect(task).toMatchObject({
       kind: RAISE_LEVEL_TASK,

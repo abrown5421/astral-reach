@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   advance,
   departmentsGalaxy,
+  neutralMorale,
   must,
   standInWorld,
   T0,
@@ -14,6 +15,7 @@ import { tuning } from '../tuning/index.js';
 import {
   crewFactor,
   levelFactor,
+  moraleFactor,
   MAX_DEPARTMENT_LEVEL,
   taskDuration,
   taskSlots,
@@ -51,7 +53,7 @@ describe('the duration factors (AR-0104)', () => {
     expect(taskSlots(department)).toBe(1);
     expect(taskSlots({ ...department, crew: 1 })).toBe(d.taskSlotsByLevel.value[4]);
 
-    const state = withCrew(departmentsGalaxy('no-crew'), 'a', 'science', 0);
+    const state = withCrew(neutralMorale(departmentsGalaxy('no-crew')), 'a', 'science', 0);
     const started = must(world, state, { type: 'start-task', kind: 'survey' }, T0);
     const task = tasksOf(started.state, 'a').running[0];
     expect(task?.breakdown.crew).toBe(d.crewFactorBounds.value[1]);
@@ -93,11 +95,12 @@ describe('a task’s duration (AR-0104)', () => {
           ...state,
           departments: { a: { ...own, science: { ...own.science, level } } },
         };
-        const breakdown = taskDuration(leveled, 'a', 'science', gameDays(10));
+        const breakdown = taskDuration(leveled, 'a', 'science', gameDays(10), T0);
         expect(breakdown.crew).toBe(crewFactor(crew));
         expect(breakdown.level).toBe(levelFactor(level));
         expect(breakdown.head).toBe(1);
-        expect(breakdown.morale).toBe(1);
+        // Crew morale: favor with the Crew, 60 at the start (AR-0121).
+        expect(breakdown.morale).toBe(moraleFactor(60));
         expect(breakdown.duration).toBeCloseTo(
           breakdown.base * breakdown.crew * breakdown.head * breakdown.level * breakdown.morale,
           6,
@@ -134,7 +137,7 @@ describe('a task’s duration (AR-0104)', () => {
   it('follows the seeded crew split for a real Commander', () => {
     const state = departmentsGalaxy('seeded', ['a'], { seededCrew: true });
     const crew = state.departments['a']?.engineering.crew as number;
-    const breakdown = taskDuration(state, 'a', 'engineering', gameDays(10));
+    const breakdown = taskDuration(state, 'a', 'engineering', gameDays(10), T0);
     expect(breakdown.crew).toBe(crewFactor(crew));
   });
 });

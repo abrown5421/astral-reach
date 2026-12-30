@@ -6,7 +6,7 @@
 | Epic | E29 Missions and contracts |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0286](AR-0286-missions-board-model.md), [AR-0121](AR-0121-internal-factions.md) |
+| Depends on | [AR-0286](AR-0286-missions-board-model.md), [AR-0121](done/AR-0121-internal-factions.md) |
 | Canon | [0071](../lore/decisions/0071-missions-and-contracts.md), [0079](../lore/decisions/0079-internal-factions.md) |
 | Branch | `feat-ar-0291-requests` |
 | PR | |

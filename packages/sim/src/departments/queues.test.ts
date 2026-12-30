@@ -6,6 +6,7 @@ import { compareCatchUp, type ScriptedCommand } from '../testing/catch-up.js';
 import {
   advance,
   departmentsGalaxy,
+  neutralMorale,
   grantSupply,
   must,
   send,
@@ -34,7 +35,7 @@ function queueIds(state: GalaxyState, department: Parameters<typeof queueOf>[1])
 
 /** One Science survey running and `queued` more waiting. */
 function busyScience(queued: number): GalaxyState {
-  let state = departmentsGalaxy('queues');
+  let state = neutralMorale(departmentsGalaxy('queues'));
   for (let i = 0; i <= queued; i++) {
     state = must(world, state, start('survey', { note: `s${i}` }), T0).state;
   }

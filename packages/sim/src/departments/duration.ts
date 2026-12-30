@@ -8,8 +8,11 @@
 //   head (or a stand-in) still runs one slot at the slowest bound (0062 92a).
 // - Head: the head's traits (AR-0106); 1 for a Deputy.
 // - Level: the department level's factor.
-// - Morale: crew morale, which is favor with the Crew faction (E12); neutral until then.
+// - Morale: crew morale, which is favor with the Crew faction (AR-0121): neutral at 50 (Neutral, the
+//   rest point), down to the fast bound at 100 and up to the slow bound at 0, in straight lines.
 
+// The change module alone: the favor index reaches back here through the starting state.
+import { favorWith } from '../favor/change.js';
 import type { GalaxyState } from '../galaxy/index.js';
 import type { GameDuration } from '../time/index.js';
 import { tuning } from '../tuning/index.js';
@@ -43,24 +46,29 @@ export function levelFactor(level: number): number {
   return tuning.departments.levelFactors.value[level - 1] as number;
 }
 
-/** The morale factor: favor with the Crew faction (E12 gives it the Commander's state); neutral until then. */
-export function moraleFactor(): number {
-  return clampFactor(1, tuning.departments.moraleFactorBounds.value);
+/** The morale factor for crew morale `favor` (favor with the Crew); 1 without a Crew. */
+export function moraleFactor(favor: number | null): number {
+  const [fast, slow] = tuning.departments.moraleFactorBounds.value;
+  if (favor === null) return clampFactor(1, [fast, slow]);
+  const factor =
+    favor >= 50 ? 1 - ((favor - 50) / 50) * (1 - fast) : 1 + ((50 - favor) / 50) * (slow - 1);
+  return clampFactor(factor, [fast, slow]);
 }
 
-/** A task's duration and every factor of it, for a task led by `lead` at the state's time. */
+/** A task's duration and every factor of it, for a task led by `lead` starting at `now`. */
 export function taskDuration(
   state: GalaxyState,
   commanderId: string,
   lead: DepartmentId,
   base: GameDuration,
+  now: number,
 ): DurationBreakdown {
   const department = departmentsOf(state, commanderId)?.[lead];
   if (department === undefined) throw new Error(`${commanderId} has no ${lead} department.`);
   const crew = crewFactor(department.crew);
   const head = headFactor(department);
   const level = levelFactor(department.level);
-  const morale = moraleFactor();
+  const morale = moraleFactor(favorWith(state, commanderId, 'crew', now));
   return {
     base,
     crew,

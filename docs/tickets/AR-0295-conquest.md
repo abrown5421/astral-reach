@@ -6,7 +6,7 @@
 | Epic | E30 Plunder and raids |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0189](AR-0189-engagements.md), [AR-0121](AR-0121-internal-factions.md) |
+| Depends on | [AR-0189](AR-0189-engagements.md), [AR-0121](done/AR-0121-internal-factions.md) |
 | Canon | [0072](../lore/decisions/0072-plunder-and-raids.md), [0011](../lore/decisions/0011-home-world-and-hold-strength.md) |
 | Branch | `feat-ar-0295-conquest` |
 | PR | |

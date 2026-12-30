@@ -6,7 +6,7 @@
 | Epic | E23 Commander and succession |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0233](AR-0233-successor-bank-and-heir-designate.md), [AR-0232](AR-0232-death-and-plots.md), [AR-0121](AR-0121-internal-factions.md) |
+| Depends on | [AR-0233](AR-0233-successor-bank-and-heir-designate.md), [AR-0232](AR-0232-death-and-plots.md), [AR-0121](done/AR-0121-internal-factions.md) |
 | Canon | [0084](../lore/decisions/0084-succession-details.md), [0015](../lore/decisions/0015-succession-of-command.md), [0019](../lore/decisions/0019-commander-death-and-successors.md) |
 | Branch | `feat-ar-0234-succession-flow` |
 | PR | |

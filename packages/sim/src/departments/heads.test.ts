@@ -11,6 +11,7 @@ import { compareCatchUp } from '../testing/catch-up.js';
 import {
   advance,
   departmentsGalaxy,
+  neutralMorale,
   must,
   send,
   standInTask,
@@ -111,7 +112,7 @@ describe('head traits (AR-0106)', () => {
       expect(factor).toBeLessThanOrEqual(high);
     }
     // A Driven head leads a faster task than a Deputy would.
-    const state = departmentsGalaxy('driven');
+    const state = neutralMorale(departmentsGalaxy('driven'));
     const science = own(state).science;
     const driven = {
       ...state,

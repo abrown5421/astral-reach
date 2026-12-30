@@ -67,4 +67,14 @@ describe('favor events (AR-0118)', () => {
       eventText(event('combined-favor-tier-changed', { from: 'friendly', to: 'neutral' })).text,
     ).toBe('Your people’s favor fell to Neutral.');
   });
+
+  it('announces a new faction', () => {
+    expect(eventText(event('faction-emerged', { holderId: 'academy' }))).toMatchObject({
+      text: 'A new faction formed among your people: the Academy.',
+      cue: 'notify-general',
+    });
+    expect(eventText(event('faction-emerged', { holderId: 'conquered-2' })).text).toBe(
+      'A new faction formed among your people: a conquered people.',
+    );
+  });
 });

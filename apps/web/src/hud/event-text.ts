@@ -135,6 +135,14 @@ const KINDS: Readonly<Record<string, DescribeEvent>> = {
       cue: up ? 'diplomacy-favor-up' : 'diplomacy-favor-down',
     };
   },
+  'faction-emerged': (d) => {
+    const name = favorHolderName(str(d['holderId']), 'internal-faction');
+    return {
+      text: `A new faction formed among your people: ${name}.`,
+      tone: 'info',
+      cue: 'notify-general',
+    };
+  },
   'combined-favor-tier-changed': (d) => {
     const up = rises(d);
     return {
