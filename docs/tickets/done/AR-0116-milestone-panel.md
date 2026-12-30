@@ -68,3 +68,5 @@ The web client (`apps/web/src/milestones/`):
 The AR-0114 leak test scanned the whole view for "Outpost". The viewer's own ladder now names all 21, so the scan leaves out that part, and the test checks separately that the part belongs to the viewer.
 
 Walk: the Playwright test `milestones.spec.ts` loads `milestone-ladder`. It closes the Home System notice, then Expedition, Survey, Landfall and Settlement in order. It checks that the panel shows 4: Settlement, with Small Colony next and 21 ladder rows, and that the events stay closed after a reload. The other e2e flows now close Expedition first.
+
+Fix found in CI: a view GET records the visit, so the view a command returns counts from this visit and has an empty "while you were away" report. Closing the Expedition event on arrival wiped the report before the player read it. That was true of any command before, but every returning Commander now meets it at once. The report (`hud/report.ts`) now holds the events it has received until they're dismissed. A HUD test covers a command that returns an empty report.
