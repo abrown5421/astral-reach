@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0124](AR-0124-atrocities.md) — Atrocities (E12)
 
 ### In review
 *(none)*
@@ -95,7 +95,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 
 ### Backlog
 - [AR-0123](AR-0123-factions-over-time.md) — Factions over time (E12)
-- [AR-0124](AR-0124-atrocities.md) — Atrocities (E12)
 - [AR-0125](AR-0125-offline-favor-floor.md) — Offline favor floor (E12)
 - [AR-0126](AR-0126-collapse-stages.md) — Collapse stages (E12)
 - [AR-0127](AR-0127-recovery-actions.md) — Recovery actions (E12)

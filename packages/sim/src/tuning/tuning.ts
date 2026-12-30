@@ -2400,6 +2400,14 @@ export const tuning = defineTuning({
         'Starting favor (0–100): the Crew and the A.R.I. Loyalists at the start, the Colonists and other internal factions when they appear, each conquered people, and A.R.I.',
       source: { settled: '0099' },
     }),
+    atrocityLoss: entry({
+      schema: z.number().min(0).max(100),
+      value: 20,
+      unit: 'amount',
+      description:
+        'The favor every holder who learns of an Atrocity loses; the victim goes to Hated (0099 F5).',
+      source: { settled: '0099' },
+    }),
     troubleByTier: entry({
       schema: z.strictObject({
         unfriendly: z.number().min(0).max(1),

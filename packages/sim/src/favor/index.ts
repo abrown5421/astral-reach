@@ -13,6 +13,12 @@ export {
   type FavorTier,
 } from './tiers.js';
 export {
+  ATROCITY_KINDS,
+  AtrocityKindSchema,
+  AtrocitySchema,
+  SectorIdSchema,
+  type Atrocity,
+  type AtrocityKind,
   CommanderFavorSchema,
   FAVOR_HOLDER_KINDS,
   FAVOR_LOG_LENGTH,
@@ -50,6 +56,17 @@ export {
   influenceWeights,
   type PopulationSource,
 } from './combined.js';
+export {
+  ATROCITY_EVENT,
+  atrocitiesOf,
+  atrocitiesPart,
+  AtrocitiesPartSchema,
+  atrocityLossAtContact,
+  commitAtrocity,
+  type AtrocitiesPart,
+  type AtrocityCommitted,
+  type AtrocityDetection,
+} from './atrocities.js';
 export {
   ensureTroubleChecks,
   FACTION_SEVERE_EVENT,

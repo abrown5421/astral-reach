@@ -9847,6 +9847,57 @@
               "response": []
             },
             {
+              "name": "Commit dev Atrocity (purge of the Loyalists)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: the Loyalists go to Hated (a tier at most), every other holder loses favor', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const { view } = pm.response.json();",
+                      "  const own = view.parts.atrocities.own;",
+                      "  pm.expect(own[own.length - 1]).to.include({ kind: 'purge', victim: 'ari-loyalists', sectorId: 's-0-0' });",
+                      "  const reasons = view.parts.favor.log.slice(-3).map((e) => e.reason);",
+                      "  pm.expect(reasons).to.include('atrocity-purge');",
+                      "  pm.expect(view.parts.atrocities.known).to.eql([]);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{commanderId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"commit-dev-atrocity\",\n  \"commanderId\": \"{{commanderId}}\",\n  \"kind\": \"purge\",\n  \"victim\": \"ari-loyalists\",\n  \"sectorId\": \"s-0-0\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/galaxies/{{galaxyId}}/actions",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{galaxyId}}", "actions"]
+                },
+                "description": "AR-0124: `commit-dev-atrocity` records an Atrocity (`traced-pathogen`, `species-extermination`, `conquered-extermination` or `purge`) by a Commander against a victim in a sector, with its favor losses, before the deeds that cause them exist. The victim goes to Hated and every holder who has met the Commander loses 20 (internal factions at most a tier per event); a species extermination counts twice. The record shows in the `atrocities` view part, and to Commanders who detected the perpetrator (none until E24)."
+              },
+              "response": []
+            },
+            {
               "name": "Send it as a command (400)",
               "event": [
                 {
