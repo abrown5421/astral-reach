@@ -2400,6 +2400,33 @@ export const tuning = defineTuning({
         'Starting favor (0–100): the Crew and the A.R.I. Loyalists at the start, the Colonists and other internal factions when they appear, each conquered people, and A.R.I.',
       source: { settled: '0099' },
     }),
+    troubleByTier: entry({
+      schema: z.strictObject({
+        unfriendly: z.number().min(0).max(1),
+        hostile: z.number().min(0).max(1),
+        hated: z.number().min(0).max(1),
+      }),
+      value: { unfriendly: 0.1, hostile: 0.25, hated: 0.4 },
+      unit: 'fraction',
+      description:
+        'The trouble a faction causes in its own area by its tier: 0.25 is a 25% effect (0099 F5).',
+      source: { settled: '0099' },
+    }),
+    severeEventCheckEvery: entry({
+      schema: GameDurationSchema,
+      value: gameDays(90),
+      unit: 'gameDuration',
+      description:
+        'How often a Hated faction is checked for its severe event (mutiny risk, strike, desertion, uprising, sabotage, protest).',
+      source: { question: 'Q120' },
+    }),
+    severeEventChance: entry({
+      schema: z.number().min(0).max(1),
+      value: 0.25,
+      unit: 'fraction',
+      description: 'The chance each check of a Hated faction brings its severe event.',
+      source: { question: 'Q120' },
+    }),
     influenceShares: entry({
       schema: z
         .strictObject({ population: z.number().min(0).max(1), clout: z.number().min(0).max(1) })

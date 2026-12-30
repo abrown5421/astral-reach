@@ -143,6 +143,14 @@ const KINDS: Readonly<Record<string, DescribeEvent>> = {
       cue: 'notify-general',
     };
   },
+  'faction-severe-event': (d) => ({
+    text: severeEventText(
+      str(d['severe']),
+      favorHolderName(str(d['holderId']), 'internal-faction'),
+    ),
+    tone: 'danger',
+    cue: 'notify-warning',
+  }),
   'combined-favor-tier-changed': (d) => {
     const up = rises(d);
     return {
@@ -152,6 +160,27 @@ const KINDS: Readonly<Record<string, DescribeEvent>> = {
     };
   },
 };
+
+/** A Hated faction's severe event (AR-0122), naming the faction ("the Guilds"). */
+function severeEventText(severe: string, name: string): string {
+  const Name = name.charAt(0).toUpperCase() + name.slice(1);
+  switch (severe) {
+    case 'mutiny':
+      return `${Name} are close to mutiny.`;
+    case 'strike':
+      return `${Name} have gone on strike.`;
+    case 'desertion':
+      return `Soldiers of ${name} are deserting.`;
+    case 'uprising':
+      return `${Name} rose up against your rule.`;
+    case 'sabotage':
+      return `${Name} sabotaged your work.`;
+    case 'protest':
+      return `${Name} are protesting in the streets.`;
+    default:
+      return `${Name} are causing serious trouble.`;
+  }
+}
 
 /** Whether a tier change goes up. */
 function rises(d: Record<string, unknown>): boolean {

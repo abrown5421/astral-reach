@@ -45,14 +45,20 @@ export const RestShiftSchema = z.strictObject({
 export type RestShift = z.infer<typeof RestShiftSchema>;
 
 /**
- * A Commander's favor with one holder: the value and the time it was set. Fading toward the rest
- * point (AR-0119) is computed from these for any later time.
+ * A Commander's favor with one holder in version 13 of the galaxy document: the value and the time
+ * it was set. Fading toward the rest point (AR-0119) is computed from these for any later time.
  */
-export const FavorRecordSchema = FavorRecordV1Schema.extend({
+export const FavorRecordV2Schema = FavorRecordV1Schema.extend({
   /** Temporary rest-point changes still running when the value was set. */
   restShifts: z.array(RestShiftSchema).optional(),
   /** A.R.I. after the Commander defected: it no longer fades and never rises (0099 F1, 0080). */
   ariDefected: z.literal(true).optional(),
+});
+
+/** A Commander's favor with one holder (version 14 adds the time of its last severe event). */
+export const FavorRecordSchema = FavorRecordV2Schema.extend({
+  /** When the faction's last severe event happened (AR-0122): one per absence (0079 63g). */
+  severeAt: RealTimestampSchema.optional(),
 });
 export type FavorRecord = z.infer<typeof FavorRecordSchema>;
 
@@ -79,6 +85,12 @@ export const FAVOR_LOG_LENGTH = 50;
 /** A Commander's favor in version 12 of the galaxy document. */
 export const CommanderFavorV1Schema = z.strictObject({
   holders: z.record(FavorHolderIdSchema, FavorRecordV1Schema),
+  log: z.array(FavorLogEntrySchema).max(FAVOR_LOG_LENGTH),
+});
+
+/** A Commander's favor in version 13 of the galaxy document. */
+export const CommanderFavorV2Schema = z.strictObject({
+  holders: z.record(FavorHolderIdSchema, FavorRecordV2Schema),
   log: z.array(FavorLogEntrySchema).max(FAVOR_LOG_LENGTH),
 });
 
