@@ -5,6 +5,7 @@
 import { headBio } from '../departments/head-text.js';
 import { enclaveProfile, speciesDescription } from '../life/life-text.js';
 import { nativeName, speciesCommonName, speciesName } from '../life/names.js';
+import { ariMilestoneMessage, milestoneEventText } from '../milestones/events.js';
 import { galaxyName } from '../space/galaxy-name.js';
 import { defineTextTypeRegistry } from './types.js';
 
@@ -16,4 +17,6 @@ export const TEXT_TYPES = defineTextTypeRegistry([
   speciesDescription,
   enclaveProfile,
   headBio,
+  milestoneEventText,
+  ariMilestoneMessage,
 ]);

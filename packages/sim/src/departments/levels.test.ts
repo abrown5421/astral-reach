@@ -76,7 +76,7 @@ describe('raising a department level (AR-0107)', () => {
     // Settlement (milestone 4) allows level 2.
     const settled = {
       ...fresh,
-      milestones: { a: { awarded: [1, 2, 3, 4].map((number) => ({ number, at: T0 })) } },
+      milestones: { a: { awarded: [1, 2, 3, 4].map((number) => ({ number, at: T0 })), closed: 0 } },
     };
     expect(send(real, settled, raise('science'), T0).ok).toBe(true);
   });
@@ -205,7 +205,7 @@ describe('raising a department level (AR-0107)', () => {
     // At Settlement (milestone 4), level 2 is allowed.
     const state = {
       ...fresh,
-      milestones: { a: { awarded: [1, 2, 3, 4].map((number) => ({ number, at: T0 })) } },
+      milestones: { a: { awarded: [1, 2, 3, 4].map((number) => ({ number, at: T0 })), closed: 0 } },
     };
     const view = viewFor(state, 'a', T0, rules.views);
     if (!view.ok) throw new Error(view.error.message);

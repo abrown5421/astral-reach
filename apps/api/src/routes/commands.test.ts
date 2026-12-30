@@ -138,6 +138,7 @@ describe('outside local and test', () => {
         'transfer-crew',
         'choose-head',
         'raise-department-level',
+        'close-milestone-event',
       ]);
       expect(Object.keys(rules.timerKinds)).toEqual([
         'neglect-decay',
@@ -151,6 +152,7 @@ describe('outside local and test', () => {
         'galaxy',
         'interface',
         'knownMilestones',
+        'milestoneEvents',
         'report',
         'self',
         'unlocks',
@@ -161,6 +163,7 @@ describe('outside local and test', () => {
       expect(Object.keys(gameRulesFor(devToolsAllowed(env)).commands.definitions).sort()).toEqual([
         'cancel-task',
         'choose-head',
+        'close-milestone-event',
         'dev-note',
         'dev-schedule',
         'raise-department-level',

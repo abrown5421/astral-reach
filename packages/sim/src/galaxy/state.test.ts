@@ -236,7 +236,7 @@ describe('Commanders in version 5 (AR-0092)', () => {
         sequence: 36,
         departments: { a: expect.any(Object), b: expect.any(Object) },
         // Version 10: Expedition for each, awarded when they joined.
-        milestones: { a: { awarded: [{ number: 1, at: NOW }] }, b: expect.any(Object) },
+        milestones: { a: { awarded: [{ number: 1, at: NOW }], closed: 0 }, b: expect.any(Object) },
         timers: expect.any(Array),
       },
     });

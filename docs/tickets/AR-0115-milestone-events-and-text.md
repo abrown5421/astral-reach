@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E11 Milestones |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0112](done/AR-0112-milestone-engine.md), [AR-0064](done/AR-0064-template-engine.md) |
 | Canon | [0066](../lore/decisions/0066-milestones.md) (49b, 49i), [0098](../lore/decisions/0098-milestone-numbers-and-the-translocator.md) (M4), [0035](../lore/decisions/0035-ai-characterization.md), [0093](../lore/decisions/0093-template-text-storage.md) |
@@ -24,9 +24,9 @@ Each milestone has its own moment: writing-layer text and a message from A.R.I. 
 
 ## Acceptance criteria
 
-- [ ] Several awards queue in order and close one at a time.
-- [ ] Every milestone renders its templates.
-- [ ] Beat hooks are present but empty.
+- [x] Several awards queue in order and close one at a time.
+- [x] Every milestone renders its templates.
+- [x] Beat hooks are present but empty.
 
 ## Test plan
 
@@ -43,3 +43,9 @@ Each milestone has its own moment: writing-layer text and a message from A.R.I. 
 ## Notes
 
 The queue is presentation state, but it lives in the sim so every device shows the same order.
+
+Built with: `packages/sim/src/milestones/events.ts`. The queue is the awarded milestones after the first `closed`: each Commander's milestones now record how many events they have closed (galaxy version 11; the migration sets 0, so every award so far waits to be seen, from Expedition on). `close-milestone-event` {number} closes the first open event; it must name that event, so two devices closing at once can't skip one (409 otherwise, 404 when none is open). Closing adds nothing to the event log.
+
+Each event has two short texts in slots of its own (`milestone-event:<commander>.milestone-<n>` and `milestone-ari-message:…`), written from facts about the milestone alone: its name and number, whether it starts an interface stage, which milestone it is, and its Translocator Schematic piece. Templates are in version 5 (new galaxies pin it; older galaxies fall back to it). The event text says what the milestone opens; 16, 19 and 20 name their piece and 20 says the Translocator can now be built. A.R.I.'s message speaks as an empire spanning every galaxy, and what it asks grows with the milestone (49h). The `milestoneEvents` view part lists the open events with their unlocks (with names), piece, story beat and text slots, and both texts arrive inline. Story beats are a hook on every milestone, all empty until E34.
+
+Walk: the local API passed the Postman Departments folder (closing Expedition opens Survey, with its text inline) and Texts folder (Expedition's two texts inline), and the 14-Commander dev galaxy migrated to version 11 with Expedition's event open.

@@ -24,7 +24,7 @@ function withMilestones(numbers: Record<string, number>): GalaxyState {
   const milestones = Object.fromEntries(
     Object.entries(numbers).map(([id, n]) => [
       id,
-      { awarded: Array.from({ length: n }, (_, i) => ({ number: i + 1, at: T0 })) },
+      { awarded: Array.from({ length: n }, (_, i) => ({ number: i + 1, at: T0 })), closed: 0 },
     ]),
   );
   return { ...base, milestones };

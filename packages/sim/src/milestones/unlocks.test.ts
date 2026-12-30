@@ -29,7 +29,7 @@ const base = departmentsGalaxy('unlocks');
 /** The galaxy with Commander `a` awarded milestones 1 to `n` (none for 0). */
 function at(n: number): GalaxyState {
   const awarded = Array.from({ length: n }, (_, i) => ({ number: i + 1, at: T0 }));
-  return { ...base, milestones: { ...base.milestones, a: { awarded } } };
+  return { ...base, milestones: { ...base.milestones, a: { awarded, closed: 0 } } };
 }
 
 const every = Array.from({ length: MILESTONE_COUNT + 1 }, (_, n) => n);
