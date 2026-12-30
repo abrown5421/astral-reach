@@ -88,6 +88,15 @@ describe('favor events (AR-0118)', () => {
     expect(eventText(event('civilization-fallen', {})).text).toContain('overthrown');
   });
 
+  it('reports each recovery action', () => {
+    expect(eventText(event('concessions-granted', { holderId: 'guilds' })).text).toContain(
+      'autonomy',
+    );
+    expect(eventText(event('amnesty-granted', { pardoned: ['crew'] })).text).toContain('pardoned');
+    expect(eventText(event('relief-sent', { amount: 40 })).text).toContain('40');
+    expect(eventText(event('commander-abdicated', {}))).toMatchObject({ cue: 'notify-critical' });
+  });
+
   it('notes favor held back while away', () => {
     expect(eventText(event('favor-held-back', { holders: ['crew'] }))).toMatchObject({
       tone: 'info',

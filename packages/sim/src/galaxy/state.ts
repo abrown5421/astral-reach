@@ -18,6 +18,7 @@ import {
   CommanderFavorV3Schema,
   CommanderFavorV4Schema,
   CommanderFavorV5Schema,
+  CommanderFavorV6Schema,
 } from '../favor/schema.js';
 import { CommanderMilestonesSchema, CommanderMilestonesV1Schema } from '../milestones/state.js';
 import { CommanderIdSchema, type CommanderId } from './ids.js';
@@ -288,11 +289,20 @@ export const GalaxyStateV17Schema = GalaxyStateV16Schema.extend({
  */
 export const GalaxyStateV18Schema = GalaxyStateV17Schema.extend({
   schemaVersion: z.literal(18),
+  favor: z.record(CommanderIdSchema, CommanderFavorV6Schema),
+});
+
+/**
+ * Version 19 (AR-0127): a Commander's favor may carry the recovery actions they have taken.
+ * Otherwise the same as version 18.
+ */
+export const GalaxyStateV19Schema = GalaxyStateV18Schema.extend({
+  schemaVersion: z.literal(19),
   favor: z.record(CommanderIdSchema, CommanderFavorSchema),
 });
 
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV18Schema;
+export const GalaxyStateSchema = GalaxyStateV19Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -329,7 +339,7 @@ export function createGalaxyState(
     enrollment = { status: 'closed', windowEndsAt: now, closedAt: now },
   } = options;
   return GalaxyStateSchema.parse({
-    schemaVersion: 18,
+    schemaVersion: 19,
     generatorVersion,
     templateVersion,
     galaxyId,

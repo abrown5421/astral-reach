@@ -7,6 +7,7 @@ import { viewPart } from '../views/index.js';
 import { factionInfluence, favorOf, peopleFavor } from './change.js';
 import { favorValue } from './fading.js';
 import { INTERNAL_FACTION_TYPES, internalFactionType } from './holders.js';
+import { recoveryOptions, RecoveryOptionSchema } from './recovery.js';
 import {
   FavorHolderIdSchema,
   FavorHolderKindSchema,
@@ -42,6 +43,8 @@ export const FavorPartSchema = z.strictObject({
   purgedAt: RealTimestampSchema.nullable(),
   /** The collapse stage, Crisis and fall (AR-0126), or null above Unfriendly. */
   collapse: CollapseSchema.nullable(),
+  /** The recovery actions offered while there is trouble (AR-0127), with their effects. */
+  recovery: z.array(RecoveryOptionSchema),
 });
 export type FavorPart = z.infer<typeof FavorPartSchema>;
 
@@ -83,6 +86,7 @@ export function favorPart(state: Parameters<typeof favorOf>[0], commanderId: str
     underground: underground ?? null,
     purgedAt: purgedAt ?? null,
     collapse: collapse ?? null,
+    recovery: recoveryOptions(state, commanderId, now),
   };
 }
 

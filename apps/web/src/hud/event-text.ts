@@ -169,6 +169,26 @@ const KINDS: Readonly<Record<string, DescribeEvent>> = {
     tone: 'danger',
     cue: 'notify-critical',
   }),
+  'concessions-granted': (d) => ({
+    text: `You granted ${favorHolderName(str(d['holderId']), 'internal-faction')} autonomy. They are calmer, and your output pays for it.`,
+    tone: 'info',
+    cue: 'diplomacy-favor-up',
+  }),
+  'amnesty-granted': () => ({
+    text: 'You pardoned the rebels. The Guard resents it.',
+    tone: 'info',
+    cue: 'diplomacy-favor-up',
+  }),
+  'relief-sent': (d) => ({
+    text: `Relief went out: ${num(d['amount'])} handed to your people.`,
+    tone: 'info',
+    cue: 'diplomacy-favor-up',
+  }),
+  'commander-abdicated': () => ({
+    text: 'You stepped down. Your successor takes up the command, and your people step back from the brink.',
+    tone: 'warning',
+    cue: 'notify-critical',
+  }),
   'underground-formed': () => ({
     text: 'The A.R.I. Loyalists have gone underground. Win them over, suppress them, or purge them.',
     tone: 'warning',
