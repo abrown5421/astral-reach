@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0129](AR-0129-retire-command.md) — Retire Command (E12)
 
 ### In review
 *(none)*
@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0129](AR-0129-retire-command.md) — Retire Command (E12)
 - [AR-0130](AR-0130-favor-and-factions-panel.md) — Favor and factions panel (E12)
 - [AR-0131](AR-0131-favor-tests-and-scenario.md) — Favor tests and scenario (E12)
 - [AR-0132](AR-0132-knowledge-model.md) — Knowledge model (E13)

@@ -13,6 +13,14 @@ export {
   type CivilizationsPart,
 } from './civilizations.js';
 export {
+  COMMAND_RETIRED_EVENT,
+  heirWeights,
+  pickHeir,
+  RETIRE_CONFIRMATION,
+  retireCommand,
+  retireWarning,
+} from './retire.js';
+export {
   CommanderEndSchema,
   HISTORY_KINDS,
   HistoryEntrySchema,

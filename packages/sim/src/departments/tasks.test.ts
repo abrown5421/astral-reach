@@ -244,6 +244,7 @@ describe('the dev task kinds and the view (AR-0102)', () => {
       'grant-amnesty',
       'send-relief',
       'abdicate',
+      'retire-command',
     ]);
     expect(Object.keys(gameRules({ dev: false }).tasks.kinds)).toEqual(['raise-department-level']);
     const dev = gameRules({ dev: true });

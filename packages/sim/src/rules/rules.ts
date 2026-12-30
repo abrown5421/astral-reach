@@ -19,6 +19,7 @@ import {
   CIVILIZATIONS_PART,
   formSuccessorState,
   npcCivilizationNameTexts,
+  retireCommand,
   withEndedCommanderGuard,
 } from '../civilizations/index.js';
 import { STARTING_PARTS, type StartingParts } from '../commanders/index.js';
@@ -119,6 +120,7 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
           ...FAVOR_COMMANDS,
           // Relief hands out what the task system counts (materials, food, …: E15, E21).
           ...recoveryCommands(tasks.inputs),
+          retireCommand,
           ...(dev ? DEV_COMMAND_DEFINITIONS : []),
         ]),
         measures,
