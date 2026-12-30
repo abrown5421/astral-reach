@@ -6,7 +6,12 @@ import { describe, expect, it } from 'vitest';
 import { changesFor, defineChangeKinds, changeKind, recordChange } from '../changes/index.js';
 import { DEPARTMENTS_PART } from '../departments/index.js';
 import { FAVOR_PART } from '../favor/index.js';
-import { createGalaxyState, GalaxyStateSchema, type GalaxyState } from '../galaxy/index.js';
+import {
+  createGalaxyState,
+  GalaxyStateSchema,
+  type CommanderState,
+  type GalaxyState,
+} from '../galaxy/index.js';
 import { rootSeed } from '../seed/index.js';
 import { gameRules } from '../rules/index.js';
 import {
@@ -208,6 +213,27 @@ describe('addCommander (AR-0092)', () => {
       now: T0,
     });
     expect(sameId.ok ? 'ok' : sameId.rejection.code).toBe('CONFLICT');
+  });
+
+  it('lets a player whose game there is over rejoin in a fresh region (0082 56f)', () => {
+    const first = addCommander(galaxy(), { accountId: ACCOUNT_A, start: region(1), now: T0 });
+    if (!first.ok) throw new Error(first.rejection.message);
+    const old = first.state.commanders[first.commanderId] as CommanderState;
+    const over: GalaxyState = {
+      ...first.state,
+      commanders: {
+        ...first.state.commanders,
+        [first.commanderId]: {
+          ...old,
+          ended: { at: T0, fate: 'fallen', civilizationId: 'civilization-1' },
+        },
+      },
+    };
+    const sameRegion = addCommander(over, { accountId: ACCOUNT_A, start: region(1), now: T0 });
+    expect(sameRegion.ok ? 'ok' : sameRegion.rejection.code).toBe('CONFLICT');
+    const rejoined = addCommander(over, { accountId: ACCOUNT_A, start: region(2), now: T0 });
+    expect(rejoined.ok && rejoined.commanderId).not.toBe(first.commanderId);
+    expect(rejoined.ok).toBe(true);
   });
 
   it('refuses a part that breaks the state', () => {

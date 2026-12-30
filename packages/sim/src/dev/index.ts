@@ -28,3 +28,4 @@ export {
   emergeDevFaction,
   startDevUnderground,
 } from './dev-favor.js';
+export { fallDevCivilization, formDevBreakaway } from './dev-civilizations.js';

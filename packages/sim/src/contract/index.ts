@@ -109,9 +109,13 @@ export {
   type ScenarioLoadResponse,
 } from './dev-scenarios.js';
 export {
+  ChronicleEntrySchema,
+  ChronicleResponseSchema,
   GalaxySummarySchema,
   MyGalaxiesResponseSchema,
   MyGalaxySchema,
+  type ChronicleEntry,
+  type ChronicleResponse,
   type GalaxySummary,
   type MyGalaxiesResponse,
   type MyGalaxy,

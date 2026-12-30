@@ -6,7 +6,7 @@
 | Epic | E34 Story content |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0112](done/AR-0112-milestone-engine.md), [AR-0128](AR-0128-breakaways-and-successor-states.md) |
+| Depends on | [AR-0112](done/AR-0112-milestone-engine.md), [AR-0128](done/AR-0128-breakaways-and-successor-states.md) |
 | Canon | [0066](../lore/decisions/0066-milestones.md), [0082](../lore/decisions/0082-collapse-and-retirement.md), [0098](../lore/decisions/0098-milestone-numbers-and-the-translocator.md) |
 | Branch | `feat-ar-0331-galaxy-history` |
 | PR | |

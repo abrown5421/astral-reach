@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0128](AR-0128-breakaways-and-successor-states.md) — Breakaways and Successor States (E12)
 - [AR-0129](AR-0129-retire-command.md) — Retire Command (E12)
 - [AR-0130](AR-0130-favor-and-factions-panel.md) — Favor and factions panel (E12)
 - [AR-0131](AR-0131-favor-tests-and-scenario.md) — Favor tests and scenario (E12)
@@ -339,6 +338,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0128](done/AR-0128-breakaways-and-successor-states.md) — Breakaways and Successor States (E12)
 - [AR-0127](done/AR-0127-recovery-actions.md) — Recovery actions (E12)
 - [AR-0126](done/AR-0126-collapse-stages.md) — Collapse stages (E12)
 - [AR-0125](done/AR-0125-offline-favor-floor.md) — Offline favor floor (E12)

@@ -195,6 +195,19 @@ export function updateCollapse(
   return { state: next, events };
 }
 
+/**
+ * What happens when a Commander's civilization falls (AR-0128: it becomes a Successor State).
+ * The collapse timer calls it at game over.
+ */
+export type CommandersFall = (
+  state: GalaxyState,
+  commanderId: string,
+  now: number,
+) => { readonly state: GalaxyState; readonly events: readonly EventInput[] };
+
+/** No consequence beyond the fall itself. */
+export const NO_FALL: CommandersFall = (state) => ({ state, events: [] });
+
 /** Combined favor for a Commander at a time (the favor change API's `peopleFavor`). */
 export type CombinedFavorAt = (
   state: GalaxyState,
@@ -211,8 +224,11 @@ function warningSeenAt(state: GalaxyState, commanderId: string, crisis: Collapse
     : undefined;
 }
 
-/** The Collapse Crisis timer kind, for a way to read combined favor. */
-export function collapseTimerKinds(combinedAt: CombinedFavorAt): TimerKinds {
+/** The Collapse Crisis timer kind, for a way to read combined favor and what a fall brings. */
+export function collapseTimerKinds(
+  combinedAt: CombinedFavorAt,
+  onFall: CommandersFall = NO_FALL,
+): TimerKinds {
   return defineTimerKinds({
     [COLLAPSE_CRISIS_TIMER]: timerKind(CrisisPayloadSchema, (state, timer, { now }) => {
       const commanderId = timer.owner;
@@ -257,13 +273,18 @@ export function collapseTimerKinds(combinedAt: CombinedFavorAt): TimerKinds {
       const seenAt = warningSeenAt(state, commanderId, crisis);
       const grace = tuning.favor.finalWarningGrace.value;
       if (seenAt !== undefined && now + SLACK_MS >= seenAt + grace) {
-        return {
-          state: withCollapse(state, commanderId, {
+        const fell = onFall(
+          withCollapse(state, commanderId, {
             ...collapse,
             crisis: { ...crisis, warningSeenAt: seenAt },
             fallenAt: now,
           }),
-          events: [{ kind: CIVILIZATION_FALLEN_EVENT, commanderId, data: {} }],
+          commanderId,
+          now,
+        );
+        return {
+          state: fell.state,
+          events: [{ kind: CIVILIZATION_FALLEN_EVENT, commanderId, data: {} }, ...fell.events],
         };
       }
       const endsAt =

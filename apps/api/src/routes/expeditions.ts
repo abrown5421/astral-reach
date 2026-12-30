@@ -10,11 +10,13 @@
 //   POST /api/expeditions/join/preview   → { galaxy }: the galaxy a code names, before joining
 //                                          (counts as an invite code attempt, like joining)
 //   GET  /api/galaxies                   → { galaxies }: the account's galaxies, newest first
+//   GET  /api/me/chronicle               → { entries }: the account's past civilizations (AR-0128)
 
 import {
   JoinByCodeRequestSchema,
   tuning,
   type BeginExpeditionResponse,
+  type ChronicleResponse,
   type ExpeditionRequirementsResponse,
   type InvitePreviewResponse,
   type MyGalaxiesResponse,
@@ -25,7 +27,9 @@ import {
   beginExpedition,
   expeditionRequirements,
   joinGalaxy,
+  myChronicle,
   myGalaxies,
+  playsIn,
   type Expedition,
   type ExpeditionDeps,
 } from '../game/expeditions.js';
@@ -107,6 +111,11 @@ export function expeditionRoutes(deps: ExpeditionRouteDeps): Router {
     res.json(response);
   });
 
+  router.get('/api/me/chronicle', deps.requireAccount, async (_req, res) => {
+    const response: ChronicleResponse = { entries: await myChronicle(deps, accountOf(res)) };
+    res.json(response);
+  });
+
   router.post(
     '/api/expeditions/join/preview',
     deps.requireAccount,
@@ -124,7 +133,7 @@ export function expeditionRoutes(deps: ExpeditionRouteDeps): Router {
           status: summary.status,
           commanderCount: summary.commanderCount,
           capacity: tuning.lifecycle.galaxyCapacity.value,
-          alreadyIn: account.commanders.some((c) => c.galaxyId === invite.galaxyId),
+          alreadyIn: playsIn(fields, account),
         },
       };
       res.json(response);

@@ -7,6 +7,7 @@ import { TEMPLATES_V2_FIXTURE } from './fixtures/templates-v2.js';
 import { TEMPLATES_V3_FIXTURE } from './fixtures/templates-v3.js';
 import { TEMPLATES_V4_FIXTURE } from './fixtures/templates-v4.js';
 import { TEMPLATES_V5_FIXTURE } from './fixtures/templates-v5.js';
+import { TEMPLATES_V6_FIXTURE } from './fixtures/templates-v6.js';
 import {
   article,
   capitalize,
@@ -58,6 +59,7 @@ const FIXTURES: Readonly<Record<number, TemplateFixture>> = {
   3: TEMPLATES_V3_FIXTURE,
   4: TEMPLATES_V4_FIXTURE,
   5: TEMPLATES_V5_FIXTURE,
+  6: TEMPLATES_V6_FIXTURE,
 };
 
 describe('grammar helpers', () => {

@@ -35,10 +35,15 @@ export const AccountCommanderSchema = z.strictObject({
 });
 export type AccountCommander = z.infer<typeof AccountCommanderSchema>;
 
-/** An account's Commanders: at most one per galaxy (0052). */
+/**
+ * An account's Commanders, oldest joined first: one per galaxy (0052), except that a player whose
+ * game there is over may rejoin the galaxy while it still enrolls (0082 56f). The galaxy refuses a
+ * second Commander while the first still plays, so the newest link to a galaxy is the one playing.
+ */
 export const AccountCommandersSchema = z
   .array(AccountCommanderSchema)
   .refine(
-    (commanders) => new Set(commanders.map((c) => c.galaxyId)).size === commanders.length,
-    'An account holds at most one Commander per galaxy.',
+    (commanders) =>
+      new Set(commanders.map((c) => `${c.galaxyId}/${c.commanderId}`)).size === commanders.length,
+    'An account links each Commander once.',
   );

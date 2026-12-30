@@ -4,4 +4,4 @@
 import type { TemplateVersion } from '../storage/index.js';
 
 /** The template version new galaxies are created with. */
-export const CURRENT_TEMPLATE_VERSION: TemplateVersion = 5;
+export const CURRENT_TEMPLATE_VERSION: TemplateVersion = 6;

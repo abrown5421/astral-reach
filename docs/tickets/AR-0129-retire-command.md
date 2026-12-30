@@ -6,7 +6,7 @@
 | Epic | E12 Favor and factions |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0128](AR-0128-breakaways-and-successor-states.md), [AR-0064](done/AR-0064-template-engine.md) |
+| Depends on | [AR-0128](done/AR-0128-breakaways-and-successor-states.md), [AR-0064](done/AR-0064-template-engine.md) |
 | Canon | [0082](../lore/decisions/0082-collapse-and-retirement.md), [0079](../lore/decisions/0079-internal-factions.md) |
 | Branch | `feat-ar-0129-retire-command` |
 | PR | |

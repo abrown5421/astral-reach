@@ -21,6 +21,12 @@ import {
   CommanderFavorV6Schema,
 } from '../favor/schema.js';
 import { CommanderMilestonesSchema, CommanderMilestonesV1Schema } from '../milestones/state.js';
+import {
+  CommanderEndSchema,
+  HistoryEntrySchema,
+  NpcCivilizationIdSchema,
+  NpcCivilizationSchema,
+} from '../civilizations/schema.js';
 import { CommanderIdSchema, type CommanderId } from './ids.js';
 import { SeedSchema, seedToHex } from '../seed/index.js';
 import { TimerSchema } from '../timers/schema.js';
@@ -101,6 +107,11 @@ export const CommanderStateSchema = CommanderStateV2Schema.extend({
    * until they have been back for 12 real hours.
    */
   returnedAt: RealTimestampSchema.optional(),
+  /**
+   * How the Commander's game ended (AR-0128, AR-0129): their civilization fell or they retired,
+   * and it became a Successor or Heir State. Absent while it goes on; their commands stop.
+   */
+  ended: CommanderEndSchema.optional(),
 });
 export type CommanderState = z.infer<typeof CommanderStateSchema>;
 
@@ -301,8 +312,19 @@ export const GalaxyStateV19Schema = GalaxyStateV18Schema.extend({
   favor: z.record(CommanderIdSchema, CommanderFavorSchema),
 });
 
+/**
+ * Version 20 (AR-0128): the NPC civilizations Commanders' civilizations became or lost parts to
+ * (Breakaways, Successor States, Heir States), the galaxy's history, and how a Commander's game
+ * ended. Otherwise the same as version 19.
+ */
+export const GalaxyStateV20Schema = GalaxyStateV19Schema.extend({
+  schemaVersion: z.literal(20),
+  civilizations: z.record(NpcCivilizationIdSchema, NpcCivilizationSchema),
+  history: z.array(HistoryEntrySchema),
+});
+
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV19Schema;
+export const GalaxyStateSchema = GalaxyStateV20Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -339,7 +361,7 @@ export function createGalaxyState(
     enrollment = { status: 'closed', windowEndsAt: now, closedAt: now },
   } = options;
   return GalaxyStateSchema.parse({
-    schemaVersion: 19,
+    schemaVersion: 20,
     generatorVersion,
     templateVersion,
     galaxyId,
@@ -357,6 +379,8 @@ export function createGalaxyState(
     milestones: {},
     tasks: {},
     favor: {},
+    civilizations: {},
+    history: [],
   });
 }
 

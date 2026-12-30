@@ -18,16 +18,17 @@ describe('account contract', () => {
     }
   });
 
-  it('allows at most one Commander per galaxy', () => {
+  it('links each Commander once; a second link to a galaxy is a rejoin (0082 56f)', () => {
     const link = (g: string, commanderId: string) => ({
       galaxyId: galaxy(g),
       commanderId,
       joinedAt: 1,
     });
     expect(AccountCommandersSchema.safeParse([link('a', 'x'), link('b', 'y')]).success).toBe(true);
-    const twice = AccountCommandersSchema.safeParse([link('a', 'x'), link('a', 'y')]);
+    expect(AccountCommandersSchema.safeParse([link('a', 'x'), link('a', 'y')]).success).toBe(true);
+    const twice = AccountCommandersSchema.safeParse([link('a', 'x'), link('a', 'x')]);
     expect(twice.success).toBe(false);
-    expect(twice.error?.issues[0]?.message).toMatch(/one Commander per galaxy/);
+    expect(twice.error?.issues[0]?.message).toMatch(/links each Commander once/);
   });
 
   it('names the roles, statuses and (for now empty) settings', () => {

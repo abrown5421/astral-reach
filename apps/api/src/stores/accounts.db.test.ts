@@ -112,7 +112,7 @@ describe('account store', () => {
       newAccount({
         commanders: [
           { galaxyId: GALAXY_A, commanderId: 'one', joinedAt: 1 },
-          { galaxyId: GALAXY_A, commanderId: 'two', joinedAt: 2 },
+          { galaxyId: GALAXY_A, commanderId: 'one', joinedAt: 2 },
         ],
       }),
     ];
@@ -190,8 +190,8 @@ describe('account store', () => {
   });
 });
 
-describe('one Commander per galaxy', () => {
-  it('links Commanders in different galaxies, but only one per galaxy', async () => {
+describe('linking Commanders', () => {
+  it('links Commanders in different galaxies, each once, and a rejoin after a fall', async () => {
     const account = await created(newAccount());
     const first = await store().addCommander(account.accountId, {
       galaxyId: GALAXY_A,
@@ -209,28 +209,44 @@ describe('one Commander per galaxy', () => {
       GALAXY_B,
     ]);
 
-    const second = await store().addCommander(account.accountId, {
+    const again = await store().addCommander(account.accountId, {
       galaxyId: GALAXY_A,
-      commanderId: 'commander-3',
+      commanderId: 'commander-1',
       joinedAt: 30,
     });
-    expect(second).toEqual({
+    expect(again).toEqual({
       ok: false,
-      error: { code: 'COMMANDER_IN_GALAXY', accountId: account.accountId, galaxyId: GALAXY_A },
+      error: { code: 'ALREADY_LINKED', accountId: account.accountId, commanderId: 'commander-1' },
     });
     expect((await store().findById(account.accountId))?.commanders).toHaveLength(2);
+
+    // A rejoin after a fall (0082 56f): the galaxy allowed it, so the account links it too.
+    const rejoined = await store().addCommander(account.accountId, {
+      galaxyId: GALAXY_A,
+      commanderId: 'commander-3',
+      joinedAt: 40,
+    });
+    expect(rejoined.ok && rejoined.account.commanders.map((c) => c.commanderId)).toEqual([
+      'commander-1',
+      'commander-2',
+      'commander-3',
+    ]);
   });
 
-  it('holds under a race: two links to the same galaxy, only one is kept', async () => {
+  it('holds under a race: the same Commander linked twice at once is kept once', async () => {
     const account = await created(newAccount());
     const results = await Promise.all(
-      ['racer-1', 'racer-2'].map((commanderId) =>
-        store().addCommander(account.accountId, { galaxyId: GALAXY_A, commanderId, joinedAt: 1 }),
+      [1, 2].map(() =>
+        store().addCommander(account.accountId, {
+          galaxyId: GALAXY_A,
+          commanderId: 'racer-1',
+          joinedAt: 1,
+        }),
       ),
     );
     expect(results.filter((r) => r.ok)).toHaveLength(1);
     const refused = results.find((r) => !r.ok);
-    expect(['CONFLICT', 'COMMANDER_IN_GALAXY']).toContain(!refused?.ok && refused?.error.code);
+    expect(['CONFLICT', 'ALREADY_LINKED']).toContain(!refused?.ok && refused?.error.code);
     expect((await store().findById(account.accountId))?.commanders).toHaveLength(1);
   });
 

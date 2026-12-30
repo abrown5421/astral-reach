@@ -189,6 +189,24 @@ const KINDS: Readonly<Record<string, DescribeEvent>> = {
     tone: 'warning',
     cue: 'notify-critical',
   }),
+  'breakaway-formed': () => ({
+    text: 'Rebel holdings broke away from your civilization and formed their own. They are Hostile toward you.',
+    tone: 'danger',
+    cue: 'notify-critical',
+  }),
+  'breakaway-ended': (d) => ({
+    text:
+      d['by'] === 'conquest'
+        ? 'You took back the Breakaway by force. Its people are a conquered people now.'
+        : 'The Breakaway rejoined your civilization by treaty. Its people are a conquered people now.',
+    tone: 'info',
+    cue: 'notify-general',
+  }),
+  'successor-state-formed': () => ({
+    text: 'The rebels rebranded your civilization. It lives on as a Successor State. Begin a new expedition to play again.',
+    tone: 'danger',
+    cue: 'notify-critical',
+  }),
   'underground-formed': () => ({
     text: 'The A.R.I. Loyalists have gone underground. Win them over, suppress them, or purge them.',
     tone: 'warning',

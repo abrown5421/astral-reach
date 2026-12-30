@@ -151,10 +151,12 @@ export {
   collapseTimerKinds,
   FINAL_WARNING_EVENT,
   hasFallen,
+  NO_FALL,
   RECOVERY_ACTIONS,
   unrestModifier,
   updateCollapse,
   type CombinedFavorAt,
+  type CommandersFall,
   type RecoveryAction,
 } from './collapse.js';
 export {

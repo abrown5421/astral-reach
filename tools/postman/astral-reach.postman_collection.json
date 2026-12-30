@@ -6722,6 +6722,39 @@
               "response": []
             },
             {
+              "name": "My chronicle: nothing ended yet",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, empty while the civilization goes on', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().entries).to.eql([]);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{expeditionFToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/me/chronicle",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me", "chronicle"]
+                },
+                "description": "AR-0128 (0082 56f): the account's Chronicle, each of its Commanders whose game is over (fallen or retired) with the galaxy, the dates and the civilization it became, newest ended first. Worked out on read from the account's galaxies."
+              },
+              "response": []
+            },
+            {
               "name": "Create an invite code (201)",
               "event": [
                 {
@@ -10495,6 +10528,186 @@
                   "path": ["api", "dev", "scenarios", "no-such-scenario", "load"]
                 },
                 "description": "An unknown name is a 404."
+              },
+              "response": []
+            },
+            {
+              "name": "Form a dev Breakaway (scenario)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, a Breakaway the origin Commander sees, with a favor holder', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const { view } = pm.response.json();",
+                      "  const [breakaway] = view.parts.civilizations.civilizations;",
+                      "  pm.expect(breakaway).to.include({ kind: 'breakaway', fromCommanderId: 'commander-a' });",
+                      "  pm.environment.set('breakawayId', breakaway.id);",
+                      "  const holder = view.parts.favor.holders.find((h) => h.holderId === breakaway.id);",
+                      "  pm.expect(holder.value).to.be.below(50);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "commander-a"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"form-dev-breakaway\",\n  \"commanderId\": \"commander-a\",\n  \"holdingIds\": []\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/galaxies/{{scenarioGalaxyId}}/actions",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{scenarioGalaxyId}}", "actions"]
+                },
+                "description": "AR-0128: `form-dev-breakaway` breaks a Commander's holdings away into a Breakaway (an NPC civilization), as rebellion will once holdings exist (E21). It becomes a favor holder, starting Unfriendly. Only its origin Commander sees it. Local and test only."
+              },
+              "response": []
+            },
+            {
+              "name": "Fall the scenario Commander",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, the game is over: a Successor State and a history entry', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const part = pm.response.json().view.parts.civilizations;",
+                      "  pm.expect(part.ended.fate).to.eql('fallen');",
+                      "  const successor = part.civilizations.find((c) => c.id === part.ended.civilizationId);",
+                      "  pm.expect(successor.kind).to.eql('successor-state');",
+                      "  pm.expect(part.history.at(-1)).to.include({ kind: 'fall', commanderId: 'commander-a' });",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "commander-a"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"fall-dev-civilization\",\n  \"commanderId\": \"commander-a\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/galaxies/{{scenarioGalaxyId}}/actions",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{scenarioGalaxyId}}", "actions"]
+                },
+                "description": "AR-0128 (0082 56e): `fall-dev-civilization` ends a Commander's game as a Collapse Crisis does: their civilization becomes a Successor State, the galaxy's history records the fall and the account's Chronicle gains an entry. Local and test only."
+              },
+              "response": []
+            },
+            {
+              "name": "The fallen Commander is refused (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 NOT_ALLOWED: their rule is over', () => {",
+                      "  pm.response.to.have.status(403);",
+                      "  pm.expect(pm.response.json().error.message).to.include('Your rule is over');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "commander-a"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"grant-amnesty\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{scenarioGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{scenarioGalaxyId}}", "commands"]
+                },
+                "description": "AR-0128: once a Commander's game is over, every command they send is refused."
+              },
+              "response": []
+            },
+            {
+              "name": "Load fresh-start again (restored)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, replaced: Commander a plays again', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().replaced).to.eql(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/scenarios/fresh-start/load",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "scenarios", "fresh-start", "load"]
+                },
+                "description": "Puts the scenario galaxy back the way the requests after this one expect it."
               },
               "response": []
             }
