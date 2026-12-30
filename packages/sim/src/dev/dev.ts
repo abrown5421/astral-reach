@@ -17,7 +17,7 @@
 //
 // Notes live as changes on the Commander's own entity (`commander:<id>`), so they are private.
 
-import { changeDevFavor } from './dev-favor.js';
+import { changeDevFavor, emergeDevFaction } from './dev-favor.js';
 import { z } from 'zod';
 import {
   changeKind,
@@ -266,6 +266,7 @@ export const DEV_ACTIONS = defineActionRegistry('dev', [
   grantDevMilestone,
   setDevMilestoneFacts,
   changeDevFavor,
+  emergeDevFaction,
 ]);
 
 export const DevNotesPartSchema = z.strictObject({

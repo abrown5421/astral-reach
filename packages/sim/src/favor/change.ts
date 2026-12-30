@@ -9,7 +9,7 @@
 
 import type { EventInput } from '../commands/index.js';
 import type { GalaxyState } from '../galaxy/index.js';
-import { combinedFavor, influenceWeights } from './combined.js';
+import { combinedFavor, factionPopulation, influenceWeights } from './combined.js';
 import { ARI_HOLDER } from './holders.js';
 import { favorRecordAt, favorValue, withRestShift } from './fading.js';
 import {
@@ -47,10 +47,24 @@ export function favorWith(
   return record === undefined ? null : favorValue(record, now);
 }
 
-/** The combined favor of the Commander's people at `now`, or null without internal factions. */
+/** Each of the Commander's internal factions' influence, as fractions summing to 1 (0079 63c). */
+export function factionInfluence(
+  state: GalaxyState,
+  commanderId: string,
+): Readonly<Record<string, number>> {
+  return influenceWeights(
+    favorOf(state, commanderId).holders,
+    factionPopulation(state, commanderId),
+  );
+}
+
+/**
+ * The combined favor of the Commander's people at `now`, or null without internal factions. This,
+ * and no single faction's favor, is what can end the game (0079 63d, 0082).
+ */
 export function peopleFavor(state: GalaxyState, commanderId: string, now: number): number | null {
   const { holders } = favorOf(state, commanderId);
-  return combinedFavor(influenceWeights(holders), (id) =>
+  return combinedFavor(factionInfluence(state, commanderId), (id) =>
     favorValue(holders[id] as FavorRecord, now),
   );
 }
@@ -151,7 +165,7 @@ export function applyFavorChanges(
   }
 
   // The combined total drops at most one tier: scale the factions' losses down together.
-  const weights = influenceWeights(favor.holders);
+  const weights = factionInfluence(state, commanderId);
   const combinedBefore = combinedFavor(weights, before);
   if (combinedBefore !== null) {
     let gains = 0;

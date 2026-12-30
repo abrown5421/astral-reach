@@ -1956,7 +1956,7 @@ export const tuning = defineTuning({
       value: [0.8, 1.25],
       unit: 'multiplier',
       description:
-        "The bounds on crew morale's effect on duration: high morale is faster (neutral until favor with the crew arrives, E12).",
+        "The bounds on crew morale's effect on duration: favor with the Crew at 100 gives the fast bound, at 0 the slow one, at 50 neither (AR-0121).",
       source: { question: 'Q118' },
     }),
     crewTransferTime: entry({
@@ -2398,6 +2398,16 @@ export const tuning = defineTuning({
       unit: 'amount',
       description:
         'Starting favor (0–100): the Crew and the A.R.I. Loyalists at the start, the Colonists and other internal factions when they appear, each conquered people, and A.R.I.',
+      source: { settled: '0099' },
+    }),
+    influenceShares: entry({
+      schema: z
+        .strictObject({ population: z.number().min(0).max(1), clout: z.number().min(0).max(1) })
+        .refine((s) => Math.abs(s.population + s.clout - 1) < 1e-9, 'The shares must sum to 1.'),
+      value: { population: 0.6, clout: 0.4 },
+      unit: 'fraction',
+      description:
+        "How an internal faction's influence splits between its share of the people and its share of the role clout (0099 F5).",
       source: { settled: '0099' },
     }),
     roleClout: entry({

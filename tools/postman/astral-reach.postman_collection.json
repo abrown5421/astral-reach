@@ -9792,6 +9792,61 @@
               "response": []
             },
             {
+              "name": "Emerge dev faction (the Exchange)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 with the Exchange at 50 and its influence, or 422 CONFLICT if it already formed', () => {",
+                      "  pm.expect(pm.response.code).to.be.oneOf([200, 422]);",
+                      "  if (pm.response.code === 422) {",
+                      "    pm.expect(pm.response.json().error.details.rejection).to.eql('CONFLICT');",
+                      "    return;",
+                      "  }",
+                      "  const { view } = pm.response.json();",
+                      "  const exchange = view.parts.favor.holders.find((h) => h.holderId === 'exchange');",
+                      "  pm.expect(exchange).to.include({ kind: 'internal-faction', value: 50 });",
+                      "  pm.expect(exchange.influence).to.be.within(0, 100);",
+                      "  const total = view.parts.favor.holders.reduce((sum, h) => sum + (h.influence ?? 0), 0);",
+                      "  pm.expect(total).to.be.closeTo(100, 1e-6);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{commanderId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"emerge-dev-faction\",\n  \"commanderId\": \"{{commanderId}}\",\n  \"trigger\": \"first-trade\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/galaxies/{{galaxyId}}/actions",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{galaxyId}}", "actions"]
+                },
+                "description": "AR-0121: `emerge-dev-faction` fires a faction trigger (`first-wave-woken`, `first-research-structure`, `first-industrial-jobs`, `first-defense-force`, `first-trade`, `first-death-care-structure`, `first-outside-holding` or `conquest`) before the systems behind the triggers exist. The faction forms at its starting favor with a `faction-emerged` event; a faction that already formed is 422 with the rejection CONFLICT (every conquest brings a new conquered people)."
+              },
+              "response": []
+            },
+            {
               "name": "Send it as a command (400)",
               "event": [
                 {

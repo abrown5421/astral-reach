@@ -43,7 +43,27 @@ export {
   startingFactionFavor,
   type InternalFactionType,
 } from './holders.js';
-export { combinedFavor, influenceWeights } from './combined.js';
+export {
+  combinedFavor,
+  factionPopulation,
+  FAVOR_POPULATION_SOURCES,
+  influenceWeights,
+  type PopulationSource,
+} from './combined.js';
+export {
+  emergeFaction,
+  FACTION_CONCERNS,
+  FACTION_EMERGED_EVENT,
+  FACTION_FOR_TRIGGER,
+  FACTION_PROFILES,
+  FACTION_TRIGGERS,
+  factionsConcernedWith,
+  factionsOfType,
+  type FactionConcern,
+  type FactionEmerged,
+  type FactionProfile,
+  type FactionTrigger,
+} from './factions.js';
 export {
   addFavorHolder,
   applyFavorChanges,
@@ -54,6 +74,7 @@ export {
   favorWith,
   markAriDefected,
   peopleFavor,
+  factionInfluence,
   shiftRestPoint,
   type FavorChange,
   type FavorChanged,

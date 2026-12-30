@@ -229,6 +229,23 @@ export function withCrew(
   };
 }
 
+/**
+ * The state with crew morale neutral: favor with the Crew at 50, so task durations carry no morale
+ * factor (test setup only; real favor changes go through the favor change API).
+ */
+export function neutralMorale(state: GalaxyState, commanderId = 'a'): GalaxyState {
+  const favor = state.favor[commanderId];
+  const crew = favor?.holders['crew'];
+  if (favor === undefined || crew === undefined) throw new Error(`${commanderId} has no Crew`);
+  return {
+    ...state,
+    favor: {
+      ...state.favor,
+      [commanderId]: { ...favor, holders: { ...favor.holders, crew: { ...crew, value: 50 } } },
+    },
+  };
+}
+
 export type Sent =
   | { readonly ok: true; readonly state: GalaxyState; readonly events: readonly GameEvent[] }
   | { readonly ok: false; readonly rejection: Rejection; readonly state: GalaxyState };

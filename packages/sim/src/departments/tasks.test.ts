@@ -7,6 +7,7 @@ import { compareCatchUp, type CatchUpScript, type ScriptedCommand } from '../tes
 import {
   advance,
   departmentsGalaxy,
+  neutralMorale,
   grantSupply,
   must,
   send,
@@ -24,7 +25,7 @@ const TEN_DAYS = toRealMs(gameDays(10)); // about 39 real minutes
 
 describe('starting a task (AR-0102)', () => {
   it('starts through a command, holds a slot and schedules its timer', () => {
-    const state = departmentsGalaxy();
+    const state = neutralMorale(departmentsGalaxy());
     const sent = must(world, state, { type: 'start-task', kind: 'survey' }, T0 + 1);
     const [task] = tasksOf(sent.state, 'a').running;
     expect(task).toMatchObject({
@@ -65,7 +66,7 @@ describe('starting a task (AR-0102)', () => {
   it('completes at its end time, frees the slot and reports its readouts', () => {
     const started = must(
       world,
-      departmentsGalaxy(),
+      neutralMorale(departmentsGalaxy()),
       { type: 'start-task', kind: 'survey', params: { note: 'north' } },
       T0,
     );

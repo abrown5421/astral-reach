@@ -10,6 +10,7 @@ import { compareCatchUp, type ScriptedCommand } from '../testing/catch-up.js';
 import {
   advance,
   departmentsGalaxy,
+  neutralMorale,
   grantSupply,
   must,
   standInTask,
@@ -95,7 +96,7 @@ describe('departments offline (AR-0109)', () => {
   });
 
   it('finish tasks in a department with no crew and no head, at the slowest speed (0062 92a)', () => {
-    let state = withCrew(departmentsGalaxy('no-crew'), 'a', 'science', 0);
+    let state = withCrew(neutralMorale(departmentsGalaxy('no-crew')), 'a', 'science', 0);
     const science = own(state).science;
     state = {
       ...state,

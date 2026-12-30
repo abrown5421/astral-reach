@@ -4,7 +4,7 @@
 import { z } from 'zod';
 import { RealTimestampSchema } from '../time/index.js';
 import { viewPart } from '../views/index.js';
-import { favorOf, peopleFavor } from './change.js';
+import { factionInfluence, favorOf, peopleFavor } from './change.js';
 import { favorValue } from './fading.js';
 import { INTERNAL_FACTION_TYPES, internalFactionType } from './holders.js';
 import {
@@ -20,6 +20,8 @@ const HolderSchema = z.strictObject({
   kind: FavorHolderKindSchema,
   value: FavorValueSchema,
   tier: FavorTierSchema,
+  /** An internal faction's influence as a percentage (0079 63c); null for other holders. */
+  influence: z.number().min(0).max(100).nullable(),
   /** When the value was last set. */
   setAt: RealTimestampSchema,
 });
@@ -45,10 +47,19 @@ const factionOrder = (id: string) => {
 /** Builds the `favor` view part for a Commander at `now`. */
 export function favorPart(state: Parameters<typeof favorOf>[0], commanderId: string, now: number) {
   const { holders, log } = favorOf(state, commanderId);
+  const influence = factionInfluence(state, commanderId);
   const listed = Object.entries(holders)
     .map(([holderId, record]: [string, FavorRecord]) => {
       const value = favorValue(record, now);
-      return { holderId, kind: record.kind, value, tier: favorTier(value), setAt: record.setAt };
+      const share = influence[holderId];
+      return {
+        holderId,
+        kind: record.kind,
+        value,
+        tier: favorTier(value),
+        influence: share === undefined ? null : Math.min(100, share * 100),
+        setAt: record.setAt,
+      };
     })
     .sort(
       (a, b) =>

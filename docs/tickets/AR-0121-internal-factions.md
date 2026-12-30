@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E12 Favor and factions |
-| Status | Backlog |
+| Status | In progress |
 | Size | L |
 | Depends on | [AR-0118](done/AR-0118-favor-core.md), [AR-0104](done/AR-0104-duration-formula.md) |
 | Canon | [0079](../lore/decisions/0079-internal-factions.md), [0099](../lore/decisions/0099-favor-numbers.md) (F5), [factions and favor](../lore/mechanics/factions-and-favor.md) |
@@ -28,10 +28,10 @@ A Commander's people are internal factions, each with its own favor. Your people
 
 ## Acceptance criteria
 
-- [ ] Factions appear on their triggers with events.
-- [ ] Influence sums to 100%.
-- [ ] Combined favor matches the weighted average.
-- [ ] Morale reaches the duration formula.
+- [x] Factions appear on their triggers with events.
+- [x] Influence sums to 100%.
+- [x] Combined favor matches the weighted average.
+- [x] Morale reaches the duration formula.
 
 ## Test plan
 
@@ -48,3 +48,13 @@ A Commander's people are internal factions, each with its own favor. Your people
 ## Notes
 
 Only the combined total can end the game (0079 63d); keep that obvious in the code.
+
+Built with: Internal factions (`packages/sim/src/favor/factions.ts`, `combined.ts`):
+
+- **Emergence:** `emergeFaction(state, commanderId, trigger, now)` is the hook later systems call: `first-wave-woken` (Colonists, 55), `first-research-structure` (Academy), `first-industrial-jobs` (Guilds), `first-defense-force` (Guard), `first-trade` (Exchange), `first-death-care-structure` (Remembrance), `first-outside-holding` (Frontier), all at 50, and `conquest` (a new `conquered-N` at 20 each time). It raises `faction-emerged` and, if the new faction moves the combined tier, `combined-favor-tier-changed`. A faction forms once.
+- **Influence:** `influenceWeights(holders, population)` is 60% population share + 40% role clout (`favor.influenceShares`, settled 0099). Population comes from `FAVOR_POPULATION_SOURCES`, empty until E21; without people the population part follows clout, so influence is clout alone for now (conquered peoples have 0% until then). `factionInfluence` and `peopleFavor` use it; the favor view shows each faction's influence as a percentage.
+- **Wants and objections:** `FACTION_PROFILES` and `FACTION_CONCERNS` (0079 63b), with `factionsConcernedWith(concern)` for systems that name the factions a choice affects.
+- **Crew morale:** `moraleFactor(favor with the Crew)`: 1 at 50, the fast bound (0.8) at 100, the slow bound (1.25) at 0, in straight lines; `taskDuration` takes `now` to read it. Starting Crew favor 60 makes tasks 4% faster. Department tests that check exact times use the kit's `neutralMorale`.
+- **Dev:** `emerge-dev-faction` fires a trigger (a repeat is CONFLICT); a Postman request covers it. The web shows "A new faction formed among your people: the Academy."
+
+Walk: on the local API, `fresh-start`, the Colonists then the Guard then a conquest: influences 57.1/14.3/28.6%, then 40/10/20/30% with the combined tier falling to Neutral (event raised), then the conquered people at 20 with 0%. A repeat trigger was refused. The Postman Dev actions folder passed twice; the dev clock was reset.

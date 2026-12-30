@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { applyAction } from '../actions/index.js';
-import { favorOf, FAVOR_TIER_CHANGED_EVENT } from '../favor/index.js';
+import { FACTION_EMERGED_EVENT, favorOf, FAVOR_TIER_CHANGED_EVENT } from '../favor/index.js';
 import { departmentsGalaxy, T0 } from '../testing/departments-kit.js';
 import { DEV_ACTIONS } from './index.js';
 
@@ -44,5 +44,26 @@ describe('change-dev-favor (AR-0118)', () => {
     expect(!noHolder.ok && noHolder.rejection.code).toBe('NOT_FOUND');
     const commander = change({ holderId: 'commander-b', delta: 1 });
     expect(!commander.ok && commander.rejection.code).toBe('VALIDATION');
+  });
+});
+
+describe('emerge-dev-faction (AR-0121)', () => {
+  it('fires a faction trigger once, with its event', () => {
+    const done = applyAction(
+      DEV_ACTIONS,
+      departmentsGalaxy('dev-faction'),
+      { type: 'emerge-dev-faction', commanderId: 'a', trigger: 'first-research-structure' },
+      { now: T0 + 1 },
+    );
+    if (!done.ok) throw new Error(done.rejection.message);
+    expect(favorOf(done.state, 'a').holders['academy']?.value).toBe(50);
+    expect(done.events.map((e) => e.kind)).toContain(FACTION_EMERGED_EVENT);
+    const again = applyAction(
+      DEV_ACTIONS,
+      done.state,
+      { type: 'emerge-dev-faction', commanderId: 'a', trigger: 'first-research-structure' },
+      { now: T0 + 2 },
+    );
+    expect(!again.ok && again.rejection.code).toBe('CONFLICT');
   });
 });

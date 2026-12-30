@@ -291,7 +291,7 @@ export function startTask(
     next = made.state;
     id = made.id;
   }
-  const breakdown = taskDuration(next, commanderId, kind.lead, kind.baseDuration(params));
+  const breakdown = taskDuration(next, commanderId, kind.lead, kind.baseDuration(params), now);
   const scheduled = scheduleTimer(
     next,
     { kind: TASK_TIMER, duration: breakdown.duration, payload: { taskId: id }, owner: commanderId },

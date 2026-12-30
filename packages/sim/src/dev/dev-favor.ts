@@ -1,12 +1,15 @@
 // Dev favor changes (AR-0118): `change-dev-favor` changes a Commander's favor with one holder
 // through the favor change API, with its ripples (AR-0120), so the caps, ripples, the log and the
-// tier events can be tried before the systems that change favor exist. Local and test only.
+// tier events can be tried before the systems that change favor exist. `emerge-dev-faction` fires
+// a faction's trigger (AR-0121) before the systems behind the triggers exist. Local and test only.
 
 import { z } from 'zod';
 import { defineAction } from '../actions/index.js';
 import { reject } from '../commands/index.js';
 import {
   changeFavorWithRipples,
+  emergeFaction,
+  FACTION_TRIGGERS,
   FavorHolderIdSchema,
   favorOf,
   FavorReasonSchema,
@@ -37,5 +40,21 @@ export const changeDevFavor = defineAction(
       now,
     });
     return { state: changed.state, events: changed.events };
+  },
+);
+
+/** Fires a faction trigger for a Commander: the faction appears, as the real trigger will make it. */
+export const emergeDevFaction = defineAction(
+  'emerge-dev-faction',
+  { commanderId: CommanderIdSchema, trigger: z.enum(FACTION_TRIGGERS) },
+  (state, { commanderId, trigger }, { now }) => {
+    if (!Object.hasOwn(state.commanders, commanderId)) {
+      return reject('NOT_FOUND', `No Commander ${commanderId} in this galaxy.`);
+    }
+    const done = emergeFaction(state, commanderId, trigger, now);
+    if (done.holderId === null) {
+      return reject('CONFLICT', `${commanderId} already has the faction that ${trigger} brings.`);
+    }
+    return { state: done.state, events: done.events };
   },
 );

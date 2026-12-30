@@ -284,15 +284,30 @@ describe('the favor view part', () => {
     expect(part.combined?.value).toBeCloseTo((2 * 50 + 60) / 3);
     expect({ ...part, combined: null }).toEqual({
       holders: [
-        { holderId: 'crew', kind: 'internal-faction', value: 50, tier: 'neutral', setAt: AT },
+        {
+          holderId: 'crew',
+          kind: 'internal-faction',
+          value: 50,
+          tier: 'neutral',
+          influence: (2 / 3) * 100,
+          setAt: AT,
+        },
         {
           holderId: 'ari-loyalists',
           kind: 'internal-faction',
           value: 60,
           tier: 'friendly',
+          influence: (1 / 3) * 100,
           setAt: T0,
         },
-        { holderId: 'ari', kind: 'ari', value: 75, tier: 'allied', setAt: T0 },
+        {
+          holderId: 'ari',
+          kind: 'ari',
+          value: 75,
+          tier: 'allied',
+          influence: null,
+          setAt: T0,
+        },
       ],
       combined: null,
       log: favorOf(state, 'a').log,
