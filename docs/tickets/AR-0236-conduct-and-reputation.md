@@ -6,7 +6,7 @@
 | Epic | E23 Commander and succession |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0118](done/AR-0118-favor-core.md), [AR-0124](AR-0124-atrocities.md) |
+| Depends on | [AR-0118](done/AR-0118-favor-core.md), [AR-0124](done/AR-0124-atrocities.md) |
 | Canon | [0081](../lore/decisions/0081-commander-style.md) |
 | Branch | `feat-ar-0236-conduct-and-reputation` |
 | PR | |

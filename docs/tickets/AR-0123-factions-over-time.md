@@ -6,7 +6,7 @@
 | Epic | E12 Favor and factions |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0121](done/AR-0121-internal-factions.md), [AR-0124](AR-0124-atrocities.md) |
+| Depends on | [AR-0121](done/AR-0121-internal-factions.md), [AR-0124](done/AR-0124-atrocities.md) |
 | Canon | [0079](../lore/decisions/0079-internal-factions.md) (63e, 63f), [0099](../lore/decisions/0099-favor-numbers.md) (F5), [0065](../lore/decisions/0065-the-home-world.md) |
 | Branch | `feat-ar-0123-factions-over-time` |
 | PR | |

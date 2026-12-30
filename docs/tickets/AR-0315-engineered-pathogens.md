@@ -6,7 +6,7 @@
 | Epic | E32 Genetics |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0311](AR-0311-genome-designs-and-growing.md), [AR-0124](AR-0124-atrocities.md), [AR-0244](AR-0244-war-declaration.md) |
+| Depends on | [AR-0311](AR-0311-genome-designs-and-growing.md), [AR-0124](done/AR-0124-atrocities.md), [AR-0244](AR-0244-war-declaration.md) |
 | Canon | [0063](../lore/decisions/0063-genetics.md) |
 | Branch | `feat-ar-0315-engineered-pathogens` |
 | PR | |

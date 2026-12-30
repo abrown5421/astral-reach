@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E12 Favor and factions |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0120](done/AR-0120-ripples-and-opinions.md) |
-| Canon | [0063](../lore/decisions/0063-genetics.md), [0079](../lore/decisions/0079-internal-factions.md), [0099](../lore/decisions/0099-favor-numbers.md) (F3, F5), [factions and favor](../lore/mechanics/factions-and-favor.md) |
+| Depends on | [AR-0120](AR-0120-ripples-and-opinions.md) |
+| Canon | [0063](../../lore/decisions/0063-genetics.md), [0079](../../lore/decisions/0079-internal-factions.md), [0099](../../lore/decisions/0099-favor-numbers.md) (F3, F5), [factions and favor](../../lore/mechanics/factions-and-favor.md) |
 | Branch | `feat-ar-0124-atrocities` |
-| PR | |
+| PR | [#179](https://github.com/abrown5421/astral-reach/pull/179) |
 
 ## Context
 
@@ -24,7 +24,7 @@ An Atrocity costs huge favor with the victim and ripples to everyone who learns 
 5. A hook so Conduct (E23) can weigh Atrocities.
 6. Atrocities are public: visible to Commanders who have detected the perpetrator (design rule 2).
 7. Values go in the tuning module tagged **Q57 (settled, 0099)**: changing them needs a new decision.
-8. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+8. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
