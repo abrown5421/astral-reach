@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E11 Milestones |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0113](done/AR-0113-unlock-registry.md), [AR-0114](done/AR-0114-milestone-visibility.md), [AR-0115](done/AR-0115-milestone-events-and-text.md), [AR-0056](done/AR-0056-hud-frame.md) |
-| Canon | [0066](../lore/decisions/0066-milestones.md), [0098](../lore/decisions/0098-milestone-numbers-and-the-translocator.md), [0092](../lore/decisions/0092-web-client-conventions.md) |
+| Depends on | [AR-0113](AR-0113-unlock-registry.md), [AR-0114](AR-0114-milestone-visibility.md), [AR-0115](AR-0115-milestone-events-and-text.md), [AR-0056](AR-0056-hud-frame.md) |
+| Canon | [0066](../../lore/decisions/0066-milestones.md), [0098](../../lore/decisions/0098-milestone-numbers-and-the-translocator.md), [0092](../../lore/decisions/0092-web-client-conventions.md) |
 | Branch | `feat-ar-0116-milestone-panel` |
-| PR | |
+| PR | [#171](https://github.com/abrown5421/astral-reach/pull/171) |
 
 ## Context
 
