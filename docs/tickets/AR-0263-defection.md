@@ -6,7 +6,7 @@
 | Epic | E26 A.R.I. |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0262](AR-0262-censure-and-warnings.md), [AR-0123](AR-0123-factions-over-time.md) |
+| Depends on | [AR-0262](AR-0262-censure-and-warnings.md), [AR-0123](done/AR-0123-factions-over-time.md) |
 | Canon | [0080](../lore/decisions/0080-the-line-of-defection.md), [0027](../lore/decisions/0027-ari-presence-and-defection.md), [0099](../lore/decisions/0099-favor-numbers.md) |
 | Branch | `feat-ar-0263-defection` |
 | PR | |

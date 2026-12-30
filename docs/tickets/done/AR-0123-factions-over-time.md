@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E12 Favor and factions |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0121](done/AR-0121-internal-factions.md), [AR-0124](done/AR-0124-atrocities.md) |
-| Canon | [0079](../lore/decisions/0079-internal-factions.md) (63e, 63f), [0099](../lore/decisions/0099-favor-numbers.md) (F5), [0065](../lore/decisions/0065-the-home-world.md) |
+| Depends on | [AR-0121](AR-0121-internal-factions.md), [AR-0124](AR-0124-atrocities.md) |
+| Canon | [0079](../../lore/decisions/0079-internal-factions.md) (63e, 63f), [0099](../../lore/decisions/0099-favor-numbers.md) (F5), [0065](../../lore/decisions/0065-the-home-world.md) |
 | Branch | `feat-ar-0123-factions-over-time` |
-| PR | |
+| PR | [#180](https://github.com/abrown5421/astral-reach/pull/180) |
 
 ## Context
 
@@ -22,7 +22,7 @@ Prosperity raises everyone; conquered peoples integrate; loyalists go undergroun
 3. **Underground:** after defection, the Loyalists become an underground that shrinks by 3% of its share per game year and keeps sabotage risk. Win over: 14 game years at Friendly or better ends it peacefully. **Suppress:** a policy that halts sabotage and is recorded as tyrannical conduct (hook to E23).
 4. **Purge** (only after defection; explicit confirmation after a clear warning): every faction drops one tier (capped), the Remembrance's rest point −15 and the Colonists' −10 for 90 game years, the Guard +3; it is an Atrocity (AR-0124); population falls by the loyalists' share but never below the protected floor (0065); an A.R.I. enforcement surge hook (E26); sabotage ends for good.
 5. Values go in the tuning module tagged **Q57 (settled, 0099)**: changing them needs a new decision.
-6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
