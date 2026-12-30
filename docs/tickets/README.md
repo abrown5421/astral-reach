@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0130](AR-0130-favor-and-factions-panel.md) — Favor and factions panel (E12)
+*(none)*
 
 ### In review
 *(none)*
@@ -336,6 +336,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0130](done/AR-0130-favor-and-factions-panel.md) — Favor and factions panel (E12)
 - [AR-0129](done/AR-0129-retire-command.md) — Retire Command (E12)
 - [AR-0128](done/AR-0128-breakaways-and-successor-states.md) — Breakaways and Successor States (E12)
 - [AR-0127](done/AR-0127-recovery-actions.md) — Recovery actions (E12)
