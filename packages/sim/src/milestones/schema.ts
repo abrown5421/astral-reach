@@ -5,6 +5,7 @@
 // (AR-0116) can show progress for each one.
 
 import { z } from 'zod';
+import { FAVOR_TIERS, FavorTierSchema, type FavorTier } from '../favor/tiers.js';
 import { InterfaceStageSchema, UnlockKeySchema } from '../contract/interface.js';
 
 /** The number of milestones, from Expedition to Galactic Empire (0066). */
@@ -13,18 +14,8 @@ export const MILESTONE_COUNT = 21;
 export const MilestoneNumberSchema = z.number().int().min(1).max(MILESTONE_COUNT);
 export type MilestoneNumber = z.infer<typeof MilestoneNumberSchema>;
 
-/** The favor tiers, lowest first (glossary: Favor Tier; 0029). */
-export const FAVOR_TIERS = [
-  'hated',
-  'hostile',
-  'unfriendly',
-  'neutral',
-  'friendly',
-  'allied',
-  'loved',
-] as const;
-export const FavorTierSchema = z.enum(FAVOR_TIERS);
-export type FavorTier = z.infer<typeof FavorTierSchema>;
+// The favor tiers live with favor (AR-0118); milestone criteria name them.
+export { FAVOR_TIERS, FavorTierSchema, type FavorTier };
 
 /** Measures that are yes-or-no facts about the civilization (AR-0111). */
 export const FLAG_MEASURES = [

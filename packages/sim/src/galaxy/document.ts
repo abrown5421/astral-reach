@@ -7,6 +7,7 @@ import {
 } from '../departments/heads-build.js';
 import { DEPARTMENTS_PART_ID, startingDepartments } from '../departments/starting.js';
 import type { CommanderDepartments, CommanderDepartmentsV1 } from '../departments/schema.js';
+import { startingFavor } from '../favor/part.js';
 import { createRng } from '../rng/index.js';
 import { childSeed, streamSeed } from '../seed/index.js';
 import { defineDocumentType, migration } from '../storage/index.js';
@@ -24,12 +25,13 @@ import {
   GalaxyStateV9Schema,
   GalaxyStateV10Schema,
   GalaxyStateV11Schema,
+  GalaxyStateV12Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 11,
+  currentVersion: 12,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -43,6 +45,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     9: GalaxyStateV9Schema,
     10: GalaxyStateV10Schema,
     11: GalaxyStateV11Schema,
+    12: GalaxyStateV12Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -166,6 +169,15 @@ export const GALAXY_DOCUMENT = defineDocumentType({
       schemaVersion: 11 as const,
       milestones: Object.fromEntries(
         Object.entries(doc.milestones).map(([id, m]) => [id, { awarded: m.awarded, closed: 0 }]),
+      ),
+    })),
+    // 11 → 12 (AR-0118): favor. Each Commander gets what a new one gets, set when they joined:
+    // A.R.I. at 75, the Crew and the A.R.I. Loyalists at 60. Nothing has changed favor yet.
+    11: migration(GalaxyStateV11Schema, GalaxyStateV12Schema, (doc) => ({
+      ...doc,
+      schemaVersion: 12 as const,
+      favor: Object.fromEntries(
+        Object.values(doc.commanders).map((c) => [c.id, startingFavor(c.joinedAt)]),
       ),
     })),
   },

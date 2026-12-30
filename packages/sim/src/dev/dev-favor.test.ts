@@ -1,0 +1,45 @@
+// Dev favor changes (AR-0118): change-dev-favor goes through the favor change API.
+
+import { describe, expect, it } from 'vitest';
+import { applyAction } from '../actions/index.js';
+import { favorOf, FAVOR_TIER_CHANGED_EVENT } from '../favor/index.js';
+import { departmentsGalaxy, T0 } from '../testing/departments-kit.js';
+import { DEV_ACTIONS } from './index.js';
+
+const change = (payload: Record<string, unknown>) =>
+  applyAction(
+    DEV_ACTIONS,
+    departmentsGalaxy('dev-favor'),
+    { type: 'change-dev-favor', commanderId: 'a', ...payload },
+    { now: T0 + 1 },
+  );
+
+describe('change-dev-favor (AR-0118)', () => {
+  it('changes favor with the caps, logs it and reports tier changes', () => {
+    const done = change({ holderId: 'crew', delta: -40 });
+    if (!done.ok) throw new Error(done.rejection.message);
+    expect(favorOf(done.state, 'a').holders['crew']?.value).toBe(42.86);
+    expect(favorOf(done.state, 'a').log).toEqual([
+      expect.objectContaining({ source: 'deliberate', reason: 'dev-change', requested: -40 }),
+    ]);
+    expect(done.events.map((e) => e.kind)).toContain(FAVOR_TIER_CHANGED_EVENT);
+  });
+
+  it('takes an ambient source and a reason', () => {
+    const done = change({ holderId: 'ari', delta: 5, source: 'ambient', reason: 'dev-drift' });
+    if (!done.ok) throw new Error(done.rejection.message);
+    expect(favorOf(done.state, 'a').log[0]).toMatchObject({
+      source: 'ambient',
+      reason: 'dev-drift',
+    });
+  });
+
+  it('refuses an unknown Commander or holder, and a Commander as holder', () => {
+    const noCommander = change({ commanderId: 'z', holderId: 'crew', delta: 1 });
+    expect(!noCommander.ok && noCommander.rejection.code).toBe('NOT_FOUND');
+    const noHolder = change({ holderId: 'enclave-1', delta: 1 });
+    expect(!noHolder.ok && noHolder.rejection.code).toBe('NOT_FOUND');
+    const commander = change({ holderId: 'commander-b', delta: 1 });
+    expect(!commander.ok && commander.rejection.code).toBe('VALIDATION');
+  });
+});

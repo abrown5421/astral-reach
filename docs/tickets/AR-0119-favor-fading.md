@@ -6,7 +6,7 @@
 | Epic | E12 Favor and factions |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0118](AR-0118-favor-core.md) |
+| Depends on | [AR-0118](done/AR-0118-favor-core.md) |
 | Canon | [0099](../lore/decisions/0099-favor-numbers.md) (F1, F2), [0029](../lore/decisions/0029-favor-system.md), [0080](../lore/decisions/0080-the-line-of-defection.md), [0002](../lore/decisions/0002-time-model.md) |
 | Branch | `feat-ar-0119-favor-fading` |
 | PR | |

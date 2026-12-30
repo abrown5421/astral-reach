@@ -32,3 +32,39 @@ describe('event sounds', () => {
     expect([missing, unknown, silent]).toHaveLength(3);
   });
 });
+
+describe('favor events (AR-0118)', () => {
+  it('names the holder and the tier, warns going down and cheers going up', () => {
+    expect(
+      eventText(
+        event('favor-tier-changed', {
+          holderId: 'crew',
+          holderKind: 'internal-faction',
+          from: 'friendly',
+          to: 'neutral',
+        }),
+      ),
+    ).toEqual({
+      text: 'Favor with the Crew fell to Neutral.',
+      tone: 'warning',
+      cue: 'diplomacy-favor-down',
+    });
+    expect(
+      eventText(
+        event('favor-tier-changed', {
+          holderId: 'ari',
+          holderKind: 'ari',
+          from: 'allied',
+          to: 'loved',
+        }),
+      ),
+    ).toEqual({
+      text: 'Favor with A.R.I. rose to Loved.',
+      tone: 'success',
+      cue: 'diplomacy-favor-up',
+    });
+    expect(
+      eventText(event('combined-favor-tier-changed', { from: 'friendly', to: 'neutral' })).text,
+    ).toBe('Your people’s favor fell to Neutral.');
+  });
+});

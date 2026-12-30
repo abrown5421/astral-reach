@@ -31,6 +31,7 @@ import {
   taskTimerKinds,
   type TaskSystem,
 } from '../departments/index.js';
+import { FAVOR_VIEW_PART } from '../favor/index.js';
 import {
   MEASURE_PROVIDERS,
   closeMilestoneEvent,
@@ -121,6 +122,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       milestoneEvents: MILESTONE_EVENTS_PART,
       // Where the Commander stands, what comes next and the ladder of 21 (AR-0116).
       milestones: milestonesViewPart(measures),
+      // The Commander's favor with each holder, their people's combined favor and the log (AR-0118).
+      favor: FAVOR_VIEW_PART,
       ...(dev ? DEV_VIEW_PARTS : {}),
     }),
     eventVisibility: defineEventVisibility({}),

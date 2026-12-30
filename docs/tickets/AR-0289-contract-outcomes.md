@@ -6,7 +6,7 @@
 | Epic | E29 Missions and contracts |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0288](AR-0288-rewards-and-counter-offers.md), [AR-0118](AR-0118-favor-core.md) |
+| Depends on | [AR-0288](AR-0288-rewards-and-counter-offers.md), [AR-0118](done/AR-0118-favor-core.md) |
 | Canon | [0071](../lore/decisions/0071-missions-and-contracts.md) |
 | Branch | `feat-ar-0289-contract-outcomes` |
 | PR | |

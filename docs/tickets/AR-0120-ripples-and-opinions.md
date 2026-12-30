@@ -6,7 +6,7 @@
 | Epic | E12 Favor and factions |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0118](AR-0118-favor-core.md) |
+| Depends on | [AR-0118](done/AR-0118-favor-core.md) |
 | Canon | [0029](../lore/decisions/0029-favor-system.md), [0034](../lore/decisions/0034-opinions-of-commanders.md), [0099](../lore/decisions/0099-favor-numbers.md) (F3, F5), [0033](../lore/decisions/0033-favor-holders-and-internal-factions.md) |
 | Branch | `feat-ar-0120-ripples-and-opinions` |
 | PR | |

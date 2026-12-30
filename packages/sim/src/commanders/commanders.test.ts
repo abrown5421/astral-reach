@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { describe, expect, it } from 'vitest';
 import { changesFor, defineChangeKinds, changeKind, recordChange } from '../changes/index.js';
 import { DEPARTMENTS_PART } from '../departments/index.js';
+import { FAVOR_PART } from '../favor/index.js';
 import { createGalaxyState, GalaxyStateSchema, type GalaxyState } from '../galaxy/index.js';
 import { rootSeed } from '../seed/index.js';
 import { gameRules } from '../rules/index.js';
@@ -129,6 +130,7 @@ describe('addCommander (AR-0092)', () => {
       COMMANDER_RECORD_PART,
       NEGLECT_WATCH_PART,
       DEPARTMENTS_PART,
+      FAVOR_PART,
     ]);
     expect(gameRules({ dev: false }).startingParts).toBe(STARTING_PARTS);
     expect(() => defineStartingParts([rollPart('commander-record')])).toThrow(/twice/);

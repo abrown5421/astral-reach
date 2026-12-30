@@ -6,7 +6,7 @@
 | Epic | E18 Combat |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0187](AR-0187-battle-engine.md), [AR-0118](AR-0118-favor-core.md) |
+| Depends on | [AR-0187](AR-0187-battle-engine.md), [AR-0118](done/AR-0118-favor-core.md) |
 | Canon | [0059](../lore/decisions/0059-combat.md), [0005](../lore/decisions/0005-shared-galaxy-pve.md), [0011](../lore/decisions/0011-home-world-and-hold-strength.md), [0050](../lore/decisions/0050-losing-the-vessel.md) |
 | Branch | `feat-ar-0189-engagements` |
 | PR | |

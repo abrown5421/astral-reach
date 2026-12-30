@@ -6,7 +6,7 @@
 | Epic | E20 Founding and the home world |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0202](AR-0202-founding.md), [AR-0118](AR-0118-favor-core.md) |
+| Depends on | [AR-0202](AR-0202-founding.md), [AR-0118](done/AR-0118-favor-core.md) |
 | Canon | [0065](../lore/decisions/0065-the-home-world.md), [0080](../lore/decisions/0080-the-line-of-defection.md) |
 | Branch | `feat-ar-0205-colonial-charter-and-tithe` |
 | PR | |

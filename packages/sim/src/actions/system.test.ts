@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { withoutKey } from '../testing/without-key.js';
 import { applyCommand, defineCommandRegistry } from '../commands/index.js';
 import { DEV_ACTIONS, DEV_COMMAND_DEFINITIONS } from '../dev/dev.js';
+import { startingFavor } from '../favor/index.js';
 import {
   createGalaxyState,
   GALAXY_DOCUMENT,
@@ -106,6 +107,8 @@ describe('galaxy document version 2', () => {
         a: { awarded: [{ number: 1, at: T0 }], closed: 0 },
         b: { awarded: [{ number: 1, at: T0 }], closed: 0 },
       },
+      // Version 12 (AR-0118): starting favor, set when each joined.
+      favor: { a: startingFavor(T0), b: startingFavor(T0) },
       timers: expect.any(Array),
       templateVersion: 1,
       enrollment,

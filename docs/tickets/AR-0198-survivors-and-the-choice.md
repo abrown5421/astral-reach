@@ -6,7 +6,7 @@
 | Epic | E19 The derelict |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0197](AR-0197-boarding-and-salvage.md), [AR-0118](AR-0118-favor-core.md) |
+| Depends on | [AR-0197](AR-0197-boarding-and-salvage.md), [AR-0118](done/AR-0118-favor-core.md) |
 | Canon | [0057](../lore/decisions/0057-the-arrival-derelict.md), [0058](../lore/decisions/0058-derelict-choice-consequences.md) |
 | Branch | `feat-ar-0198-survivors-and-the-choice` |
 | PR | |

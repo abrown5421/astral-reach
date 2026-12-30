@@ -9588,7 +9588,7 @@
         },
         {
           "name": "Dev actions",
-          "description": "Dev actions (AR-0041): debug changes with their own channel, never the command path. Run `npm run dev:galaxy` first. The built-in `add-dev-note` adds a note to any Commander, and `grant-dev-unlock` raises a Commander's interface stage or adds an unlock key (AR-0057), `grant-dev-milestone` awards milestones up to a number (AR-0113), and `set-dev-milestone-facts` sets stand-in milestone facts (AR-0117); later epics add real ones (grant materials, reveal the map).",
+          "description": "Dev actions (AR-0041): debug changes with their own channel, never the command path. Run `npm run dev:galaxy` first. The built-in `add-dev-note` adds a note to any Commander, and `grant-dev-unlock` raises a Commander's interface stage or adds an unlock key (AR-0057), `grant-dev-milestone` awards milestones up to a number (AR-0113), `set-dev-milestone-facts` sets stand-in milestone facts (AR-0117), and `change-dev-favor` changes favor with one holder (AR-0118); later epics add real ones (grant materials, reveal the map).",
           "item": [
             {
               "name": "Run a dev action",
@@ -9732,6 +9732,60 @@
                   "path": ["api", "dev", "galaxies", "{{galaxyId}}", "actions"]
                 },
                 "description": "AR-0117: `set-dev-milestone-facts` stands in for facts later epics will measure (the arrival system mapped, the home world founded, the first wave awake, the first harvest, more people, holdings), so milestones can be earned by their criteria. It sets the facts named and keeps the rest. Nothing is awarded until the next command or timer checks milestones, as in play. The `milestone-ladder` scenario uses it."
+              },
+              "response": []
+            },
+            {
+              "name": "Change dev favor (Crew, −5)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, logged with its source and reason', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const { view } = pm.response.json();",
+                      "  const favor = view.parts.favor;",
+                      "  const last = favor.log[favor.log.length - 1];",
+                      "  pm.expect(last).to.include({ holderId: 'crew', source: 'deliberate', reason: 'dev-change', requested: -5 });",
+                      "  // The one-tier cap: one event never drops a faction more than a tier.",
+                      "  pm.expect(last.applied).to.be.at.least(-5);",
+                      "  const crew = favor.holders.find((h) => h.holderId === 'crew');",
+                      "  pm.expect(crew.value).to.eql(last.value);",
+                      "  pm.expect(favor.combined.tier).to.be.a('string');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{commanderId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"change-dev-favor\",\n  \"commanderId\": \"{{commanderId}}\",\n  \"holderId\": \"crew\",\n  \"delta\": -5\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/galaxies/{{galaxyId}}/actions",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{galaxyId}}", "actions"]
+                },
+                "description": "AR-0118: `change-dev-favor` changes a Commander's favor with one holder through the favor change API, so the one-tier caps, the favor log and the tier-change events can be tried before the systems that change favor exist. `source` (deliberate or ambient) and `reason` are optional. A holder the Commander has no favor with is 404; a Commander can't be a holder (0033 59g)."
               },
               "response": []
             },

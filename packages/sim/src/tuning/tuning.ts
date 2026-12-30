@@ -2325,6 +2325,60 @@ export const tuning = defineTuning({
       source: { question: 'Q90' },
     }),
   },
+  favor: {
+    startingFavor: entry({
+      schema: z.strictObject({
+        crew: z.number().min(0).max(100),
+        ariLoyalists: z.number().min(0).max(100),
+        colonists: z.number().min(0).max(100),
+        otherFactions: z.number().min(0).max(100),
+        conqueredPeople: z.number().min(0).max(100),
+        ari: z.number().min(0).max(100),
+      }),
+      value: {
+        crew: 60,
+        ariLoyalists: 60,
+        colonists: 55,
+        otherFactions: 50,
+        conqueredPeople: 20,
+        ari: 75,
+      },
+      unit: 'amount',
+      description:
+        'Starting favor (0–100): the Crew and the A.R.I. Loyalists at the start, the Colonists and other internal factions when they appear, each conquered people, and A.R.I.',
+      source: { settled: '0099' },
+    }),
+    roleClout: entry({
+      schema: z.strictObject({
+        crew: z.number().min(0),
+        colonists: z.number().min(0),
+        'ari-loyalists': z.number().min(0),
+        academy: z.number().min(0),
+        guilds: z.number().min(0),
+        guard: z.number().min(0),
+        exchange: z.number().min(0),
+        remembrance: z.number().min(0),
+        frontier: z.number().min(0),
+        conquered: z.number().min(0),
+      }),
+      value: {
+        crew: 20,
+        colonists: 5,
+        'ari-loyalists': 10,
+        academy: 10,
+        guilds: 10,
+        guard: 15,
+        exchange: 10,
+        remembrance: 10,
+        frontier: 5,
+        conquered: 0,
+      },
+      unit: 'amount',
+      description:
+        "Role clout points per internal faction type: 40% of a faction's influence comes from its share of the clout (0099 F5).",
+      source: { settled: '0099' },
+    }),
+  },
 });
 
 export type Tuning = typeof tuning;
