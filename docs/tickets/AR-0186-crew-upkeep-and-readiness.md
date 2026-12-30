@@ -6,7 +6,7 @@
 | Epic | E18 Combat |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0181](AR-0181-forces-model.md), [AR-0121](AR-0121-internal-factions.md) |
+| Depends on | [AR-0181](AR-0181-forces-model.md), [AR-0121](done/AR-0121-internal-factions.md) |
 | Canon | [0089](../lore/decisions/0089-forces-and-battle-log.md), [0062](../lore/decisions/0062-no-win-audit-floors.md) |
 | Branch | `feat-ar-0186-crew-upkeep-and-readiness` |
 | PR | |

@@ -6,7 +6,7 @@
 | Epic | E21 Colonies and structures |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0214](AR-0214-build-grid-and-zoning.md), [AR-0121](AR-0121-internal-factions.md) |
+| Depends on | [AR-0214](AR-0214-build-grid-and-zoning.md), [AR-0121](done/AR-0121-internal-factions.md) |
 | Canon | [0070](../lore/decisions/0070-colony-simulation.md), [0062](../lore/decisions/0062-no-win-audit-floors.md) |
 | Branch | `feat-ar-0215-needs-and-coverage` |
 | PR | |

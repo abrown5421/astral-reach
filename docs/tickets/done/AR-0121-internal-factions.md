@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E12 Favor and factions |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0118](done/AR-0118-favor-core.md), [AR-0104](done/AR-0104-duration-formula.md) |
-| Canon | [0079](../lore/decisions/0079-internal-factions.md), [0099](../lore/decisions/0099-favor-numbers.md) (F5), [factions and favor](../lore/mechanics/factions-and-favor.md) |
+| Depends on | [AR-0118](AR-0118-favor-core.md), [AR-0104](AR-0104-duration-formula.md) |
+| Canon | [0079](../../lore/decisions/0079-internal-factions.md), [0099](../../lore/decisions/0099-favor-numbers.md) (F5), [factions and favor](../../lore/mechanics/factions-and-favor.md) |
 | Branch | `feat-ar-0121-internal-factions` |
-| PR | |
+| PR | [#177](https://github.com/abrown5421/astral-reach/pull/177) |
 
 ## Context
 
@@ -24,7 +24,7 @@ A Commander's people are internal factions, each with its own favor. Your people
 5. Each faction's wants and objections as data, so choices in other systems can name the factions they affect.
 6. **Crew morale** = favor with the Crew, fed to the duration formula's morale factor (AR-0104).
 7. Values go in the tuning module tagged **Q57 (settled, 0099)**: changing them needs a new decision.
-8. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+8. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
