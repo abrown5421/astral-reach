@@ -1,0 +1,661 @@
+{
+  "schemaVersion": 1,
+  "generatorVersion": 1,
+  "name": "busy-vessel",
+  "description": "One Commander (label a), about four days in. Medical's head has just left: a Deputy runs it, and three candidates wait for a choice (AR-0106). Every one of the nine departments has a 60-game-day drill running (about 2 to 8 real hours, by crew) and three 5-day drills queued behind it (AR-0109). Open Departments to start, queue, reorder, cancel, transfer crew and choose a head. The next head leaves about 3 days later.",
+  "seed": "busy-vessel",
+  "steps": [
+    {
+      "step": "add-commander",
+      "label": "a"
+    },
+    {
+      "step": "skip",
+      "by": {
+        "real": {
+          "hours": 101
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-engineering",
+        "params": {
+          "gameDays": 60
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-engineering",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-engineering",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-engineering",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-science",
+        "params": {
+          "gameDays": 60
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-science",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-science",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-science",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-medical",
+        "params": {
+          "gameDays": 60
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-medical",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-medical",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-medical",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-telemetry",
+        "params": {
+          "gameDays": 60
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-telemetry",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-telemetry",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-telemetry",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-admin",
+        "params": {
+          "gameDays": 60
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-admin",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-admin",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-admin",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-communications",
+        "params": {
+          "gameDays": 60
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-communications",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-communications",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-communications",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-mining-and-refining",
+        "params": {
+          "gameDays": 60
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-mining-and-refining",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-mining-and-refining",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-mining-and-refining",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-tactical",
+        "params": {
+          "gameDays": 60
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-tactical",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-tactical",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-tactical",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-hunting",
+        "params": {
+          "gameDays": 60
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-hunting",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-hunting",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-hunting",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "expect",
+      "state": {
+        "departments": {
+          "commander-a": {
+            "engineering": {},
+            "science": {},
+            "medical": {
+              "head": null
+            },
+            "telemetry": {},
+            "admin": {},
+            "communications": {},
+            "mining-and-refining": {},
+            "tactical": {},
+            "hunting": {}
+          }
+        },
+        "tasks": {
+          "commander-a": {
+            "running": [
+              {
+                "lead": "engineering",
+                "params": {
+                  "gameDays": 60
+                }
+              },
+              {
+                "lead": "science",
+                "params": {
+                  "gameDays": 60
+                }
+              },
+              {
+                "lead": "medical",
+                "params": {
+                  "gameDays": 60
+                }
+              },
+              {
+                "lead": "telemetry",
+                "params": {
+                  "gameDays": 60
+                }
+              },
+              {
+                "lead": "admin",
+                "params": {
+                  "gameDays": 60
+                }
+              },
+              {
+                "lead": "communications",
+                "params": {
+                  "gameDays": 60
+                }
+              },
+              {
+                "lead": "mining-and-refining",
+                "params": {
+                  "gameDays": 60
+                }
+              },
+              {
+                "lead": "tactical",
+                "params": {
+                  "gameDays": 60
+                }
+              },
+              {
+                "lead": "hunting",
+                "params": {
+                  "gameDays": 60
+                }
+              }
+            ],
+            "queued": [
+              {
+                "lead": "engineering",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "engineering",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "engineering",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "science",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "science",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "science",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "medical",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "medical",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "medical",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "telemetry",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "telemetry",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "telemetry",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "admin",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "admin",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "admin",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "communications",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "communications",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "communications",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "mining-and-refining",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "mining-and-refining",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "mining-and-refining",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "tactical",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "tactical",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "tactical",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "hunting",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "hunting",
+                "params": {
+                  "gameDays": 5
+                }
+              },
+              {
+                "lead": "hunting",
+                "params": {
+                  "gameDays": 5
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
