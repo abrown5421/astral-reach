@@ -9,7 +9,7 @@
 import { z } from 'zod';
 import { ChangeIndexSchema } from '../changes/schema.js';
 import { GameEventSchema } from '../commands/events.js';
-import { CommanderDepartmentsSchema } from '../departments/schema.js';
+import { CommanderDepartmentsSchema, CommanderDepartmentsV1Schema } from '../departments/schema.js';
 import { CommanderTasksSchema } from '../departments/tasks-schema.js';
 import { CommanderIdSchema, type CommanderId } from './ids.js';
 import { SeedSchema, seedToHex } from '../seed/index.js';
@@ -176,7 +176,7 @@ export const GalaxyStateV6Schema = GalaxyStateV5Schema.extend({
 export const GalaxyStateV7Schema = GalaxyStateV6Schema.extend({
   schemaVersion: z.literal(7),
   /** Each Commander's departments, added by the departments starting part. */
-  departments: z.record(CommanderIdSchema, CommanderDepartmentsSchema),
+  departments: z.record(CommanderIdSchema, CommanderDepartmentsV1Schema),
 });
 
 /** Version 8 (AR-0102): each Commander's department tasks. Otherwise the same as version 7. */
@@ -186,8 +186,17 @@ export const GalaxyStateV8Schema = GalaxyStateV7Schema.extend({
   tasks: z.record(CommanderIdSchema, CommanderTasksSchema),
 });
 
+/**
+ * Version 9 (AR-0106): department heads have traits, and a vacant department holds its crew
+ * candidates. Otherwise the same as version 8.
+ */
+export const GalaxyStateV9Schema = GalaxyStateV8Schema.extend({
+  schemaVersion: z.literal(9),
+  departments: z.record(CommanderIdSchema, CommanderDepartmentsSchema),
+});
+
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV8Schema;
+export const GalaxyStateSchema = GalaxyStateV9Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -224,7 +233,7 @@ export function createGalaxyState(
     enrollment = { status: 'closed', windowEndsAt: now, closedAt: now },
   } = options;
   return GalaxyStateSchema.parse({
-    schemaVersion: 8,
+    schemaVersion: 9,
     generatorVersion,
     templateVersion,
     galaxyId,

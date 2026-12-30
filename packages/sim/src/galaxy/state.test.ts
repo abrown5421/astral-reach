@@ -229,9 +229,11 @@ describe('Commanders in version 5 (AR-0092)', () => {
           a: { ...current.commanders['a'], ...at },
           b: { ...current.commanders['b'], ...at },
         },
-        // Version 7 gives both Commanders their departments: nine heads each.
-        sequence: 18,
+        // Version 7 gives both Commanders their departments: nine heads each; version 9 a
+        // departure timer for each head.
+        sequence: 36,
         departments: { a: expect.any(Object), b: expect.any(Object) },
+        timers: expect.any(Array),
       },
     });
   });

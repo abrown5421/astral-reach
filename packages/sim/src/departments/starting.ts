@@ -11,8 +11,7 @@ import { tuning } from '../tuning/index.js';
 import {
   DEPARTMENT_IDS,
   STARTING_DEPARTMENT_IDS,
-  type CommanderDepartments,
-  type Department,
+  type CommanderDepartmentsV1,
   type DepartmentId,
 } from './schema.js';
 
@@ -43,16 +42,17 @@ export function startingCrew(rng: Rng): Readonly<Record<string, number>> {
 
 /**
  * A Commander's departments at `now`: the seeded crew split, then a seeded head for each starting
- * department in order. `nextHeadId` hands out the heads' IDs.
+ * department in order. `nextHeadId` hands out the heads' IDs. In the form before head traits
+ * (galaxy schema 7): `withHeadTraits` (heads-build.ts) gives each head their trait.
  */
 export function startingDepartments(
   rng: Rng,
   now: number,
   nextHeadId: () => string,
-): CommanderDepartments {
+): CommanderDepartmentsV1 {
   const crew = startingCrew(rng);
   const [youngest, oldest] = tuning.departments.headStartingAge.value;
-  const departments = {} as Record<DepartmentId, Department>;
+  const departments = {} as Record<DepartmentId, CommanderDepartmentsV1[DepartmentId]>;
   for (const id of DEPARTMENT_IDS) {
     if (!isStarting(id)) {
       departments[id] = { unlocked: false, level: 1, crew: 0, head: null };

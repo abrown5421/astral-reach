@@ -54,14 +54,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/sign-in-as",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "sign-in-as"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "sign-in-as"]
                 },
                 "description": "Local and test only, dev accounts only (AR-0044): a full session without a password."
               },
@@ -111,14 +105,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-in",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-in"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
                 },
                 "description": "A real sign-in (AR-0028), anywhere: set signInEmail and signInPassword as current values first."
               },
@@ -170,14 +158,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/refresh",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "refresh"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "refresh"]
                 },
                 "description": "Rotates the refresh token (AR-0026) and saves the new access token."
               },
@@ -226,16 +208,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/scenarios/fresh-start/load",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "scenarios",
-                    "fresh-start",
-                    "load"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "scenarios", "fresh-start", "load"]
                 },
                 "description": "Rebuilds the fresh-start galaxy with a dev account for Commander a (AR-0043)."
               },
@@ -281,14 +255,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/sign-in-as",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "sign-in-as"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "sign-in-as"]
                 },
                 "description": "Signs in the scenario's dev account (AR-0044)."
               },
@@ -320,15 +288,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{scenarioGalaxyId}}/view",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{scenarioGalaxyId}}",
-                    "view"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{scenarioGalaxyId}}", "view"]
                 },
                 "description": "Commander a's view of the galaxy."
               },
@@ -341,9 +302,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('200', () => pm.response.to.have.status(200));"
-                    ]
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
                   }
                 }
               ],
@@ -370,15 +329,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{scenarioGalaxyId}}/commands",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{scenarioGalaxyId}}",
-                    "commands"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{scenarioGalaxyId}}", "commands"]
                 },
                 "description": "A dev timer that adds a note when it fires."
               },
@@ -391,9 +343,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('200', () => pm.response.to.have.status(200));"
-                    ]
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
                   }
                 }
               ],
@@ -420,15 +370,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/clock/skip",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "clock",
-                    "skip"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock", "skip"]
                 },
                 "description": "Moves the dev clock (AR-0040)."
               },
@@ -462,15 +405,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{scenarioGalaxyId}}/view",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{scenarioGalaxyId}}",
-                    "view"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{scenarioGalaxyId}}", "view"]
                 },
                 "description": "The timer resolved while time skipped."
               },
@@ -511,12 +447,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/health",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "health"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
             },
             "description": "200 whenever the process is up. Never touches the database."
           },
@@ -543,12 +475,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/ready",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "ready"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["ready"]
             },
             "description": "200 if a database ping succeeds; 503 with database: unreachable otherwise (about 5 s to give up)."
           },
@@ -581,12 +509,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/health",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "health"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
             },
             "description": "The web origin may call the API with credentials."
           },
@@ -624,12 +548,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/health",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "health"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
             },
             "description": "Any other Origin gets 403."
           },
@@ -670,12 +590,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/health",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "health"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
             },
             "description": "A browser preflight from the web origin gets 204 with the allowed methods and headers."
           },
@@ -707,12 +623,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/health",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "health"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
             },
             "description": "A malformed JSON body gets 400.",
             "body": {
@@ -748,12 +660,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/nowhere",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "nowhere"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["nowhere"]
             },
             "description": "Unknown routes get a JSON 404."
           },
@@ -809,14 +717,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/token",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "token"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "token"]
                 },
                 "description": "Issues a 15-minute access token for the dev account and saves it as `{{accessToken}}`."
               },
@@ -866,15 +768,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/view",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{galaxyId}}",
-                    "view"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{galaxyId}}", "view"]
                 },
                 "description": "The read path with `Authorization: Bearer …`: the account acts as its Commander in this galaxy (commander-a)."
               },
@@ -901,15 +796,8 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/view",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{galaxyId}}",
-                    "view"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{galaxyId}}", "view"]
                 },
                 "description": "No token and no dev header: 401."
               },
@@ -962,15 +850,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/view",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{galaxyId}}",
-                    "view"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{galaxyId}}", "view"]
                 },
                 "description": "A token whose signature no longer matches: 401 with `details.reason` `INVALID`."
               },
@@ -1022,14 +903,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/sign-in-as",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "sign-in-as"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "sign-in-as"]
                 },
                 "description": "Starts a session for the dev account: the refresh cookie plus a 15-minute access token. Saves the token as both `{{refreshToken}}` and `{{firstRefreshToken}}`.",
                 "body": {
@@ -1088,14 +963,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/refresh",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "refresh"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "refresh"]
                 },
                 "description": "Exchanges the refresh token for a new one and a new access token."
               },
@@ -1144,14 +1013,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/refresh",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "refresh"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "refresh"]
                 },
                 "description": "A second rotation in the same family."
               },
@@ -1190,14 +1053,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/refresh",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "refresh"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "refresh"]
                 },
                 "description": "Replays the already-used first token, as a thief would. The API revokes the whole family."
               },
@@ -1236,14 +1093,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/refresh",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "refresh"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "refresh"]
                 },
                 "description": "The newest token was revoked with its family: the session is over."
               },
@@ -1278,14 +1129,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/refresh",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "refresh"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "refresh"]
                 },
                 "description": "Cookie-authenticated routes refuse requests without `X-Requested-With: astral-reach`."
               },
@@ -1330,14 +1175,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/sign-in-as",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "sign-in-as"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "sign-in-as"]
                 },
                 "description": "A new session for the sign-out steps.",
                 "body": {
@@ -1385,14 +1224,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-out",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-out"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-out"]
                 },
                 "description": "Revokes the current refresh token and clears the cookie."
               },
@@ -1405,9 +1238,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('401', () => pm.response.to.have.status(401));"
-                    ]
+                    "exec": ["pm.test('401', () => pm.response.to.have.status(401));"]
                   }
                 }
               ],
@@ -1428,14 +1259,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/refresh",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "refresh"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "refresh"]
                 },
                 "description": "The signed-out token no longer works."
               },
@@ -1470,14 +1295,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-out-all",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-out-all"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-out-all"]
                 },
                 "description": "Revokes every refresh token of the account. Needs an access token, not the cookie."
               },
@@ -1510,14 +1329,8 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/terms",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "terms"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "terms"]
                 },
                 "description": "The Terms version sign-up must accept (`TERMS_VERSION`, default `1`). Saved as `{{termsVersion}}`."
               },
@@ -1551,14 +1364,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/sign-up",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "sign-up"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "sign-up"]
                 },
                 "description": "An adult date: the account is created with only the result (\"adult\", and when) and the Terms version. The date of birth is not stored.",
                 "body": {
@@ -1601,14 +1408,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/sign-up",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "sign-up"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "sign-up"]
                 },
                 "description": "An impossible date is a validation error, not an age refusal.",
                 "body": {
@@ -1649,14 +1450,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/sign-up",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "sign-up"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "sign-up"]
                 },
                 "description": "Sign-up must accept the current Terms version.",
                 "body": {
@@ -1715,14 +1510,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/sign-up",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "sign-up"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "sign-up"]
                 },
                 "description": "A date ten years ago: refused without naming an age, and the browser gets the `ar_age_refused` marker cookie.",
                 "body": {
@@ -1763,14 +1552,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/sign-up",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "sign-up"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "sign-up"]
                 },
                 "description": "The marker cookie from the last request goes with this one: the adult date is refused the same way.",
                 "body": {
@@ -1834,14 +1617,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/terms",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "terms"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "terms"]
                 },
                 "description": "The dev account (Terms version `dev`) accepts the current version. The console shows `mustAcceptTerms before: true` on the first run.",
                 "body": {
@@ -1904,14 +1681,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-up",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-up"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-up"]
                 },
                 "description": "Creates the account (email unverified) through the age gate. Never signs in.",
                 "body": {
@@ -1959,14 +1730,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-up",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-up"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-up"]
                 },
                 "description": "A taken email gets exactly the same answer, so sign-up reveals nothing. The account is unchanged (its owner is emailed once AR-0029 exists).",
                 "body": {
@@ -2014,14 +1779,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-up",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-up"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-up"]
                 },
                 "description": "Also try `short pass` (under 12) or a password containing the display name.",
                 "body": {
@@ -2070,14 +1829,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-in",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-in"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
                 },
                 "description": "Starts a session: the access token in the body (saved as `{{accessToken}}`) and the refresh cookie.",
                 "body": {
@@ -2099,9 +1852,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('204', () => pm.response.to.have.status(204));"
-                    ]
+                    "exec": ["pm.test('204', () => pm.response.to.have.status(204));"]
                   }
                 }
               ],
@@ -2115,14 +1866,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-out",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-out"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-out"]
                 },
                 "description": "Revokes the session from sign-in (the cookie jar sends its refresh cookie)."
               },
@@ -2159,14 +1904,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-in",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-in"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
                 },
                 "description": "The same email and password sign in again.",
                 "body": {
@@ -2213,14 +1952,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-in",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-in"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
                 },
                 "description": "A wrong password.",
                 "body": {
@@ -2267,14 +2000,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-in",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-in"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
                 },
                 "description": "An email with no account: exactly the same answer as a wrong password.",
                 "body": {
@@ -2311,9 +2038,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('202', () => pm.response.to.have.status(202));"
-                    ]
+                    "exec": ["pm.test('202', () => pm.response.to.have.status(202));"]
                   }
                 }
               ],
@@ -2331,14 +2056,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-up",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-up"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-up"]
                 },
                 "description": "Creates an unverified account; the API \"sends\" a verification link to the dev outbox.",
                 "body": {
@@ -2379,14 +2098,8 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/outbox?to={{verifyEmail}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "outbox"
-                  ],
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "outbox"],
                   "query": [
                     {
                       "key": "to",
@@ -2424,14 +2137,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/verify-email",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "verify-email"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "verify-email"]
                 },
                 "description": "What the web app will call when the player opens the link.",
                 "body": {
@@ -2472,14 +2179,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/verify-email",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "verify-email"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "verify-email"]
                 },
                 "description": "Tokens work once.",
                 "body": {
@@ -2538,14 +2239,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/resend-verification",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "resend-verification"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "resend-verification"]
                 },
                 "description": "Signed in and already verified: nothing is sent. Before verifying, this answers 202 and sends a new link (the old one stops working); 3 an hour per account."
               },
@@ -2564,18 +2259,14 @@
                   "listen": "prerequest",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.environment.set('resetEmail', `reset-${Date.now()}@example.com`);"
-                    ]
+                    "exec": ["pm.environment.set('resetEmail', `reset-${Date.now()}@example.com`);"]
                   }
                 },
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('202', () => pm.response.to.have.status(202));"
-                    ]
+                    "exec": ["pm.test('202', () => pm.response.to.have.status(202));"]
                   }
                 }
               ],
@@ -2596,14 +2287,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-up",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-up"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-up"]
                 },
                 "description": "An account to reset.",
                 "body": {
@@ -2650,14 +2335,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-in",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-in"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
                 },
                 "description": "A session that the reset will end. Saves its refresh token.",
                 "body": {
@@ -2705,14 +2384,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/request-reset",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "request-reset"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "request-reset"]
                 },
                 "description": "The same answer for any email, with or without an account. Try one that does not exist.",
                 "body": {
@@ -2753,14 +2426,8 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/outbox?to={{resetEmail}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "outbox"
-                  ],
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "outbox"],
                   "query": [
                     {
                       "key": "to",
@@ -2805,14 +2472,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/reset-password",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "reset-password"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "reset-password"]
                 },
                 "description": "The new password follows the sign-up rules. A refused password does not use up the link.",
                 "body": {
@@ -2860,14 +2521,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/reset-password",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "reset-password"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "reset-password"]
                 },
                 "description": "Sets the new password and ends every session.",
                 "body": {
@@ -2889,9 +2544,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('401', () => pm.response.to.have.status(401));"
-                    ]
+                    "exec": ["pm.test('401', () => pm.response.to.have.status(401));"]
                   }
                 }
               ],
@@ -2912,14 +2565,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/refresh",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "refresh"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "refresh"]
                 },
                 "description": "The session from before the reset no longer refreshes."
               },
@@ -2932,9 +2579,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('401', () => pm.response.to.have.status(401));"
-                    ]
+                    "exec": ["pm.test('401', () => pm.response.to.have.status(401));"]
                   }
                 }
               ],
@@ -2955,14 +2600,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-in",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-in"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
                 },
                 "description": "The old password stopped working.",
                 "body": {
@@ -2984,9 +2623,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('200', () => pm.response.to.have.status(200));"
-                    ]
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
                   }
                 }
               ],
@@ -3007,14 +2644,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-in",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-in"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
                 },
                 "description": "Signs in with the new password.",
                 "body": {
@@ -3062,14 +2693,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/reset-password",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "reset-password"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "reset-password"]
                 },
                 "description": "Reset links work once.",
                 "body": {
@@ -3111,14 +2736,8 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/providers",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "providers"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "providers"]
                 },
                 "description": "Which providers have a client in settings (`GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`); the app shows only these buttons."
               },
@@ -3153,15 +2772,8 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/google/start?return=/galaxies",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "google",
-                    "start"
-                  ],
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "google", "start"],
                   "query": [
                     {
                       "key": "return",
@@ -3207,15 +2819,8 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/discord/start?return=/galaxies",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "discord",
-                    "start"
-                  ],
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "discord", "start"],
                   "query": [
                     {
                       "key": "return",
@@ -3248,15 +2853,8 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/google/callback?code=made-up&state=forged",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "google",
-                    "callback"
-                  ],
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "google", "callback"],
                   "query": [
                     {
                       "key": "code",
@@ -3296,15 +2894,8 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/social/pending",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "social",
-                    "pending"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "social", "pending"]
                 },
                 "description": "A new Google identity waits here (the `ar_pending_signup` cookie) for the age gate and Terms. Without one, 404."
               },
@@ -3340,15 +2931,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/social/complete",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "social",
-                    "complete"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "social", "complete"]
                 },
                 "description": "`{displayName, dateOfBirth, termsVersion, acceptTerms: true}` with the CSRF header: creates the account for the waiting identity through the age gate and starts a session. Without a waiting identity, 404.",
                 "body": {
@@ -3416,13 +3000,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/me",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "me"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me"]
                 },
                 "description": "GET /api/me: display name, email and verification, sign-in methods, settings, Commanders with their galaxies."
               },
@@ -3476,13 +3055,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/me",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "me"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me"]
                 },
                 "description": "PATCH /api/me with a new display name. Names are trimmed and their spaces collapsed.",
                 "body": {
@@ -3548,13 +3122,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/me",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "me"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me"]
                 },
                 "description": "Display names go through the blocklist (AR-0034). The message names the category only.",
                 "body": {
@@ -3617,13 +3186,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/me",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "me"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me"]
                 },
                 "description": "Length limits are engine settings: 3 to 32 characters.",
                 "body": {
@@ -3663,9 +3227,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('400', () => pm.response.to.have.status(400));"
-                    ]
+                    "exec": ["pm.test('400', () => pm.response.to.have.status(400));"]
                   }
                 }
               ],
@@ -3683,13 +3245,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/me",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "me"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me"]
                 },
                 "description": "Settings validate against their schema, empty until later epics add fields.",
                 "body": {
@@ -3729,9 +3286,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('200', () => pm.response.to.have.status(200));"
-                    ]
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
                   }
                 }
               ],
@@ -3749,13 +3304,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/me",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "me"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me"]
                 },
                 "description": "Restores the dev account's name.",
                 "body": {
@@ -3824,14 +3374,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/me/insignia",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "me",
-                    "insignia"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me", "insignia"]
                 },
                 "description": "PUT /api/me/insignia: frame, field, symbol, palette colors (Cold Steel names) and an optional Succession Mark.",
                 "body": {
@@ -3894,14 +3438,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/me/insignia",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "me",
-                    "insignia"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me", "insignia"]
                 },
                 "description": "Colors are palette names only.",
                 "body": {
@@ -3964,14 +3502,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/me/insignia",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "me",
-                    "insignia"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me", "insignia"]
                 },
                 "description": "Every part must be in the catalog, on its layer, and owned.",
                 "body": {
@@ -4034,14 +3566,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/me/insignia",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "me",
-                    "insignia"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me", "insignia"]
                 },
                 "description": "A Succession Mark follows one of the account's own Commanders.",
                 "body": {
@@ -4100,14 +3626,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/me/insignia",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "me",
-                    "insignia"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me", "insignia"]
                 },
                 "description": "DELETE /api/me/insignia: the initials form again."
               },
@@ -4147,14 +3667,8 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/terms",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "terms"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "terms"]
                 },
                 "description": "Reads the Terms version and picks a fresh email for this walk."
               },
@@ -4167,9 +3681,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('202', () => pm.response.to.have.status(202));"
-                    ]
+                    "exec": ["pm.test('202', () => pm.response.to.have.status(202));"]
                   }
                 }
               ],
@@ -4191,14 +3703,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-up",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-up"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-up"]
                 },
                 "description": "",
                 "body": {
@@ -4240,14 +3746,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-in",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-in"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
                 },
                 "description": "",
                 "body": {
@@ -4295,15 +3795,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/me/sign-in-methods/password",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "me",
-                    "sign-in-methods",
-                    "password"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me", "sign-in-methods", "password"]
                 },
                 "description": "An account always keeps at least one way to sign in."
               },
@@ -4347,14 +3840,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/me/password",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "me",
-                    "password"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me", "password"]
                 },
                 "description": "",
                 "body": {
@@ -4403,14 +3890,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/me/password",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "me",
-                    "password"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me", "password"]
                 },
                 "description": "Changes the password with the current one. Every other session ends; this one gets a new refresh cookie and access token.",
                 "body": {
@@ -4427,9 +3908,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('200', () => pm.response.to.have.status(200));"
-                    ]
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
                   }
                 }
               ],
@@ -4451,14 +3930,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-in",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-in"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
                 },
                 "description": "",
                 "body": {
@@ -4511,16 +3984,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/me/sign-in-methods/discord/link",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "me",
-                    "sign-in-methods",
-                    "discord",
-                    "link"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me", "sign-in-methods", "discord", "link"]
                 },
                 "description": "Starts linking: the flow cookie (signed, bound to this account) and the URL to send the browser to. Finish it in a browser."
               },
@@ -4560,14 +4025,8 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/terms",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "terms"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "terms"]
                 },
                 "description": "Reads the Terms version and picks a fresh email for this walk."
               },
@@ -4580,9 +4039,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('202', () => pm.response.to.have.status(202));"
-                    ]
+                    "exec": ["pm.test('202', () => pm.response.to.have.status(202));"]
                   }
                 }
               ],
@@ -4604,14 +4061,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-up",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-up"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-up"]
                 },
                 "description": "Creates the account.",
                 "body": {
@@ -4658,14 +4109,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-in",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-in"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
                 },
                 "description": "Signs in and keeps the access token.",
                 "body": {
@@ -4722,14 +4167,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/me/delete",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "me",
-                    "delete"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me", "delete"]
                 },
                 "description": "Without a password, deleting needs a fresh re-authentication with a linked provider (AR-0402)."
               },
@@ -4773,15 +4212,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/me/reauth/discord",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "me",
-                    "reauth",
-                    "discord"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me", "reauth", "discord"]
                 },
                 "description": "Re-authentication starts only for a provider linked to the account (AR-0402); this one signs in with a password only."
               },
@@ -4825,14 +4257,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/me/delete",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "me",
-                    "delete"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me", "delete"]
                 },
                 "description": "Deleting needs the password again.",
                 "body": {
@@ -4887,14 +4313,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/me/delete",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "me",
-                    "delete"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me", "delete"]
                 },
                 "description": "POST /api/me/delete. The answer says it is final; the web client asks for confirmation first (E05).",
                 "body": {
@@ -4916,9 +4336,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('401', () => pm.response.to.have.status(401));"
-                    ]
+                    "exec": ["pm.test('401', () => pm.response.to.have.status(401));"]
                   }
                 }
               ],
@@ -4932,13 +4350,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/me",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "me"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "me"]
                 },
                 "description": "The account is no longer active."
               },
@@ -4978,14 +4391,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-in",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-in"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
                 },
                 "description": "The deleted account can't sign in.",
                 "body": {
@@ -5007,9 +4414,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('202', () => pm.response.to.have.status(202));"
-                    ]
+                    "exec": ["pm.test('202', () => pm.response.to.have.status(202));"]
                   }
                 }
               ],
@@ -5031,14 +4436,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-up",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-up"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-up"]
                 },
                 "description": "A new account with the same email.",
                 "body": {
@@ -5103,14 +4502,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/admin/ping",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "admin",
-                    "ping"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "admin", "ping"]
                 },
                 "description": "Before granting the role: players are refused."
               },
@@ -5160,14 +4553,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/admin/ping",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "admin",
-                    "ping"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "admin", "ping"]
                 },
                 "description": "After `npm run admin:role -- grant <accountId>`. The API log shows `admin-action` with the account ID."
               },
@@ -5230,16 +4617,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/admin/accounts/{{accountB}}/close",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "admin",
-                    "accounts",
-                    "{{accountB}}",
-                    "close"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "admin", "accounts", "{{accountB}}", "close"]
                 },
                 "description": "While admin: closes Commander b's dev account (`{{accountB}}`, set by Dev tools → Sign in as). Loading two-commanders again reopens it."
               },
@@ -5276,14 +4655,8 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/terms",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "terms"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "terms"]
                 },
                 "description": "The current Terms version, for sign-up."
               },
@@ -5305,9 +4678,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('202', () => pm.response.to.have.status(202));"
-                    ]
+                    "exec": ["pm.test('202', () => pm.response.to.have.status(202));"]
                   }
                 }
               ],
@@ -5329,14 +4700,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-up",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-up"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-up"]
                 },
                 "description": "Creates player A, unverified; the verification link goes to the dev outbox.",
                 "body": {
@@ -5386,14 +4751,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-in",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-in"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
                 },
                 "description": "Signs in for an access token.",
                 "body": {
@@ -5437,13 +4796,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/expeditions",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "expeditions"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "expeditions"]
                 },
                 "description": "An email account must verify its email first (Google and Discord accounts need not)."
               },
@@ -5471,14 +4825,8 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/outbox?to={{expeditionAEmail}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "outbox"
-                  ],
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "outbox"],
                   "query": [
                     {
                       "key": "to",
@@ -5497,9 +4845,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('200, verified', () => pm.response.to.have.status(200));"
-                    ]
+                    "exec": ["pm.test('200, verified', () => pm.response.to.have.status(200));"]
                   }
                 }
               ],
@@ -5513,14 +4859,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/verify-email",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "verify-email"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "verify-email"]
                 },
                 "description": "What the web app calls when the player opens the link.",
                 "body": {
@@ -5567,13 +4907,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/expeditions",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "expeditions"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "expeditions"]
                 },
                 "description": "Places player A's new Commander in the oldest enrolling galaxy with room (or a new galaxy) and answers its first view. Saves `{{expeditionGalaxyId}}`."
               },
@@ -5605,13 +4940,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/expeditions",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "expeditions"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "expeditions"]
                 },
                 "description": "One Commander per galaxy per account: player A is already in the galaxy that is enrolling."
               },
@@ -5633,9 +4963,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('202', () => pm.response.to.have.status(202));"
-                    ]
+                    "exec": ["pm.test('202', () => pm.response.to.have.status(202));"]
                   }
                 }
               ],
@@ -5657,14 +4985,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-up",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-up"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-up"]
                 },
                 "description": "Creates player B, unverified; the verification link goes to the dev outbox.",
                 "body": {
@@ -5714,14 +5036,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-in",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-in"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
                 },
                 "description": "Signs in for an access token.",
                 "body": {
@@ -5761,14 +5077,8 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/outbox?to={{expeditionBEmail}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "outbox"
-                  ],
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "outbox"],
                   "query": [
                     {
                       "key": "to",
@@ -5787,9 +5097,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('200, verified', () => pm.response.to.have.status(200));"
-                    ]
+                    "exec": ["pm.test('200, verified', () => pm.response.to.have.status(200));"]
                   }
                 }
               ],
@@ -5803,14 +5111,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/verify-email",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "verify-email"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "verify-email"]
                 },
                 "description": "What the web app calls when the player opens the link.",
                 "body": {
@@ -5854,13 +5156,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/expeditions",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "expeditions"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "expeditions"]
                 },
                 "description": "Player B lands in the same enrolling galaxy, in another starting region."
               },
@@ -5892,15 +5189,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{expeditionGalaxyId}}/view",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{expeditionGalaxyId}}",
-                    "view"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{expeditionGalaxyId}}", "view"]
                 },
                 "description": "Player A reads their galaxy with their own token."
               },
@@ -5931,14 +5221,8 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/terms",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "terms"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "terms"]
                 },
                 "description": "The current Terms version, for sign-up."
               },
@@ -5960,9 +5244,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('202', () => pm.response.to.have.status(202));"
-                    ]
+                    "exec": ["pm.test('202', () => pm.response.to.have.status(202));"]
                   }
                 }
               ],
@@ -5984,14 +5266,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-up",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-up"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-up"]
                 },
                 "description": "Creates player C, unverified; the verification link goes to the dev outbox.",
                 "body": {
@@ -6041,14 +5317,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-in",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-in"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
                 },
                 "description": "Signs in for an access token.",
                 "body": {
@@ -6088,14 +5358,8 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/outbox?to={{expeditionCEmail}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "outbox"
-                  ],
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "outbox"],
                   "query": [
                     {
                       "key": "to",
@@ -6114,9 +5378,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('200, verified', () => pm.response.to.have.status(200));"
-                    ]
+                    "exec": ["pm.test('200, verified', () => pm.response.to.have.status(200));"]
                   }
                 }
               ],
@@ -6130,14 +5392,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/verify-email",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "verify-email"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "verify-email"]
                 },
                 "description": "What the web app calls when the player opens the link.",
                 "body": {
@@ -6178,13 +5434,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/expeditions",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "expeditions"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "expeditions"]
                 },
                 "description": "Player C joins the enrolling galaxy (or a new one). Saves `{{closingGalaxyId}}`."
               },
@@ -6197,9 +5448,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('200', () => pm.response.to.have.status(200));"
-                    ]
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
                   }
                 }
               ],
@@ -6217,15 +5466,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/clock/skip",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "clock",
-                    "skip"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock", "skip"]
                 },
                 "description": "Local and test only: 22 real days (22 game years), past the 3-week enrollment window.",
                 "body": {
@@ -6272,14 +5514,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-in",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-in"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
                 },
                 "description": "The skip outlived the old access token (tokens follow the dev clock).",
                 "body": {
@@ -6323,13 +5559,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/expeditions",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "expeditions"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "expeditions"]
                 },
                 "description": "Player C's galaxy is past its window: it closes on the way, and a new galaxy opens for player C."
               },
@@ -6362,14 +5593,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/galaxies",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "galaxies"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies"]
                 },
                 "description": "Local and test only: the old galaxy is stored closed, dated at its window end."
               },
@@ -6382,9 +5607,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('200', () => pm.response.to.have.status(200));"
-                    ]
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
                   }
                 }
               ],
@@ -6402,15 +5625,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/clock/reset",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "clock",
-                    "reset"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock", "reset"]
                 },
                 "description": "Back to real time. The new galaxy keeps its start three weeks ahead, so it enrolls locally for six weeks.",
                 "body": {
@@ -6450,14 +5666,8 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/terms",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "terms"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "terms"]
                 },
                 "description": "The current Terms version, for sign-up."
               },
@@ -6479,9 +5689,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('202', () => pm.response.to.have.status(202));"
-                    ]
+                    "exec": ["pm.test('202', () => pm.response.to.have.status(202));"]
                   }
                 }
               ],
@@ -6503,14 +5711,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-up",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-up"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-up"]
                 },
                 "description": "Creates player D, unverified; the verification link goes to the dev outbox.",
                 "body": {
@@ -6560,14 +5762,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-in",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-in"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
                 },
                 "description": "Signs in for an access token.",
                 "body": {
@@ -6607,14 +5803,8 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/outbox?to={{expeditionDEmail}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "outbox"
-                  ],
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "outbox"],
                   "query": [
                     {
                       "key": "to",
@@ -6633,9 +5823,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('200, verified', () => pm.response.to.have.status(200));"
-                    ]
+                    "exec": ["pm.test('200, verified', () => pm.response.to.have.status(200));"]
                   }
                 }
               ],
@@ -6649,14 +5837,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/verify-email",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "verify-email"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "verify-email"]
                 },
                 "description": "What the web app calls when the player opens the link.",
                 "body": {
@@ -6697,13 +5879,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/expeditions",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "expeditions"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "expeditions"]
                 },
                 "description": "Player D, the host, joins the enrolling galaxy. Saves `{{inviteGalaxyId}}`."
               },
@@ -6737,15 +5914,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{inviteGalaxyId}}/invites",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{inviteGalaxyId}}",
-                    "invites"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{inviteGalaxyId}}", "invites"]
                 },
                 "description": "Player D creates a code for their galaxy: 10 readable characters, shown `XXXXX-XXXXX`. Saves `{{inviteCode}}`."
               },
@@ -6780,15 +5950,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{inviteGalaxyId}}/invites",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{inviteGalaxyId}}",
-                    "invites"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{inviteGalaxyId}}", "invites"]
                 },
                 "description": "Player D's codes that aren't revoked, whether the galaxy still enrolls, and how many codes they can hold (3, Q117)."
               },
@@ -6810,9 +5973,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('202', () => pm.response.to.have.status(202));"
-                    ]
+                    "exec": ["pm.test('202', () => pm.response.to.have.status(202));"]
                   }
                 }
               ],
@@ -6834,14 +5995,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-up",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-up"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-up"]
                 },
                 "description": "Creates player E, unverified; the verification link goes to the dev outbox.",
                 "body": {
@@ -6891,14 +6046,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-in",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-in"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
                 },
                 "description": "Signs in for an access token.",
                 "body": {
@@ -6938,14 +6087,8 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/outbox?to={{expeditionEEmail}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "outbox"
-                  ],
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "outbox"],
                   "query": [
                     {
                       "key": "to",
@@ -6964,9 +6107,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('200, verified', () => pm.response.to.have.status(200));"
-                    ]
+                    "exec": ["pm.test('200, verified', () => pm.response.to.have.status(200));"]
                   }
                 }
               ],
@@ -6980,14 +6121,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/verify-email",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "verify-email"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "verify-email"]
                 },
                 "description": "What the web app calls when the player opens the link.",
                 "body": {
@@ -7035,14 +6170,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/expeditions/join",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "expeditions",
-                    "join"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "expeditions", "join"]
                 },
                 "description": "Player E types the code (case, spaces and hyphens don't matter) and lands in player D's galaxy.",
                 "body": {
@@ -7087,14 +6216,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/expeditions/join",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "expeditions",
-                    "join"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "expeditions", "join"]
                 },
                 "description": "Player E already has a Commander in that galaxy.",
                 "body": {
@@ -7116,9 +6239,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('204', () => pm.response.to.have.status(204));"
-                    ]
+                    "exec": ["pm.test('204', () => pm.response.to.have.status(204));"]
                   }
                 }
               ],
@@ -7132,16 +6253,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{inviteGalaxyId}}/invites/{{inviteCode}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{inviteGalaxyId}}",
-                    "invites",
-                    "{{inviteCode}}"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{inviteGalaxyId}}", "invites", "{{inviteCode}}"]
                 },
                 "description": "Player D revokes the code; it never works again."
               },
@@ -7177,14 +6290,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/expeditions/join",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "expeditions",
-                    "join"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "expeditions", "join"]
                 },
                 "description": "A revoked, unknown or malformed code gets the same answer. Code attempts are limited to 10 an hour per IP (Q117), on top of the join limit.",
                 "body": {
@@ -7225,16 +6332,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{inviteGalaxyId}}/invites/{{inviteCode}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{inviteGalaxyId}}",
-                    "invites",
-                    "{{inviteCode}}"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{inviteGalaxyId}}", "invites", "{{inviteCode}}"]
                 },
                 "description": "Player D has no such active code any more."
               },
@@ -7265,14 +6364,8 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/terms",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "terms"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "terms"]
                 },
                 "description": "The current Terms version, for sign-up."
               },
@@ -7294,9 +6387,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('202', () => pm.response.to.have.status(202));"
-                    ]
+                    "exec": ["pm.test('202', () => pm.response.to.have.status(202));"]
                   }
                 }
               ],
@@ -7318,14 +6409,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-up",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-up"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-up"]
                 },
                 "description": "Creates player F, unverified; the verification link goes to the dev outbox.",
                 "body": {
@@ -7375,14 +6460,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-in",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-in"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
                 },
                 "description": "Signs in for an access token.",
                 "body": {
@@ -7422,14 +6501,8 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/outbox?to={{expeditionFEmail}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "outbox"
-                  ],
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "outbox"],
                   "query": [
                     {
                       "key": "to",
@@ -7448,9 +6521,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('200, verified', () => pm.response.to.have.status(200));"
-                    ]
+                    "exec": ["pm.test('200, verified', () => pm.response.to.have.status(200));"]
                   }
                 }
               ],
@@ -7464,14 +6535,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/verify-email",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "verify-email"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "verify-email"]
                 },
                 "description": "What the web app calls when the player opens the link.",
                 "body": {
@@ -7512,13 +6577,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies"]
                 },
                 "description": "A new account has no galaxies; the My galaxies screen offers Begin Expedition and Join by code."
               },
@@ -7550,14 +6610,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/expeditions/requirements",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "expeditions",
-                    "requirements"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "expeditions", "requirements"]
                 },
                 "description": "What would refuse Begin Expedition now, for the screen to explain before the button. A verified account with current Terms, in no enrolling galaxy, is ready (unless the enrolling galaxy already has its Commander: see below)."
               },
@@ -7589,13 +6643,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/expeditions",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "expeditions"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "expeditions"]
                 },
                 "description": "Player F joins the enrolling galaxy. Saves `{{screensGalaxyId}}`."
               },
@@ -7627,14 +6676,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/expeditions/requirements",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "expeditions",
-                    "requirements"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "expeditions", "requirements"]
                 },
                 "description": "Player F has a Commander in the galaxy that is enrolling, so Begin Expedition would refuse until it closes."
               },
@@ -7671,13 +6714,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies"]
                 },
                 "description": "The account's galaxies, newest first: name, status (worked out now), Commander count, and the account's Commander there. Never the seed."
               },
@@ -7709,15 +6747,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{screensGalaxyId}}/invites",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{screensGalaxyId}}",
-                    "invites"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{screensGalaxyId}}", "invites"]
                 },
                 "description": "Player F creates a code. Saves `{{screensCode}}`."
               },
@@ -7739,9 +6770,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('202', () => pm.response.to.have.status(202));"
-                    ]
+                    "exec": ["pm.test('202', () => pm.response.to.have.status(202));"]
                   }
                 }
               ],
@@ -7763,14 +6792,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-up",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-up"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-up"]
                 },
                 "description": "Creates player G, unverified; the verification link goes to the dev outbox.",
                 "body": {
@@ -7820,14 +6843,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/sign-in",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "sign-in"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "sign-in"]
                 },
                 "description": "Signs in for an access token.",
                 "body": {
@@ -7867,14 +6884,8 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/outbox?to={{expeditionGEmail}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "outbox"
-                  ],
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "outbox"],
                   "query": [
                     {
                       "key": "to",
@@ -7893,9 +6904,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('200, verified', () => pm.response.to.have.status(200));"
-                    ]
+                    "exec": ["pm.test('200, verified', () => pm.response.to.have.status(200));"]
                   }
                 }
               ],
@@ -7909,14 +6918,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/auth/verify-email",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "verify-email"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "auth", "verify-email"]
                 },
                 "description": "What the web app calls when the player opens the link.",
                 "body": {
@@ -7965,15 +6968,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/expeditions/join/preview",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "expeditions",
-                    "join",
-                    "preview"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "expeditions", "join", "preview"]
                 },
                 "description": "Player G sees the galaxy the code names (name, status, room) before confirming the join. Nothing changes; it counts as an invite code attempt, like joining.",
                 "body": {
@@ -8018,15 +7014,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/expeditions/join/preview",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "expeditions",
-                    "join",
-                    "preview"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "expeditions", "join", "preview"]
                 },
                 "description": "An unknown, revoked or malformed code gets the same answer as joining with it.",
                 "body": {
@@ -8074,16 +7063,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/galaxies/{{galaxyId}}/state",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "galaxies",
-                    "{{galaxyId}}",
-                    "state"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{galaxyId}}", "state"]
                 },
                 "description": "Local and test only: the dev Commander's stored `lastActivityAt` and `lastVisitAt`. Saves `{{activityBefore}}`."
               },
@@ -8096,18 +7077,14 @@
                   "listen": "prerequest",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.environment.set('activityNote', `activity ${Date.now()}`);"
-                    ]
+                    "exec": ["pm.environment.set('activityNote', `activity ${Date.now()}`);"]
                   }
                 },
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('200', () => pm.response.to.have.status(200));"
-                    ]
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
                   }
                 }
               ],
@@ -8125,16 +7102,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/galaxies/{{galaxyId}}/actions",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "galaxies",
-                    "{{galaxyId}}",
-                    "actions"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{galaxyId}}", "actions"]
                 },
                 "description": "A dev action changes the galaxy but isn't activity.",
                 "body": {
@@ -8156,9 +7125,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('200', () => pm.response.to.have.status(200));"
-                    ]
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
                   }
                 }
               ],
@@ -8172,15 +7139,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/view",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{galaxyId}}",
-                    "view"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{galaxyId}}", "view"]
                 },
                 "description": "Reads aren't activity; a read stores the last visit once the stored one is 5 minutes old."
               },
@@ -8213,16 +7173,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/galaxies/{{galaxyId}}/state",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "galaxies",
-                    "{{galaxyId}}",
-                    "state"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{galaxyId}}", "state"]
                 },
                 "description": "`lastActivityAt` is still `{{activityBefore}}`."
               },
@@ -8235,18 +7187,14 @@
                   "listen": "prerequest",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.environment.set('activityNote', `activity ${Date.now()}`);"
-                    ]
+                    "exec": ["pm.environment.set('activityNote', `activity ${Date.now()}`);"]
                   }
                 },
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('200', () => pm.response.to.have.status(200));"
-                    ]
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
                   }
                 }
               ],
@@ -8264,15 +7212,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/commands",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{galaxyId}}",
-                    "commands"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{galaxyId}}", "commands"]
                 },
                 "description": "An applied command is activity, and its answer is a visit.",
                 "body": {
@@ -8315,16 +7256,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/galaxies/{{galaxyId}}/state",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "galaxies",
-                    "{{galaxyId}}",
-                    "state"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{galaxyId}}", "state"]
                 },
                 "description": "`lastActivityAt` and `lastVisitAt` are both the command's server time."
               },
@@ -8378,15 +7311,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/commands",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{galaxyId}}",
-                    "commands"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{galaxyId}}", "commands"]
                 },
                 "description": "Adds a note to the acting Commander and returns their view and events."
               },
@@ -8432,15 +7358,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/commands",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{galaxyId}}",
-                    "commands"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{galaxyId}}", "commands"]
                 },
                 "description": "Schedules a dev timer 6 game hours ahead (about a real minute). Wait a minute, then send Dev note: the timer's note appears first."
               },
@@ -8502,15 +7421,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/commands",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{galaxyId}}",
-                    "commands"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{galaxyId}}", "commands"]
                 },
                 "description": "The pre-request script sends the same note first, so this one is always a duplicate: a rule rejection, and nothing is saved."
               },
@@ -8557,15 +7469,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/commands",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{galaxyId}}",
-                    "commands"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{galaxyId}}", "commands"]
                 },
                 "description": "A command that fails its schema: 400 with the issues."
               },
@@ -8610,15 +7515,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/commands",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{galaxyId}}",
-                    "commands"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{galaxyId}}", "commands"]
                 },
                 "description": "A Commander who isn't in the galaxy is refused."
               },
@@ -8660,15 +7558,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/view",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{galaxyId}}",
-                    "view"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{galaxyId}}", "view"]
                 },
                 "description": "The acting Commander's view. `view.computedAt` is the server time it was advanced to."
               },
@@ -8725,15 +7616,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/view",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{galaxyId}}",
-                    "view"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{galaxyId}}", "view"]
                 },
                 "description": "The pre-request script schedules a 1 game hour dev timer (about 10 real seconds) and waits for it to end. Reading the view then resolves it: the note `timer: <label>` appears and the read saves it."
               },
@@ -8765,15 +7649,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/view",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{galaxyId}}",
-                    "view"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{galaxyId}}", "view"]
                 },
                 "description": "A Commander who isn't in this galaxy can't read it."
               },
@@ -8783,7 +7660,7 @@
         },
         {
           "name": "Departments",
-          "description": "Departments and their tasks (E10), local only: loads fresh-start, reads the departments, starts a dev drill, queues, reorders and removes tasks, transfers crew, shows the refusals (too many crew, a locked department, an unknown kind), cancels the running drill so the queued sweep starts, and lets the sweep finish.",
+          "description": "Departments and their tasks (E10), local only: loads fresh-start, reads the departments, starts a dev drill, queues, reorders and removes tasks, transfers crew, shows the refusals (too many crew, a locked department, an unknown kind), cancels the running drill so the queued sweep starts, lets the sweep finish, then skips 45 days so every head has left and chooses a new head of Science from its candidates.",
           "item": [
             {
               "name": "Load fresh-start",
@@ -8821,16 +7698,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/scenarios/fresh-start/load",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "scenarios",
-                    "fresh-start",
-                    "load"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "scenarios", "fresh-start", "load"]
                 },
                 "description": "Local and test only: a fresh galaxy with one Commander. Saves `{{deptGalaxyId}}` and `{{deptCommanderId}}`.",
                 "body": {
@@ -8884,15 +7753,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/view",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{deptGalaxyId}}",
-                    "view"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "view"]
                 },
                 "description": "The departments part (AR-0101 – AR-0103): all 12 departments in order, the nine starting ones unlocked with 90 crew between them and a head each; one task slot each at level 1, a queue of 3, and the task kinds each can start (the dev drills, in local and test)."
               },
@@ -8935,15 +7797,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{deptGalaxyId}}",
-                    "commands"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
                 },
                 "description": "`start-task` (AR-0102): starts a dev drill in Science for 5 game days of base time (about 20 real minutes) times the duration factors (AR-0104: crew, head, level, morale), shown in its breakdown. It holds Science's only slot. Saves `{{deptTaskId}}`.",
                 "body": {
@@ -8993,15 +7848,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{deptGalaxyId}}",
-                    "commands"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
                 },
                 "description": "A joint task needs a free slot in its lead and its supporting department. Science is busy, so the joint sweep (Science with Tactical) waits first in Science's queue (AR-0103). Saves `{{deptSweepId}}`.",
                 "body": {
@@ -9048,15 +7896,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{deptGalaxyId}}",
-                    "commands"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
                 },
                 "description": "It waits second. Saves `{{deptQueuedId}}`.",
                 "body": {
@@ -9103,15 +7944,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{deptGalaxyId}}",
-                    "commands"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
                 },
                 "description": "`reorder-queue` (free): list every task in the department's queue in the new order. The drill moves ahead of the sweep.",
                 "body": {
@@ -9158,15 +7992,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{deptGalaxyId}}",
-                    "commands"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
                 },
                 "description": "`remove-queued-task` (free): queued tasks have taken nothing yet.",
                 "body": {
@@ -9216,15 +8043,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{deptGalaxyId}}",
-                    "commands"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
                 },
                 "description": "`transfer-crew` (AR-0105): 3 Admin crew leave at once and reach Science after the transfer time (3 game days, about 12 real minutes); until then they count for neither department.",
                 "body": {
@@ -9269,15 +8089,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{deptGalaxyId}}",
-                    "commands"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
                 },
                 "description": "A department can only send the crew it has.",
                 "body": {
@@ -9322,15 +8135,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{deptGalaxyId}}",
-                    "commands"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
                 },
                 "description": "Farming opens at founding (E20); until then it runs no tasks.",
                 "body": {
@@ -9352,9 +8158,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('404 NOT_FOUND', () => pm.response.to.have.status(404));"
-                    ]
+                    "exec": ["pm.test('404 NOT_FOUND', () => pm.response.to.have.status(404));"]
                   }
                 }
               ],
@@ -9372,15 +8176,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{deptGalaxyId}}",
-                    "commands"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
                 },
                 "description": "There is no such task kind.",
                 "body": {
@@ -9430,15 +8227,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{deptGalaxyId}}",
-                    "commands"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
                 },
                 "description": "`cancel-task` (0097 D2): the drill's time is lost and its inputs come back in full (dev drills take none). Science's slot frees, so the queued sweep starts at once, holding Science and Tactical.",
                 "body": {
@@ -9460,9 +8250,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('200', () => pm.response.to.have.status(200));"
-                    ]
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
                   }
                 }
               ],
@@ -9480,15 +8268,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/clock/skip",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "clock",
-                    "skip"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock", "skip"]
                 },
                 "description": "Local and test only: moves the dev clock on one real hour, past the sweep's end.",
                 "body": {
@@ -9540,17 +8321,279 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/view",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "view"]
+                },
+                "description": "The sweep finished while the clock moved: both slots are free again, the report lists `task-completed` with its readouts, and the transferred crew have arrived (90 in departments again)."
+              },
+              "response": []
+            },
+            {
+              "name": "Skip 45 days",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/clock/skip",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock", "skip"]
+                },
+                "description": "Local and test only: 45 real days are 45 game years. Every starting head has retired or died by now (heads leave by 75, AR-0106), each department run by a Deputy with three crew candidates waiting.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"real\": { \"days\": 45 }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "A Deputy runs Science",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, no head, three candidates', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const body = pm.response.json();",
+                      "  const science = body.view.parts.departments.departments.find((d) => d.id === 'science');",
+                      "  pm.expect(science.head).to.eql(null);",
+                      "  pm.expect(science.candidates).to.have.length(3);",
+                      "  const traits = science.candidates.map((c) => c.trait.id);",
+                      "  pm.expect(new Set(traits).size).to.eql(3);",
+                      "  const [candidate] = science.candidates;",
+                      "  pm.expect(candidate.trait.benefit.axis).to.not.eql(candidate.trait.drawback.axis);",
+                      "  pm.environment.set('deptCandidateId', science.candidates[1].id);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/view",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "view"]
+                },
+                "description": "Science has no head: a Deputy (no benefit, no drawback) runs it until the Commander chooses one of three crew candidates, each with a different trait (one benefit, one drawback). The game never chooses. Saves `{{deptCandidateId}}`."
+              },
+              "response": []
+            },
+            {
+              "name": "A candidate's bio",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, about Science', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const { text } = pm.response.json();",
+                      "  pm.expect(text.text).to.include('Science');",
+                      "  pm.expect(text.source).to.eql('template');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/texts/head-bio:{{deptCandidateId}}",
+                  "host": ["{{baseUrl}}"],
                   "path": [
                     "api",
                     "galaxies",
                     "{{deptGalaxyId}}",
-                    "view"
+                    "texts",
+                    "head-bio:{{deptCandidateId}}"
                   ]
                 },
-                "description": "The sweep finished while the clock moved: both slots are free again, the report lists `task-completed` with its readouts, and the transferred crew have arrived (90 in departments again)."
+                "description": "The `head-bio` text (AR-0106): a description written from seeded facts (template until AI, E33), shared by every Commander."
+              },
+              "response": []
+            },
+            {
+              "name": "Choose a head",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, appointed', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const body = pm.response.json();",
+                      "  const appointed = body.events.find((e) => e.kind === 'head-appointed');",
+                      "  pm.expect(appointed.data.headId).to.eql(pm.environment.get('deptCandidateId'));",
+                      "  const science = body.view.parts.departments.departments.find((d) => d.id === 'science');",
+                      "  pm.expect(science.head.id).to.eql(pm.environment.get('deptCandidateId'));",
+                      "  pm.expect(science.candidates).to.eql([]);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
+                },
+                "description": "`choose-head` (AR-0106): the chosen candidate takes charge; the others go back to the crew. Their own departure is rolled now.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"choose-head\",\n  \"department\": \"science\",\n  \"candidateId\": \"{{deptCandidateId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Choose again (422)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('422 RULE_REJECTED', () => {",
+                      "  pm.response.to.have.status(422);",
+                      "  pm.expect(pm.response.json().error.message).to.include('already has a head');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
+                },
+                "description": "Science has a head now.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"choose-head\",\n  \"department\": \"science\",\n  \"candidateId\": \"{{deptCandidateId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Unknown candidate (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('404 NOT_FOUND', () => pm.response.to.have.status(404));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
+                },
+                "description": "Only a vacancy's own candidates can be chosen.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"choose-head\",\n  \"department\": \"tactical\",\n  \"candidateId\": \"head-99999\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
               },
               "response": []
             }
@@ -9599,16 +8642,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/scenarios/fresh-start/load",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "scenarios",
-                    "fresh-start",
-                    "load"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "scenarios", "fresh-start", "load"]
                 },
                 "description": "Rebuilds the fresh-start galaxy and saves its galaxy, account and Commander IDs for the rest of the folder."
               },
@@ -9654,14 +8689,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/sign-in-as",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "sign-in-as"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "sign-in-as"]
                 },
                 "description": "Signs in as Commander a's dev account and saves the access token."
               },
@@ -9674,9 +8703,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('200', () => pm.response.to.have.status(200));"
-                    ]
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
                   }
                 }
               ],
@@ -9703,15 +8730,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{scenarioGalaxyId}}/commands",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{scenarioGalaxyId}}",
-                    "commands"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{scenarioGalaxyId}}", "commands"]
                 },
                 "description": "Gives the dev sample a note to quote."
               },
@@ -9746,15 +8766,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{scenarioGalaxyId}}/view",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{scenarioGalaxyId}}",
-                    "view"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{scenarioGalaxyId}}", "view"]
                 },
                 "description": "Short text arrives inline in `view.texts`, keyed by slot ID. None is registered yet, so it is `{}`."
               },
@@ -9791,9 +8804,7 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{scenarioGalaxyId}}/texts/dev-sample:{{scenarioCommanderId}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
+                  "host": ["{{baseUrl}}"],
                   "path": [
                     "api",
                     "galaxies",
@@ -9813,9 +8824,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('200', () => pm.response.to.have.status(200));"
-                    ]
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
                   }
                 }
               ],
@@ -9842,15 +8851,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/clock/skip",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "clock",
-                    "skip"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock", "skip"]
                 },
                 "description": "Moves the dev clock, so the next fetch happens later."
               },
@@ -9884,9 +8886,7 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{scenarioGalaxyId}}/texts/dev-sample:{{scenarioCommanderId}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
+                  "host": ["{{baseUrl}}"],
                   "path": [
                     "api",
                     "galaxies",
@@ -9925,9 +8925,7 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{scenarioGalaxyId}}/texts/no-such-type:{{scenarioCommanderId}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
+                  "host": ["{{baseUrl}}"],
                   "path": [
                     "api",
                     "galaxies",
@@ -9995,14 +8993,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/rate-limit-check",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "rate-limit-check"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "rate-limit-check"]
                 },
                 "description": "The pre-request script sends 3 requests to use up the dev limit, so this one gets 429 with `Retry-After` (seconds until the minute window ends). Send it again after that many seconds to see 200 return for the first 3."
               },
@@ -10043,14 +9035,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/clock?galaxyId={{galaxyId}}",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "clock"
-                  ],
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock"],
                   "query": [
                     {
                       "key": "galaxyId",
@@ -10069,9 +9055,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('200', () => pm.response.to.have.status(200));"
-                    ]
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
                   }
                 }
               ],
@@ -10089,15 +9073,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/commands",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{galaxyId}}",
-                    "commands"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{galaxyId}}", "commands"]
                 },
                 "description": "A dev timer that ends 6 game hours from now (about a minute of real time).",
                 "body": {
@@ -10139,15 +9116,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/view",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{galaxyId}}",
-                    "view"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{galaxyId}}", "view"]
                 },
                 "description": "Before the skip, the timer is pending."
               },
@@ -10183,15 +9153,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/clock/skip",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "clock",
-                    "skip"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock", "skip"]
                 },
                 "description": "Game time converts through the single game speed constant. `{ \"real\": { \"hours\": 6 } }` skips real time instead.",
                 "body": {
@@ -10233,15 +9196,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/view",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{galaxyId}}",
-                    "view"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{galaxyId}}", "view"]
                 },
                 "description": "The next read resolves timers that are now due."
               },
@@ -10254,9 +9210,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('400', () => pm.response.to.have.status(400));"
-                    ]
+                    "exec": ["pm.test('400', () => pm.response.to.have.status(400));"]
                   }
                 }
               ],
@@ -10274,15 +9228,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/clock/skip",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "clock",
-                    "skip"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock", "skip"]
                 },
                 "description": "The offset only grows; only reset sets it back.",
                 "body": {
@@ -10327,15 +9274,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/clock/reset",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "clock",
-                    "reset"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock", "reset"]
                 },
                 "description": "Sets the offset back to zero.",
                 "body": {
@@ -10398,16 +9338,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/galaxies/{{galaxyId}}/actions",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "galaxies",
-                    "{{galaxyId}}",
-                    "actions"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{galaxyId}}", "actions"]
                 },
                 "description": "POST /api/dev/galaxies/:galaxyId/actions: validate, load, advance to now, apply, save, and answer with the view and events, including a `dev` event naming the action."
               },
@@ -10454,16 +9386,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/galaxies/{{galaxyId}}/actions",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "galaxies",
-                    "{{galaxyId}}",
-                    "actions"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{galaxyId}}", "actions"]
                 },
                 "description": "AR-0057: `grant-dev-unlock` raises the Commander's interface stage (stages only rise) and/or adds an unlock key, standing in for milestone unlocks until E11. The view's `interface` part shows both; the dev-only \"Dev panel\" in the HUD needs `dev-panel`."
               },
@@ -10508,15 +9432,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{galaxyId}}/commands",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{galaxyId}}",
-                    "commands"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{galaxyId}}", "commands"]
                 },
                 "description": "Dev actions live in their own registry: the command path doesn't know them."
               },
@@ -10551,14 +9468,8 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/scenarios",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "scenarios"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "scenarios"]
                 },
                 "description": "Every scenario file in the repo, each with its description or the reason it is not valid."
               },
@@ -10605,16 +9516,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/scenarios/fresh-start/load",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "scenarios",
-                    "fresh-start",
-                    "load"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "scenarios", "fresh-start", "load"]
                 },
                 "description": "Runs the scenario from the current server time and saves its galaxy, replacing one with the same ID."
               },
@@ -10658,16 +9561,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/scenarios/fresh-start/load",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "scenarios",
-                    "fresh-start",
-                    "load"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "scenarios", "fresh-start", "load"]
                 },
                 "description": "Loading twice replaces the galaxy rather than piling up galaxies; the dev accounts are reused."
               },
@@ -10708,16 +9603,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/scenarios/no-such-scenario/load",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "scenarios",
-                    "no-such-scenario",
-                    "load"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "scenarios", "no-such-scenario", "load"]
                 },
                 "description": "An unknown name is a 404."
               },
@@ -10767,16 +9654,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/scenarios/two-commanders/load",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "scenarios",
-                    "two-commanders",
-                    "load"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "scenarios", "two-commanders", "load"]
                 },
                 "description": "Rebuilds the two-commanders galaxy with a dev account for a and b."
               },
@@ -10819,14 +9698,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/sign-in-as",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "sign-in-as"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "sign-in-as"]
                 },
                 "description": "Signs in a's dev account without a password: a full session, like a real sign-in."
               },
@@ -10858,15 +9731,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{twoGalaxyId}}/view",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{twoGalaxyId}}",
-                    "view"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{twoGalaxyId}}", "view"]
                 },
                 "description": "a's own view: each Commander sees only their note."
               },
@@ -10909,14 +9775,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/sign-in-as",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "sign-in-as"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "sign-in-as"]
                 },
                 "description": "Signs in b's dev account without a password: a full session, like a real sign-in."
               },
@@ -10948,15 +9808,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/galaxies/{{twoGalaxyId}}/view",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "galaxies",
-                    "{{twoGalaxyId}}",
-                    "view"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{twoGalaxyId}}", "view"]
                 },
                 "description": "b's own view: each Commander sees only their note."
               },
@@ -10996,14 +9849,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/sign-in",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "sign-in"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "sign-in"]
                 },
                 "description": "POST /api/dev/sign-in is gone; sign-in-as replaced it (decision 0113)."
               },
@@ -11046,14 +9893,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/galaxies",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "galaxies"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies"]
                 },
                 "description": "Every galaxy: ID, seed, generator version, Commander count and the scenario it came from."
               },
@@ -11066,9 +9907,7 @@
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
-                    "exec": [
-                      "pm.test('200', () => pm.response.to.have.status(200));"
-                    ]
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
                   }
                 }
               ],
@@ -11095,16 +9934,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/galaxies/{{scenarioGalaxyId}}/actions",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "galaxies",
-                    "{{scenarioGalaxyId}}",
-                    "actions"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{scenarioGalaxyId}}", "actions"]
                 },
                 "description": "Adds a dev note to commander-a, so the reset has something to undo."
               },
@@ -11137,16 +9968,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/galaxies/{{scenarioGalaxyId}}/state",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "galaxies",
-                    "{{scenarioGalaxyId}}",
-                    "state"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{scenarioGalaxyId}}", "state"]
                 },
                 "description": "The raw GalaxyState, unfiltered, advanced to now and not saved."
               },
@@ -11192,16 +10015,8 @@
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/galaxies/{{scenarioGalaxyId}}/reset",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "galaxies",
-                    "{{scenarioGalaxyId}}",
-                    "reset"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{scenarioGalaxyId}}", "reset"]
                 },
                 "description": "Reloads the galaxy from its scenario so it ends now; the dev clock is not touched."
               },
@@ -11233,16 +10048,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/api/dev/galaxies/{{scenarioGalaxyId}}/state",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "dev",
-                    "galaxies",
-                    "{{scenarioGalaxyId}}",
-                    "state"
-                  ]
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{scenarioGalaxyId}}", "state"]
                 },
                 "description": "The change is gone."
               },

@@ -13,6 +13,7 @@
 import type { GalaxyState } from '../galaxy/index.js';
 import type { GameDuration } from '../time/index.js';
 import { tuning } from '../tuning/index.js';
+import { headEffects } from './traits.js';
 import { departmentsOf } from './access.js';
 import type { Department, DepartmentId } from './schema.js';
 import type { DurationBreakdown } from './tasks-schema.js';
@@ -32,8 +33,9 @@ export function crewFactor(crew: number): number {
 
 /** The head factor: the head's traits (AR-0106), 1 for a Deputy. */
 export function headFactor(department: Department): number {
-  if (department.head === null) return 1; // a Deputy: no benefit or drawback (0097 D3)
-  return clampFactor(1, tuning.departments.headFactorBounds.value);
+  // A Deputy (no head) has no benefit or drawback: 1 (0097 D3).
+  const { speed } = headEffects(department.head?.trait ?? null);
+  return clampFactor(speed, tuning.departments.headFactorBounds.value);
 }
 
 /** The level factor for a department level (1–5). */

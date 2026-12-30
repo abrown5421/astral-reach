@@ -2,16 +2,42 @@
 // only, shared by the API and the web client (architecture rule 8).
 
 import { z } from 'zod';
-import { DepartmentIdSchema, MAX_DEPARTMENT_LEVEL } from '../departments/schema.js';
+import {
+  DepartmentIdSchema,
+  HEAD_CANDIDATE_COUNT,
+  HeadTraitIdSchema,
+  MAX_DEPARTMENT_LEVEL,
+} from '../departments/schema.js';
 import { DurationBreakdownSchema } from '../departments/tasks-schema.js';
 import { RealTimestampSchema } from '../time/index.js';
 
-/** A Department Head as the Commander sees them. */
+const HeadTraitAxisSchema = z.enum(['speed', 'quality', 'risk']);
+
+/** A head's trait at a glance: one benefit, one drawback (0055 46c). */
+export const HeadTraitViewSchema = z.strictObject({
+  id: HeadTraitIdSchema,
+  name: z.string(),
+  benefit: z.strictObject({ axis: HeadTraitAxisSchema, text: z.string() }),
+  drawback: z.strictObject({ axis: HeadTraitAxisSchema, text: z.string() }),
+});
+export type HeadTraitView = z.infer<typeof HeadTraitViewSchema>;
+
+/** A crew candidate for a vacant head's post. Their bio is the `head-bio` text of their ID. */
+export const HeadCandidateViewSchema = z.strictObject({
+  id: z.string(),
+  /** Whole game years. */
+  age: z.number().int().min(0),
+  trait: HeadTraitViewSchema,
+});
+export type HeadCandidateView = z.infer<typeof HeadCandidateViewSchema>;
+
+/** A Department Head as the Commander sees them. Their bio is the `head-bio` text of their ID. */
 export const DepartmentHeadViewSchema = z.strictObject({
   id: z.string(),
   /** Whole game years. */
   age: z.number().int().min(0),
   appointedAt: RealTimestampSchema,
+  trait: HeadTraitViewSchema,
 });
 export type DepartmentHeadView = z.infer<typeof DepartmentHeadViewSchema>;
 
@@ -60,8 +86,10 @@ export const DepartmentViewSchema = z.strictObject({
   unlocked: z.boolean(),
   level: z.number().int().min(1).max(MAX_DEPARTMENT_LEVEL),
   crew: z.number().int().min(0),
-  /** Its head, or null while a Deputy runs it. */
+  /** Its head, or null while a Deputy (no benefit, no drawback) runs it. */
   head: DepartmentHeadViewSchema.nullable(),
+  /** While a Deputy runs it, the candidates to choose from (`choose-head`); otherwise empty. */
+  candidates: z.array(HeadCandidateViewSchema).max(HEAD_CANDIDATE_COUNT),
   /** How many tasks it can run at once. */
   slots: z.number().int().min(1),
   /** Its running tasks, as lead or support. */

@@ -22,8 +22,10 @@ import {
   DEPARTMENT_NAMES,
   departmentsOf,
   gameYearsBetween,
+  HEAD_DEPARTURE_TIMER,
   STARTING_DEPARTMENT_IDS,
   startingCrew,
+  traitView,
   type CommanderDepartments,
 } from './index.js';
 
@@ -99,7 +101,13 @@ describe('the departments starting part (AR-0101)', () => {
   it('registers Farming, Logistics and Genetics locked, with no crew or head', () => {
     const departments = own(placed('locked'));
     for (const id of ['farming', 'logistics', 'genetics'] as const) {
-      expect(departments[id]).toEqual({ unlocked: false, level: 1, crew: 0, head: null });
+      expect(departments[id]).toEqual({
+        unlocked: false,
+        level: 1,
+        crew: 0,
+        head: null,
+        candidates: [],
+      });
     }
   });
 
@@ -183,6 +191,7 @@ describe('the departments view part (AR-0101)', () => {
       id: head.id,
       age: gameYearsBetween(head.bornAt, later),
       appointedAt: T0,
+      trait: traitView(head.trait),
     });
     expect(part.departments[0]?.head?.age).toBe(gameYearsBetween(head.bornAt, T0) + 3);
     expect(part.departments[9]?.head).toBeNull();
@@ -192,19 +201,22 @@ describe('the departments view part (AR-0101)', () => {
 describe('galaxy document version 7 (AR-0101)', () => {
   it('gives each existing Commander the departments a new one would get', () => {
     const current = placed('migrate', ['a', 'b']);
+    // Before version 7 there were no heads, and so no departure timers (version 9).
     const v6 = {
       ...withoutKey(current, 'departments'),
       schemaVersion: 6,
-      sequence: current.sequence - 18,
+      sequence: current.sequence - 36,
+      timers: current.timers.filter((t) => t.kind !== HEAD_DEPARTURE_TIMER),
     };
     const migrated = migrate(GALAXY_DOCUMENT, v6);
     if (!migrated.ok) throw new Error(migrated.error.message);
     expect(migrated.fromVersion).toBe(6);
     expect(migrated.value.sequence).toBe(current.sequence);
+    // Heads get new IDs, and traits are seeded from a head's ID: compare the rest.
     const withoutHeadIds = (d: CommanderDepartments) =>
       Object.values(d).map((department) => ({
         ...department,
-        head: department.head && { ...department.head, id: 'head' },
+        head: department.head && { ...department.head, id: 'head', trait: 'trait' },
       }));
     for (const id of ['a', 'b']) {
       expect(withoutHeadIds(own(migrated.value, id))).toEqual(withoutHeadIds(own(current, id)));

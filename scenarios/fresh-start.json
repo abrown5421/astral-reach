@@ -2,15 +2,63 @@
   "schemaVersion": 1,
   "generatorVersion": 1,
   "name": "fresh-start",
-  "description": "A new galaxy with one Commander (label a) at the start of the game. Later epics extend it or add their own scenarios.",
+  "description": "A new galaxy with one Commander (label a) at the start of the game: the neglect watch and each of the nine heads' departure (AR-0106) pending. Later epics extend it or add their own scenarios.",
   "seed": "fresh-start",
   "steps": [
-    { "step": "add-commander", "label": "a" },
+    {
+      "step": "add-commander",
+      "label": "a"
+    },
     {
       "step": "expect",
       "state": {
-        "commanders": { "commander-a": { "id": "commander-a" } },
-        "timers": [{ "kind": "neglect-decay", "owner": "commander-a" }]
+        "commanders": {
+          "commander-a": {
+            "id": "commander-a"
+          }
+        },
+        "timers": [
+          {
+            "kind": "head-departure",
+            "owner": "commander-a"
+          },
+          {
+            "kind": "neglect-decay",
+            "owner": "commander-a"
+          },
+          {
+            "kind": "head-departure",
+            "owner": "commander-a"
+          },
+          {
+            "kind": "head-departure",
+            "owner": "commander-a"
+          },
+          {
+            "kind": "head-departure",
+            "owner": "commander-a"
+          },
+          {
+            "kind": "head-departure",
+            "owner": "commander-a"
+          },
+          {
+            "kind": "head-departure",
+            "owner": "commander-a"
+          },
+          {
+            "kind": "head-departure",
+            "owner": "commander-a"
+          },
+          {
+            "kind": "head-departure",
+            "owner": "commander-a"
+          },
+          {
+            "kind": "head-departure",
+            "owner": "commander-a"
+          }
+        ]
       }
     }
   ]

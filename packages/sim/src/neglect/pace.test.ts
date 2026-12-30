@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { changeKind, changesFor, defineChangeKinds, recordChange } from '../changes/index.js';
 import { placeCommanders, recordActivity } from '../commanders/index.js';
+import { HEAD_TIMER_KINDS } from '../departments/index.js';
 import { createGalaxyState, type GalaxyState } from '../galaxy/index.js';
 import { rootSeed } from '../seed/index.js';
 import { MS_PER_DAY, toRealMs } from '../time/index.js';
@@ -56,7 +57,8 @@ const STAND_IN: NeglectHook = {
     return { state: recorded.value.state, events: [] };
   },
 };
-const kinds = defineTimerKinds(neglectTimerKinds(STAND_IN));
+// Placed Commanders' heads leave in time too (AR-0106).
+const kinds = defineTimerKinds({ ...neglectTimerKinds(STAND_IN), ...HEAD_TIMER_KINDS });
 
 function galaxy(ownerless = false): GalaxyState {
   const state = placeCommanders(createGalaxyState(rootSeed('neglect-pace'), 1, T0), [A], T0);

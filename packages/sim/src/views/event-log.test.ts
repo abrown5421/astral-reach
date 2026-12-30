@@ -99,11 +99,17 @@ describe('galaxy document version 6', () => {
   it('migrates a version 5 galaxy with empty event logs', () => {
     const v5 = { ...withoutKey(galaxy(), 'eventLogs'), schemaVersion: 5 };
     const migrated = migrate(GALAXY_DOCUMENT, v5);
-    // Version 7 (AR-0101) then gives each Commander its departments.
+    // Version 7 (AR-0101) then gives each Commander its departments, and version 9 (AR-0106)
+    // each head's departure timer.
     expect(migrated).toEqual({
       ok: true,
       fromVersion: 5,
-      value: { ...galaxy(), sequence: expect.any(Number), departments: expect.any(Object) },
+      value: {
+        ...galaxy(),
+        sequence: expect.any(Number),
+        departments: expect.any(Object),
+        timers: expect.any(Array),
+      },
     });
   });
 });
