@@ -108,25 +108,36 @@ export {
   type ScenarioListResponse,
   type ScenarioLoadResponse,
 } from './dev-scenarios.js';
-export { GalaxySummarySchema, type GalaxySummary } from './galaxies.js';
+export {
+  GalaxySummarySchema,
+  MyGalaxiesResponseSchema,
+  MyGalaxySchema,
+  type GalaxySummary,
+  type MyGalaxiesResponse,
+  type MyGalaxy,
+} from './galaxies.js';
 export {
   CreateInviteResponseSchema,
   InviteCodeTextSchema,
   InviteListResponseSchema,
   InviteRefusalSchema,
+  InvitePreviewResponseSchema,
   InviteViewSchema,
   JoinByCodeRequestSchema,
   type CreateInviteResponse,
   type InviteListResponse,
   type InviteRefusal,
+  type InvitePreviewResponse,
   type InviteView,
   type JoinByCodeRequest,
 } from './invites.js';
 export {
   BeginExpeditionResponseSchema,
   ExpeditionRefusalSchema,
+  ExpeditionRequirementsResponseSchema,
   type BeginExpeditionResponse,
   type ExpeditionRefusal,
+  type ExpeditionRequirementsResponse,
 } from './expeditions.js';
 export {
   DevGalaxyListResponseSchema,

@@ -4,21 +4,37 @@
 // `POST /api/expeditions/join` (AR-0095): the same, in the galaxy an invite code names. An unknown,
 // revoked or malformed code gets one answer (404 INVITE_INVALID); attempts are limited per IP and
 // per account, so guessing goes nowhere.
+//
+// For the galaxy screens (AR-0099):
+//   GET  /api/expeditions/requirements   → { missing }: what would refuse Begin Expedition now
+//   POST /api/expeditions/join/preview   → { galaxy }: the galaxy a code names, before joining
+//                                          (counts as an invite code attempt, like joining)
+//   GET  /api/galaxies                   → { galaxies }: the account's galaxies, newest first
 
-import { JoinByCodeRequestSchema, type BeginExpeditionResponse } from '@astral-reach/sim';
+import {
+  JoinByCodeRequestSchema,
+  tuning,
+  type BeginExpeditionResponse,
+  type ExpeditionRequirementsResponse,
+  type InvitePreviewResponse,
+  type MyGalaxiesResponse,
+} from '@astral-reach/sim';
 import { Router, type RequestHandler, type Response } from 'express';
 import { callerOf } from '../auth/authenticate.js';
 import {
   beginExpedition,
+  expeditionRequirements,
   joinGalaxy,
+  myGalaxies,
   type Expedition,
   type ExpeditionDeps,
 } from '../game/expeditions.js';
+import { galaxySummary } from '../game/galaxy-lifecycle.js';
 import { commanderViewBody } from '../game/view-body.js';
 import { ApiError, validationError } from '../http/errors.js';
 import { requestContext } from '../http/request-context.js';
 import type { PlayerAccount } from '../stores/accounts.js';
-import { normalizeInviteCode, type InviteStore } from '../stores/invites.js';
+import { normalizeInviteCode, type Invite, type InviteStore } from '../stores/invites.js';
 import type { TextService } from '../text/text-service.js';
 
 export interface ExpeditionRouteDeps extends ExpeditionDeps {
@@ -59,10 +75,61 @@ export function expeditionRoutes(deps: ExpeditionRouteDeps): Router {
     res.status(expedition.placed ? 201 : 200).json(response);
   }
 
+  /** The active invite the request body's code names, or the one refusal for every bad code. */
+  async function inviteOf(body: unknown, res: Response): Promise<Invite> {
+    const parsed = JoinByCodeRequestSchema.safeParse(body ?? {});
+    if (!parsed.success) throw validationError(parsed.error);
+    const code = normalizeInviteCode(parsed.data.code);
+    const invite = code === null ? null : await deps.invites.findActive(code);
+    if (invite === null) {
+      requestContext(res).logger.info('invite-refused', { accountId: accountOf(res).accountId });
+      throw new ApiError('NOT_FOUND', "That invite code doesn't work.", {
+        reason: 'INVITE_INVALID',
+      });
+    }
+    return invite;
+  }
+
   router.post('/api/expeditions', deps.requireAccount, deps.joinLimit, async (_req, res) => {
     const account = accountOf(res);
     await answer(res, await beginExpedition(deps, account, requestContext(res).logger));
   });
+
+  router.get('/api/expeditions/requirements', deps.requireAccount, async (_req, res) => {
+    const response: ExpeditionRequirementsResponse = {
+      missing: await expeditionRequirements(deps, accountOf(res)),
+    };
+    res.json(response);
+  });
+
+  router.get('/api/galaxies', async (_req, res) => {
+    const response: MyGalaxiesResponse = { galaxies: await myGalaxies(deps, accountOf(res)) };
+    res.json(response);
+  });
+
+  router.post(
+    '/api/expeditions/join/preview',
+    deps.requireAccount,
+    deps.inviteAttemptLimit,
+    async (req, res) => {
+      const account = accountOf(res);
+      const invite = await inviteOf(req.body, res);
+      const [fields] = await deps.galaxies.summaries({ galaxyIds: [invite.galaxyId] });
+      if (fields === undefined) throw new ApiError('NOT_FOUND', "That invite code doesn't work.");
+      const summary = galaxySummary(fields, deps.serverNow());
+      const response: InvitePreviewResponse = {
+        galaxy: {
+          galaxyId: summary.galaxyId,
+          name: summary.name,
+          status: summary.status,
+          commanderCount: summary.commanderCount,
+          capacity: tuning.lifecycle.galaxyCapacity.value,
+          alreadyIn: account.commanders.some((c) => c.galaxyId === invite.galaxyId),
+        },
+      };
+      res.json(response);
+    },
+  );
 
   router.post(
     '/api/expeditions/join',
@@ -70,19 +137,12 @@ export function expeditionRoutes(deps: ExpeditionRouteDeps): Router {
     deps.inviteAttemptLimit,
     deps.joinLimit,
     async (req, res) => {
-      const { logger } = requestContext(res);
       const account = accountOf(res);
-      const body = JoinByCodeRequestSchema.safeParse(req.body ?? {});
-      if (!body.success) throw validationError(body.error);
-      const code = normalizeInviteCode(body.data.code);
-      const invite = code === null ? null : await deps.invites.findActive(code);
-      if (invite === null) {
-        logger.info('invite-refused', { accountId: account.accountId });
-        throw new ApiError('NOT_FOUND', "That invite code doesn't work.", {
-          reason: 'INVITE_INVALID',
-        });
-      }
-      await answer(res, await joinGalaxy(deps, account, invite.galaxyId, logger));
+      const invite = await inviteOf(req.body, res);
+      await answer(
+        res,
+        await joinGalaxy(deps, account, invite.galaxyId, requestContext(res).logger),
+      );
     },
   );
 

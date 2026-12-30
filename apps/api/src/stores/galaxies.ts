@@ -114,9 +114,13 @@ export interface GalaxyStore<T extends GalaxyRecord> {
   create(state: T): Promise<GalaxyStoreResult<T>>;
   /**
    * Summary fields of the galaxies with an enrollment (document version 4 on), oldest first: all
-   * of them, or those with `status`. Cheap: the rest of each galaxy stays in the database.
+   * of them, or those with `status`, or among `galaxyIds`. Cheap: the rest of each galaxy stays in
+   * the database.
    */
-  summaries(filter?: { readonly status?: GalaxyStatus }): Promise<GalaxySummaryFields[]>;
+  summaries(filter?: {
+    readonly status?: GalaxyStatus;
+    readonly galaxyIds?: readonly string[];
+  }): Promise<GalaxySummaryFields[]>;
   /**
    * Dev tools only (AR-0043): replaces the galaxy outright, or creates it. Its `stateVersion`
    * becomes one past the stored one, so a request that loaded the old galaxy gets a CONFLICT on
@@ -176,8 +180,10 @@ export function createGalaxyStore<T extends GalaxyRecord>(
 
     summaries(filter = {}) {
       const status = filter.status ?? { $exists: true };
+      const ids =
+        filter.galaxyIds === undefined ? {} : { galaxyId: { $in: [...filter.galaxyIds] } };
       return galaxies.findFields(
-        { 'enrollment.status': status } as Filter<T>,
+        { 'enrollment.status': status, ...ids } as Filter<T>,
         GalaxySummaryFieldsSchema,
         { sort: { createdAt: 1, galaxyId: 1 } },
       );

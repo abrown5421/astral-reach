@@ -2,7 +2,7 @@
 // friend joins the same galaxy with it through `POST /api/expeditions/join`.
 
 import { z } from 'zod';
-import { GalaxyStatusSchema } from '../galaxy/index.js';
+import { GalaxyIdSchema, GalaxyStatusSchema } from '../galaxy/index.js';
 import { RealTimestampSchema } from '../time/index.js';
 
 /** A code as players see and type it: `XXXXX-XXXXX` (case, spaces and hyphens don't matter). */
@@ -46,3 +46,21 @@ export const InviteRefusalSchema = z.enum([
   'ALREADY_IN_GALAXY',
 ]);
 export type InviteRefusal = z.infer<typeof InviteRefusalSchema>;
+
+/**
+ * `POST /api/expeditions/join/preview` (AR-0099): the galaxy a code leads to, so the player can
+ * confirm before joining. Shown only to the person holding the code; never the seed.
+ */
+export const InvitePreviewResponseSchema = z.strictObject({
+  galaxy: z.strictObject({
+    galaxyId: GalaxyIdSchema,
+    name: z.string().min(1),
+    status: GalaxyStatusSchema,
+    commanderCount: z.number().int().nonnegative(),
+    /** The most Commanders a galaxy holds (0007). */
+    capacity: z.number().int().min(1),
+    /** Whether the account already has a Commander there. */
+    alreadyIn: z.boolean(),
+  }),
+});
+export type InvitePreviewResponse = z.infer<typeof InvitePreviewResponseSchema>;

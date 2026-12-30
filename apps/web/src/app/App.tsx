@@ -14,6 +14,8 @@ import { ContinueSignUpPage } from '../auth/ContinueSignUpPage';
 import { AppFrame, PublicFrame } from '../frame/AppFrame';
 import { AuthFrame } from '../frame/AuthFrame';
 import { SmallScreenGate } from '../frame/SmallScreenNotice';
+import { BeginExpeditionPage } from '../galaxies/BeginExpeditionPage';
+import { JoinGalaxyPage } from '../galaxies/JoinGalaxyPage';
 import { MyGalaxies } from '../galaxies/MyGalaxies';
 import { HudPage } from '../hud/HudPage';
 import { NotFound } from './NotFound';
@@ -60,6 +62,8 @@ export function App() {
         <Route element={<RequireSession />}>
           <Route element={<AppFrame />}>
             <Route path={PATHS.galaxies} element={<MyGalaxies />} />
+            <Route path={PATHS.beginExpedition} element={<BeginExpeditionPage />} />
+            <Route path={PATHS.joinGalaxy} element={<JoinGalaxyPage />} />
             <Route path={PATHS.account} element={<AccountPage />} />
           </Route>
           <Route path="/galaxy/:galaxyId/:panelId?/:detailId?" element={<HudPage />} />

@@ -22,14 +22,15 @@ import {
   type CommandResult,
   type ExpeditionRefusal,
   type GalaxyState,
+  type MyGalaxy,
 } from '@astral-reach/sim';
 import type { ServerNow } from '../clock.js';
 import { termsOutdated, mustAcceptTerms } from '../auth/age-gate.js';
 import { ApiError } from '../http/errors.js';
 import type { Logger } from '../logging/logger.js';
 import type { AccountStore, PlayerAccount } from '../stores/accounts.js';
-import type { GalaxyStore } from '../stores/galaxies.js';
-import { createGalaxy } from './galaxy-lifecycle.js';
+import type { GalaxyStore, GalaxySummaryFields } from '../stores/galaxies.js';
+import { createGalaxy, galaxySummary } from './galaxy-lifecycle.js';
 import { writeGalaxy } from './galaxy-write.js';
 import type { GameRules } from './rules.js';
 
@@ -75,15 +76,86 @@ function refuse(status: 'NOT_ALLOWED' | 'CONFLICT', reason: ExpeditionRefusal, m
   return new ApiError(status, message, { reason });
 }
 
-/** Refuses an account that can't begin an expedition (0052 85d, 0053). */
-export function checkRequirements(account: PlayerAccount, termsVersion: string): void {
-  // The age gate: every account passed it on creation (`ageCheck` is always adult).
-  if (mustAcceptTerms(account, termsVersion)) throw termsOutdated();
+/**
+ * The account's requirements for Begin Expedition and joining by code that aren't met yet
+ * (0052 85d, 0053), in the order they're checked. The age gate isn't one: every account passed it
+ * on creation (`ageCheck` is always adult).
+ */
+export function missingRequirements(
+  account: PlayerAccount,
+  termsVersion: string,
+): ('TERMS_OUTDATED' | 'EMAIL_NOT_VERIFIED')[] {
+  const missing: ('TERMS_OUTDATED' | 'EMAIL_NOT_VERIFIED')[] = [];
+  if (mustAcceptTerms(account, termsVersion)) missing.push('TERMS_OUTDATED');
   const verified =
     account.emailVerified ||
     account.identities.google !== undefined ||
     account.identities.discord !== undefined;
-  if (!verified) {
+  if (!verified) missing.push('EMAIL_NOT_VERIFIED');
+  return missing;
+}
+
+/**
+ * Everything that would refuse the account's Begin Expedition now (AR-0099), for the screen to
+ * explain before the button: the account's own requirements, then `ALREADY_IN_ENROLLING_GALAXY`
+ * when every enrolling galaxy with room already has its Commander (a new one opens only when that
+ * closes). Read only: galaxies due to close are closed by the next Begin Expedition, not here.
+ */
+export async function expeditionRequirements(
+  deps: Pick<ExpeditionDeps, 'galaxies' | 'serverNow' | 'termsVersion'>,
+  account: PlayerAccount,
+): Promise<ExpeditionRefusal[]> {
+  const missing: ExpeditionRefusal[] = missingRequirements(account, deps.termsVersion);
+  const linked = new Set(account.commanders.map((commander) => commander.galaxyId));
+  const now = deps.serverNow();
+  const open = (await deps.galaxies.summaries({ status: 'enrolling' })).filter(
+    (fields) => galaxySummary(fields, now).status === 'enrolling',
+  );
+  if (open.length > 0 && open.every((fields) => linked.has(fields.galaxyId))) {
+    missing.push('ALREADY_IN_ENROLLING_GALAXY');
+  }
+  return missing;
+}
+
+/**
+ * The account's galaxies (AR-0099), newest joined first. Summaries come from the store's cheap
+ * projection; a galaxy stored before enrollments existed (document version 3 and earlier) is
+ * loaded, which migrates it, instead. A linked galaxy that no longer exists is left out.
+ */
+export async function myGalaxies(
+  deps: Pick<ExpeditionDeps, 'galaxies' | 'serverNow'>,
+  account: PlayerAccount,
+): Promise<MyGalaxy[]> {
+  const ids = account.commanders.map((commander) => commander.galaxyId);
+  if (ids.length === 0) return [];
+  const found = new Map<string, GalaxySummaryFields>(
+    (await deps.galaxies.summaries({ galaxyIds: ids })).map((fields) => [fields.galaxyId, fields]),
+  );
+  for (const galaxyId of ids.filter((id) => !found.has(id))) {
+    const loaded = await deps.galaxies.load(galaxyId);
+    if (loaded.ok) found.set(galaxyId, loaded.state);
+  }
+  const now = deps.serverNow();
+  return account.commanders
+    .flatMap((commander) => {
+      const fields = found.get(commander.galaxyId);
+      if (fields === undefined) return [];
+      return [
+        {
+          ...galaxySummary(fields, now),
+          commanderId: commander.commanderId,
+          joinedAt: commander.joinedAt,
+        },
+      ];
+    })
+    .sort((a, b) => b.joinedAt - a.joinedAt || a.galaxyId.localeCompare(b.galaxyId));
+}
+
+/** Refuses an account that can't begin an expedition (0052 85d, 0053). */
+export function checkRequirements(account: PlayerAccount, termsVersion: string): void {
+  const [missing] = missingRequirements(account, termsVersion);
+  if (missing === 'TERMS_OUTDATED') throw termsOutdated();
+  if (missing === 'EMAIL_NOT_VERIFIED') {
     throw refuse(
       'NOT_ALLOWED',
       'EMAIL_NOT_VERIFIED',

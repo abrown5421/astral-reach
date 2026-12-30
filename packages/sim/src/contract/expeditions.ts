@@ -23,3 +23,13 @@ export const BeginExpeditionResponseSchema = z.strictObject({
   view: CommanderViewBodySchema,
 });
 export type BeginExpeditionResponse = z.infer<typeof BeginExpeditionResponseSchema>;
+
+/**
+ * `GET /api/expeditions/requirements` (AR-0099): what still stands between the account and Begin
+ * Expedition, so the screen can explain it before the player presses the button. Empty when
+ * nothing does.
+ */
+export const ExpeditionRequirementsResponseSchema = z.strictObject({
+  missing: z.array(ExpeditionRefusalSchema),
+});
+export type ExpeditionRequirementsResponse = z.infer<typeof ExpeditionRequirementsResponseSchema>;

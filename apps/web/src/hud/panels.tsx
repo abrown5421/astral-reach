@@ -9,6 +9,7 @@ import type { InterfaceStage } from '@astral-reach/sim';
 import type { ReactNode } from 'react';
 import type { LoadedView } from '../galaxy/view-api';
 import { Panel } from '../ui';
+import { InviteCodes } from '../galaxies/InviteCodes';
 import { BridgePanel, bridgeOverview, GalaxyRecord } from './BridgePanel';
 
 export interface PanelContext {
@@ -87,6 +88,11 @@ const GAME_PANELS: readonly PanelDefinition[] = [
         id: 'galaxy-record',
         name: 'Galaxy record',
         render: (context) => <GalaxyRecord {...context} />,
+      },
+      {
+        id: 'invite-codes',
+        name: 'Invite codes',
+        render: ({ galaxyId }) => <InviteCodes galaxyId={galaxyId} />,
       },
     ],
   },
