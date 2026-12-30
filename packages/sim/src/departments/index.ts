@@ -29,7 +29,14 @@ export { DEPARTMENTS_PART_ID, startingCrew, startingDepartments } from './starti
 export { departmentsOf, gameYearsBetween } from './access.js';
 export { DEPARTMENTS_PART } from './part.js';
 export { departmentsViewPart } from './view.js';
-export { taskDuration } from './duration.js';
+export {
+  clampFactor,
+  crewFactor,
+  headFactor,
+  levelFactor,
+  moraleFactor,
+  taskDuration,
+} from './duration.js';
 export {
   cancelTask,
   checkTaskOrder,

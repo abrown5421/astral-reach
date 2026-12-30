@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0104](AR-0104-duration-formula.md) — Duration formula (E10)
 
 ### In review
 *(none)*
@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0104](AR-0104-duration-formula.md) — Duration formula (E10)
 - [AR-0105](AR-0105-crew-and-transfers.md) — Crew and transfers (E10)
 - [AR-0106](AR-0106-department-heads.md) — Department heads (E10)
 - [AR-0107](AR-0107-department-levels.md) — Department levels (E10)

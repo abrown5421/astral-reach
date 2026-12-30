@@ -1,17 +1,70 @@
-// Task duration (AR-0102; the factors arrive with AR-0104): base time × crew × head × level × crew
-// morale, worked out once when a task starts.
+// Task duration (AR-0104; 0055 46f, 0062 92a): base time × crew × head × level × crew morale, each
+// factor bounded (Q118) so no task becomes near-instant or endless, and every factor shown to the
+// player. It's worked out once, when a task starts, and kept with the task: later changes in crew,
+// head or level don't alter a running task, so its outcome follows from its inputs and end time
+// (0002).
+//
+// - Crew: (reference ÷ crew) ^ exponent, within its bounds. More crew is faster. With no crew, the
+//   head (or a stand-in) still runs one slot at the slowest bound (0062 92a).
+// - Head: the head's traits (AR-0106); 1 for a Deputy.
+// - Level: the department level's factor.
+// - Morale: crew morale, which is favor with the Crew faction (E12); neutral until then.
 
 import type { GalaxyState } from '../galaxy/index.js';
 import type { GameDuration } from '../time/index.js';
-import type { DepartmentId } from './schema.js';
+import { tuning } from '../tuning/index.js';
+import { departmentsOf } from './access.js';
+import type { Department, DepartmentId } from './schema.js';
 import type { DurationBreakdown } from './tasks-schema.js';
 
-/** A task's duration and how it was worked out, for a task led by `lead` at the state's time. */
+/** `value` kept within `[low, high]`. */
+export function clampFactor(value: number, [low, high]: readonly [number, number]): number {
+  return Math.min(high, Math.max(low, value));
+}
+
+/** The crew factor for a department with `crew` assigned. */
+export function crewFactor(crew: number): number {
+  const bounds = tuning.departments.crewFactorBounds.value;
+  if (crew <= 0) return bounds[1];
+  const reference = tuning.departments.crewReference.value;
+  return clampFactor((reference / crew) ** tuning.departments.crewExponent.value, bounds);
+}
+
+/** The head factor: the head's traits (AR-0106), 1 for a Deputy. */
+export function headFactor(department: Department): number {
+  if (department.head === null) return 1; // a Deputy: no benefit or drawback (0097 D3)
+  return clampFactor(1, tuning.departments.headFactorBounds.value);
+}
+
+/** The level factor for a department level (1–5). */
+export function levelFactor(level: number): number {
+  return tuning.departments.levelFactors.value[level - 1] as number;
+}
+
+/** The morale factor: favor with the Crew faction (E12 gives it the Commander's state); neutral until then. */
+export function moraleFactor(): number {
+  return clampFactor(1, tuning.departments.moraleFactorBounds.value);
+}
+
+/** A task's duration and every factor of it, for a task led by `lead` at the state's time. */
 export function taskDuration(
-  _state: GalaxyState,
-  _commanderId: string,
-  _lead: DepartmentId,
+  state: GalaxyState,
+  commanderId: string,
+  lead: DepartmentId,
   base: GameDuration,
 ): DurationBreakdown {
-  return { base, crew: 1, head: 1, level: 1, morale: 1, duration: base };
+  const department = departmentsOf(state, commanderId)?.[lead];
+  if (department === undefined) throw new Error(`${commanderId} has no ${lead} department.`);
+  const crew = crewFactor(department.crew);
+  const head = headFactor(department);
+  const level = levelFactor(department.level);
+  const morale = moraleFactor();
+  return {
+    base,
+    crew,
+    head,
+    level,
+    morale,
+    duration: (base * crew * head * level * morale) as GameDuration,
+  };
 }

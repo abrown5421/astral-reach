@@ -165,8 +165,12 @@ export function withTasks(
   return { ...state, tasks: { ...state.tasks, [commanderId]: tasks } };
 }
 
-/** How many tasks a department can run at once, from its level (Q118). */
+/**
+ * How many tasks a department can run at once, from its level (Q118). With no crew, its head (or a
+ * stand-in) still runs one slot, at minimum speed (0062 92a).
+ */
 export function taskSlots(department: Department): number {
+  if (department.crew === 0) return 1;
   return tuning.departments.taskSlotsByLevel.value[department.level - 1] as number;
 }
 
