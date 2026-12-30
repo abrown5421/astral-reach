@@ -5,6 +5,7 @@ import {
   realTimeRemaining,
   toGameDuration,
   type GameDate,
+  type GameDuration,
   type RealTimeRemaining,
 } from '@astral-reach/sim';
 
@@ -21,7 +22,12 @@ export function formatRealRemaining(remaining: RealTimeRemaining): string {
 
 /** The same span in game time, two largest units: "3 years 2 months", "5 days 4 hours". */
 export function formatGameSpan(realMs: number): string {
-  const parts = gameDurationParts(toGameDuration(realMs));
+  return formatGameDuration(toGameDuration(realMs));
+}
+
+/** A game duration, two largest units, without a round trip through real time: "10 days". */
+export function formatGameDuration(duration: GameDuration): string {
+  const parts = gameDurationParts(duration);
   const units: [number, string][] = [
     [parts.years, 'year'],
     [parts.months, 'month'],

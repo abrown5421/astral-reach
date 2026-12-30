@@ -118,6 +118,7 @@ describe('queues (AR-0103)', () => {
       lead: 'mining-and-refining',
       support: null,
       reason: 'Not enough ore for Stand-in refine.',
+      name: 'Stand-in refine',
     });
     expect(tasksOf(after.state, 'a').running.map((t) => t.kind)).toEqual(['assay']);
     expect(suppliesOf(after.state, 'a')).toEqual({ ore: 2 });

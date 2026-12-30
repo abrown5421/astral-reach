@@ -6,6 +6,7 @@ export { EventList, type EventItem } from './EventList';
 export {
   formatAmount,
   formatGameDate,
+  formatGameDuration,
   formatGameSpan,
   formatNumber,
   formatRealRemaining,

@@ -2,7 +2,7 @@
 // as they arrive, and each kind must name its cue: choose it from 0122's cue table (the "Plays when"
 // column), or `null` for a silent kind. The type makes `cue` required, so a kind can't skip the
 // choice. Any other kind gets a plain fallback built from its name, silent, so nothing is hidden.
-import type { GameEvent } from '@astral-reach/sim';
+import { DEPARTMENT_NAMES, type DepartmentId, type GameEvent } from '@astral-reach/sim';
 import type { CueId } from '../sound';
 import type { Tone } from '../ui';
 
@@ -16,6 +16,15 @@ export interface EventText {
 export type DescribeEvent = (data: Record<string, unknown>) => EventText;
 
 const str = (value: unknown) => (typeof value === 'string' ? value : '');
+const num = (value: unknown) => (typeof value === 'number' ? String(value) : '?');
+/** A department's glossary name from its ID ("mining-and-refining" → "Mining and Refining"). */
+const dept = (value: unknown) =>
+  typeof value === 'string' && Object.hasOwn(DEPARTMENT_NAMES, value)
+    ? DEPARTMENT_NAMES[value as DepartmentId]
+    : 'A department';
+/** A task's name as its event carries it, or its kind's words. */
+const taskName = (d: Record<string, unknown>) =>
+  str(d['name']) || fallback(str(d['kind']) || 'a-task');
 
 const KINDS: Readonly<Record<string, DescribeEvent>> = {
   'dev-note-added': (d) => ({
@@ -43,6 +52,72 @@ const KINDS: Readonly<Record<string, DescribeEvent>> = {
     text: 'An outer holding was lost to neglect.',
     tone: 'warning',
     cue: 'notify-warning',
+  }),
+  // Departments (AR-0102 – AR-0107). Tasks name themselves; the department leads.
+  'task-started': (d) => ({
+    text: `${dept(d['lead'])}: ${taskName(d)} started.`,
+    tone: 'info',
+    cue: null,
+  }),
+  'task-queued': (d) => ({
+    text: `${dept(d['lead'])}: ${taskName(d)} queued (${num(d['position'])} in line).`,
+    tone: 'info',
+    cue: null,
+  }),
+  'task-completed': (d) => ({
+    text: `${dept(d['lead'])}: ${taskName(d)} done.`,
+    tone: 'success',
+    cue: 'notify-timer-complete',
+  }),
+  'task-cancelled': (d) => ({
+    text: `${dept(d['lead'])}: ${taskName(d)} cancelled. Its inputs came back.`,
+    tone: 'info',
+    cue: null,
+  }),
+  'task-skipped': (d) => ({
+    text: `${dept(d['lead'])}: ${taskName(d)} couldn't start. ${str(d['reason'])}`,
+    tone: 'warning',
+    cue: 'notify-warning',
+  }),
+  'task-removed': (d) => ({
+    text: `${dept(d['lead'])}: ${taskName(d)} removed from the queue.`,
+    tone: 'info',
+    cue: null,
+  }),
+  'queue-reordered': (d) => ({
+    text: `${dept(d['department'])}: queue reordered.`,
+    tone: 'info',
+    cue: null,
+  }),
+  'crew-transfer-started': (d) => ({
+    text: `${num(d['count'])} crew left ${dept(d['from'])} for ${dept(d['to'])}.`,
+    tone: 'info',
+    cue: null,
+  }),
+  'crew-transfer-arrived': (d) => ({
+    text: `${num(d['count'])} crew reached ${dept(d['to'])}.`,
+    tone: 'info',
+    cue: 'notify-general',
+  }),
+  'head-retired': (d) => ({
+    text: `The head of ${dept(d['department'])} retired at ${num(d['age'])}. A Deputy runs it until you choose a new head.`,
+    tone: 'warning',
+    cue: 'notify-warning',
+  }),
+  'head-died': (d) => ({
+    text: `The head of ${dept(d['department'])} died at ${num(d['age'])}. A Deputy runs it until you choose a new head.`,
+    tone: 'warning',
+    cue: 'notify-warning',
+  }),
+  'head-appointed': (d) => ({
+    text: `A new head of ${dept(d['department'])} takes charge.`,
+    tone: 'success',
+    cue: null,
+  }),
+  'department-level-raised': (d) => ({
+    text: `${dept(d['department'])} reached level ${num(d['level'])}.`,
+    tone: 'success',
+    cue: 'industry-build-complete',
   }),
 };
 
