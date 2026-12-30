@@ -6,7 +6,7 @@
 | Epic | E12 Favor and factions |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0126](AR-0126-collapse-stages.md) |
+| Depends on | [AR-0126](done/AR-0126-collapse-stages.md) |
 | Canon | [0082](../lore/decisions/0082-collapse-and-retirement.md), [0030](../lore/decisions/0030-living-npc-factions.md), [0036](../lore/decisions/0036-quick-resolutions-batch-1.md) |
 | Branch | `feat-ar-0128-breakaways-and-successor-states` |
 | PR | |

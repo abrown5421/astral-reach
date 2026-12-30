@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E12 Favor and factions |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0121](done/AR-0121-internal-factions.md), [AR-0125](done/AR-0125-offline-favor-floor.md) |
-| Canon | [0082](../lore/decisions/0082-collapse-and-retirement.md), [0062](../lore/decisions/0062-no-win-audit-floors.md), [0029](../lore/decisions/0029-favor-system.md), [factions and favor](../lore/mechanics/factions-and-favor.md) |
+| Depends on | [AR-0121](AR-0121-internal-factions.md), [AR-0125](AR-0125-offline-favor-floor.md) |
+| Canon | [0082](../../lore/decisions/0082-collapse-and-retirement.md), [0062](../../lore/decisions/0062-no-win-audit-floors.md), [0029](../../lore/decisions/0029-favor-system.md), [factions and favor](../../lore/mechanics/factions-and-favor.md) |
 | Branch | `feat-ar-0126-collapse-stages` |
-| PR | |
+| PR | [#182](https://github.com/abrown5421/astral-reach/pull/182) |
 
 ## Context
 
@@ -22,7 +22,7 @@ Losing your own people is the only way to lose. It is staged, signaled and rever
 3. **Game over** only when the Crisis expires with combined favor still Hated **and** at least 1 real day after the Commander has seen the Final Warning (seen = acknowledged in a view). Otherwise the Crisis extends.
 4. Climbing back to Hostile closes the Crisis.
 5. Warning events at each stage, with recovery actions offered (AR-0127).
-6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
