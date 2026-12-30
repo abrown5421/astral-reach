@@ -22,12 +22,13 @@ import {
   GalaxyStateV7Schema,
   GalaxyStateV8Schema,
   GalaxyStateV9Schema,
+  GalaxyStateV10Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 9,
+  currentVersion: 10,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -39,6 +40,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     7: GalaxyStateV7Schema,
     8: GalaxyStateV8Schema,
     9: GalaxyStateV9Schema,
+    10: GalaxyStateV10Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -143,5 +145,17 @@ export const GALAXY_DOCUMENT = defineDocumentType({
       timers.sort(compareTimers);
       return { ...doc, schemaVersion: 9 as const, sequence, departments, timers };
     }),
+    // 9 → 10 (AR-0112): awarded milestones. Every Commander so far has started, so each has
+    // Expedition, awarded when they joined; nothing else could be met before milestones existed.
+    9: migration(GalaxyStateV9Schema, GalaxyStateV10Schema, (doc) => ({
+      ...doc,
+      schemaVersion: 10 as const,
+      milestones: Object.fromEntries(
+        Object.values(doc.commanders).map((c) => [
+          c.id,
+          { awarded: [{ number: 1, at: c.joinedAt }] },
+        ]),
+      ),
+    })),
   },
 });

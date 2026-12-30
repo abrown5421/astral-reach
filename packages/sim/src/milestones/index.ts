@@ -39,3 +39,22 @@ export {
   type PartnerFact,
   type StructureFact,
 } from './measures.js';
+export {
+  AwardedMilestoneSchema,
+  CommanderMilestonesSchema,
+  type AwardedMilestone,
+  type CommanderMilestones,
+} from './state.js';
+export {
+  awardMilestones,
+  checkMilestones,
+  coreMet,
+  currentMilestone,
+  MILESTONE_AWARDED_EVENT,
+  milestoneMet,
+  milestonesOf,
+  pathsMet,
+  withMilestoneCommandChecks,
+  withMilestoneTimerChecks,
+  type Awarded,
+} from './engine.js';

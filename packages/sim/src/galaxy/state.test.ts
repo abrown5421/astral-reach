@@ -45,6 +45,7 @@ describe('a new galaxy state', () => {
       enrollment: { status: 'closed', windowEndsAt: NOW, closedAt: NOW },
       eventLogs: {},
       departments: {},
+      milestones: {},
       tasks: {},
     });
   });
@@ -97,6 +98,7 @@ describe('what is stored', () => {
         'eventLogs',
         'departments',
         'tasks',
+        'milestones',
       ].sort(),
     );
   });
@@ -233,6 +235,8 @@ describe('Commanders in version 5 (AR-0092)', () => {
         // departure timer for each head.
         sequence: 36,
         departments: { a: expect.any(Object), b: expect.any(Object) },
+        // Version 10: Expedition for each, awarded when they joined.
+        milestones: { a: { awarded: [{ number: 1, at: NOW }] }, b: expect.any(Object) },
         timers: expect.any(Array),
       },
     });

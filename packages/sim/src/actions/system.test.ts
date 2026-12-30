@@ -95,12 +95,17 @@ describe('galaxy document version 2', () => {
     // Through version 2 (owned Commanders), 3 (AR-0063: template version 1), 4 (AR-0091: closed
     // since its start), 5 (AR-0092: active, times at the galaxy's latest), 6 (AR-0098: empty
     // event logs), 7 (AR-0101: departments, nine heads each), 8 (AR-0102: no tasks yet) and 9
-    // (AR-0106: head traits, and a departure timer for each head).
+    // (AR-0106: head traits, and a departure timer for each head) and 10 (AR-0112: Expedition,
+    // awarded when each joined).
     expect(migrated.value).toEqual({
       ...current,
       schemaVersion: GALAXY_DOCUMENT.currentVersion,
       sequence: current.sequence + 36,
       departments: { a: expect.any(Object), b: expect.any(Object) },
+      milestones: {
+        a: { awarded: [{ number: 1, at: T0 }] },
+        b: { awarded: [{ number: 1, at: T0 }] },
+      },
       timers: expect.any(Array),
       templateVersion: 1,
       enrollment,

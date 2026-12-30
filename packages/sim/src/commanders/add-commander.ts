@@ -6,6 +6,7 @@
 import { runHandler, reject, type CommandResult } from '../commands/index.js';
 import type { CommanderId, CommanderStart, GalaxyState } from '../galaxy/index.js';
 import { GENERATORS } from '../generators/index.js';
+import { awardMilestones } from '../milestones/engine.js';
 import type { Seed } from '../rng/index.js';
 import { STARTING_PARTS, type StartingParts } from './starting-state.js';
 
@@ -86,13 +87,16 @@ export function addCommander(
       if (!Object.hasOwn(next.commanders, commanderId)) {
         throw new Error('The starting parts did not add the Commander.');
       }
+      // Starting is Expedition's requirement: it's awarded on joining (AR-0112).
+      const awarded = awardMilestones(next, commanderId, now);
       return {
-        state: next,
+        state: awarded.state,
         events: [
           {
             kind: 'commander-joined',
             data: { commanderId, regionIndex: start?.regionIndex ?? null },
           },
+          ...awarded.events,
         ],
       };
     },

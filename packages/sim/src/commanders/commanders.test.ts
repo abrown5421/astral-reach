@@ -81,7 +81,16 @@ describe('addCommander (AR-0092)', () => {
     });
     expect(result.events.map((e) => [e.kind, e.data, e.commanderId])).toEqual([
       ['commander-joined', { commanderId: 'commander-0', regionIndex: 7 }, 'commander-0'],
+      // Starting is Expedition's requirement (AR-0112).
+      [
+        'milestone-awarded',
+        { number: 1, id: 'expedition', name: 'Expedition', stage: 'vessel' },
+        'commander-0',
+      ],
     ]);
+    expect(result.state.milestones['commander-0']).toEqual({
+      awarded: [{ number: 1, at: T0 + 9 }],
+    });
     expect(GalaxyStateSchema.safeParse(result.state).success).toBe(true);
     // Pure: the input is unchanged, and the sequence moved on.
     expect(state.commanders).toEqual({});

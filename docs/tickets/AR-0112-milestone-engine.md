@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E11 Milestones |
-| Status | Backlog |
+| Status | In progress |
 | Size | L |
 | Depends on | [AR-0110](done/AR-0110-milestone-definitions.md), [AR-0111](done/AR-0111-civilization-measures.md), [AR-0010](done/AR-0010-timer-engine.md) |
 | Canon | [0066](../lore/decisions/0066-milestones.md) (49b, 49c), [0098](../lore/decisions/0098-milestone-numbers-and-the-translocator.md), [milestones](../lore/mechanics/milestones.md) |
@@ -27,10 +27,10 @@ Milestones are awarded automatically and in order once their criteria are met, a
 
 ## Acceptance criteria
 
-- [ ] Milestones award in order, several at once when earned together.
-- [ ] Survey at Landfall works.
-- [ ] Losing holdings never removes a milestone.
-- [ ] Catch-up gives the same awards in one advance as in many.
+- [x] Milestones award in order, several at once when earned together.
+- [x] Survey at Landfall works.
+- [x] Losing holdings never removes a milestone.
+- [x] Catch-up gives the same awards in one advance as in many.
 
 ## Test plan
 
@@ -47,3 +47,11 @@ Milestones are awarded automatically and in order once their criteria are met, a
 ## Notes
 
 Check cheaply: only the next unearned milestone needs evaluating after each step.
+
+Built with: `packages/sim/src/milestones/engine.ts`. After each command and each resolved timer, every Commander's next milestone is checked, in ID order. If it's met, it's awarded and the next one is checked, so several can come at once, during catch-up too. A milestone is met when its core requirement holds and, from milestone 6, any 2 of its 3 paths. Survey is also met by founding the home world (Survey at Landfall, 49b). Criteria can be met in any order, but awards always go 1, 2, 3, … Each award is recorded in `state.milestones[commanderId].awarded` as {number, at} and emits `milestone-awarded` {number, id, name, stage}.
+
+An award's time is the time of the command or timer after which its criteria first held. State changes only at those moments, so that is when the criteria became true, and catch-up gives the same awards in one advance as in many. Nothing removes an award.
+
+`gameRules` wraps every command and timer kind with the check (`withMilestoneCommandChecks`, `withMilestoneTimerChecks`), using `rules.measures`. `addCommander` awards Expedition on joining. The measures are now lazy, so a check reads only what the next milestone's criteria name. The galaxy document is version 10: the migration gives every existing Commander Expedition at their `joinedAt`.
+
+Walk: the local API loaded an older stored dev galaxy (14 Commanders) through the migration, each with Expedition at their join time, and the Postman Departments folder passed.
