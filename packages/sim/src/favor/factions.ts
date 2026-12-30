@@ -11,6 +11,7 @@ import { COMBINED_FAVOR_TIER_CHANGED_EVENT, favorOf, peopleFavor } from './chang
 import { addFavorHolder } from './change.js';
 import { internalFactionType, startingFactionFavor, type InternalFactionType } from './holders.js';
 import { favorTier } from './tiers.js';
+import { ensureFavorYear } from './years.js';
 
 /** What makes a faction appear (0079 63b). The Crew and the A.R.I. Loyalists exist from the start. */
 export const FACTION_TRIGGERS = [
@@ -207,7 +208,9 @@ export function emergeFaction(
   const holderId = type === 'conquered' ? nextConqueredId(state, commanderId) : type;
   const favor = startingFactionFavor(type);
   const combinedBefore = peopleFavor(state, commanderId, now);
-  const next = addFavorHolder(state, commanderId, holderId, 'internal-faction', favor, now);
+  const added = addFavorHolder(state, commanderId, holderId, 'internal-faction', favor, now);
+  // A conquered people's integration is counted by the favor year (AR-0123).
+  const next = type === 'conquered' ? ensureFavorYear(added, commanderId, now) : added;
   const events: EventInput[] = [
     {
       kind: FACTION_EMERGED_EVENT,

@@ -31,7 +31,14 @@ import {
   taskTimerKinds,
   type TaskSystem,
 } from '../departments/index.js';
-import { atrocitiesPart, FAVOR_TIMER_KINDS, FAVOR_VIEW_PART } from '../favor/index.js';
+import {
+  atrocitiesPart,
+  FAVOR_COMMANDS,
+  FAVOR_TIMER_KINDS,
+  FAVOR_VIEW_PART,
+  favorYearTimerKinds,
+  NO_NEEDS,
+} from '../favor/index.js';
 import {
   MEASURE_PROVIDERS,
   closeMilestoneEvent,
@@ -98,6 +105,7 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
         ...HEAD_COMMANDS,
         raiseLevelCommand(tasks),
         closeMilestoneEvent,
+        ...FAVOR_COMMANDS,
         ...(dev ? DEV_COMMAND_DEFINITIONS : []),
       ]),
       measures,
@@ -110,6 +118,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
         ...CREW_TIMER_KINDS,
         ...HEAD_TIMER_KINDS,
         ...FAVOR_TIMER_KINDS,
+        // Prosperity measures nothing until needs (E20, E21) fill in the hook.
+        ...favorYearTimerKinds(NO_NEEDS),
         ...(dev ? DEV_TIMER_KINDS : {}),
       }),
       measures,

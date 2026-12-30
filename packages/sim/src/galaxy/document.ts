@@ -29,12 +29,13 @@ import {
   GalaxyStateV13Schema,
   GalaxyStateV14Schema,
   GalaxyStateV15Schema,
+  GalaxyStateV16Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 15,
+  currentVersion: 16,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -52,6 +53,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     13: GalaxyStateV13Schema,
     14: GalaxyStateV14Schema,
     15: GalaxyStateV15Schema,
+    16: GalaxyStateV16Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -203,6 +205,13 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     14: migration(GalaxyStateV14Schema, GalaxyStateV15Schema, (doc) => ({
       ...doc,
       schemaVersion: 15 as const,
+    })),
+    // 15 → 16 (AR-0123): faction records gain their optional time at Friendly or better, a
+    // Commander's favor the optional underground and time of a purge. None exists yet, so favor
+    // carries over as it is.
+    15: migration(GalaxyStateV15Schema, GalaxyStateV16Schema, (doc) => ({
+      ...doc,
+      schemaVersion: 16 as const,
     })),
   },
 });

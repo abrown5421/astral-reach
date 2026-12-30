@@ -107,6 +107,7 @@ export function troubleModifier(
     .flatMap(([holderId, record]) => {
       const type = internalFactionType(holderId);
       if (type === null || FACTION_TROUBLE[type].area !== area) return [];
+      if (type === 'ari-loyalists' && suppressed(state, commanderId)) return [];
       const tier = favorTier(favorValue(record, now));
       const strength = troubleStrength(tier);
       return strength > 0 ? [{ holderId, tier, strength }] : [];
@@ -130,6 +131,10 @@ function troubleRoll(state: GalaxyState, commanderId: string, holderId: string, 
   const stream = generator.seeds.stream(state.seed, 'favor-trouble', `${commanderId}/${holderId}`);
   return generator.rng(childSeed(stream, String(at)));
 }
+
+/** A suppressed underground causes no trouble (AR-0123); a purged one is gone. */
+const suppressed = (state: GalaxyState, commanderId: string) =>
+  state.favor[commanderId]?.underground?.suppressedAt !== undefined;
 
 const severeOf = (holderId: string): SevereEvent | null => {
   const type = internalFactionType(holderId);
@@ -222,7 +227,13 @@ export const FAVOR_TIMER_KINDS: TimerKinds = defineTimerKinds({
     const record = commanderId === null ? undefined : holdersOf(state, commanderId)[holderId];
     const severe = severeOf(holderId);
     // The faction is gone, or has climbed out of Hated: the checks stop.
-    if (commanderId === null || record === undefined || severe === null || !isHated(record, now)) {
+    if (
+      commanderId === null ||
+      record === undefined ||
+      severe === null ||
+      !isHated(record, now) ||
+      (holderId === 'ari-loyalists' && suppressed(state, commanderId))
+    ) {
       return { state, events: [] };
     }
     let next = scheduleCheck(state, commanderId, holderId, now);

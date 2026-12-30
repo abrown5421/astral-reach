@@ -143,6 +143,31 @@ const KINDS: Readonly<Record<string, DescribeEvent>> = {
       cue: 'notify-general',
     };
   },
+  'underground-formed': () => ({
+    text: 'The A.R.I. Loyalists have gone underground. Win them over, suppress them, or purge them.',
+    tone: 'warning',
+    cue: 'notify-warning',
+  }),
+  'underground-suppressed': () => ({
+    text: 'The underground is suppressed. Its sabotage stops, and your rule grows harsher.',
+    tone: 'warning',
+    cue: null,
+  }),
+  'underground-purged': () => ({
+    text: 'The underground is purged. No loyalist will sabotage you again, and A.R.I. answers with force.',
+    tone: 'danger',
+    cue: 'notify-critical',
+  }),
+  'underground-won-over': () => ({
+    text: 'The underground has been won over. The Loyalists return to your people in peace.',
+    tone: 'success',
+    cue: 'diplomacy-favor-up',
+  }),
+  'conquered-integrated': () => ({
+    text: 'A conquered people has joined your civilization as one of your own.',
+    tone: 'success',
+    cue: 'diplomacy-favor-up',
+  }),
   'atrocity-committed': (d) => ({
     text:
       d['count'] === 2

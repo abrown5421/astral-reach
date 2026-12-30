@@ -311,6 +311,8 @@ describe('the favor view part', () => {
       ],
       combined: null,
       log: favorOf(state, 'a').log,
+      underground: null,
+      purgedAt: null,
     });
     const other = viewFor(state, 'b', AT, rules.views);
     if (!other.ok) throw new Error(other.error.message);

@@ -18,6 +18,8 @@ export {
   AtrocitySchema,
   SectorIdSchema,
   type Atrocity,
+  UndergroundSchema,
+  type Underground,
   type AtrocityKind,
   CommanderFavorSchema,
   FAVOR_HOLDER_KINDS,
@@ -56,6 +58,31 @@ export {
   influenceWeights,
   type PopulationSource,
 } from './combined.js';
+export {
+  CONQUERED_INTEGRATED_EVENT,
+  FAVOR_YEAR_TIMER,
+  favorYear,
+  favorYearTimerKinds,
+  LOYALISTS,
+  NO_NEEDS,
+  ensureFavorYear,
+  scheduleFavorYear,
+  UNDERGROUND_WON_OVER_EVENT,
+  type NeedsProvider,
+} from './years.js';
+export {
+  FAVOR_COMMANDS,
+  goUnderground,
+  purgePopulationLoss,
+  purgeUnderground,
+  purgeWarning,
+  sabotageHalted,
+  suppressUnderground,
+  UNDERGROUND_FORMED_EVENT,
+  UNDERGROUND_PURGED_EVENT,
+  UNDERGROUND_SUPPRESSED_EVENT,
+  undergroundOf,
+} from './underground.js';
 export {
   ATROCITY_EVENT,
   atrocitiesOf,

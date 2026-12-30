@@ -53,10 +53,10 @@ export function factionInfluence(
   state: GalaxyState,
   commanderId: string,
 ): Readonly<Record<string, number>> {
-  return influenceWeights(
-    favorOf(state, commanderId).holders,
-    factionPopulation(state, commanderId),
-  );
+  const favor = favorOf(state, commanderId);
+  // The underground weighs its remaining share (AR-0123).
+  const scale = favor.underground === undefined ? {} : { 'ari-loyalists': favor.underground.share };
+  return influenceWeights(favor.holders, factionPopulation(state, commanderId), scale);
 }
 
 /**

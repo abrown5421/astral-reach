@@ -8888,6 +8888,252 @@
           ]
         },
         {
+          "name": "Favor",
+          "description": "AR-0123: the loyalist underground after defection, suppression and the purge, on the Departments folder's galaxy.",
+          "item": [
+            {
+              "name": "Purge before defection (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403: a purge is possible only after defection', () => {",
+                      "  pm.response.to.have.status(403);",
+                      "  pm.expect(pm.response.json().error.message).to.include('only after defection');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
+                },
+                "description": "AR-0123: the purge (0079 63f) is possible only against the loyalist underground, after defection.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"purge-underground\",\n  \"confirm\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Defect and go underground (dev)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: the Loyalists are underground with their full share', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const favor = pm.response.json().view.parts.favor;",
+                      "  pm.expect(favor.underground.share).to.eql(1);",
+                      "  pm.expect(favor.purgedAt).to.eql(null);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/galaxies/{{deptGalaxyId}}/actions",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{deptGalaxyId}}", "actions"]
+                },
+                "description": "AR-0123: `start-dev-underground` stands in for defection (E26) as far as favor goes: A.R.I. favor stops fading and rising, and the Loyalists go underground (shrinking 3% a game year; won over after 14 game years at Friendly or better).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-dev-underground\",\n  \"commanderId\": \"{{deptCommanderId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Purge without confirming (403, the warning)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 with every cost spelled out', () => {",
+                      "  pm.response.to.have.status(403);",
+                      "  const message = pm.response.json().error.message;",
+                      "  for (const cost of ['Atrocity', 'drops a tier', 'enforcement', 'protected floor', 'confirm']) {",
+                      "    pm.expect(message).to.include(cost);",
+                      "  }",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
+                },
+                "description": "AR-0123: without `\"confirm\": true` a purge is refused with a warning that lists every cost.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"purge-underground\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Suppress the underground",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: suppressed, so sabotage stops', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const favor = pm.response.json().view.parts.favor;",
+                      "  pm.expect(favor.underground.suppressedAt).to.be.a('number');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
+                },
+                "description": "AR-0123: suppressing the underground halts its sabotage and is recorded as tyrannical conduct (E23 reads it).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"suppress-underground\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Purge the underground (confirmed)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: the Loyalists are gone, an Atrocity recorded', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const { parts } = pm.response.json().view;",
+                      "  pm.expect(parts.favor.holders.map((h) => h.holderId)).to.not.include('ari-loyalists');",
+                      "  pm.expect(parts.favor.underground).to.eql(null);",
+                      "  pm.expect(parts.favor.purgedAt).to.be.a('number');",
+                      "  pm.expect(parts.atrocities.own.map((a) => a.kind)).to.include('purge');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
+                },
+                "description": "AR-0123: the purge. In one event every faction drops a tier (the Guard gains 3), every other holder loses 20, the Remembrance's and Colonists' rest points fall for 90 game years, and it is an Atrocity. Sabotage ends for good.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"purge-underground\",\n  \"confirm\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
           "name": "Texts",
           "description": "Text (AR-0066), local only. Run in order: it loads the fresh-start scenario and signs in, so nothing needs filling in by hand. Short text arrives inline in `view.texts`; long text is fetched on open. Without AI every text is its template (`source: template`), and the first fetch records the first read, which never moves.",
           "item": [
