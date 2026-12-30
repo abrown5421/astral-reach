@@ -6,7 +6,7 @@
 | Epic | E12 Favor and factions |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0126](AR-0126-collapse-stages.md) |
+| Depends on | [AR-0126](done/AR-0126-collapse-stages.md) |
 | Canon | [0082](../lore/decisions/0082-collapse-and-retirement.md), [0061](../lore/decisions/0061-no-unwinnable-states.md), [0062](../lore/decisions/0062-no-win-audit-floors.md) |
 | Branch | `feat-ar-0127-recovery-actions` |
 | PR | |

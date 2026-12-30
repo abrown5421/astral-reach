@@ -11,6 +11,7 @@ import {
   FavorHolderIdSchema,
   FavorHolderKindSchema,
   FavorLogEntrySchema,
+  CollapseSchema,
   UndergroundSchema,
   type FavorRecord,
 } from './schema.js';
@@ -39,6 +40,8 @@ export const FavorPartSchema = z.strictObject({
   underground: UndergroundSchema.nullable(),
   /** When the Commander purged the underground, or null. */
   purgedAt: RealTimestampSchema.nullable(),
+  /** The collapse stage, Crisis and fall (AR-0126), or null above Unfriendly. */
+  collapse: CollapseSchema.nullable(),
 });
 export type FavorPart = z.infer<typeof FavorPartSchema>;
 
@@ -51,7 +54,7 @@ const factionOrder = (id: string) => {
 
 /** Builds the `favor` view part for a Commander at `now`. */
 export function favorPart(state: Parameters<typeof favorOf>[0], commanderId: string, now: number) {
-  const { holders, log, underground, purgedAt } = favorOf(state, commanderId);
+  const { holders, log, underground, purgedAt, collapse } = favorOf(state, commanderId);
   const influence = factionInfluence(state, commanderId);
   const listed = Object.entries(holders)
     .map(([holderId, record]: [string, FavorRecord]) => {
@@ -79,6 +82,7 @@ export function favorPart(state: Parameters<typeof favorOf>[0], commanderId: str
     log,
     underground: underground ?? null,
     purgedAt: purgedAt ?? null,
+    collapse: collapse ?? null,
   };
 }
 

@@ -31,12 +31,13 @@ import {
   GalaxyStateV15Schema,
   GalaxyStateV16Schema,
   GalaxyStateV17Schema,
+  GalaxyStateV18Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 17,
+  currentVersion: 18,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -56,6 +57,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     15: GalaxyStateV15Schema,
     16: GalaxyStateV16Schema,
     17: GalaxyStateV17Schema,
+    18: GalaxyStateV18Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -220,6 +222,12 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     16: migration(GalaxyStateV16Schema, GalaxyStateV17Schema, (doc) => ({
       ...doc,
       schemaVersion: 17 as const,
+    })),
+    // 17 → 18 (AR-0126): a Commander's favor gains an optional collapse record. No stage has been
+    // tracked yet; the next favor change sets it, so favor carries over as it is.
+    17: migration(GalaxyStateV17Schema, GalaxyStateV18Schema, (doc) => ({
+      ...doc,
+      schemaVersion: 18 as const,
     })),
   },
 });

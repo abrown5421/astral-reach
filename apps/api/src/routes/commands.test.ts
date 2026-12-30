@@ -149,6 +149,7 @@ describe('outside local and test', () => {
         'head-departure',
         'faction-trouble-check',
         'favor-year',
+        'collapse-crisis',
       ]);
       expect(Object.keys(rules.tasks.kinds)).toEqual(['raise-department-level']);
       expect(Object.keys(rules.views.parts).sort()).toEqual([

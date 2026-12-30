@@ -19,7 +19,7 @@ import type { GalaxyState } from '../galaxy/index.js';
 import { gameDays, gameYears, toGameDuration } from '../time/index.js';
 import { defineTimerKinds, scheduleTimer, timerKind, type TimerKinds } from '../timers/index.js';
 import { tuning } from '../tuning/index.js';
-import { applyFavorChanges, favorOf } from './change.js';
+import { applyFavorChanges, favorOf, refreshCollapse } from './change.js';
 import { favorValue } from './fading.js';
 import { internalFactionType } from './holders.js';
 import type { CommanderFavor, FavorRecord } from './schema.js';
@@ -154,7 +154,9 @@ export function favorYear(
     }
   }
   next = { ...next, favor: { ...next.favor, [commanderId]: updated } };
-  return { state: next, events };
+  // Holders merging or leaving move combined favor: the collapse stage follows (AR-0126).
+  const collapse = refreshCollapse(next, commanderId, now);
+  return { state: collapse.state, events: [...events, ...collapse.events] };
 }
 
 /** The favor timer kinds for a needs provider: the favor year. */

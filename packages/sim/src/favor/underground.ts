@@ -21,6 +21,7 @@ import {
   applyFavorChanges,
   factionInfluence,
   favorOf,
+  refreshCollapse,
   shiftRestPoint,
   type FavorChange,
 } from './change.js';
@@ -201,9 +202,11 @@ export const purgeUnderground = defineCommand(
     };
     delete purged.underground;
     next = withFavor(next, commanderId, purged);
+    // The Loyalists' removal moves combined favor: the collapse stage follows (AR-0126).
+    const collapse = refreshCollapse(next, commanderId, now);
     // Its own checks for severe events stop with it: the timer finds no Loyalists.
     return {
-      state: next,
+      state: collapse.state,
       events: [
         {
           kind: ATROCITY_EVENT,
@@ -214,6 +217,7 @@ export const purgeUnderground = defineCommand(
           data: { holderId: LOYALISTS, loyalistShare: share, ariEnforcementSurge: true },
         },
         ...changed.events,
+        ...collapse.events,
       ],
     };
   },

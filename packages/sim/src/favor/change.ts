@@ -10,6 +10,7 @@
 import type { EventInput } from '../commands/index.js';
 import type { GalaxyState } from '../galaxy/index.js';
 import { combinedFavor, factionPopulation, influenceWeights } from './combined.js';
+import { updateCollapse } from './collapse.js';
 import { ARI_HOLDER } from './holders.js';
 import { favorRecordAt, favorValue, withRestShift } from './fading.js';
 import { FAVOR_HELD_BACK_EVENT, OFFLINE_FLOORS, offlineFloorApplies } from './offline.js';
@@ -69,6 +70,19 @@ export function peopleFavor(state: GalaxyState, commanderId: string, now: number
   return combinedFavor(factionInfluence(state, commanderId), (id) =>
     favorValue(holders[id] as FavorRecord, now),
   );
+}
+
+/**
+ * Brings the Commander's collapse stage up to date with their combined favor at `now` (AR-0126),
+ * with its warning events. Called after anything that can move combined favor.
+ */
+export function refreshCollapse(
+  state: GalaxyState,
+  commanderId: string,
+  now: number,
+): { readonly state: GalaxyState; readonly events: readonly EventInput[] } {
+  if (!Object.hasOwn(state.favor, commanderId)) return { state, events: [] };
+  return updateCollapse(state, commanderId, peopleFavor(state, commanderId, now), now);
 }
 
 const withFavor = (state: GalaxyState, commanderId: string, favor: CommanderFavor) => ({
@@ -257,14 +271,20 @@ export function applyFavorChanges(
     });
   }
   const log = [...favor.log, ...entries].slice(-FAVOR_LOG_LENGTH);
-  return {
-    // A faction now Hated starts its severe event checks (AR-0122).
-    state: ensureTroubleChecks(
+  // A faction now Hated starts its severe event checks (AR-0122); the collapse stage follows the
+  // new combined favor (AR-0126).
+  const collapse = refreshCollapse(
+    ensureTroubleChecks(
       withFavor(state, commanderId, { ...favor, holders, log }),
       commanderId,
       now,
     ),
-    events,
+    commanderId,
+    now,
+  );
+  return {
+    state: collapse.state,
+    events: [...events, ...collapse.events],
     applied: Object.fromEntries(
       [...applied].map(([id]) => [id, (holders[id] as FavorRecord).value - before(id)]),
     ),
