@@ -6,8 +6,14 @@ import { DepartmentsPartSchema, type HeadTraitView } from '../contract/departmen
 import { viewPart, type ViewPart } from '../views/view.js';
 import { departmentsOf, gameYearsBetween } from './access.js';
 import { transfersOf } from './crew.js';
-import { DEPARTMENT_IDS, DEPARTMENT_NAMES, type HeadTraitId } from './schema.js';
+import {
+  DEPARTMENT_IDS,
+  DEPARTMENT_NAMES,
+  MAX_DEPARTMENT_LEVEL,
+  type HeadTraitId,
+} from './schema.js';
 import { HEAD_AXIS_TEXT, HEAD_TRAITS } from './traits.js';
+import { departmentQuality, levelBlocker, raiseTime, type DepartmentLevelHooks } from './levels.js';
 import { queueLength, queueOf, taskSlots, tasksOf, type TaskSystem } from './tasks.js';
 
 /** A trait at a glance: its name, its benefit and its drawback. */
@@ -22,7 +28,10 @@ export function traitView(id: HeadTraitId): HeadTraitView {
 }
 
 /** The departments view part for a task system. */
-export function departmentsViewPart(system: TaskSystem): ViewPart<typeof DepartmentsPartSchema> {
+export function departmentsViewPart(
+  system: TaskSystem,
+  levels: DepartmentLevelHooks,
+): ViewPart<typeof DepartmentsPartSchema> {
   return viewPart(DepartmentsPartSchema, (state, commanderId, now) => {
     const own = departmentsOf(state, commanderId);
     if (own === undefined)
@@ -38,6 +47,20 @@ export function departmentsViewPart(system: TaskSystem): ViewPart<typeof Departm
         name: DEPARTMENT_NAMES[id],
         unlocked: department.unlocked,
         level: department.level,
+        levelCap: Math.max(
+          1,
+          Math.min(MAX_DEPARTMENT_LEVEL, levels.milestoneCap(state, commanderId, id)),
+        ),
+        nextLevel:
+          department.level >= MAX_DEPARTMENT_LEVEL
+            ? null
+            : {
+                level: department.level + 1,
+                baseDuration: raiseTime(department.level + 1),
+                inputs: [...levels.structure(state, commanderId, id, department.level + 1)],
+                blocked: levelBlocker(state, commanderId, id, department.level + 1, levels) ?? null,
+              },
+        quality: departmentQuality(department),
         crew: department.crew,
         head:
           department.head === null

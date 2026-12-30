@@ -23,6 +23,11 @@ import {
   CREW_TIMER_KINDS,
   defineTaskSystem,
   departmentsViewPart,
+  NO_LEVEL_MILESTONES,
+  PLACEHOLDER_LEVEL_HOOKS,
+  raiseLevelCommand,
+  raiseLevelKind,
+  type DepartmentLevelHooks,
   taskCommands,
   taskTimerKinds,
   type TaskSystem,
@@ -52,18 +57,25 @@ export interface GameRules {
   readonly startingParts: StartingParts;
   /** The department task kinds and the input kinds they use (AR-0102). */
   readonly tasks: TaskSystem;
+  /** What raising a department's level needs (AR-0107): milestones (E11) and structures (E15, E21). */
+  readonly levels: DepartmentLevelHooks;
 }
 
 /** The rules the game plays by; with `dev`, the dev commands, timers, view parts and actions too. */
 export function gameRules(options: { readonly dev: boolean }): GameRules {
   const { dev } = options;
+  // Until milestones (E11) no department can be raised; dev tools allow level 2 to try it out.
+  const levels = dev ? PLACEHOLDER_LEVEL_HOOKS : NO_LEVEL_MILESTONES;
   // Real task kinds arrive with their epics; the dev drills stand in until then (local and test).
-  const tasks = defineTaskSystem({ kinds: dev ? DEV_TASK_KINDS : [] });
+  const tasks = defineTaskSystem({
+    kinds: [raiseLevelKind(levels), ...(dev ? DEV_TASK_KINDS : [])],
+  });
   return Object.freeze({
     commands: defineCommandRegistry([
       ...taskCommands(tasks),
       ...CREW_COMMANDS,
       ...HEAD_COMMANDS,
+      raiseLevelCommand(tasks),
       ...(dev ? DEV_COMMAND_DEFINITIONS : []),
     ]),
     // Neglect decay (AR-0097) loses nothing until holdings (E21) fill in the hook.
@@ -76,7 +88,7 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
     }),
     views: defineViewParts({
       ...BASE_VIEW_PARTS,
-      departments: departmentsViewPart(tasks),
+      departments: departmentsViewPart(tasks, levels),
       ...(dev ? DEV_VIEW_PARTS : {}),
     }),
     eventVisibility: defineEventVisibility({}),
@@ -84,5 +96,6 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
     devActions: dev ? DEV_ACTIONS : undefined,
     startingParts: STARTING_PARTS,
     tasks,
+    levels,
   });
 }

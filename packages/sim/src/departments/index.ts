@@ -67,6 +67,18 @@ export {
 } from './heads.js';
 export { headBio, headBioFacts, type HeadBioFacts } from './head-text.js';
 export {
+  departmentQuality,
+  departmentRisk,
+  levelBlocker,
+  NO_LEVEL_MILESTONES,
+  PLACEHOLDER_LEVEL_HOOKS,
+  RAISE_LEVEL_TASK,
+  raiseLevelCommand,
+  raiseLevelKind,
+  raiseTime,
+  type DepartmentLevelHooks,
+} from './levels.js';
+export {
   clampFactor,
   crewFactor,
   headFactor,

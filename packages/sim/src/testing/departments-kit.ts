@@ -19,7 +19,10 @@ import {
   HEAD_COMMANDS,
   HEAD_DEPARTURE_TIMER,
   HEAD_TIMER_KINDS,
+  raiseLevelCommand,
+  raiseLevelKind,
   STARTING_DEPARTMENT_IDS,
+  type DepartmentLevelHooks,
   defineTaskSystem,
   taskCommands,
   taskKind,
@@ -139,12 +142,26 @@ export interface DepartmentsWorld {
   readonly timerKinds: TimerKinds;
 }
 
-/** A task system of stand-in kinds with the commands and timers that go with it. */
-export function standInWorld(kinds: readonly TaskKind[] = STAND_IN_KINDS): DepartmentsWorld {
-  const system = defineTaskSystem({ kinds, inputs: { supplies: SUPPLY_INPUT } });
+/**
+ * A task system of stand-in kinds with the commands and timers that go with it; with `levels`, the
+ * raise-department-level kind and command too (AR-0107).
+ */
+export function standInWorld(
+  kinds: readonly TaskKind[] = STAND_IN_KINDS,
+  levels?: DepartmentLevelHooks,
+): DepartmentsWorld {
+  const system = defineTaskSystem({
+    kinds: levels === undefined ? kinds : [...kinds, raiseLevelKind(levels)],
+    inputs: { supplies: SUPPLY_INPUT },
+  });
   return {
     system,
-    commands: defineCommandRegistry([...taskCommands(system), ...CREW_COMMANDS, ...HEAD_COMMANDS]),
+    commands: defineCommandRegistry([
+      ...taskCommands(system),
+      ...CREW_COMMANDS,
+      ...HEAD_COMMANDS,
+      ...(levels === undefined ? [] : [raiseLevelCommand(system)]),
+    ]),
     // Placed Commanders carry a neglect decay timer (AR-0097), so its kind is registered too.
     timerKinds: defineTimerKinds({
       ...neglectTimerKinds(NO_HOLDINGS),
