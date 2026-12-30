@@ -127,7 +127,7 @@ What this commits us to, enables, or rules out. Which canon docs it affects.
 | 0095 | [Life generation: amounts, archetypes and history](0095-life-generation.md) | Design + Technical | Accepted |
 | 0096 | [Galaxy lifecycle details](0096-lifecycle-details.md) | Design + Technical | Accepted |
 | 0097 | [Department details](0097-department-details.md) | Design | Accepted |
-| 0098 | [Milestone numbers and the Translocator](0098-milestone-numbers-and-the-translocator.md) | Design | Accepted |
+| 0098 | [Milestone numbers and the Translocator](0098-milestone-numbers-and-the-translocator.md) | Design | Accepted, amended by 0125 |
 | 0099 | [Favor numbers and fading](0099-favor-numbers.md) | Design | Accepted |
 | 0100 | [Surveying details](0100-surveying-details.md) | Design + Technical | Accepted |
 | 0101 | [Finishing the tickets, and defaults for the remaining gaps](0101-finishing-the-tickets-and-defaults.md) | Process + Design | Accepted |
@@ -154,3 +154,4 @@ What this commits us to, enables, or rules out. Which canon docs it affects.
 | 0122 | [Sound effects](0122-sound-effects.md) | Design, Technical | Accepted |
 | 0123 | [A living sign-in backdrop](0123-living-sign-in-backdrop.md) | Design | Accepted |
 | 0124 | [Radial space dust, and committing the sound files](0124-radial-dust-and-sound-files.md) | Design, Technical | Accepted |
+| 0125 | [System Network's Development path at level 3](0125-system-network-development-level.md) | Design | Accepted |

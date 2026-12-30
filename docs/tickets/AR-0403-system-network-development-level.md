@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | fix |
 | Epic | E11 Milestones |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | [AR-0110](done/AR-0110-milestone-definitions.md), [AR-0117](done/AR-0117-milestone-tests-and-scenario.md) |
 | Canon | [0098](../lore/decisions/0098-milestone-numbers-and-the-translocator.md), [0066](../lore/decisions/0066-milestones.md), [0061](../lore/decisions/0061-no-unwinnable-states.md), [0026](../lore/decisions/0026-ari-alignment-and-player-freedom.md) |
@@ -23,8 +23,8 @@
 
 ## Acceptance criteria
 
-- [ ] At milestone 11, any 2 of the 3 paths are enough, Development included.
-- [ ] No milestone's Development path needs a department level that unlocks at or after that milestone.
+- [x] At milestone 11, any 2 of the 3 paths are enough, Development included.
+- [x] No milestone's Development path needs a department level that unlocks at or after that milestone.
 
 ## Test plan
 
@@ -42,3 +42,11 @@
 ## Notes
 
 Raised in the E11 report; the developer chose level 3 on 2026-12-30.
+
+Built with: Decision [0125](../../lore/decisions/0125-system-network-development-level.md) amends 0098's milestone 11 row: the Development path is 90 structures and **10 departments at level 3**, instead of 3 at level 4. Level 4 unlocks at milestone 11 itself, so the old path could never be met. The count rises to 10, so the path keeps climbing: 8 at level 3 (milestone 10), 10 at level 3 (11), 5 at level 4 (12). The decisions index marks 0098 "amended by 0125".
+
+- `tuning.ts`: milestone 11's settled path values (departments 10, level 3), with a comment and a note in the entry's description.
+- `solvability.test.ts`: the exception list is empty. No milestone's Development path needs a department level that unlocks at that milestone or later.
+- `ladder.test.ts`: row 11 follows 0125.
+
+Walk: the built sim gives milestone 11's Development path as `structuresWeighted>=90, departmentsAtLevel(3)>=10`, between milestone 10 (`8 at 3`) and 12 (`5 at 4`).
