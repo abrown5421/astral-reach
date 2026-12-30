@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0109](AR-0109-department-tests-and-scenario.md) — Department tests and scenario (E10)
 - [AR-0110](AR-0110-milestone-definitions.md) — Milestone definitions (E11)
 - [AR-0111](AR-0111-civilization-measures.md) — Civilization measures (E11)
 - [AR-0112](AR-0112-milestone-engine.md) — Milestone engine (E11)
@@ -358,6 +357,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0109](done/AR-0109-department-tests-and-scenario.md) — Department tests and scenario (E10)
 - [AR-0108](done/AR-0108-departments-panel.md) — Departments panel (E10)
 - [AR-0107](done/AR-0107-department-levels.md) — Department levels (E10)
 - [AR-0106](done/AR-0106-department-heads.md) — Department heads (E10)
