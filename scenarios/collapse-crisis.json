@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "generatorVersion": 1,
+  "name": "collapse-crisis",
+  "description": "Commander a's people in a Collapse Crisis with the Final Warning due (AR-0131). Dev favor changes drove the Crew and the A.R.I. Loyalists to about 0, opening the Crisis; two real days later the Final Warning is open and the people are still Hated. Sign in as a and open the Favor panel (AR-0130): the Final Warning, the Crisis countdown and the recovery actions with their effects. One recovery action lifts the people out of Hated.",
+  "seed": "collapse-crisis",
+  "steps": [
+    {
+      "step": "add-commander",
+      "label": "a"
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "change-dev-favor",
+        "commanderId": "commander-a",
+        "holderId": "crew",
+        "delta": -100,
+        "source": "deliberate",
+        "reason": "dev-change"
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "change-dev-favor",
+        "commanderId": "commander-a",
+        "holderId": "ari-loyalists",
+        "delta": -100,
+        "source": "deliberate",
+        "reason": "dev-change"
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "change-dev-favor",
+        "commanderId": "commander-a",
+        "holderId": "crew",
+        "delta": -100,
+        "source": "deliberate",
+        "reason": "dev-change"
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "change-dev-favor",
+        "commanderId": "commander-a",
+        "holderId": "ari-loyalists",
+        "delta": -100,
+        "source": "deliberate",
+        "reason": "dev-change"
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "change-dev-favor",
+        "commanderId": "commander-a",
+        "holderId": "crew",
+        "delta": -100,
+        "source": "deliberate",
+        "reason": "dev-change"
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "change-dev-favor",
+        "commanderId": "commander-a",
+        "holderId": "ari-loyalists",
+        "delta": -100,
+        "source": "deliberate",
+        "reason": "dev-change"
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "change-dev-favor",
+        "commanderId": "commander-a",
+        "holderId": "crew",
+        "delta": -100,
+        "source": "deliberate",
+        "reason": "dev-change"
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "change-dev-favor",
+        "commanderId": "commander-a",
+        "holderId": "ari-loyalists",
+        "delta": -100,
+        "source": "deliberate",
+        "reason": "dev-change"
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "change-dev-favor",
+        "commanderId": "commander-a",
+        "holderId": "crew",
+        "delta": -100,
+        "source": "deliberate",
+        "reason": "dev-change"
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "change-dev-favor",
+        "commanderId": "commander-a",
+        "holderId": "ari-loyalists",
+        "delta": -100,
+        "source": "deliberate",
+        "reason": "dev-change"
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "change-dev-favor",
+        "commanderId": "commander-a",
+        "holderId": "crew",
+        "delta": -100,
+        "source": "deliberate",
+        "reason": "dev-change"
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "change-dev-favor",
+        "commanderId": "commander-a",
+        "holderId": "ari-loyalists",
+        "delta": -100,
+        "source": "deliberate",
+        "reason": "dev-change"
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "change-dev-favor",
+        "commanderId": "commander-a",
+        "holderId": "crew",
+        "delta": -100,
+        "source": "deliberate",
+        "reason": "dev-change"
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "change-dev-favor",
+        "commanderId": "commander-a",
+        "holderId": "ari-loyalists",
+        "delta": -100,
+        "source": "deliberate",
+        "reason": "dev-change"
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "change-dev-favor",
+        "commanderId": "commander-a",
+        "holderId": "crew",
+        "delta": -100,
+        "source": "deliberate",
+        "reason": "dev-change"
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "change-dev-favor",
+        "commanderId": "commander-a",
+        "holderId": "ari-loyalists",
+        "delta": -100,
+        "source": "deliberate",
+        "reason": "dev-change"
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "change-dev-favor",
+        "commanderId": "commander-a",
+        "holderId": "crew",
+        "delta": -100,
+        "source": "deliberate",
+        "reason": "dev-change"
+      }
+    },
+    {
+      "step": "expect",
+      "as": "a",
+      "view": {
+        "parts": {
+          "favor": {
+            "combined": {
+              "tier": "hated"
+            },
+            "collapse": {
+              "stage": "crisis"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "skip",
+      "by": {
+        "real": {
+          "days": 2,
+          "hours": 1
+        }
+      }
+    },
+    {
+      "step": "expect",
+      "as": "a",
+      "view": {
+        "parts": {
+          "favor": {
+            "combined": {
+              "tier": "hated"
+            },
+            "collapse": {
+              "stage": "crisis"
+            }
+          },
+          "civilizations": {
+            "ended": null
+          }
+        }
+      }
+    }
+  ]
+}
