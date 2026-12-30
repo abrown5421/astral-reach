@@ -1899,6 +1899,14 @@ export const tuning = defineTuning({
         'Task slots a department has at each level, 1 to 5 (0055 46a, 46e): one task at a time at the start.',
       source: { question: 'Q118' },
     }),
+    queueLength: entry({
+      schema: z.number().int().min(1),
+      value: 3,
+      unit: 'count',
+      description:
+        'How many tasks can wait in one department queue (0055 46b: about 3); they start on their own as slots free up.',
+      source: { question: 'Q118' },
+    }),
     headStartingAge: entry({
       schema: yearRange,
       value: [35, 60],

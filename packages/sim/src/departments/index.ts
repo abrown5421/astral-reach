@@ -31,11 +31,16 @@ export { DEPARTMENTS_PART } from './part.js';
 export { departmentsViewPart } from './view.js';
 export { taskDuration } from './duration.js';
 export {
+  cancelTask,
   checkTaskOrder,
   defineTaskSystem,
   departmentsInvolved,
   NO_TASKS,
+  queueLength,
+  queueOf,
   slotsInUse,
+  startOrQueueTask,
+  startQueuedTasks,
   startTask,
   TASK_TIMER,
   taskCommands,
@@ -45,7 +50,6 @@ export {
   tasksOf,
   taskTimerKinds,
   withTasks,
-  type AfterTask,
   type TaskContext,
   type TaskInputKind,
   type TaskKind,

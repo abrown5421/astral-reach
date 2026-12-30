@@ -99,11 +99,10 @@ describe('starting a task (AR-0102)', () => {
     state = must(world, state, { type: 'start-task', kind: 'survey' }, T0).state;
     state = must(world, state, { type: 'start-task', kind: 'patrol' }, T0).state;
     expect(tasksOf(state, 'a').running.map((t) => t.lead)).toEqual(['science', 'tactical']);
-    const full = send(world, state, { type: 'start-task', kind: 'survey' }, T0 + 1);
-    expect(full.ok ? 'ok' : full.rejection).toEqual({
-      code: 'CONFLICT',
-      message: 'Science has no free task slot.',
-    });
+    // A second Science task waits in the queue (AR-0103).
+    const full = must(world, state, { type: 'start-task', kind: 'survey' }, T0 + 1);
+    expect(full.events.map((e) => e.kind)).toEqual(['task-queued']);
+    expect(tasksOf(full.state, 'a').running).toHaveLength(2);
   });
 
   it('holds a slot in both departments for a joint task', () => {
@@ -113,8 +112,9 @@ describe('starting a task (AR-0102)', () => {
     expect(tasks.running[0]).toMatchObject({ lead: 'science', support: 'tactical' });
     expect(slotsInUse(tasks, 'science')).toBe(1);
     expect(slotsInUse(tasks, 'tactical')).toBe(1);
-    const patrol = send(world, state, { type: 'start-task', kind: 'patrol' }, T0 + 1);
-    expect(patrol.ok ? 'ok' : patrol.rejection.message).toBe('Tactical has no free task slot.');
+    // Tactical's slot is taken by the joint task, so a patrol waits in the queue (AR-0103).
+    const patrol = must(world, state, { type: 'start-task', kind: 'patrol' }, T0 + 1);
+    expect(patrol.events.map((e) => e.kind)).toEqual(['task-queued']);
     // Both slots free when it completes.
     state = advance(world, state, T0 + TEN_DAYS).state;
     expect(slotsInUse(tasksOf(state, 'a'), 'tactical')).toBe(0);
@@ -221,7 +221,12 @@ describe('tasks across time (AR-0102)', () => {
 
 describe('the dev task kinds and the view (AR-0102)', () => {
   it('registers start-task everywhere and the drills only with dev tools on', () => {
-    expect(Object.keys(gameRules({ dev: false }).commands.definitions)).toEqual(['start-task']);
+    expect(Object.keys(gameRules({ dev: false }).commands.definitions)).toEqual([
+      'start-task',
+      'cancel-task',
+      'remove-queued-task',
+      'reorder-queue',
+    ]);
     expect(Object.keys(gameRules({ dev: false }).tasks.kinds)).toEqual([]);
     const dev = gameRules({ dev: true });
     expect(Object.keys(dev.tasks.kinds)).toContain('dev-drill-engineering');

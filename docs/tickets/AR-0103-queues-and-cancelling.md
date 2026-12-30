@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E10 Departments |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0102](done/AR-0102-task-framework.md) |
 | Canon | [0055](../lore/decisions/0055-department-mechanics.md) (46b), [0097](../lore/decisions/0097-department-details.md) (D2) |
@@ -26,9 +26,9 @@ Each department queues about 3 tasks that start automatically, so the ship keeps
 
 ## Acceptance criteria
 
-- [ ] Queued tasks chain correctly across a long offline gap.
-- [ ] Reorder, remove and cancel work as specified.
-- [ ] Missing inputs skip a task with a readout.
+- [x] Queued tasks chain correctly across a long offline gap.
+- [x] Reorder, remove and cancel work as specified.
+- [x] Missing inputs skip a task with a readout.
 
 ## Test plan
 
@@ -45,3 +45,5 @@ Each department queues about 3 tasks that start automatically, so the ship keeps
 ## Notes
 
 Taking inputs at start (not at queue time) keeps queues from locking up resources.
+
+Built with: Queues live per lead department (3 places, Q118). `start-task` now starts or queues: a task queues when a slot it needs is taken or when tasks already wait in its lead department (so the queue keeps its order), checked at queue time but taking nothing. Queued tasks start in `startQueuedTasks`, run after every completion and cancel during timer resolution, department by department, each queue in order: a queue waits while its first task lacks a slot; a first task that can't start for another reason (missing inputs, a failed check) is skipped with a `task-skipped` readout and the next one tries. `cancel-task` cancels a running task's timer, refunds its inputs in full through the input kinds (0097 D2) and starts the next queued task; `remove-queued-task` and `reorder-queue` (the whole queue, each task once) are free. Events: `task-queued` (with its place), `task-skipped`, `task-cancelled` (with what was refunded), `task-removed`, `queue-reordered`. The view shows each department's queue and its length. Tests cover the cap, chaining, order, skipping, reorder and remove, cancel (refund, both slots of a joint task, nothing to cancel) and the catch-up harness across 3 days away with full queues. Walk: the Postman Galaxy → Departments folder, rewritten for queues, ALL PASSED against the local API.
