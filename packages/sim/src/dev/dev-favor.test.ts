@@ -3,7 +3,13 @@
 
 import { describe, expect, it } from 'vitest';
 import { applyAction } from '../actions/index.js';
-import { FACTION_EMERGED_EVENT, favorOf, FAVOR_TIER_CHANGED_EVENT } from '../favor/index.js';
+import {
+  ATROCITY_EVENT,
+  atrocitiesOf,
+  FACTION_EMERGED_EVENT,
+  favorOf,
+  FAVOR_TIER_CHANGED_EVENT,
+} from '../favor/index.js';
 import { departmentsGalaxy, T0 } from '../testing/departments-kit.js';
 import { DEV_ACTIONS } from './index.js';
 
@@ -65,5 +71,34 @@ describe('emerge-dev-faction (AR-0121)', () => {
       { now: T0 + 2 },
     );
     expect(!again.ok && again.rejection.code).toBe('CONFLICT');
+  });
+});
+
+describe('commit-dev-atrocity (AR-0124)', () => {
+  it('records the Atrocity with its losses, and refuses a bad sector', () => {
+    const atrocity = {
+      type: 'commit-dev-atrocity',
+      commanderId: 'a',
+      kind: 'purge',
+      victim: 'ari-loyalists',
+    };
+    const done = applyAction(
+      DEV_ACTIONS,
+      departmentsGalaxy('dev-atrocity'),
+      { ...atrocity, sectorId: 's-0-0' },
+      { now: T0 },
+    );
+    if (!done.ok) throw new Error(done.rejection.message);
+    expect(atrocitiesOf(done.state, 'a')).toEqual([
+      { kind: 'purge', victim: 'ari-loyalists', at: T0, sectorId: 's-0-0' },
+    ]);
+    expect(done.events.map((e) => e.kind)).toContain(ATROCITY_EVENT);
+    const bad = applyAction(
+      DEV_ACTIONS,
+      departmentsGalaxy('dev-atrocity'),
+      { ...atrocity, sectorId: 'sector-1' },
+      { now: T0 },
+    );
+    expect(!bad.ok && bad.rejection.code).toBe('VALIDATION');
   });
 });

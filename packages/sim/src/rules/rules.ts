@@ -31,7 +31,7 @@ import {
   taskTimerKinds,
   type TaskSystem,
 } from '../departments/index.js';
-import { FAVOR_TIMER_KINDS, FAVOR_VIEW_PART } from '../favor/index.js';
+import { atrocitiesPart, FAVOR_TIMER_KINDS, FAVOR_VIEW_PART } from '../favor/index.js';
 import {
   MEASURE_PROVIDERS,
   closeMilestoneEvent,
@@ -119,6 +119,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       departments: departmentsViewPart(tasks, levels),
       // Other Commanders' milestones, for those the viewer detected (AR-0114): none until E24.
       knownMilestones: knownMilestonesPart(NO_DETECTION),
+      // Other Commanders' Atrocities, for those the viewer detected (AR-0124): none until E24.
+      atrocities: atrocitiesPart(NO_DETECTION),
       // The open milestone events, shown one at a time (AR-0115).
       milestoneEvents: MILESTONE_EVENTS_PART,
       // Where the Commander stands, what comes next and the ladder of 21 (AR-0116).

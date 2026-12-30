@@ -68,6 +68,17 @@ describe('favor events (AR-0118)', () => {
     ).toBe('Your people’s favor fell to Neutral.');
   });
 
+  it('marks an Atrocity, and two for a species', () => {
+    expect(eventText(event('atrocity-committed', { kind: 'purge', count: 1 }))).toMatchObject({
+      text: 'You committed an Atrocity. Everyone who learns of it will remember.',
+      tone: 'danger',
+      cue: 'notify-critical',
+    });
+    expect(eventText(event('atrocity-committed', { count: 2 })).text).toBe(
+      'You committed two Atrocities. Everyone who learns of them will remember.',
+    );
+  });
+
   it('names a Hated faction’s severe event', () => {
     expect(
       eventText(event('faction-severe-event', { holderId: 'guilds', severe: 'strike' })),

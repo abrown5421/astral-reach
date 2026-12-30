@@ -94,9 +94,39 @@ export const CommanderFavorV2Schema = z.strictObject({
   log: z.array(FavorLogEntrySchema).max(FAVOR_LOG_LENGTH),
 });
 
-/** A Commander's favor: a record per holder and the capped log of changes. */
-export const CommanderFavorSchema = z.strictObject({
+/** A Commander's favor in version 14 of the galaxy document. */
+export const CommanderFavorV3Schema = z.strictObject({
   holders: z.record(FavorHolderIdSchema, FavorRecordSchema),
   log: z.array(FavorLogEntrySchema).max(FAVOR_LOG_LENGTH),
+});
+
+/** The kinds of Atrocity (glossary: Atrocity; AR-0124). */
+export const ATROCITY_KINDS = [
+  'traced-pathogen',
+  'species-extermination',
+  'conquered-extermination',
+  'purge',
+] as const;
+export const AtrocityKindSchema = z.enum(ATROCITY_KINDS);
+export type AtrocityKind = z.infer<typeof AtrocityKindSchema>;
+
+/** A sector's ID: `s-<column>-<row>`. */
+export const SectorIdSchema = z.string().regex(/^s--?\d+--?\d+$/);
+
+/** One Atrocity, kept for good (AR-0124). */
+export const AtrocitySchema = z.strictObject({
+  kind: AtrocityKindSchema,
+  /** The holder it was done to (an Enclave, a conquered people, the A.R.I. Loyalists). */
+  victim: FavorHolderIdSchema,
+  at: RealTimestampSchema,
+  /** Where it happened: holders in this sector learn of it even if they haven't met the Commander. */
+  sectorId: SectorIdSchema,
+});
+export type Atrocity = z.infer<typeof AtrocitySchema>;
+
+/** A Commander's favor: a record per holder, the capped log of changes, and their Atrocities. */
+export const CommanderFavorSchema = CommanderFavorV3Schema.extend({
+  /** Every Atrocity the Commander committed, oldest first, kept for good (AR-0124). */
+  atrocities: z.array(AtrocitySchema).optional(),
 });
 export type CommanderFavor = z.infer<typeof CommanderFavorSchema>;

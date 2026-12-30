@@ -1,19 +1,23 @@
 // Dev favor changes (AR-0118): `change-dev-favor` changes a Commander's favor with one holder
 // through the favor change API, with its ripples (AR-0120), so the caps, ripples, the log and the
 // tier events can be tried before the systems that change favor exist. `emerge-dev-faction` fires
-// a faction's trigger (AR-0121) before the systems behind the triggers exist. Local and test only.
+// a faction's trigger (AR-0121) before the systems behind the triggers exist; `commit-dev-atrocity`
+// records an Atrocity (AR-0124) before the deeds that cause them exist. Local and test only.
 
 import { z } from 'zod';
 import { defineAction } from '../actions/index.js';
 import { reject } from '../commands/index.js';
 import {
+  AtrocityKindSchema,
   changeFavorWithRipples,
+  commitAtrocity,
   emergeFaction,
   FACTION_TRIGGERS,
   FavorHolderIdSchema,
   favorOf,
   FavorReasonSchema,
   FavorSourceSchema,
+  SectorIdSchema,
 } from '../favor/index.js';
 import { CommanderIdSchema } from '../galaxy/index.js';
 
@@ -55,6 +59,24 @@ export const emergeDevFaction = defineAction(
     if (done.holderId === null) {
       return reject('CONFLICT', `${commanderId} already has the faction that ${trigger} brings.`);
     }
+    return { state: done.state, events: done.events };
+  },
+);
+
+/** Records an Atrocity by a Commander, with its favor losses, as the real deeds will. */
+export const commitDevAtrocity = defineAction(
+  'commit-dev-atrocity',
+  {
+    commanderId: CommanderIdSchema,
+    kind: AtrocityKindSchema,
+    victim: FavorHolderIdSchema,
+    sectorId: SectorIdSchema,
+  },
+  (state, { commanderId, kind, victim, sectorId }, { now }) => {
+    if (!Object.hasOwn(state.commanders, commanderId)) {
+      return reject('NOT_FOUND', `No Commander ${commanderId} in this galaxy.`);
+    }
+    const done = commitAtrocity(state, commanderId, { kind, victim, sectorId }, { now });
     return { state: done.state, events: done.events };
   },
 );

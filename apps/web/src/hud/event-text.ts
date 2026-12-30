@@ -143,6 +143,14 @@ const KINDS: Readonly<Record<string, DescribeEvent>> = {
       cue: 'notify-general',
     };
   },
+  'atrocity-committed': (d) => ({
+    text:
+      d['count'] === 2
+        ? 'You committed two Atrocities. Everyone who learns of them will remember.'
+        : 'You committed an Atrocity. Everyone who learns of it will remember.',
+    tone: 'danger',
+    cue: 'notify-critical',
+  }),
   'faction-severe-event': (d) => ({
     text: severeEventText(
       str(d['severe']),

@@ -95,7 +95,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 
 ### Backlog
 - [AR-0123](AR-0123-factions-over-time.md) — Factions over time (E12)
-- [AR-0124](AR-0124-atrocities.md) — Atrocities (E12)
 - [AR-0125](AR-0125-offline-favor-floor.md) — Offline favor floor (E12)
 - [AR-0126](AR-0126-collapse-stages.md) — Collapse stages (E12)
 - [AR-0127](AR-0127-recovery-actions.md) — Recovery actions (E12)
@@ -344,6 +343,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0124](done/AR-0124-atrocities.md) — Atrocities (E12)
 - [AR-0122](done/AR-0122-faction-trouble.md) — Faction trouble (E12)
 - [AR-0121](done/AR-0121-internal-factions.md) — Internal factions (E12)
 - [AR-0120](done/AR-0120-ripples-and-opinions.md) — Ripples and opinions (E12)

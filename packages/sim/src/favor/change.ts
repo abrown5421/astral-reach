@@ -231,7 +231,11 @@ export function applyFavorChanges(
   const log = [...favor.log, ...entries].slice(-FAVOR_LOG_LENGTH);
   return {
     // A faction now Hated starts its severe event checks (AR-0122).
-    state: ensureTroubleChecks(withFavor(state, commanderId, { holders, log }), commanderId, now),
+    state: ensureTroubleChecks(
+      withFavor(state, commanderId, { ...favor, holders, log }),
+      commanderId,
+      now,
+    ),
     events,
     applied: Object.fromEntries(
       [...applied].map(([id]) => [id, (holders[id] as FavorRecord).value - before(id)]),
