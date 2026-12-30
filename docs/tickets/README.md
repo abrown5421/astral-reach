@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0108](AR-0108-departments-panel.md) — Departments panel (E10)
+*(none)*
 
 ### In review
 *(none)*
@@ -358,6 +358,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0108](done/AR-0108-departments-panel.md) — Departments panel (E10)
 - [AR-0107](done/AR-0107-department-levels.md) — Department levels (E10)
 - [AR-0106](done/AR-0106-department-heads.md) — Department heads (E10)
 - [AR-0105](done/AR-0105-crew-and-transfers.md) — Crew and transfers (E10)

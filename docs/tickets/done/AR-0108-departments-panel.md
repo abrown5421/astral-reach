@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E10 Departments |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0103](done/AR-0103-queues-and-cancelling.md), [AR-0104](done/AR-0104-duration-formula.md), [AR-0105](done/AR-0105-crew-and-transfers.md), [AR-0106](done/AR-0106-department-heads.md), [AR-0107](done/AR-0107-department-levels.md), [AR-0056](done/AR-0056-hud-frame.md) |
-| Canon | [0045](../lore/decisions/0045-ship-to-civilization.md) (crew stations), [0055](../lore/decisions/0055-department-mechanics.md), [0092](../lore/decisions/0092-web-client-conventions.md) |
+| Depends on | [AR-0103](AR-0103-queues-and-cancelling.md), [AR-0104](AR-0104-duration-formula.md), [AR-0105](AR-0105-crew-and-transfers.md), [AR-0106](AR-0106-department-heads.md), [AR-0107](AR-0107-department-levels.md), [AR-0056](AR-0056-hud-frame.md) |
+| Canon | [0045](../../lore/decisions/0045-ship-to-civilization.md) (crew stations), [0055](../../lore/decisions/0055-department-mechanics.md), [0092](../../lore/decisions/0092-web-client-conventions.md) |
 | Branch | `feat-ar-0108-departments-panel` |
-| PR | |
+| PR | [#162](https://github.com/abrown5421/astral-reach/pull/162) |
 
 ## Context
 
