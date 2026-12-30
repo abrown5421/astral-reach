@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E10 Departments |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0101](done/AR-0101-departments-and-starting-part.md) |
-| Canon | [0055](../lore/decisions/0055-department-mechanics.md) (46d), [0097](../lore/decisions/0097-department-details.md) (D1) |
+| Depends on | [AR-0101](AR-0101-departments-and-starting-part.md) |
+| Canon | [0055](../../lore/decisions/0055-department-mechanics.md) (46d), [0097](../../lore/decisions/0097-department-details.md) (D1) |
 | Branch | `feat-ar-0105-crew-and-transfers` |
-| PR | |
+| PR | [#159](https://github.com/abrown5421/astral-reach/pull/159) |
 
 ## Context
 
@@ -22,7 +22,7 @@ The Commander moves crew between departments; transfers take time. More crew mea
 3. A hook to add trained crew from woken passengers (filled by E20).
 4. View shows crew per department and transfers in progress.
 5. Numbers are provisional entries in the tuning module tagged **Q118** (AR-0004).
-6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 

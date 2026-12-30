@@ -6,7 +6,7 @@
 | Epic | E10 Departments |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0103](done/AR-0103-queues-and-cancelling.md), [AR-0104](done/AR-0104-duration-formula.md), [AR-0105](AR-0105-crew-and-transfers.md), [AR-0106](AR-0106-department-heads.md), [AR-0107](AR-0107-department-levels.md) |
+| Depends on | [AR-0103](done/AR-0103-queues-and-cancelling.md), [AR-0104](done/AR-0104-duration-formula.md), [AR-0105](done/AR-0105-crew-and-transfers.md), [AR-0106](AR-0106-department-heads.md), [AR-0107](AR-0107-department-levels.md) |
 | Canon | [0055](../lore/decisions/0055-department-mechanics.md), [0097](../lore/decisions/0097-department-details.md), [0062](../lore/decisions/0062-no-win-audit-floors.md), [CLAUDE.md](../../CLAUDE.md) testing rules |
 | Branch | `test-ar-0109-department-tests-and-scenario` |
 | PR | |
