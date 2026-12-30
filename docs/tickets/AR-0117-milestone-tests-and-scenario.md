@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | test |
 | Epic | E11 Milestones |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0112](done/AR-0112-milestone-engine.md), [AR-0113](done/AR-0113-unlock-registry.md), [AR-0114](done/AR-0114-milestone-visibility.md), [AR-0115](done/AR-0115-milestone-events-and-text.md) |
 | Canon | [0066](../lore/decisions/0066-milestones.md), [0098](../lore/decisions/0098-milestone-numbers-and-the-translocator.md), [0061](../lore/decisions/0061-no-unwinnable-states.md), [CLAUDE.md](../../CLAUDE.md) testing rules |
@@ -25,8 +25,8 @@ Milestones gate many systems, so their awarding and solvability need focused tes
 
 ## Acceptance criteria
 
-- [ ] All listed tests pass.
-- [ ] The scenario loads in the library check.
+- [x] All listed tests pass.
+- [x] The scenario loads in the library check.
 
 ## Test plan
 
@@ -43,3 +43,16 @@ Milestones gate many systems, so their awarding and solvability need focused tes
 ## Notes
 
 Use fixture providers for measures whose systems aren't built yet.
+
+Built with: Tests in `packages/sim/src/milestones/`:
+
+- `offline.test.ts`: Survey through Small Colony earned together during a 3-day gap, awarded in order at one time and queued in order, the same in one advance as in hourly steps. Awards stay when the facts that earned them are gone, when holdings are lost, and through six weeks of neglect decay.
+- `solvability.test.ts`: for every milestone 6–21, the core and any two paths are enough, one path is not. No core requirement uses Influence.
+
+There is no succession system yet; its never-lost test belongs with it.
+
+To earn milestones by their criteria before those systems exist, dev builds have `set-dev-milestone-facts` (`dev/dev-milestone-facts.ts`): stand-in flags, population and holdings that the dev measure providers read. The game's own rules never use them. The `milestone-ladder` scenario sets the four early flags with a Science drill running, and the check after the drill's timer awards Survey, Landfall and Settlement at once.
+
+The solvability test also checks that each Development path's department level is unlocked before it's needed. The one exception is milestone 11: 0098 asks for 3 departments at level 4, and level 4 unlocks at 11 itself. That leaves Expansion + Influence as the only pair there. Flagged for a design call; the test pins it.
+
+Walk: the local API loaded `milestone-ladder` (four events open; Survey, Landfall and Settlement at one time), closed three in order, refused a repeat (422), and passed the Postman Dev actions folder; the dev clock was reset after.

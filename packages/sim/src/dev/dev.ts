@@ -12,6 +12,8 @@
 //   Commander's milestones give, so the HUD's panels and unlock notices can be tried (AR-0057).
 // - The `grant-dev-milestone` dev action awards a Commander every milestone up to a number, so
 //   what milestones unlock (a department level, a jump stage) can be tried (AR-0113).
+// - The `set-dev-milestone-facts` dev action stands in for facts later epics will measure, so
+//   milestones can be earned by their criteria (AR-0117, dev-milestone-facts.ts).
 //
 // Notes live as changes on the Commander's own entity (`commander:<id>`), so they are private.
 
@@ -46,6 +48,7 @@ import {
   type MilestoneNumber,
 } from '../milestones/index.js';
 import { viewPart } from '../views/index.js';
+import { setDevMilestoneFacts } from './dev-milestone-facts.js';
 
 /** The entity that holds a Commander's dev notes. */
 export const devNotesEntity = (commanderId: string): string => `commander:${commanderId}`;
@@ -260,6 +263,7 @@ export const DEV_ACTIONS = defineActionRegistry('dev', [
   addDevNote,
   grantDevUnlock,
   grantDevMilestone,
+  setDevMilestoneFacts,
 ]);
 
 export const DevNotesPartSchema = z.strictObject({

@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0117](AR-0117-milestone-tests-and-scenario.md) — Milestone tests and scenario (E11)
 
 ### In review
 *(none)*
@@ -95,7 +95,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 
 ### Backlog
 - [AR-0116](AR-0116-milestone-panel.md) — Milestone panel (E11)
-- [AR-0117](AR-0117-milestone-tests-and-scenario.md) — Milestone tests and scenario (E11)
 - [AR-0118](AR-0118-favor-core.md) — Favor core (E12)
 - [AR-0119](AR-0119-favor-fading.md) — Favor fading (E12)
 - [AR-0120](AR-0120-ripples-and-opinions.md) — Ripples and opinions (E12)
