@@ -93,6 +93,12 @@ export const CommanderStateSchema = CommanderStateV2Schema.extend({
   lastActivityAt: RealTimestampSchema,
   /** The last time the Commander's player looked at the galaxy (the "while you were away" report). */
   lastVisitAt: RealTimestampSchema,
+  /**
+   * When the Commander last came back after being away (AR-0125): the first visit after a gap of
+   * an hour or more. Absent until then, meaning since they joined. The offline favor floor holds
+   * until they have been back for 12 real hours.
+   */
+  returnedAt: RealTimestampSchema.optional(),
 });
 export type CommanderState = z.infer<typeof CommanderStateSchema>;
 
@@ -267,8 +273,16 @@ export const GalaxyStateV16Schema = GalaxyStateV15Schema.extend({
   favor: z.record(CommanderIdSchema, CommanderFavorSchema),
 });
 
+/**
+ * Version 17 (AR-0125): Commanders may carry the time they last came back after being away.
+ * Otherwise the same as version 16.
+ */
+export const GalaxyStateV17Schema = GalaxyStateV16Schema.extend({
+  schemaVersion: z.literal(17),
+});
+
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV16Schema;
+export const GalaxyStateSchema = GalaxyStateV17Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -305,7 +319,7 @@ export function createGalaxyState(
     enrollment = { status: 'closed', windowEndsAt: now, closedAt: now },
   } = options;
   return GalaxyStateSchema.parse({
-    schemaVersion: 16,
+    schemaVersion: 17,
     generatorVersion,
     templateVersion,
     galaxyId,

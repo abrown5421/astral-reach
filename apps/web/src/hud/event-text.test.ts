@@ -68,6 +68,13 @@ describe('favor events (AR-0118)', () => {
     ).toBe('Your people’s favor fell to Neutral.');
   });
 
+  it('notes favor held back while away', () => {
+    expect(eventText(event('favor-held-back', { holders: ['crew'] }))).toMatchObject({
+      tone: 'info',
+      cue: null,
+    });
+  });
+
   it('tells the underground’s story, and a conquered people’s integration', () => {
     expect(eventText(event('underground-formed', {})).text).toContain('gone underground');
     expect(eventText(event('underground-purged', {}))).toMatchObject({

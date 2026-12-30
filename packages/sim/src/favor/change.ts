@@ -12,6 +12,7 @@ import type { GalaxyState } from '../galaxy/index.js';
 import { combinedFavor, factionPopulation, influenceWeights } from './combined.js';
 import { ARI_HOLDER } from './holders.js';
 import { favorRecordAt, favorValue, withRestShift } from './fading.js';
+import { FAVOR_HELD_BACK_EVENT, OFFLINE_FLOORS, offlineFloorApplies } from './offline.js';
 import {
   FAVOR_LOG_LENGTH,
   type CommanderFavor,
@@ -154,34 +155,54 @@ export function applyFavorChanges(
   const before = (id: string) => favorValue(favor.holders[id] as FavorRecord, now);
   const isFaction = (id: string) => favor.holders[id]?.kind === 'internal-faction';
 
-  // Each holder's change within 0–100, and for internal factions, at most one tier down.
-  const applied = new Map<string, number>();
-  for (const [id, delta] of requested) {
-    const value = before(id);
-    let target = clampFavor(value + delta);
-    if (isFaction(id) && delta < 0) target = Math.max(target, oneTierFloor(value));
-    // A.R.I. after defection never rises (0099 F1, 0080).
-    if (favor.holders[id]?.ariDefected === true) target = Math.min(target, value);
-    applied.set(id, target - value);
-  }
-
-  // The combined total drops at most one tier: scale the factions' losses down together.
   const weights = factionInfluence(state, commanderId);
   const combinedBefore = combinedFavor(weights, before);
-  if (combinedBefore !== null) {
-    let gains = 0;
-    let losses = 0;
-    for (const [id, d] of applied) {
-      const w = weights[id] ?? 0;
-      if (d > 0) gains += w * d;
-      else losses += w * d;
+
+  /** Each holder's change after the caps; with `floored`, the offline floor too (AR-0125). */
+  const capped = (floored: boolean): Map<string, number> => {
+    const made = new Map<string, number>();
+    // Within 0–100, and for internal factions, at most one tier down.
+    for (const [id, delta] of requested) {
+      const value = before(id);
+      let target = clampFavor(value + delta);
+      if (isFaction(id) && delta < 0) {
+        target = Math.max(target, oneTierFloor(value));
+        // Away, ambient losses stop at the faction floor (never lowering one already below).
+        if (floored) target = Math.max(target, Math.min(value, OFFLINE_FLOORS.faction));
+      }
+      // A.R.I. after defection never rises (0099 F1, 0080).
+      if (favor.holders[id]?.ariDefected === true) target = Math.min(target, value);
+      made.set(id, target - value);
     }
-    const floor = oneTierFloor(combinedBefore);
-    if (losses < 0 && combinedBefore + gains + losses < floor) {
-      const k = Math.max(0, (floor - combinedBefore - gains) / losses - SCALE_MARGIN);
-      for (const [id, d] of applied) if (isFaction(id) && d < 0) applied.set(id, d * k);
+    // The combined total drops at most one tier (and, away, not below its offline floor): scale
+    // the factions' losses down together.
+    if (combinedBefore !== null) {
+      let gains = 0;
+      let losses = 0;
+      for (const [id, d] of made) {
+        const w = weights[id] ?? 0;
+        if (d > 0) gains += w * d;
+        else losses += w * d;
+      }
+      let floor = oneTierFloor(combinedBefore);
+      if (floored) floor = Math.max(floor, Math.min(combinedBefore, OFFLINE_FLOORS.combined));
+      if (losses < 0 && combinedBefore + gains + losses < floor) {
+        const k = Math.max(0, (floor - combinedBefore - gains) / losses - SCALE_MARGIN);
+        for (const [id, d] of made) if (isFaction(id) && d < 0) made.set(id, d * k);
+      }
     }
-  }
+    return made;
+  };
+
+  // The offline floor holds back ambient losses while the Commander is away (AR-0125).
+  const floored = source === 'ambient' && offlineFloorApplies(state, commanderId, now);
+  const applied = capped(floored);
+  const heldBack = floored
+    ? [...capped(false)].flatMap(([id, d]) => {
+        const held = (applied.get(id) as number) - d;
+        return held > SCALE_MARGIN ? [{ holderId: id, held }] : [];
+      })
+    : [];
 
   const holders: Record<string, FavorRecord> = { ...favor.holders };
   const entries: FavorLogEntry[] = [];
@@ -227,6 +248,13 @@ export function applyFavorChanges(
         data: { from: fromTier, to: toTier },
       });
     }
+  }
+  if (heldBack.length > 0) {
+    events.push({
+      kind: FAVOR_HELD_BACK_EVENT,
+      commanderId,
+      data: { reason, holders: heldBack.map((h) => h.holderId) },
+    });
   }
   const log = [...favor.log, ...entries].slice(-FAVOR_LOG_LENGTH);
   return {

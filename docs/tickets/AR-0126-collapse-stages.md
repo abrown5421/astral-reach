@@ -6,7 +6,7 @@
 | Epic | E12 Favor and factions |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0121](done/AR-0121-internal-factions.md), [AR-0125](AR-0125-offline-favor-floor.md) |
+| Depends on | [AR-0121](done/AR-0121-internal-factions.md), [AR-0125](done/AR-0125-offline-favor-floor.md) |
 | Canon | [0082](../lore/decisions/0082-collapse-and-retirement.md), [0062](../lore/decisions/0062-no-win-audit-floors.md), [0029](../lore/decisions/0029-favor-system.md), [factions and favor](../lore/mechanics/factions-and-favor.md) |
 | Branch | `feat-ar-0126-collapse-stages` |
 | PR | |
