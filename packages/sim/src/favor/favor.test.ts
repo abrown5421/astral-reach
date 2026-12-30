@@ -30,7 +30,8 @@ import {
   type FavorTier,
 } from '../index.js';
 
-const AT = T0 + 1000;
+// At the start, so these tests see no fading (AR-0119 tests fading).
+const AT = T0;
 const deliberate: FavorChangeOptions = { source: 'deliberate', reason: 'test-change', now: AT };
 
 /** Commander a's favor with each holder, set to these values. */
@@ -92,7 +93,7 @@ describe('changing favor (AR-0118)', () => {
     const down = changeFavor(up.state, 'a', 'ari', -10, {
       source: 'ambient',
       reason: 'test-drift',
-      now: AT + 1,
+      now: AT,
     });
     expect(favorOf(down.state, 'a').log).toEqual([
       {
@@ -105,7 +106,7 @@ describe('changing favor (AR-0118)', () => {
         value: 65,
       },
       {
-        at: AT + 1,
+        at: AT,
         holderId: 'ari',
         source: 'ambient',
         reason: 'test-drift',

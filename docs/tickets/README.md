@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0119](AR-0119-favor-fading.md) — Favor fading (E12)
 - [AR-0120](AR-0120-ripples-and-opinions.md) — Ripples and opinions (E12)
 - [AR-0121](AR-0121-internal-factions.md) — Internal factions (E12)
 - [AR-0122](AR-0122-faction-trouble.md) — Faction trouble (E12)
@@ -348,6 +347,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0119](done/AR-0119-favor-fading.md) — Favor fading (E12)
 - [AR-0118](done/AR-0118-favor-core.md) — Favor core (E12)
 - [AR-0403](done/AR-0403-system-network-development-level.md) — System Network's Development path at level 3 (E11)
 - [AR-0116](done/AR-0116-milestone-panel.md) — Milestone panel (E11)

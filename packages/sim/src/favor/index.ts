@@ -21,7 +21,10 @@ export {
   FavorHolderKindSchema,
   FavorLogEntrySchema,
   FavorReasonSchema,
+  CommanderFavorV1Schema,
   FavorRecordSchema,
+  FavorRecordV1Schema,
+  RestShiftSchema,
   FavorSourceSchema,
   type CommanderFavor,
   type FavorHolderId,
@@ -29,6 +32,7 @@ export {
   type FavorLogEntry,
   type FavorRecord,
   type FavorSource,
+  type RestShift,
 } from './schema.js';
 export {
   ARI_HOLDER,
@@ -47,12 +51,14 @@ export {
   COMBINED_FAVOR_TIER_CHANGED_EVENT,
   FAVOR_TIER_CHANGED_EVENT,
   favorOf,
-  favorValue,
   favorWith,
+  markAriDefected,
   peopleFavor,
+  shiftRestPoint,
   type FavorChange,
   type FavorChanged,
   type FavorChangeOptions,
 } from './change.js';
 export { FAVOR_PART, FAVOR_PART_ID, startingFavor } from './part.js';
 export { FAVOR_VIEW_PART, favorPart, FavorPartSchema, type FavorPart } from './view.js';
+export { favorRecordAt, favorValue, restPointAt, withRestShift } from './fading.js';

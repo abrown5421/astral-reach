@@ -4,7 +4,8 @@
 import { z } from 'zod';
 import { RealTimestampSchema } from '../time/index.js';
 import { viewPart } from '../views/index.js';
-import { favorOf, favorValue, peopleFavor } from './change.js';
+import { favorOf, peopleFavor } from './change.js';
+import { favorValue } from './fading.js';
 import { INTERNAL_FACTION_TYPES, internalFactionType } from './holders.js';
 import {
   FavorHolderIdSchema,

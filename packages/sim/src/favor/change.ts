@@ -10,6 +10,8 @@
 import type { EventInput } from '../commands/index.js';
 import type { GalaxyState } from '../galaxy/index.js';
 import { combinedFavor, influenceWeights } from './combined.js';
+import { ARI_HOLDER } from './holders.js';
+import { favorRecordAt, favorValue, withRestShift } from './fading.js';
 import {
   FAVOR_LOG_LENGTH,
   type CommanderFavor,
@@ -32,12 +34,6 @@ export function favorOf(state: GalaxyState, commanderId: string): CommanderFavor
   return Object.hasOwn(state.favor, commanderId)
     ? (state.favor[commanderId] as CommanderFavor)
     : NONE;
-}
-
-/** A record's value at `now`. Fading arrives with AR-0119; until then it holds. */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- AR-0119 fades from `setAt` to `now`.
-export function favorValue(record: FavorRecord, now: number): number {
-  return record.value;
 }
 
 /** The Commander's favor with a holder at `now`, or null if they have none with it. */
@@ -140,6 +136,8 @@ export function applyFavorChanges(
     const value = before(id);
     let target = clampFavor(value + delta);
     if (isFaction(id) && delta < 0) target = Math.max(target, oneTierFloor(value));
+    // A.R.I. after defection never rises (0099 F1, 0080).
+    if (favor.holders[id]?.ariDefected === true) target = Math.min(target, value);
     applied.set(id, target - value);
   }
 
@@ -165,10 +163,10 @@ export function applyFavorChanges(
   const entries: FavorLogEntry[] = [];
   const events: EventInput[] = [];
   for (const [id, d] of applied) {
-    const record = favor.holders[id] as FavorRecord;
-    const from = before(id);
+    const record = favorRecordAt(favor.holders[id] as FavorRecord, now);
+    const from = record.value;
     const value = clampFavor(from + d);
-    holders[id] = { ...record, value, setAt: now };
+    holders[id] = { ...record, value };
     entries.push({
       at: now,
       holderId: id,
@@ -190,7 +188,7 @@ export function applyFavorChanges(
     }
   }
   if (combinedBefore !== null) {
-    const after = combinedFavor(weights, (id) => (holders[id] as FavorRecord).value);
+    const after = combinedFavor(weights, (id) => favorValue(holders[id] as FavorRecord, now));
     const fromTier = favorTier(combinedBefore);
     const toTier = favorTier(after as number);
     if (fromTier !== toTier) {
@@ -220,4 +218,38 @@ export function changeFavor(
   options: FavorChangeOptions,
 ): FavorChanged {
   return applyFavorChanges(state, commanderId, [{ holderId, delta }], options);
+}
+
+/** Moves a holder's rest point by `by` until `until` (a purge, AR-0123). */
+export function shiftRestPoint(
+  state: GalaxyState,
+  commanderId: string,
+  holderId: string,
+  shift: { readonly by: number; readonly until: number },
+  now: number,
+): GalaxyState {
+  const favor = favorOf(state, commanderId);
+  const record = favor.holders[holderId];
+  if (record === undefined) throw new Error(`${commanderId} has no favor with "${holderId}".`);
+  return withFavor(state, commanderId, {
+    ...favor,
+    holders: { ...favor.holders, [holderId]: withRestShift(record, shift, now) },
+  });
+}
+
+/**
+ * Marks the Commander's A.R.I. favor as after defection (E26; 0080): from `now` it no longer fades
+ * and never rises.
+ */
+export function markAriDefected(state: GalaxyState, commanderId: string, now: number): GalaxyState {
+  const favor = favorOf(state, commanderId);
+  const record = favor.holders[ARI_HOLDER];
+  if (record === undefined) throw new Error(`${commanderId} has no favor with A.R.I.`);
+  return withFavor(state, commanderId, {
+    ...favor,
+    holders: {
+      ...favor.holders,
+      [ARI_HOLDER]: { ...favorRecordAt(record, now), ariDefected: true },
+    },
+  });
 }

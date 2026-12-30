@@ -11,7 +11,7 @@ import { ChangeIndexSchema } from '../changes/schema.js';
 import { GameEventSchema } from '../commands/events.js';
 import { CommanderDepartmentsSchema, CommanderDepartmentsV1Schema } from '../departments/schema.js';
 import { CommanderTasksSchema } from '../departments/tasks-schema.js';
-import { CommanderFavorSchema } from '../favor/schema.js';
+import { CommanderFavorSchema, CommanderFavorV1Schema } from '../favor/schema.js';
 import { CommanderMilestonesSchema, CommanderMilestonesV1Schema } from '../milestones/state.js';
 import { CommanderIdSchema, type CommanderId } from './ids.js';
 import { SeedSchema, seedToHex } from '../seed/index.js';
@@ -221,11 +221,20 @@ export const GalaxyStateV11Schema = GalaxyStateV10Schema.extend({
  */
 export const GalaxyStateV12Schema = GalaxyStateV11Schema.extend({
   schemaVersion: z.literal(12),
+  favor: z.record(CommanderIdSchema, CommanderFavorV1Schema),
+});
+
+/**
+ * Version 13 (AR-0119): favor records may carry rest shifts and, for A.R.I., the mark of
+ * defection. Otherwise the same as version 12.
+ */
+export const GalaxyStateV13Schema = GalaxyStateV12Schema.extend({
+  schemaVersion: z.literal(13),
   favor: z.record(CommanderIdSchema, CommanderFavorSchema),
 });
 
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV12Schema;
+export const GalaxyStateSchema = GalaxyStateV13Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -262,7 +271,7 @@ export function createGalaxyState(
     enrollment = { status: 'closed', windowEndsAt: now, closedAt: now },
   } = options;
   return GalaxyStateSchema.parse({
-    schemaVersion: 12,
+    schemaVersion: 13,
     generatorVersion,
     templateVersion,
     galaxyId,

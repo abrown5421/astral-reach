@@ -2326,6 +2326,27 @@ export const tuning = defineTuning({
     }),
   },
   favor: {
+    restPoints: entry({
+      schema: z.strictObject({
+        internalFactions: z.number().min(0).max(100),
+        enclaves: z.number().min(0).max(100),
+        npcFactions: z.number().min(0).max(100),
+        ariBeforeDefection: z.number().min(0).max(100),
+      }),
+      value: { internalFactions: 50, enclaves: 50, npcFactions: 50, ariBeforeDefection: 60 },
+      unit: 'amount',
+      description:
+        'The favor each holder fades toward (0099 F1): Neutral for internal factions and Enclaves (and NPC factions), Friendly for A.R.I. before defection. After defection A.R.I. favor does not fade.',
+      source: { settled: '0099' },
+    }),
+    fadeHalfLife: entry({
+      schema: GameDurationSchema,
+      value: gameYears(7),
+      unit: 'gameDuration',
+      description:
+        'How long fading takes to halve the distance between favor and its rest point (0099 F5: 7 game years, 7 real days).',
+      source: { settled: '0099' },
+    }),
     startingFavor: entry({
       schema: z.strictObject({
         crew: z.number().min(0).max(100),
