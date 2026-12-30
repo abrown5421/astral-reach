@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "generatorVersion": 1,
+  "name": "away-report",
+  "description": "Commander a has just set two dev timers (Survey, about 4 real hours; Calibration, about 8) and nothing to report yet. Skip a day or two on the dev clock and open the galaxy: the \"while you were away\" report (AR-0098) lists both.",
+  "seed": "away-report",
+  "steps": [
+    { "step": "add-commander", "label": "a" },
+    {
+      "step": "command",
+      "as": "a",
+      "command": { "type": "dev-schedule", "label": "Survey", "afterGameHours": 1440 }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": { "type": "dev-schedule", "label": "Calibration", "afterGameHours": 2880 }
+    },
+    {
+      "step": "expect",
+      "as": "a",
+      "view": {
+        "parts": {
+          "report": { "events": [] },
+          "devNotes": { "pendingTimers": [{ "label": "Survey" }, { "label": "Calibration" }] }
+        }
+      }
+    }
+  ]
+}

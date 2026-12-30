@@ -175,7 +175,7 @@ describe('galaxy store migration on read', () => {
     };
     const upgraded = {
       ...old,
-      schemaVersion: 5,
+      schemaVersion: 6,
       templateVersion: 1,
       enrollment: { status: 'closed', windowEndsAt: old.createdAt, closedAt: old.createdAt },
     };

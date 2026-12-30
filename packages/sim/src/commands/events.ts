@@ -1,8 +1,9 @@
-// Events (AR-0009): what commands and, later, timers report. They feed readouts, reports, warnings
-// and text. They are returned, not stored here; later epics decide what to keep.
+// Events (AR-0009): what commands and timers report. They feed readouts, reports, warnings and text.
+// Each Commander's recent events are kept in the galaxy for the "while you were away" report
+// (AR-0098, views/event-log.ts).
 
 import { z } from 'zod';
-import { CommanderIdSchema } from '../galaxy/index.js';
+import { CommanderIdSchema } from '../galaxy/ids.js';
 import { GameDateSchema, RealTimestampSchema } from '../time/index.js';
 
 /** What happened, when (real and game time), and which Commander it concerns (null: no one in particular). */

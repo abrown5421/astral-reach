@@ -82,6 +82,7 @@ describe('viewFor', () => {
           galaxy: { galaxyId: state.galaxyId, createdAt: T0, commanderCount: 2 },
           self: { id: A, joinedAt: T0, status: 'active', start: null },
           interface: { stage: 'vessel', unlocks: [] },
+          report: { since: T0, events: [] },
         },
       },
     });
@@ -93,6 +94,7 @@ describe('viewFor', () => {
       'flags',
       'galaxy',
       'interface',
+      'report',
       'self',
       'vault',
     ]);

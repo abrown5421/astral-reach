@@ -14,3 +14,4 @@ export {
   type ViewRegistry,
   type ViewResult,
 } from './view.js';
+export { logEvents } from './event-log.js';

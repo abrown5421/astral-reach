@@ -363,3 +363,21 @@
   color: var(--color-warning);
   font-size: var(--font-size-sm);
 }
+
+.report {
+  margin-bottom: var(--space-4);
+}
+
+.reportLines {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
+}
+
+.reportCount {
+  color: var(--color-text-muted);
+  font-family: var(--font-data);
+}
+
+.reportMore {
+  margin: var(--space-2) 0 0;
+}

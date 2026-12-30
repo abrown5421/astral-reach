@@ -79,6 +79,8 @@ export {
   SelfPartSchema,
   ViewResponseSchema,
   VisibleEventsSchema,
+  ReportPartSchema,
+  type ReportPart,
   type CommanderViewBody,
   type ViewResponse,
 } from './view.js';

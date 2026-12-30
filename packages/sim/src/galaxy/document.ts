@@ -6,12 +6,13 @@ import {
   GalaxyStateV3Schema,
   GalaxyStateV4Schema,
   GalaxyStateV5Schema,
+  GalaxyStateV6Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 5,
+  currentVersion: 6,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -19,6 +20,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     3: GalaxyStateV3Schema,
     4: GalaxyStateV4Schema,
     5: GalaxyStateV5Schema,
+    6: GalaxyStateV6Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -62,6 +64,13 @@ export const GALAXY_DOCUMENT = defineDocumentType({
           },
         ]),
       ),
+    })),
+    // 5 → 6 (AR-0098): Commanders' recent events are kept for the "while you were away" report.
+    // Nothing was kept before, so every log starts empty.
+    5: migration(GalaxyStateV5Schema, GalaxyStateV6Schema, (doc) => ({
+      ...doc,
+      schemaVersion: 6 as const,
+      eventLogs: {},
     })),
   },
 });

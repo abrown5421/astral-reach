@@ -12,11 +12,13 @@ import {
   type GalaxyState,
 } from '@astral-reach/sim';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { TTL_SAFE_CLOCK_START } from '../testing/clock.js';
 import { newAccountId, type PlayerAccount } from '../stores/accounts.js';
 import { INVITE_ALPHABET, normalizeInviteCode } from '../stores/invites.js';
 import { useTestApi } from '../testing/harness.js';
 
-const api = useTestApi();
+// Rate-limit counters expire through a TTL index, which deletes by real time (AR-0369).
+const api = useTestApi({ clockStart: TTL_SAFE_CLOCK_START });
 const JSON_HEADERS = { 'content-type': 'application/json' };
 const CAP = tuning.lifecycle.inviteCodeCap.value;
 

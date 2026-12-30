@@ -4,7 +4,8 @@
 // - a top bar: the Commander, the galaxy, the game date and real time (both counting on server
 //   time), and the milestone (a placeholder until E11);
 // - the panel list ("Panels"), the main area at one Command Depth (AR-0381, 0119), and the event
-//   feed. A galaxy opens at the Overview (every panel's card and the attention list); a panel opens
+//   feed, topped by the "while you were away" report when there is one (AR-0098, ./report.ts).
+//   A galaxy opens at the Overview (every panel's card and the attention list); a panel opens
 //   at its Focus; a panel's Detail views go one depth further. A trail leads back up.
 // Panels show by interface stage and unlocks (AR-0057, ./interface.ts); new ones are announced once.
 // The view refreshes on a timer, on focus and when a timer ends (AR-0058, ../galaxy/view-refresh.ts);
@@ -28,6 +29,7 @@ import { Button, Dialog, LoadingState, Notice, Panel, type PanelCues } from '../
 import { EventList, GameDateDisplay, TimerDoneContext, type EventItem } from '../widgets';
 import { eventText } from './event-text';
 import { useHudInterface, type Announcement } from './interface';
+import { reportLines, useReport, type Report } from './report';
 import {
   panelById,
   STAGES,
@@ -117,6 +119,7 @@ function Hud({
   const refresh = useViewRefresh(refetch);
   const [helpOpen, setHelpOpen] = useState(false);
   const ui = useHudInterface(galaxyId, loaded);
+  const report = useReport(galaxyId, loaded);
   const visible = ui.panels;
   const depth: CommandDepth =
     panelId === undefined ? 'overview' : detailId === undefined ? 'focus' : 'detail';
@@ -244,7 +247,7 @@ function Hud({
             <div className={styles.depthStack}>{detail.render(context)}</div>
           )}
         </main>
-        <Feed galaxyId={galaxyId} />
+        <Feed galaxyId={galaxyId} report={report} />
         <UnlockNotice announcement={helpOpen ? null : ui.announcement} onClose={ui.acknowledge} />
         <Dialog open={helpOpen} title="Keyboard shortcuts" onClose={() => setHelpOpen(false)}>
           <dl className={styles.shortcuts}>
@@ -536,7 +539,7 @@ function shortId(galaxyId: string): string {
   return galaxyId.replace(/^galaxy-/, '').slice(0, 8);
 }
 
-function Feed({ galaxyId }: { readonly galaxyId: string }) {
+function Feed({ galaxyId, report }: { readonly galaxyId: string; readonly report: Report }) {
   const events = useSelector((state: Parameters<typeof selectFeed>[0]) =>
     selectFeed(state, galaxyId),
   );
@@ -549,6 +552,7 @@ function Feed({ galaxyId }: { readonly galaxyId: string }) {
   }));
   return (
     <aside className={styles.feed} aria-labelledby="hud-feed-title">
+      <AwayReport report={report} />
       <h2 id="hud-feed-title" className={styles.feedTitle}>
         Events
       </h2>
@@ -559,6 +563,34 @@ function Feed({ galaxyId }: { readonly galaxyId: string }) {
         <EventList label="Events" events={items} />
       )}
     </aside>
+  );
+}
+
+/** What resolved since the last visit (AR-0098): grouped by kind, capped, dismissable. */
+function AwayReport({ report }: { readonly report: Report }) {
+  if (report.events.length === 0) return null;
+  const { lines, more } = reportLines(report.events);
+  return (
+    <Notice
+      tone="info"
+      title="While you were away"
+      className={styles.report}
+      onDismiss={report.dismiss}
+    >
+      <ul className={styles.reportLines} aria-label="While you were away">
+        {lines.map((line) => (
+          <li key={line.kind} data-kind={line.kind}>
+            {line.text}
+            {line.count > 1 && <span className={styles.reportCount}> ×{line.count}</span>}
+          </li>
+        ))}
+      </ul>
+      {more > 0 && (
+        <p className={styles.reportMore}>
+          <a href="#hud-feed-title">{more} more in the feed</a>
+        </p>
+      )}
+    </Notice>
   );
 }
 

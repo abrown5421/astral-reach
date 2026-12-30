@@ -6851,7 +6851,7 @@
                       "  pm.expect(view.galaxyId).to.eql(pm.variables.get('galaxyId'));",
                       "  pm.expect(view.commanderId).to.eql(pm.variables.get('commanderId'));",
                       "  pm.expect(view.computedAt).to.be.a('number');",
-                      "  pm.expect(view.parts).to.have.keys('galaxy', 'self', 'devNotes');",
+                      "  pm.expect(view.parts).to.have.keys('galaxy', 'self', 'interface', 'report', 'devNotes');",
                       "});"
                     ]
                   }

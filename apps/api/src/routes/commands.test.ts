@@ -131,7 +131,12 @@ describe('outside local and test', () => {
       expect(Object.keys(rules.commands.definitions)).toEqual([]);
       // Only the game's own timers: neglect decay (AR-0097).
       expect(Object.keys(rules.timerKinds)).toEqual(['neglect-decay']);
-      expect(Object.keys(rules.views.parts).sort()).toEqual(['galaxy', 'interface', 'self']);
+      expect(Object.keys(rules.views.parts).sort()).toEqual([
+        'galaxy',
+        'interface',
+        'report',
+        'self',
+      ]);
       expect(rules.views.parts['interface']).toBe(BASE_VIEW_PARTS.interface);
     }
     for (const env of ['local', 'test'] as const) {

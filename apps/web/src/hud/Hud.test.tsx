@@ -24,6 +24,22 @@ function view(notes: string[] = [], pendingTimers: { label: string; endsAt: numb
   };
 }
 
+/** An event from the "while you were away" report, `minutes` after the start. */
+function awayEvent(kind: string, minutes: number, data: unknown = {}) {
+  return {
+    kind,
+    data,
+    at: START + minutes * 60_000,
+    gameDate: { year: 1, month: 1, day: 1, hour: 0, dayOfYear: 1 },
+    commanderId: 'commander-a',
+  };
+}
+
+function withReport(events: readonly ReturnType<typeof awayEvent>[]) {
+  const base = view();
+  return { ...base, parts: { ...base.parts, report: { since: START, events } } };
+}
+
 function signedIn() {
   const store = makeStore();
   store.dispatch(sessionStarted(session('token-1')));
@@ -198,6 +214,56 @@ describe('the HUD', () => {
       type: 'dev-note',
       text: 'first',
     });
+  });
+
+  it('shows the "while you were away" report, feeds its events once, and remembers a dismissal', async () => {
+    localStorage.clear();
+    const away = [
+      awayEvent('dev-timer-fired', 10, { label: 'Survey' }),
+      awayEvent('dev-timer-fired', 20, { label: 'Calibration' }),
+      awayEvent('neglect-decay', 30, { holdingId: 'outpost-1' }),
+    ];
+    fakeFetch({
+      [VIEW_PATH]: () => Response.json({ view: withReport(away) }),
+      'GET /api/me': () => Response.json(profile()),
+    });
+    const first = renderApp(`/galaxy/${GALAXY_ID}`, signedIn());
+    const report = await screen.findByRole('list', { name: 'While you were away' });
+    expect(
+      within(report)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['Dev timer done: Calibration ×2', 'An outer holding was lost to neglect.']);
+    const feed = screen.getByRole('list', { name: 'Events' });
+    expect(within(feed).getAllByRole('listitem')).toHaveLength(3);
+    // A refresh with the same report adds nothing more to the feed.
+    expect(first.store.getState().feed.byGalaxy[GALAXY_ID]).toHaveLength(3);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByRole('list', { name: 'While you were away' })).toBeNull();
+    first.unmount();
+
+    // A reload with the same events: the dismissal holds.
+    renderApp(`/galaxy/${GALAXY_ID}`, signedIn());
+    expect(await screen.findByRole('main', { name: 'Overview' })).toBeDefined();
+    expect(screen.queryByRole('list', { name: 'While you were away' })).toBeNull();
+  });
+
+  it('caps a long report, with the rest in the feed', async () => {
+    localStorage.clear();
+    const away = Array.from({ length: 7 }, (_, i) => awayEvent(`kind-${i}`, i + 1));
+    fakeFetch({
+      [VIEW_PATH]: () => Response.json({ view: withReport(away) }),
+      'GET /api/me': () => Response.json(profile()),
+    });
+    renderApp(`/galaxy/${GALAXY_ID}`, signedIn());
+    const report = await screen.findByRole('list', { name: 'While you were away' });
+    expect(within(report).getAllByRole('listitem')).toHaveLength(5);
+    const more = screen.getByRole('link', { name: '2 more in the feed' });
+    expect(more.getAttribute('href')).toBe('#hud-feed-title');
+    expect(
+      within(screen.getByRole('list', { name: 'Events' })).getAllByRole('listitem'),
+    ).toHaveLength(7);
   });
 
   it('switches panels from the keyboard, lists the shortcuts, and ignores keys while typing', async () => {

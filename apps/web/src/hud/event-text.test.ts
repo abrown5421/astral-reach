@@ -19,6 +19,7 @@ describe('event sounds', () => {
       'notify-timer-complete',
     );
     expect(eventText(event('commander-ownerless')).cue).toBe('notify-warning');
+    expect(eventText(event('neglect-decay')).cue).toBe('notify-warning');
     expect(eventText(event('survey-complete')).cue).toBeNull();
   });
 

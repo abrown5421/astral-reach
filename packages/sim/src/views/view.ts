@@ -8,6 +8,7 @@ import type { GameEvent } from '../commands/index.js';
 import {
   CommanderViewEnvelopeSchema,
   GalaxyInfoPartSchema,
+  ReportPartSchema,
   SelfPartSchema,
 } from '../contract/view.js';
 import { InterfacePartSchema, STARTING_INTERFACE } from '../contract/interface.js';
@@ -76,6 +77,13 @@ export const BASE_VIEW_PARTS = {
     stage: STARTING_INTERFACE.stage,
     unlocks: [...STARTING_INTERFACE.unlocks],
   })),
+  // What happened since the stored last visit (AR-0098). The read path builds the view before it
+  // records this visit, so the report counts from the previous one.
+  report: viewPart(ReportPartSchema, (state, commanderId) => {
+    const since = state.commanders[commanderId]?.lastVisitAt ?? state.createdAt;
+    const events = (state.eventLogs[commanderId] ?? []).filter((event) => event.at > since);
+    return { since, events };
+  }),
 } as const;
 
 export const VIEWS = defineViewParts(BASE_VIEW_PARTS);
