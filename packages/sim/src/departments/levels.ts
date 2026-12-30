@@ -2,8 +2,8 @@
 // Raising a level is a task Engineering leads, as it builds the department's level structure (a
 // lab, a sickbay, a refinery, …), and it needs two things, each a small hook later epics fill in:
 //
-// - a milestone: the Commander's milestones cap each department's level (E11). Until milestones
-//   exist the game allows no raises; dev tools and tests use a placeholder cap of level 2.
+// - a milestone: the Commander's milestones cap each department's level (the unlock registry,
+//   AR-0113: level 2 at milestone 4, 3 at 7, 4 at 11, 5 at 15). Tests use fixed stand-in caps.
 // - the structure's materials, taken as the task's inputs when it starts (E15, E21 recipes). None
 //   until recipes exist.
 //
@@ -51,13 +51,13 @@ export interface DepartmentLevelHooks {
   ) => readonly TaskInput[];
 }
 
-/** Before milestones (E11): no department can be raised. */
+/** A stand-in for tests: no department can be raised. */
 export const NO_LEVEL_MILESTONES: DepartmentLevelHooks = {
   milestoneCap: () => 1,
   structure: () => [],
 };
 
-/** The placeholder for dev tools and tests until E11: level 2 allowed, structures free. */
+/** A stand-in for tests: level 2 allowed, structures free. */
 export const PLACEHOLDER_LEVEL_HOOKS: DepartmentLevelHooks = {
   milestoneCap: () => 2,
   structure: () => [],

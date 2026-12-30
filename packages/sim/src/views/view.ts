@@ -11,8 +11,9 @@ import {
   ReportPartSchema,
   SelfPartSchema,
 } from '../contract/view.js';
-import { InterfacePartSchema, STARTING_INTERFACE } from '../contract/interface.js';
+import { InterfacePartSchema } from '../contract/interface.js';
 import type { GalaxyState } from '../galaxy/index.js';
+import { milestoneInterface, unlocksPart, UnlocksPartSchema } from '../milestones/unlocks.js';
 import { gameDateAt, RealTimestampSchema } from '../time/index.js';
 
 /** One slice of a view: its schema and a pure function that builds it for a Commander. */
@@ -54,8 +55,8 @@ export function defineViewParts<const Parts extends PartsShape>(parts: Parts): V
 }
 
 /**
- * The parts every view has: galaxy information, the Commander's own identity and their interface
- * (stage and unlocks; a placeholder until milestones grant them in E11). Systems add more.
+ * The parts every view has: galaxy information, the Commander's own identity, their interface
+ * (stage and unlock keys) and unlocks from milestones, and the away report. Systems add more.
  */
 export const BASE_VIEW_PARTS = {
   galaxy: viewPart(GalaxyInfoPartSchema, (state) => ({
@@ -73,10 +74,12 @@ export const BASE_VIEW_PARTS = {
       start: self.start ?? null,
     };
   }),
-  interface: viewPart(InterfacePartSchema, () => ({
-    stage: STARTING_INTERFACE.stage,
-    unlocks: [...STARTING_INTERFACE.unlocks],
-  })),
+  // The interface stage and unlock keys the Commander's milestones give (AR-0113).
+  interface: viewPart(InterfacePartSchema, (state, commanderId) =>
+    milestoneInterface(state, commanderId),
+  ),
+  // Every unlock held, when it came, and the caps it sets (AR-0113), so the UI can show what's new.
+  unlocks: viewPart(UnlocksPartSchema, unlocksPart),
   // What happened since the stored last visit (AR-0098). The read path builds the view before it
   // records this visit, so the report counts from the previous one.
   report: viewPart(ReportPartSchema, (state, commanderId) => {

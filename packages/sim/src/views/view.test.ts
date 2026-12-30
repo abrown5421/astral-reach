@@ -82,6 +82,20 @@ describe('viewFor', () => {
           galaxy: { galaxyId: state.galaxyId, createdAt: T0, commanderCount: 2 },
           self: { id: A, joinedAt: T0, status: 'active', start: null },
           interface: { stage: 'vessel', unlocks: [] },
+          // Placed directly, the Commander has no milestones yet (they come at the first check).
+          unlocks: {
+            milestone: 0,
+            unlocks: [],
+            caps: {
+              departmentLevel: 1,
+              jumpStage: 1,
+              cargoTier: 1,
+              storageTier: 1,
+              surveyCapability: 1,
+              commsRange: 'system',
+            },
+            canBuildTranslocator: false,
+          },
           report: { since: T0, events: [] },
         },
       },
@@ -96,6 +110,7 @@ describe('viewFor', () => {
       'interface',
       'report',
       'self',
+      'unlocks',
       'vault',
     ]);
     expect(result.ok && Object.keys(result.view).sort()).toEqual([

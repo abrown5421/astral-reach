@@ -23,8 +23,6 @@ import {
   CREW_TIMER_KINDS,
   defineTaskSystem,
   departmentsViewPart,
-  NO_LEVEL_MILESTONES,
-  PLACEHOLDER_LEVEL_HOOKS,
   raiseLevelCommand,
   raiseLevelKind,
   type DepartmentLevelHooks,
@@ -34,6 +32,7 @@ import {
 } from '../departments/index.js';
 import {
   MEASURE_PROVIDERS,
+  MILESTONE_LEVEL_HOOKS,
   withMilestoneCommandChecks,
   withMilestoneTimerChecks,
   type MeasureProviders,
@@ -72,8 +71,8 @@ export interface GameRules {
 /** The rules the game plays by; with `dev`, the dev commands, timers, view parts and actions too. */
 export function gameRules(options: { readonly dev: boolean }): GameRules {
   const { dev } = options;
-  // Until milestones (E11) no department can be raised; dev tools allow level 2 to try it out.
-  const levels = dev ? PLACEHOLDER_LEVEL_HOOKS : NO_LEVEL_MILESTONES;
+  // Milestones cap department levels (AR-0113); in dev, `grant-dev-milestone` reaches a cap.
+  const levels = MILESTONE_LEVEL_HOOKS;
   // Real task kinds arrive with their epics; the dev drills stand in until then (local and test).
   const tasks = defineTaskSystem({
     kinds: [raiseLevelKind(levels), ...(dev ? DEV_TASK_KINDS : [])],
