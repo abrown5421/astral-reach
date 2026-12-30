@@ -15,6 +15,7 @@ import {
 import type { ActionRegistry } from '../actions/index.js';
 import { STARTING_PARTS, type StartingParts } from '../commanders/index.js';
 import { defineCommandRegistry, type CommandRegistry } from '../commands/index.js';
+import { DEPARTMENTS_VIEW_PART } from '../departments/index.js';
 import { galaxyNameTexts } from '../space/galaxy-name.js';
 import { defineInlineTexts, type InlineTexts } from '../text/index.js';
 import { neglectTimerKinds, NO_HOLDINGS } from '../neglect/index.js';
@@ -50,7 +51,11 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       ...neglectTimerKinds(NO_HOLDINGS),
       ...(dev ? DEV_TIMER_KINDS : {}),
     }),
-    views: defineViewParts(dev ? { ...BASE_VIEW_PARTS, ...DEV_VIEW_PARTS } : BASE_VIEW_PARTS),
+    views: defineViewParts({
+      ...BASE_VIEW_PARTS,
+      departments: DEPARTMENTS_VIEW_PART,
+      ...(dev ? DEV_VIEW_PARTS : {}),
+    }),
     eventVisibility: defineEventVisibility({}),
     inlineTexts: defineInlineTexts([galaxyNameTexts]),
     devActions: dev ? DEV_ACTIONS : undefined,

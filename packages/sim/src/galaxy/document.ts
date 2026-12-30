@@ -1,3 +1,7 @@
+import { DEPARTMENTS_PART_ID, startingDepartments } from '../departments/starting.js';
+import type { CommanderDepartments } from '../departments/schema.js';
+import { createRng } from '../rng/index.js';
+import { childSeed, streamSeed } from '../seed/index.js';
 import { defineDocumentType, migration } from '../storage/index.js';
 import {
   GalaxyStateSchema,
@@ -7,12 +11,13 @@ import {
   GalaxyStateV4Schema,
   GalaxyStateV5Schema,
   GalaxyStateV6Schema,
+  GalaxyStateV7Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 6,
+  currentVersion: 7,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -21,6 +26,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     4: GalaxyStateV4Schema,
     5: GalaxyStateV5Schema,
     6: GalaxyStateV6Schema,
+    7: GalaxyStateV7Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -72,5 +78,19 @@ export const GALAXY_DOCUMENT = defineDocumentType({
       schemaVersion: 6 as const,
       eventLogs: {},
     })),
+    // 6 → 7 (AR-0101): Commanders gain their departments. Each existing Commander gets what a new
+    // one gets: the departments starting part's stream from the Commander's seed (generator
+    // version 1's derivation, the only version so far), built at the time they joined.
+    6: migration(GalaxyStateV6Schema, GalaxyStateV7Schema, (doc) => {
+      let sequence = doc.sequence;
+      const departments: Record<string, CommanderDepartments> = {};
+      for (const [id, commander] of Object.entries(doc.commanders)) {
+        const rng = createRng(
+          childSeed(streamSeed(doc.seed, 'commander', id), DEPARTMENTS_PART_ID),
+        );
+        departments[id] = startingDepartments(rng, commander.joinedAt, () => `head-${sequence++}`);
+      }
+      return { ...doc, schemaVersion: 7 as const, sequence, departments };
+    }),
   },
 });

@@ -17,6 +17,7 @@ export {
   GalaxyStateV4Schema,
   GalaxyStateV5Schema,
   GalaxyStateV6Schema,
+  GalaxyStateV7Schema,
   GalaxyStatusSchema,
   nextId,
   placedCommander,

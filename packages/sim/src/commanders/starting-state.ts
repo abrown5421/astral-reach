@@ -7,6 +7,7 @@
 // Parts must keep the arrival guarantees in mind (AR-0077); E35's solvability tests check the
 // combination.
 
+import { DEPARTMENTS_PART } from '../departments/part.js';
 import type { CommanderId, CommanderStart, GalaxyState } from '../galaxy/index.js';
 import { ensureNeglectWatch } from '../neglect/index.js';
 import type { Rng } from '../rng/index.js';
@@ -80,4 +81,4 @@ export const NEGLECT_WATCH_PART: StartingPart = {
 };
 
 /** The game's starting parts. Later epics add theirs here. */
-export const STARTING_PARTS = defineStartingParts([NEGLECT_WATCH_PART]);
+export const STARTING_PARTS = defineStartingParts([NEGLECT_WATCH_PART, DEPARTMENTS_PART]);

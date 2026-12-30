@@ -93,11 +93,13 @@ describe('galaxy document version 2', () => {
     if (!migrated.ok) throw new Error(migrated.error.message);
     expect(migrated.fromVersion).toBe(1);
     // Through version 2 (owned Commanders), 3 (AR-0063: template version 1), 4 (AR-0091: closed
-    // since its start), 5 (AR-0092: active, times at the galaxy's latest) and the current version 6
-    // (AR-0098: empty event logs).
+    // since its start), 5 (AR-0092: active, times at the galaxy's latest), 6 (AR-0098: empty
+    // event logs) and the current version 7 (AR-0101: departments, nine heads each).
     expect(migrated.value).toEqual({
       ...current,
-      schemaVersion: 6,
+      schemaVersion: 7,
+      sequence: current.sequence + 18,
+      departments: { a: expect.any(Object), b: expect.any(Object) },
       templateVersion: 1,
       enrollment,
       commanders: { a: placedCommander('a', T0), b: placedCommander('b', T0) },

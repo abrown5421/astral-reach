@@ -4,6 +4,7 @@
 import { z } from 'zod';
 import { describe, expect, it } from 'vitest';
 import { changesFor, defineChangeKinds, changeKind, recordChange } from '../changes/index.js';
+import { DEPARTMENTS_PART } from '../departments/index.js';
 import { createGalaxyState, GalaxyStateSchema, type GalaxyState } from '../galaxy/index.js';
 import { rootSeed } from '../seed/index.js';
 import { gameRules } from '../rules/index.js';
@@ -84,12 +85,12 @@ describe('addCommander (AR-0092)', () => {
     expect(GalaxyStateSchema.safeParse(result.state).success).toBe(true);
     // Pure: the input is unchanged, and the sequence moved on.
     expect(state.commanders).toEqual({});
-    expect(result.state.sequence).toBe(state.sequence + 2); // the Commander and its neglect timer
+    expect(result.state.sequence).toBe(state.sequence + 11); // the Commander, its neglect timer, 9 heads
   });
 
   it('skips a default ID a directly placed Commander already has', () => {
     const placed = placeCommanders(galaxy(), ['commander-0', 'commander-1'], T0);
-    expect(placed.sequence).toBe(4); // two Commanders and their neglect timers
+    expect(placed.sequence).toBe(22); // two Commanders, their neglect timers and 9 heads each
     const withGap = { ...placed, sequence: 0 };
     expect(nextCommanderId(withGap)).toBe('commander-2');
     const added = addCommander(withGap, { accountId: ACCOUNT_A, start: region(1), now: T0 });
@@ -113,7 +114,11 @@ describe('addCommander (AR-0092)', () => {
       'stand-in-a',
       'stand-in-b',
     ]);
-    expect(STARTING_PARTS.parts).toEqual([COMMANDER_RECORD_PART, NEGLECT_WATCH_PART]);
+    expect(STARTING_PARTS.parts).toEqual([
+      COMMANDER_RECORD_PART,
+      NEGLECT_WATCH_PART,
+      DEPARTMENTS_PART,
+    ]);
     expect(gameRules({ dev: false }).startingParts).toBe(STARTING_PARTS);
     expect(() => defineStartingParts([rollPart('commander-record')])).toThrow(/twice/);
     expect(() => defineStartingParts([rollPart('Bad_Id')])).toThrow(/Bad starting part/);
