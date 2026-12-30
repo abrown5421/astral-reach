@@ -26,12 +26,13 @@ import {
   GalaxyStateV10Schema,
   GalaxyStateV11Schema,
   GalaxyStateV12Schema,
+  GalaxyStateV13Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 12,
+  currentVersion: 13,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -46,6 +47,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     10: GalaxyStateV10Schema,
     11: GalaxyStateV11Schema,
     12: GalaxyStateV12Schema,
+    13: GalaxyStateV13Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -179,6 +181,12 @@ export const GALAXY_DOCUMENT = defineDocumentType({
       favor: Object.fromEntries(
         Object.values(doc.commanders).map((c) => [c.id, startingFavor(c.joinedAt)]),
       ),
+    })),
+    // 12 → 13 (AR-0119): favor records gain optional rest shifts and A.R.I.'s defection mark.
+    // Nobody has either yet, so every record carries over as it is.
+    12: migration(GalaxyStateV12Schema, GalaxyStateV13Schema, (doc) => ({
+      ...doc,
+      schemaVersion: 13 as const,
     })),
   },
 });

@@ -30,14 +30,29 @@ export const FavorReasonSchema = z
   .regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/, 'A favor reason is lowercase words joined by hyphens.')
   .max(60);
 
-/**
- * A Commander's favor with one holder: the value and the time it was set. Fading (AR-0119) is
- * computed from these for any later time.
- */
-export const FavorRecordSchema = z.strictObject({
+/** A Commander's favor with one holder in version 12 of the galaxy document: value and time set. */
+export const FavorRecordV1Schema = z.strictObject({
   kind: FavorHolderKindSchema,
   value: FavorValueSchema,
   setAt: RealTimestampSchema,
+});
+
+/** A temporary change to a holder's rest point, until `until` (a purge, AR-0123; 0099 F5). */
+export const RestShiftSchema = z.strictObject({
+  by: z.number().min(-100).max(100),
+  until: RealTimestampSchema,
+});
+export type RestShift = z.infer<typeof RestShiftSchema>;
+
+/**
+ * A Commander's favor with one holder: the value and the time it was set. Fading toward the rest
+ * point (AR-0119) is computed from these for any later time.
+ */
+export const FavorRecordSchema = FavorRecordV1Schema.extend({
+  /** Temporary rest-point changes still running when the value was set. */
+  restShifts: z.array(RestShiftSchema).optional(),
+  /** A.R.I. after the Commander defected: it no longer fades and never rises (0099 F1, 0080). */
+  ariDefected: z.literal(true).optional(),
 });
 export type FavorRecord = z.infer<typeof FavorRecordSchema>;
 
@@ -60,6 +75,12 @@ export type FavorLogEntry = z.infer<typeof FavorLogEntrySchema>;
 
 /** How many changes the favor log keeps, newest last. */
 export const FAVOR_LOG_LENGTH = 50;
+
+/** A Commander's favor in version 12 of the galaxy document. */
+export const CommanderFavorV1Schema = z.strictObject({
+  holders: z.record(FavorHolderIdSchema, FavorRecordV1Schema),
+  log: z.array(FavorLogEntrySchema).max(FAVOR_LOG_LENGTH),
+});
 
 /** A Commander's favor: a record per holder and the capped log of changes. */
 export const CommanderFavorSchema = z.strictObject({
