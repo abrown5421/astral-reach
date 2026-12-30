@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E11 Milestones |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0004](done/AR-0004-tuning-module.md) |
-| Canon | [0066](../lore/decisions/0066-milestones.md), [0098](../lore/decisions/0098-milestone-numbers-and-the-translocator.md) (M1, M2, M3), [milestones](../lore/mechanics/milestones.md) |
+| Depends on | [AR-0004](AR-0004-tuning-module.md) |
+| Canon | [0066](../../lore/decisions/0066-milestones.md), [0098](../../lore/decisions/0098-milestone-numbers-and-the-translocator.md) (M1, M2, M3), [milestones](../../lore/mechanics/milestones.md) |
 | Branch | `feat-ar-0110-milestone-definitions` |
-| PR | |
+| PR | [#164](https://github.com/abrown5421/astral-reach/pull/164) |
 
 ## Context
 
@@ -22,7 +22,7 @@ The 21 milestones, their requirements and unlocks are data that the engine, the 
 3. All 21 rows from 0098 M2, with amounts in the tuning module tagged **Q96 (settled, 0098)**: changing them needs a new decision.
 4. Unlocks from the ladder in 0066 and 0098, including `translocator-schematic-1/2/3` at 16, 19 and 20.
 5. Interface stages: Vessel 1–2, Home System 3–5, Sector 6–16, Galactic 17–21.
-6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
