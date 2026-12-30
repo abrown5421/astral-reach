@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E12 Favor and factions |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0118](done/AR-0118-favor-core.md), [AR-0096](done/AR-0096-activity-tracking.md) |
-| Canon | [0049](../lore/decisions/0049-nt7-clock-and-offline-safeguard.md), [0062](../lore/decisions/0062-no-win-audit-floors.md), [0099](../lore/decisions/0099-favor-numbers.md) (F4, F5) |
+| Depends on | [AR-0118](AR-0118-favor-core.md), [AR-0096](AR-0096-activity-tracking.md) |
+| Canon | [0049](../../lore/decisions/0049-nt7-clock-and-offline-safeguard.md), [0062](../../lore/decisions/0062-no-win-audit-floors.md), [0099](../../lore/decisions/0099-favor-numbers.md) (F4, F5) |
 | Branch | `feat-ar-0125-offline-favor-floor` |
-| PR | |
+| PR | [#181](https://github.com/abrown5421/astral-reach/pull/181) |
 
 ## Context
 
@@ -22,7 +22,7 @@ A long absence can't cause collapse by itself. Absence-driven favor losses stop 
 3. **When it applies:** while the Commander is away and until they have been back for 12 real hours, using activity tracking (AR-0096) and the time module for real-hour conversion.
 4. A small "held back while you were away" note for the while-you-were-away report (AR-0098).
 5. Values go in the tuning module tagged **Q57 (settled, 0099)**: changing them needs a new decision.
-6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
