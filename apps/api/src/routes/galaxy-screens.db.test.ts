@@ -11,6 +11,7 @@ import {
   MS_PER_DAY,
   MyGalaxiesResponseSchema,
   rootSeed,
+  toRealMs,
   tuning,
 } from '@astral-reach/sim';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -128,7 +129,7 @@ describe('GET /api/expeditions/requirements (AR-0099)', () => {
     expect(await requirements(auth)).toEqual({ missing: ['ALREADY_IN_ENROLLING_GALAXY'] });
 
     // Past the window, Begin Expedition would close it and open the next galaxy.
-    api().clock.advance(tuning.lifecycle.enrollmentWindow.value + MS_PER_DAY);
+    api().clock.advance(toRealMs(tuning.lifecycle.enrollmentWindow.value) + MS_PER_DAY);
     const fresh = await api().accounts.findById(account.accountId);
     if (fresh === null) throw new Error('No account.');
     expect(await requirements(await authOf(fresh))).toEqual({ missing: [] });
@@ -160,7 +161,7 @@ describe('GET /api/galaxies (AR-0099)', () => {
     });
     expect(only?.name.length).toBeGreaterThan(0);
 
-    api().clock.advance(tuning.lifecycle.enrollmentWindow.value + MS_PER_DAY);
+    api().clock.advance(toRealMs(tuning.lifecycle.enrollmentWindow.value) + MS_PER_DAY);
     const again = await authOf(account);
     const second = await begin(again);
     const { galaxies } = await mine(again);
@@ -222,7 +223,7 @@ describe('POST /api/expeditions/join/preview (AR-0099)', () => {
     const host = await signedIn();
     const begun = await begin(host.auth);
     const code = await inviteCode(begun.galaxyId, host.auth);
-    api().clock.advance(tuning.lifecycle.enrollmentWindow.value + MS_PER_DAY);
+    api().clock.advance(toRealMs(tuning.lifecycle.enrollmentWindow.value) + MS_PER_DAY);
     const friend = await signedIn();
     expect((await previewed(code, friend.auth)).status).toBe('closed');
   });

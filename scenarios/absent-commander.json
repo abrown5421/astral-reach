@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "generatorVersion": 1,
+  "name": "absent-commander",
+  "description": "Commanders a and b in one galaxy (AR-0100). b set a dev timer (Deep-space watch, about 4 real days) and then stayed away for a week, while a stayed on the bridge, leaving a dev note each day. Sign in as b and open the galaxy: the \"while you were away\" report (AR-0098) lists the watch finishing; a has nothing to report. b's neglect decay (AR-0097) ran out its 3-day grace period but had no holdings to lose yet (E21).",
+  "seed": "absent-commander",
+  "steps": [
+    {
+      "step": "add-commander",
+      "label": "a"
+    },
+    {
+      "step": "add-commander",
+      "label": "b"
+    },
+    {
+      "step": "command",
+      "as": "b",
+      "command": {
+        "type": "dev-schedule",
+        "label": "Deep-space watch",
+        "afterGameHours": 96
+      }
+    },
+    {
+      "step": "skip",
+      "by": {
+        "real": {
+          "days": 1
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "dev-note",
+        "text": "Day 1 on the bridge."
+      }
+    },
+    {
+      "step": "skip",
+      "by": {
+        "real": {
+          "days": 1
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "dev-note",
+        "text": "Day 2 on the bridge."
+      }
+    },
+    {
+      "step": "skip",
+      "by": {
+        "real": {
+          "days": 1
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "dev-note",
+        "text": "Day 3 on the bridge."
+      }
+    },
+    {
+      "step": "skip",
+      "by": {
+        "real": {
+          "days": 1
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "dev-note",
+        "text": "Day 4 on the bridge."
+      }
+    },
+    {
+      "step": "skip",
+      "by": {
+        "real": {
+          "days": 1
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "dev-note",
+        "text": "Day 5 on the bridge."
+      }
+    },
+    {
+      "step": "skip",
+      "by": {
+        "real": {
+          "days": 1
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "dev-note",
+        "text": "Day 6 on the bridge."
+      }
+    },
+    {
+      "step": "skip",
+      "by": {
+        "real": {
+          "days": 1
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "dev-note",
+        "text": "Day 7 on the bridge."
+      }
+    },
+    {
+      "step": "expect",
+      "as": "b",
+      "view": {
+        "parts": {
+          "report": {
+            "events": [
+              {
+                "kind": "dev-timer-fired",
+                "data": {
+                  "label": "Deep-space watch"
+                },
+                "commanderId": "commander-b"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "step": "expect",
+      "as": "a",
+      "view": {
+        "parts": {
+          "report": {
+            "events": []
+          },
+          "devNotes": {
+            "pendingTimers": []
+          }
+        }
+      }
+    }
+  ]
+}
