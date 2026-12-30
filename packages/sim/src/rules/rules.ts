@@ -33,11 +33,13 @@ import {
 } from '../departments/index.js';
 import {
   atrocitiesPart,
+  collapseTimerKinds,
   FAVOR_COMMANDS,
   FAVOR_TIMER_KINDS,
   FAVOR_VIEW_PART,
   favorYearTimerKinds,
   NO_NEEDS,
+  peopleFavor,
 } from '../favor/index.js';
 import {
   MEASURE_PROVIDERS,
@@ -120,6 +122,7 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
         ...FAVOR_TIMER_KINDS,
         // Prosperity measures nothing until needs (E20, E21) fill in the hook.
         ...favorYearTimerKinds(NO_NEEDS),
+        ...collapseTimerKinds(peopleFavor),
         ...(dev ? DEV_TIMER_KINDS : {}),
       }),
       measures,

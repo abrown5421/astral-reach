@@ -150,16 +150,49 @@ export const UndergroundSchema = z.strictObject({
 });
 export type Underground = z.infer<typeof UndergroundSchema>;
 
-/**
- * A Commander's favor: a record per holder, the capped log of changes, their Atrocities, and the
- * loyalist underground after defection.
- */
-export const CommanderFavorSchema = z.strictObject({
+/** The collapse stages (AR-0126; 0082 56a), by combined favor. */
+export const COLLAPSE_STAGES = ['unrest', 'rebellion', 'crisis'] as const;
+export const CollapseStageSchema = z.enum(COLLAPSE_STAGES);
+export type CollapseStage = z.infer<typeof CollapseStageSchema>;
+
+/** A Collapse Crisis (AR-0126; 0082 56a). */
+export const CollapseCrisisSchema = z.strictObject({
+  openedAt: RealTimestampSchema,
+  /** When it ends: game over if combined favor is still Hated and the warning was seen in time. */
+  endsAt: RealTimestampSchema,
+  /** When the Final Warning opens: the last day. */
+  finalWarningAt: RealTimestampSchema,
+  /** When the Commander was known to have seen the Final Warning (a stored visit after it). */
+  warningSeenAt: RealTimestampSchema.optional(),
+});
+export type CollapseCrisis = z.infer<typeof CollapseCrisisSchema>;
+
+/** A Commander's collapse stage, its Crisis, and the fall (game over), if it came. */
+export const CollapseSchema = z.strictObject({
+  stage: CollapseStageSchema,
+  /** When the people entered this stage. */
+  since: RealTimestampSchema,
+  crisis: CollapseCrisisSchema.optional(),
+  /** Game over: when the Crisis expired with combined favor still Hated. */
+  fallenAt: RealTimestampSchema.optional(),
+});
+export type Collapse = z.infer<typeof CollapseSchema>;
+
+/** A Commander's favor in versions 16 and 17 of the galaxy document: before collapse stages. */
+export const CommanderFavorV5Schema = z.strictObject({
   holders: z.record(FavorHolderIdSchema, FavorRecordSchema),
   log: z.array(FavorLogEntrySchema).max(FAVOR_LOG_LENGTH),
   atrocities: z.array(AtrocitySchema).optional(),
   underground: UndergroundSchema.optional(),
   /** When the Commander purged the underground (AR-0123): sabotage ended for good. */
   purgedAt: RealTimestampSchema.optional(),
+});
+
+/**
+ * A Commander's favor: a record per holder, the capped log of changes, their Atrocities, the
+ * loyalist underground after defection, and their collapse stage (AR-0126).
+ */
+export const CommanderFavorSchema = CommanderFavorV5Schema.extend({
+  collapse: CollapseSchema.optional(),
 });
 export type CommanderFavor = z.infer<typeof CommanderFavorSchema>;

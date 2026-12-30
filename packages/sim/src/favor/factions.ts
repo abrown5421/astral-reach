@@ -7,7 +7,12 @@
 
 import type { EventInput } from '../commands/index.js';
 import type { GalaxyState } from '../galaxy/index.js';
-import { COMBINED_FAVOR_TIER_CHANGED_EVENT, favorOf, peopleFavor } from './change.js';
+import {
+  COMBINED_FAVOR_TIER_CHANGED_EVENT,
+  favorOf,
+  peopleFavor,
+  refreshCollapse,
+} from './change.js';
 import { addFavorHolder } from './change.js';
 import { internalFactionType, startingFactionFavor, type InternalFactionType } from './holders.js';
 import { favorTier } from './tiers.js';
@@ -227,5 +232,7 @@ export function emergeFaction(
       events.push({ kind: COMBINED_FAVOR_TIER_CHANGED_EVENT, commanderId, data: { from, to } });
     }
   }
-  return { state: next, events, holderId };
+  // The collapse stage follows the new combined favor (AR-0126).
+  const collapse = refreshCollapse(next, commanderId, now);
+  return { state: collapse.state, events: [...events, ...collapse.events], holderId };
 }

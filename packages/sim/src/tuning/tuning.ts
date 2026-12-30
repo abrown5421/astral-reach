@@ -2408,6 +2408,52 @@ export const tuning = defineTuning({
         'How long a Commander must be back before the offline favor floor stops holding ambient losses (0099 F5).',
       source: { settled: '0099' },
     }),
+    collapseCrisisLength: entry({
+      schema: z
+        .number()
+        .int()
+        .min(2 * 24 * 3_600_000),
+      value: 3 * 24 * 3_600_000,
+      unit: 'realDuration',
+      description:
+        "How long a Collapse Crisis lasts before it can end the game (0082 56a: about 3 real days; canon's floor is 2).",
+      source: { question: 'Q108' },
+    }),
+    finalWarningLength: entry({
+      schema: z.number().int().min(0),
+      value: 24 * 3_600_000,
+      unit: 'realDuration',
+      description:
+        'The Final Warning opens this long before a Collapse Crisis ends: its last day (0082 56a).',
+      source: { settled: '0082' },
+    }),
+    finalWarningGrace: entry({
+      schema: z
+        .number()
+        .int()
+        .min(24 * 3_600_000),
+      value: 24 * 3_600_000,
+      unit: 'realDuration',
+      description:
+        'A Collapse Crisis can end the game only this long after the Commander has seen the Final Warning (0082 56a).',
+      source: { settled: '0082' },
+    }),
+    unseenWarningRecheck: entry({
+      schema: z.number().int().min(3_600_000),
+      value: 24 * 3_600_000,
+      unit: 'realDuration',
+      description:
+        'How long a Collapse Crisis extends when it reaches its end with the Final Warning not yet seen.',
+      source: { question: 'Q108' },
+    }),
+    unrestOutputPenalty: entry({
+      schema: z.number().min(0).max(1),
+      value: 0.1,
+      unit: 'fraction',
+      description:
+        'How much output drops while combined favor is Unfriendly or worse (Unrest, 0082 56a).',
+      source: { question: 'Q108' },
+    }),
     awayAfter: entry({
       schema: z.number().int().min(0),
       value: 3_600_000,

@@ -148,6 +148,27 @@ const KINDS: Readonly<Record<string, DescribeEvent>> = {
     tone: 'info',
     cue: null,
   }),
+  'collapse-stage-changed': (d) => collapseStageText(d['to']),
+  'final-warning': () => ({
+    text: 'Final Warning: your people will overthrow you within a day unless you win back their favor. Recovery actions are open.',
+    tone: 'danger',
+    cue: 'notify-critical',
+  }),
+  'collapse-crisis-extended': () => ({
+    text: 'The Collapse Crisis goes on. You still have time to win your people back.',
+    tone: 'danger',
+    cue: 'notify-warning',
+  }),
+  'collapse-crisis-closed': () => ({
+    text: 'Your people stepped back from the brink: the Collapse Crisis is over.',
+    tone: 'success',
+    cue: 'diplomacy-favor-up',
+  }),
+  'civilization-fallen': () => ({
+    text: 'Your people have overthrown you. Rebels hold the home world, and your rule is over.',
+    tone: 'danger',
+    cue: 'notify-critical',
+  }),
   'underground-formed': () => ({
     text: 'The A.R.I. Loyalists have gone underground. Win them over, suppress them, or purge them.',
     tone: 'warning',
@@ -198,6 +219,36 @@ const KINDS: Readonly<Record<string, DescribeEvent>> = {
     };
   },
 };
+
+/** A move between collapse stages (AR-0126), by the stage reached (null: out of them). */
+function collapseStageText(to: unknown): EventText {
+  switch (to) {
+    case 'unrest':
+      return {
+        text: 'Unrest: your people are unhappy, and output is falling. See who is angry, and why.',
+        tone: 'warning',
+        cue: 'notify-warning',
+      };
+    case 'rebellion':
+      return {
+        text: 'Rebellion: your people are turning. Your outer holdings are rising against you.',
+        tone: 'danger',
+        cue: 'notify-critical',
+      };
+    case 'crisis':
+      return {
+        text: 'Collapse Crisis: rebels are on the home world. Win your people back, or your rule will end.',
+        tone: 'danger',
+        cue: 'notify-critical',
+      };
+    default:
+      return {
+        text: 'The unrest has passed: your people are settling down.',
+        tone: 'success',
+        cue: 'diplomacy-favor-up',
+      };
+  }
+}
 
 /** A Hated faction's severe event (AR-0122), naming the faction ("the Guilds"). */
 function severeEventText(severe: string, name: string): string {

@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0126](AR-0126-collapse-stages.md) — Collapse stages (E12)
 
 ### In review
 *(none)*
@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0126](AR-0126-collapse-stages.md) — Collapse stages (E12)
 - [AR-0127](AR-0127-recovery-actions.md) — Recovery actions (E12)
 - [AR-0128](AR-0128-breakaways-and-successor-states.md) — Breakaways and Successor States (E12)
 - [AR-0129](AR-0129-retire-command.md) — Retire Command (E12)

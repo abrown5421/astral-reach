@@ -68,6 +68,26 @@ describe('favor events (AR-0118)', () => {
     ).toBe('Your people’s favor fell to Neutral.');
   });
 
+  it('warns at each collapse stage, and at the Final Warning and the fall', () => {
+    expect(eventText(event('collapse-stage-changed', { from: null, to: 'unrest' }))).toMatchObject({
+      tone: 'warning',
+    });
+    expect(eventText(event('collapse-stage-changed', { to: 'rebellion' })).text).toContain(
+      'Rebellion',
+    );
+    expect(eventText(event('collapse-stage-changed', { to: 'crisis' })).text).toContain(
+      'Collapse Crisis',
+    );
+    expect(eventText(event('collapse-stage-changed', { to: null })).tone).toBe('success');
+    expect(eventText(event('final-warning', {}))).toMatchObject({
+      tone: 'danger',
+      cue: 'notify-critical',
+    });
+    expect(eventText(event('collapse-crisis-extended', {})).text).toContain('goes on');
+    expect(eventText(event('collapse-crisis-closed', {})).tone).toBe('success');
+    expect(eventText(event('civilization-fallen', {})).text).toContain('overthrown');
+  });
+
   it('notes favor held back while away', () => {
     expect(eventText(event('favor-held-back', { holders: ['crew'] }))).toMatchObject({
       tone: 'info',

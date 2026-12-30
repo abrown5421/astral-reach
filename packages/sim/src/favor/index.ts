@@ -140,6 +140,23 @@ export {
   type FavorChanged,
   type FavorChangeOptions,
 } from './change.js';
+export {
+  CIVILIZATION_FALLEN_EVENT,
+  COLLAPSE_CRISIS_CLOSED_EVENT,
+  COLLAPSE_CRISIS_EXTENDED_EVENT,
+  COLLAPSE_CRISIS_TIMER,
+  COLLAPSE_STAGE_EVENT,
+  collapseOf,
+  collapseStageFor,
+  collapseTimerKinds,
+  FINAL_WARNING_EVENT,
+  hasFallen,
+  RECOVERY_ACTIONS,
+  unrestModifier,
+  updateCollapse,
+  type CombinedFavorAt,
+  type RecoveryAction,
+} from './collapse.js';
 export { FAVOR_PART, FAVOR_PART_ID, startingFavor } from './part.js';
 export { FAVOR_VIEW_PART, favorPart, FavorPartSchema, type FavorPart } from './view.js';
 export { favorRecordAt, favorValue, restPointAt, withRestShift } from './fading.js';
