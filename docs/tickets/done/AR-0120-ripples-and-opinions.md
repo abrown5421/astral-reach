@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E12 Favor and factions |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0118](done/AR-0118-favor-core.md) |
-| Canon | [0029](../lore/decisions/0029-favor-system.md), [0034](../lore/decisions/0034-opinions-of-commanders.md), [0099](../lore/decisions/0099-favor-numbers.md) (F3, F5), [0033](../lore/decisions/0033-favor-holders-and-internal-factions.md) |
+| Depends on | [AR-0118](AR-0118-favor-core.md) |
+| Canon | [0029](../../lore/decisions/0029-favor-system.md), [0034](../../lore/decisions/0034-opinions-of-commanders.md), [0099](../../lore/decisions/0099-favor-numbers.md) (F3, F5), [0033](../../lore/decisions/0033-favor-holders-and-internal-factions.md) |
 | Branch | `feat-ar-0120-ripples-and-opinions` |
-| PR | |
+| PR | [#176](https://github.com/abrown5421/astral-reach/pull/176) |
 
 ## Context
 
@@ -23,7 +23,7 @@ Gaining favor with one holder shifts favor with its friends and enemies. Helping
 4. A **preview** function: before an action toward a Commander, list how known Enclaves regard them (tier only, 64c).
 5. Ripples inherit the source tag of the change that caused them.
 6. Values go in the tuning module tagged **Q57 (settled, 0099)**: changing them needs a new decision.
-7. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+7. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 

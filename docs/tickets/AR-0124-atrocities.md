@@ -6,7 +6,7 @@
 | Epic | E12 Favor and factions |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0120](AR-0120-ripples-and-opinions.md) |
+| Depends on | [AR-0120](done/AR-0120-ripples-and-opinions.md) |
 | Canon | [0063](../lore/decisions/0063-genetics.md), [0079](../lore/decisions/0079-internal-factions.md), [0099](../lore/decisions/0099-favor-numbers.md) (F3, F5), [factions and favor](../lore/mechanics/factions-and-favor.md) |
 | Branch | `feat-ar-0124-atrocities` |
 | PR | |
