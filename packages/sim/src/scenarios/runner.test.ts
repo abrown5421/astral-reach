@@ -52,18 +52,14 @@ const EVERY_STEP: Scenario = scenario([
     view: { parts: { devNotes: { notes: ['hello', 'timer: ping'], pendingTimers: [] } } },
   },
   { step: 'expect', as: 'b', view: { parts: { devNotes: { notes: ['granted'] } } } },
-  // Each Commander's neglect decay timer (AR-0097) is all that's left.
-  {
-    step: 'expect',
-    state: {
-      commanders: { 'commander-a': { id: 'commander-a' } },
-      timers: [
-        { kind: 'neglect-decay', owner: 'commander-a' },
-        { kind: 'neglect-decay', owner: 'commander-b' },
-      ],
-    },
-  },
+  { step: 'expect', state: { commanders: { 'commander-a': { id: 'commander-a' } } } },
 ]);
+
+/** The pending timers' kinds and owners, leaving out the heads' departures (AR-0106). */
+const pendingBesidesHeads = (timers: readonly { kind: string; owner: string | null }[]) =>
+  timers
+    .filter((timer) => timer.kind !== 'head-departure')
+    .map(({ kind, owner }) => ({ kind, owner }));
 
 describe('runScenario', () => {
   it('runs every step type and produces the expected state', () => {
@@ -84,6 +80,11 @@ describe('runScenario', () => {
       'dev',
       'dev-note-added',
     ]);
+    // Each Commander's neglect decay timer (AR-0097) is all that's left, besides their heads'.
+    expect(pendingBesidesHeads(run.state.timers)).toEqual([
+      { kind: 'neglect-decay', owner: 'commander-a' },
+      { kind: 'neglect-decay', owner: 'commander-b' },
+    ]);
   });
 
   it('resolves timers that end after the last step', () => {
@@ -101,7 +102,9 @@ describe('runScenario', () => {
     );
     if (!run.ok) throw new Error(run.error.message);
     expect(run.now).toBe(BASE + MS_PER_HOUR);
-    expect(run.state.timers.map((timer) => timer.kind)).toEqual(['neglect-decay']);
+    expect(pendingBesidesHeads(run.state.timers)).toEqual([
+      { kind: 'neglect-decay', owner: 'commander-a' },
+    ]);
     expect(run.events.at(-1)?.kind).toBe('dev-timer-fired');
   });
 

@@ -18,6 +18,8 @@ import { STARTING_PARTS, type StartingParts } from '../commanders/index.js';
 import { defineCommandRegistry, type CommandRegistry } from '../commands/index.js';
 import {
   CREW_COMMANDS,
+  HEAD_COMMANDS,
+  HEAD_TIMER_KINDS,
   CREW_TIMER_KINDS,
   defineTaskSystem,
   departmentsViewPart,
@@ -61,6 +63,7 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
     commands: defineCommandRegistry([
       ...taskCommands(tasks),
       ...CREW_COMMANDS,
+      ...HEAD_COMMANDS,
       ...(dev ? DEV_COMMAND_DEFINITIONS : []),
     ]),
     // Neglect decay (AR-0097) loses nothing until holdings (E21) fill in the hook.
@@ -68,6 +71,7 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       ...neglectTimerKinds(NO_HOLDINGS),
       ...taskTimerKinds(tasks),
       ...CREW_TIMER_KINDS,
+      ...HEAD_TIMER_KINDS,
       ...(dev ? DEV_TIMER_KINDS : {}),
     }),
     views: defineViewParts({

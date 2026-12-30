@@ -1975,6 +1975,47 @@ export const tuning = defineTuning({
         "A starting department head's age range in game years (heads age 1 year per real day, 0013).",
       source: { question: 'Q118' },
     }),
+    headCandidateAge: entry({
+      schema: yearRange,
+      value: [28, 50],
+      unit: 'amount',
+      description:
+        "A crew candidate's age range in game years when a vacancy names them (0055 46c): younger than most starting heads.",
+      source: { question: 'Q118' },
+    }),
+    headTraitStrength: entry({
+      schema: z.number().min(0).max(0.2),
+      value: 0.15,
+      unit: 'fraction',
+      description:
+        "How far a head's trait moves its axes: the benefit is this much better (e.g. 15% faster), the drawback this much worse. At most 0.2 so the speed effect stays inside the head factor's bounds.",
+      source: { question: 'Q118' },
+    }),
+    headDeathOdds: entry({
+      schema: z.strictObject({
+        atAge: z.number().min(0),
+        perYear: z.number().min(0).max(1),
+        doublingYears: z.number().positive(),
+      }),
+      value: { atAge: 40, perYear: 0.004, doublingYears: 8 },
+      unit: 'fraction',
+      description:
+        "A head's odds of dying in a game year: `perYear` at `atAge`, doubling every `doublingYears` (0.4% at 40, about 1.6% at 56, 6.4% at 72).",
+      source: { question: 'Q118' },
+    }),
+    headRetirement: entry({
+      schema: z.strictObject({
+        fromAge: z.number().min(0),
+        perYear: z.number().min(0).max(1),
+        risePerYear: z.number().min(0).max(1),
+        byAge: z.number().min(0),
+      }),
+      value: { fromAge: 60, perYear: 0.1, risePerYear: 0.05, byAge: 75 },
+      unit: 'fraction',
+      description:
+        "A head's odds of retiring in a game year: none before `fromAge`, then `perYear`, rising by `risePerYear` each year; every head still serving retires by `byAge`.",
+      source: { question: 'Q118' },
+    }),
   },
 });
 

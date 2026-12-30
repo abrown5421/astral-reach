@@ -1,8 +1,16 @@
+import {
+  HEAD_DEPARTURE_TIMER,
+  headsOf,
+  rollDeparture,
+  withHeadTraits,
+  type HeadRng,
+} from '../departments/heads-build.js';
 import { DEPARTMENTS_PART_ID, startingDepartments } from '../departments/starting.js';
-import type { CommanderDepartments } from '../departments/schema.js';
+import type { CommanderDepartments, CommanderDepartmentsV1 } from '../departments/schema.js';
 import { createRng } from '../rng/index.js';
 import { childSeed, streamSeed } from '../seed/index.js';
 import { defineDocumentType, migration } from '../storage/index.js';
+import { compareTimers, type Timer } from '../timers/schema.js';
 import {
   GalaxyStateSchema,
   GalaxyStateV1Schema,
@@ -13,12 +21,13 @@ import {
   GalaxyStateV6Schema,
   GalaxyStateV7Schema,
   GalaxyStateV8Schema,
+  GalaxyStateV9Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 8,
+  currentVersion: 9,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -29,6 +38,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     6: GalaxyStateV6Schema,
     7: GalaxyStateV7Schema,
     8: GalaxyStateV8Schema,
+    9: GalaxyStateV9Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -85,7 +95,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     // version 1's derivation, the only version so far), built at the time they joined.
     6: migration(GalaxyStateV6Schema, GalaxyStateV7Schema, (doc) => {
       let sequence = doc.sequence;
-      const departments: Record<string, CommanderDepartments> = {};
+      const departments: Record<string, CommanderDepartmentsV1> = {};
       for (const [id, commander] of Object.entries(doc.commanders)) {
         const rng = createRng(
           childSeed(streamSeed(doc.seed, 'commander', id), DEPARTMENTS_PART_ID),
@@ -100,5 +110,38 @@ export const GALAXY_DOCUMENT = defineDocumentType({
       schemaVersion: 8 as const,
       tasks: {},
     })),
+    // 8 → 9 (AR-0106): heads gain their seeded traits, and each head's departure is scheduled, as
+    // for a new Commander (generator version 1's streams, the only version so far). A departure that
+    // falls before the galaxy's latest time resolves on its next advance.
+    8: migration(GalaxyStateV8Schema, GalaxyStateV9Schema, (doc) => {
+      const rngFor: HeadRng = (headId, purpose) =>
+        createRng(childSeed(streamSeed(doc.seed, 'head', headId), purpose));
+      let sequence = doc.sequence;
+      const timers: Timer[] = [...doc.timers];
+      const departments: Record<string, CommanderDepartments> = {};
+      for (const [commanderId, own] of Object.entries(doc.departments)) {
+        const upgraded = withHeadTraits(own, rngFor);
+        departments[commanderId] = upgraded;
+        for (const { department, head } of headsOf(upgraded)) {
+          const departure = rollDeparture(
+            rngFor(head.id, 'departure'),
+            head.bornAt,
+            head.appointedAt,
+          );
+          timers.push({
+            id: `timer-${sequence}`,
+            kind: HEAD_DEPARTURE_TIMER,
+            startedAt: doc.advancedTo,
+            duration: Math.max(0, departure.at - doc.advancedTo),
+            payload: { department, headId: head.id, cause: departure.cause },
+            owner: commanderId,
+            sequence,
+          });
+          sequence++;
+        }
+      }
+      timers.sort(compareTimers);
+      return { ...doc, schemaVersion: 9 as const, sequence, departments, timers };
+    }),
   },
 });

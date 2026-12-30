@@ -41,7 +41,13 @@ describe('the duration factors (AR-0104)', () => {
 
   it('run a department with no crew at minimum speed, in one slot (0062 92a)', () => {
     expect(crewFactor(0)).toBe(d.crewFactorBounds.value[1]);
-    const department = { unlocked: true, level: MAX_DEPARTMENT_LEVEL, crew: 0, head: null };
+    const department = {
+      unlocked: true,
+      level: MAX_DEPARTMENT_LEVEL,
+      crew: 0,
+      head: null,
+      candidates: [],
+    };
     expect(taskSlots(department)).toBe(1);
     expect(taskSlots({ ...department, crew: 1 })).toBe(d.taskSlotsByLevel.value[4]);
 

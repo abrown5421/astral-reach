@@ -9,6 +9,8 @@
 import {
   devSample,
   devSampleFacts,
+  headBio,
+  headBioFacts,
   type GalaxyState,
   type TextType,
   type TextTypeId,
@@ -39,11 +41,17 @@ const DEV_SAMPLE: LongTextSource = {
   },
 };
 
+/** A Department Head's or crew candidate's bio (AR-0106): the subject is their head ID. */
+const HEAD_BIO: LongTextSource = {
+  type: headBio as unknown as TextType,
+  facts: async ({ state, subjectId }) => headBioFacts(state, subjectId),
+};
+
 export type LongTextSources = ReadonlyMap<TextTypeId, LongTextSource>;
 
 /** The long text a player can open; with dev tools on, the dev sample too. */
 export function longTextSourcesFor(dev: boolean): LongTextSources {
-  const sources: LongTextSource[] = dev ? [DEV_SAMPLE] : [];
+  const sources: LongTextSource[] = [HEAD_BIO, ...(dev ? [DEV_SAMPLE] : [])];
   for (const source of sources) {
     if (source.type.delivery !== 'long') {
       throw new Error(`${source.type.id} is short text: views carry it inline.`);

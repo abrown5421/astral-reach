@@ -5,12 +5,18 @@ export {
   DepartmentHeadSchema,
   DepartmentIdSchema,
   DepartmentSchema,
+  HEAD_CANDIDATE_COUNT,
+  HEAD_TRAIT_IDS,
+  HeadCandidateSchema,
+  HeadTraitIdSchema,
   MAX_DEPARTMENT_LEVEL,
   STARTING_DEPARTMENT_IDS,
   type CommanderDepartments,
   type Department,
   type DepartmentHead,
   type DepartmentId,
+  type HeadCandidate,
+  type HeadTraitId,
 } from './schema.js';
 export {
   CommanderTasksSchema,
@@ -28,7 +34,38 @@ export {
 export { DEPARTMENTS_PART_ID, startingCrew, startingDepartments } from './starting.js';
 export { departmentsOf, gameYearsBetween } from './access.js';
 export { DEPARTMENTS_PART } from './part.js';
-export { departmentsViewPart } from './view.js';
+export { departmentsViewPart, traitView } from './view.js';
+export {
+  DEPUTY_EFFECTS,
+  HEAD_AXIS_TEXT,
+  HEAD_TRAITS,
+  headEffects,
+  type HeadEffects,
+  type HeadTrait,
+  type HeadTraitAxis,
+} from './traits.js';
+export {
+  deathOdds,
+  HEAD_DEPARTURE_TIMER,
+  headsOf,
+  retirementOdds,
+  rollCandidates,
+  rollDeparture,
+  rollTrait,
+  withHeadTraits,
+  type HeadDeparture,
+  type HeadDepartureCause,
+  type HeadRng,
+} from './heads-build.js';
+export {
+  chooseHead,
+  HEAD_COMMANDS,
+  HEAD_TIMER_KINDS,
+  headRngFor,
+  scheduleHeadDeparture,
+  scheduleHeadDepartures,
+} from './heads.js';
+export { headBio, headBioFacts, type HeadBioFacts } from './head-text.js';
 export {
   clampFactor,
   crewFactor,

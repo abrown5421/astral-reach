@@ -16,6 +16,9 @@ import {
 import {
   CREW_COMMANDS,
   CREW_TIMER_KINDS,
+  HEAD_COMMANDS,
+  HEAD_DEPARTURE_TIMER,
+  HEAD_TIMER_KINDS,
   STARTING_DEPARTMENT_IDS,
   defineTaskSystem,
   taskCommands,
@@ -141,33 +144,48 @@ export function standInWorld(kinds: readonly TaskKind[] = STAND_IN_KINDS): Depar
   const system = defineTaskSystem({ kinds, inputs: { supplies: SUPPLY_INPUT } });
   return {
     system,
-    commands: defineCommandRegistry([...taskCommands(system), ...CREW_COMMANDS]),
+    commands: defineCommandRegistry([...taskCommands(system), ...CREW_COMMANDS, ...HEAD_COMMANDS]),
     // Placed Commanders carry a neglect decay timer (AR-0097), so its kind is registered too.
     timerKinds: defineTimerKinds({
       ...neglectTimerKinds(NO_HOLDINGS),
       ...taskTimerKinds(system),
       ...CREW_TIMER_KINDS,
+      ...HEAD_TIMER_KINDS,
     }),
   };
 }
 
 /**
  * A galaxy with Commanders placed at T0 through every starting part. By default each starting
- * department gets the crew reference (10, still 90 in all), so the crew factor is 1 and durations
- * equal their base; `seededCrew` keeps the seeded split.
+ * department gets the crew reference (10, still 90 in all), so the crew factor is 1, and every head
+ * is Conventional (no effect on speed) and stays: no departures. So durations equal their base.
+ * `seededCrew` keeps the seeded split; `seededHeads` keeps the seeded traits and departures.
  */
 export function departmentsGalaxy(
   text = 'departments-kit',
   commanderIds: readonly string[] = ['a'],
-  options: { readonly seededCrew?: boolean } = {},
+  options: { readonly seededCrew?: boolean; readonly seededHeads?: boolean } = {},
 ): GalaxyState {
-  const placed = placeCommanders(
+  let state = placeCommanders(
     createGalaxyState(rootSeed(text), CURRENT_GENERATOR_VERSION, T0),
     commanderIds,
     T0,
   );
-  if (options.seededCrew === true) return placed;
-  let state = placed;
+  if (options.seededHeads !== true) {
+    state = { ...state, timers: state.timers.filter((t) => t.kind !== HEAD_DEPARTURE_TIMER) };
+    for (const id of commanderIds) {
+      const own = state.departments[id];
+      if (own === undefined) continue;
+      const neutral = Object.fromEntries(
+        Object.entries(own).map(([department, d]) => [
+          department,
+          { ...d, head: d.head === null ? null : { ...d.head, trait: 'conventional' as const } },
+        ]),
+      ) as typeof own;
+      state = { ...state, departments: { ...state.departments, [id]: neutral } };
+    }
+  }
+  if (options.seededCrew === true) return state;
   for (const id of commanderIds) {
     for (const department of STARTING_DEPARTMENT_IDS) {
       state = withCrew(state, id, department, tuning.departments.crewReference.value);

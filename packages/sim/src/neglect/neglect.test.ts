@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { changeKind, changesFor, defineChangeKinds, recordChange } from '../changes/index.js';
 import { placeCommanders, recordActivity } from '../commanders/index.js';
 import { defineCommand, defineCommandRegistry } from '../commands/index.js';
+import { HEAD_TIMER_KINDS } from '../departments/index.js';
 import { createGalaxyState, type GalaxyState } from '../galaxy/index.js';
 import { rootSeed } from '../seed/index.js';
 import { gameYears, MS_PER_DAY, MS_PER_HOUR, toRealMs } from '../time/index.js';
@@ -83,6 +84,8 @@ const STAND_IN: NeglectHook = {
 // A Commander's own timer that keeps running while they're away (0010): a daily tick.
 const kinds: TimerKinds = defineTimerKinds({
   ...neglectTimerKinds(STAND_IN),
+  // Placed Commanders' heads leave in time (AR-0106).
+  ...HEAD_TIMER_KINDS,
   tick: timerKind(z.null(), (state, timer, { now }) => {
     const next = scheduleTimer(
       state,
@@ -253,7 +256,7 @@ describe('neglect decay (AR-0097)', () => {
   });
 
   it('loses nothing with the real hook until holdings exist', () => {
-    const real = defineTimerKinds({ ...neglectTimerKinds(NO_HOLDINGS) });
+    const real = defineTimerKinds({ ...neglectTimerKinds(NO_HOLDINGS), ...HEAD_TIMER_KINDS });
     const advanced = advanceTo(galaxy(), T0 + 4 * WEEK, { ...real, tick: kinds['tick'] as never });
     expect(advanced.ok && decayEvents(advanced.events)).toEqual([]);
   });

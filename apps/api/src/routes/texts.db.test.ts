@@ -15,6 +15,9 @@ import {
   devSampleFacts,
   ErrorResponseSchema,
   gameRules,
+  headBio,
+  headBioFacts,
+  placeCommanders,
   renderTemplate,
   rootSeed,
   TEMPLATE_SOURCES,
@@ -239,6 +242,39 @@ describe('long text: GET /api/galaxies/:galaxyId/texts/:slot', () => {
         .code,
     ).toBe('NOT_ALLOWED');
     expect(await records(api(), galaxy.galaxyId)).toEqual([]);
+  });
+
+  it('opens a Department Head’s bio by their head ID (AR-0106), and no one else’s', async () => {
+    counter += 1;
+    const now = api().clock.now();
+    const placed = placeCommanders(
+      createGalaxyState(rootSeed(`texts-${counter}`), CURRENT_GENERATOR_VERSION, now),
+      [A],
+      now,
+    );
+    const created = await api().galaxies.create(placed);
+    if (!created.ok) throw new Error(created.error.code);
+    const galaxy = created.state;
+    const head = galaxy.departments[A]?.science.head;
+    if (!head) throw new Error('no head');
+    const facts = headBioFacts(galaxy, head.id);
+    if (!facts) throw new Error('no facts');
+    const slot = textSlotId(textSlot('head-bio', head.id));
+    const bio = await textOk(await fetchText(api(), galaxy.galaxyId, slot));
+    expect(bio.text).toBe(
+      renderTemplate(
+        headBio,
+        facts,
+        textSeed(galaxy.seed, textSlot('head-bio', head.id)),
+        galaxy.templateVersion,
+        TEMPLATES,
+      ),
+    );
+    expect(bio.text).toContain('Science');
+    expect(bio.source).toBe('template');
+    expect(
+      (await failure(await fetchText(api(), galaxy.galaxyId, 'head-bio:head-99999'), 404)).code,
+    ).toBe('NOT_FOUND');
   });
 });
 
