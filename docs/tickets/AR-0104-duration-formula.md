@@ -6,7 +6,7 @@
 | Epic | E10 Departments |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0102](AR-0102-task-framework.md) |
+| Depends on | [AR-0102](done/AR-0102-task-framework.md) |
 | Canon | [0055](../lore/decisions/0055-department-mechanics.md) (46f), [0062](../lore/decisions/0062-no-win-audit-floors.md), [departments](../lore/mechanics/departments.md) |
 | Branch | `feat-ar-0104-duration-formula` |
 | PR | |

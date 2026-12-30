@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E10 Departments |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0101](done/AR-0101-departments-and-starting-part.md), [AR-0010](done/AR-0010-timer-engine.md) |
-| Canon | [0055](../lore/decisions/0055-department-mechanics.md) (46a, 46g), [0067](../lore/decisions/0067-hands-on-play.md), [departments](../lore/mechanics/departments.md) |
+| Depends on | [AR-0101](AR-0101-departments-and-starting-part.md), [AR-0010](AR-0010-timer-engine.md) |
+| Canon | [0055](../../lore/decisions/0055-department-mechanics.md) (46a, 46g), [0067](../../lore/decisions/0067-hands-on-play.md), [departments](../../lore/mechanics/departments.md) |
 | Branch | `feat-ar-0102-task-framework` |
-| PR | |
+| PR | [#156](https://github.com/abrown5421/astral-reach/pull/156) |
 
 ## Context
 
@@ -22,7 +22,7 @@ Every hands-on action in the game is a department task: started by a command, ru
 3. Completion runs the handler at the timer's end time, frees the slots, and starts queued tasks.
 4. Tasks carry a seeded stream for any randomness in their outcome.
 5. A stand-in task kind for tests; real kinds arrive with their epics.
-6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
