@@ -49,7 +49,14 @@ describe('starting a task (AR-0102)', () => {
     expect(sent.events.map((e) => [e.kind, e.data])).toEqual([
       [
         'task-started',
-        { taskId: task?.id, kind: 'survey', lead: 'science', support: null, endsAt: task?.endsAt },
+        {
+          taskId: task?.id,
+          kind: 'survey',
+          name: 'Stand-in survey',
+          lead: 'science',
+          support: null,
+          endsAt: task?.endsAt,
+        },
       ],
     ]);
     expect(GalaxyStateSchema.safeParse(sent.state).success).toBe(true);

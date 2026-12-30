@@ -322,13 +322,19 @@ export function startTask(
   };
 }
 
+/** A task kind's name for events (its ID if the system no longer has it). */
+export function taskKindName(system: TaskSystem, kind: string): string {
+  return Object.hasOwn(system.kinds, kind) ? (system.kinds[kind]?.name ?? kind) : kind;
+}
+
 /** The `task-started` event for a task. */
-export function taskStartedEvent(task: RunningTask): EventInput {
+export function taskStartedEvent(task: RunningTask, name: string): EventInput {
   return {
     kind: 'task-started',
     data: {
       taskId: task.id,
       kind: task.kind,
+      name,
       lead: task.lead,
       support: task.support,
       endsAt: task.endsAt,
@@ -353,10 +359,17 @@ export function queueOf(tasks: CommanderTasks, departmentId: DepartmentId): Queu
 }
 
 /** The `task-skipped` event: a queued task couldn't start when its turn came. */
-function taskSkippedEvent(task: QueuedTask, reason: string): EventInput {
+function taskSkippedEvent(task: QueuedTask, reason: string, name: string): EventInput {
   return {
     kind: 'task-skipped',
-    data: { taskId: task.id, kind: task.kind, lead: task.lead, support: task.support, reason },
+    data: {
+      taskId: task.id,
+      kind: task.kind,
+      name,
+      lead: task.lead,
+      support: task.support,
+      reason,
+    },
   };
 }
 
@@ -394,12 +407,14 @@ export function startQueuedTasks(
       );
       if (started.ok) {
         next = started.state;
-        events.push(taskStartedEvent(started.task));
+        events.push(taskStartedEvent(started.task, taskKindName(system, started.task.kind)));
         continue;
       }
       if (started.blocked === 'slot') break;
       next = withoutFirst(next);
-      events.push(taskSkippedEvent(first, started.rejection.message));
+      events.push(
+        taskSkippedEvent(first, started.rejection.message, taskKindName(system, first.kind)),
+      );
     }
   }
   return { state: next, events };
@@ -435,6 +450,7 @@ export function taskTimerKinds(system: TaskSystem): TimerKinds {
             data: {
               taskId: task.id,
               kind: task.kind,
+              name: taskKindName(system, task.kind),
               lead: task.lead,
               support: task.support,
               readouts: outcome.readouts,
@@ -472,7 +488,11 @@ export function startOrQueueTask(
   if (waiting.length === 0) {
     const started = startTask(state, system, commanderId, order, now);
     if (started.ok)
-      return { ok: true, state: started.state, events: [taskStartedEvent(started.task)] };
+      return {
+        ok: true,
+        state: started.state,
+        events: [taskStartedEvent(started.task, kind.name)],
+      };
     if (started.blocked !== 'slot') return { ok: false, rejection: started.rejection };
   }
   if (waiting.length >= queueLength()) {
@@ -500,6 +520,7 @@ export function startOrQueueTask(
         data: {
           taskId: queued.id,
           kind: queued.kind,
+          name: kind.name,
           lead: queued.lead,
           support: queued.support,
           position: waiting.length + 1,
@@ -549,6 +570,7 @@ export function cancelTask(
         data: {
           taskId: task.id,
           kind: task.kind,
+          name: taskKindName(system, task.kind),
           lead: task.lead,
           support: task.support,
           refunded: task.inputs,
@@ -605,7 +627,17 @@ export function taskCommands(system: TaskSystem) {
           ...tasks,
           queued: tasks.queued.filter((t) => t.id !== taskId),
         }),
-        events: [{ kind: 'task-removed', data: { taskId, kind: task.kind, lead: task.lead } }],
+        events: [
+          {
+            kind: 'task-removed',
+            data: {
+              taskId,
+              kind: task.kind,
+              name: taskKindName(system, task.kind),
+              lead: task.lead,
+            },
+          },
+        ],
       };
     },
   );

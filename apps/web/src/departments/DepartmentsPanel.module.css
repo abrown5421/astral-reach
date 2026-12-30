@@ -1,0 +1,144 @@
+/* The Departments panel (AR-0108): one card per department, dense but calm. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 56rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--color-text-muted);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.level {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.section {
+  margin-top: var(--space-4);
+}
+
+.subhead {
+  margin: var(--space-3) 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+ol.list {
+  list-style: decimal inside;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.row > :first-child {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.quiet,
+.hint {
+  color: var(--color-text-muted);
+}
+
+.hint {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-sm);
+}
+
+/* Words, not color alone, say why: "Not yet: …". */
+.blocked {
+  color: var(--color-warning);
+}
+
+.error {
+  margin: var(--space-3) 0 0;
+  color: var(--color-danger);
+}
+
+/* The duration factors: shown on hover and on keyboard focus (0055 46f). */
+.factors {
+  position: relative;
+}
+
+.factorsButton {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-body);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: help;
+}
+
+.factorsButton:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  display: none;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 14rem;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  font-family: var(--font-data);
+  font-size: var(--font-size-sm);
+}
+
+.factors:hover .tooltip,
+.factors:focus-within .tooltip {
+  display: flex;
+}

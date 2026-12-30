@@ -102,6 +102,7 @@ export {
   taskCommands,
   taskKind,
   taskSlots,
+  taskKindName,
   taskStartedEvent,
   tasksOf,
   taskTimerKinds,

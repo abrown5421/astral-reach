@@ -10,6 +10,7 @@ import type { ReactNode } from 'react';
 import type { LoadedView } from '../galaxy/view-api';
 import { Panel } from '../ui';
 import { InviteCodes } from '../galaxies/InviteCodes';
+import { DepartmentsPanel, departmentsOverview } from '../departments/DepartmentsPanel';
 import { BridgePanel, bridgeOverview, GalaxyRecord } from './BridgePanel';
 
 export interface PanelContext {
@@ -95,6 +96,15 @@ const GAME_PANELS: readonly PanelDefinition[] = [
         render: ({ galaxyId }) => <InviteCodes galaxyId={galaxyId} />,
       },
     ],
+  },
+  {
+    id: 'departments',
+    name: 'Departments',
+    stage: 'vessel',
+    unlock: null,
+    intro: "The vessel's crew stations: their heads, crew, levels and tasks.",
+    render: (context) => <DepartmentsPanel {...context} />,
+    overview: departmentsOverview,
   },
 ];
 

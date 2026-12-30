@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   formatAmount,
   formatGameDate,
+  formatGameDuration,
   formatGameSpan,
   formatNumber,
   formatRealRemaining,
@@ -23,6 +24,13 @@ describe('formatRealRemaining', () => {
     [0, '0s'],
   ])('%i ms left reads %s', (ms, text) => {
     expect(formatRealRemaining(remainingAt(1_000_000 + ms, 1_000_000))).toBe(text);
+  });
+});
+
+describe('formatGameDuration', () => {
+  it('formats a game duration exactly, without a round trip through real time', () => {
+    expect(formatGameDuration(gameDays(10))).toBe('10 days');
+    expect(formatGameDuration(gameDays(1))).toBe('1 day');
   });
 });
 
