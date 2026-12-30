@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0099](AR-0099-galaxy-screens.md) — Galaxy screens (E09)
 - [AR-0100](AR-0100-lifecycle-tests.md) — Lifecycle tests (E09)
 - [AR-0101](AR-0101-departments-and-starting-part.md) — Departments and their starting part (E10)
 - [AR-0102](AR-0102-task-framework.md) — Task framework (E10)
@@ -368,6 +367,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0099](done/AR-0099-galaxy-screens.md) — Galaxy screens (E09)
 - [AR-0098](done/AR-0098-while-you-were-away-report.md) — "While you were away" report (E09)
 - [AR-0097](done/AR-0097-neglect-decay-engine.md) — Neglect decay engine (E09)
 - [AR-0096](done/AR-0096-activity-tracking.md) — Activity tracking (E09)

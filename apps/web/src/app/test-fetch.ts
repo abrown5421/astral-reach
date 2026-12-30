@@ -59,3 +59,23 @@ export function profile(overrides: Record<string, unknown> = {}) {
     ...overrides,
   };
 }
+
+/** The account's galaxies as `GET /api/galaxies` answers them (AR-0099). */
+export function myGalaxies(galaxies: Record<string, unknown>[] = [myGalaxy()]) {
+  return { galaxies };
+}
+
+/** One of the account's galaxies, as `GET /api/galaxies` lists it. */
+export function myGalaxy(overrides: Record<string, unknown> = {}) {
+  return {
+    galaxyId: GALAXY_ID,
+    name: 'The Veil of Orrin',
+    status: 'enrolling',
+    commanderCount: 3,
+    createdAt: 1_767_225_000_000,
+    windowEndsAt: 1_769_039_400_000,
+    commanderId: 'commander-a',
+    joinedAt: 1_767_225_600_000,
+    ...overrides,
+  };
+}

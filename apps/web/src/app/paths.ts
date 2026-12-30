@@ -9,6 +9,10 @@ export const PATHS = {
   verifyEmail: '/verify-email',
   account: '/account',
   galaxies: '/galaxies',
+  /** Begin Expedition (AR-0099). */
+  beginExpedition: '/galaxies/begin',
+  /** Join a friend's galaxy by invite code (AR-0099). */
+  joinGalaxy: '/galaxies/join',
   galaxy: (galaxyId: string) => `/galaxy/${encodeURIComponent(galaxyId)}`,
 } as const;
 

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sessionEnded, sessionStarted } from '../auth/session';
 import { makeStore } from './store';
-import { apiError, fakeFetch, GALAXY_ID, profile, session } from './test-fetch';
+import { apiError, fakeFetch, GALAXY_ID, myGalaxies, profile, session } from './test-fetch';
 import { renderApp } from './test-render';
 import { screenWidth } from './test-screen';
 
@@ -40,15 +40,20 @@ describe('App routes', () => {
     expect(document.title).toBe('Sign in · Astral Reach');
   });
 
-  it('sends a signed-in player from / to my galaxies, listing their Commanders', async () => {
-    const api = fakeFetch({ 'GET /api/me': () => Response.json(profile()) });
+  it('sends a signed-in player from / to my galaxies, listing their galaxies', async () => {
+    const api = fakeFetch({
+      'GET /api/me': () => Response.json(profile()),
+      'GET /api/galaxies': () => Response.json(myGalaxies()),
+    });
     renderApp('/', signedIn());
     expect(await screen.findByRole('heading', { name: 'My galaxies' })).toBeDefined();
-    const table = await screen.findByRole('table', { name: 'Your Commanders, one per galaxy' });
-    const link = within(table).getByRole('link', { name: GALAXY_ID });
+    const table = await screen.findByRole('table', {
+      name: 'Your galaxies, one Commander in each',
+    });
+    const link = within(table).getByRole('link', { name: 'The Veil of Orrin' });
     expect(link.getAttribute('href')).toBe(`/galaxy/${GALAXY_ID}`);
-    expect(within(table).getByText('commander-a')).toBeDefined();
-    expect(api.to('GET', '/api/me')[0]?.headers.get('authorization')).toBe('Bearer token-1');
+    expect(within(table).getByText('Enrolling')).toBeDefined();
+    expect(api.to('GET', '/api/galaxies')[0]?.headers.get('authorization')).toBe('Bearer token-1');
     expect(document.title).toBe('My galaxies · Astral Reach');
   });
 
@@ -133,13 +138,19 @@ describe('App routes', () => {
   });
 
   it('says so when the account has no Commanders', async () => {
-    fakeFetch({ 'GET /api/me': () => Response.json(profile({ commanders: [] })) });
+    fakeFetch({
+      'GET /api/me': () => Response.json(profile({ commanders: [] })),
+      'GET /api/galaxies': () => Response.json(myGalaxies([])),
+    });
     renderApp('/galaxies', signedIn());
     expect(await screen.findByText('You have no Commanders yet.')).toBeDefined();
   });
 
-  it('shows an error with its request ID when the profile fails', async () => {
-    fakeFetch({ 'GET /api/me': () => apiError(500, 'INTERNAL') });
+  it('shows an error with its request ID when the galaxies fail to load', async () => {
+    fakeFetch({
+      'GET /api/me': () => Response.json(profile()),
+      'GET /api/galaxies': () => apiError(500, 'INTERNAL'),
+    });
     renderApp('/galaxies', signedIn());
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('INTERNAL happened.');
