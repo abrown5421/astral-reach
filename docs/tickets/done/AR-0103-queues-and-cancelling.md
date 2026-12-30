@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E10 Departments |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0102](done/AR-0102-task-framework.md) |
-| Canon | [0055](../lore/decisions/0055-department-mechanics.md) (46b), [0097](../lore/decisions/0097-department-details.md) (D2) |
+| Depends on | [AR-0102](AR-0102-task-framework.md) |
+| Canon | [0055](../../lore/decisions/0055-department-mechanics.md) (46b), [0097](../../lore/decisions/0097-department-details.md) (D2) |
 | Branch | `feat-ar-0103-queues-and-cancelling` |
-| PR | |
+| PR | [#157](https://github.com/abrown5421/astral-reach/pull/157) |
 
 ## Context
 
@@ -22,7 +22,7 @@ Each department queues about 3 tasks that start automatically, so the ship keeps
 3. A command to cancel a running task: loses the time spent, **refunds its inputs in full** (D2), frees the slot, starts the next queued task.
 4. Inputs for queued tasks are checked again when they start; if missing, the task is skipped with a readout, and the next one starts.
 5. Numbers are provisional entries in the tuning module tagged **Q118** (AR-0004).
-6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
