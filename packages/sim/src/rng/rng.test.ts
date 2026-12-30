@@ -83,13 +83,15 @@ describe('distribution (100,000 draws, fixed seed)', () => {
   const N = 100_000;
   const seed: Seed = [0x2545f491, 0x4f6cdd1d, 0x9e3779b9, 0x7f4a7c15];
 
-  it('nextInt stays in bounds and is uniform', () => {
+  // The loops check plain values and assert once: 100,000 expect calls can pass 5 s on a slow CI runner.
+  it('nextInt stays in bounds and is uniform', { timeout: 30_000 }, () => {
     const counts = new Map<number, number>();
+    const outOfBounds: number[] = [];
     for (const value of draw(seed, N, (r) => r.nextInt(1, 6))) {
-      expect(value).toBeGreaterThanOrEqual(1);
-      expect(value).toBeLessThanOrEqual(6);
+      if (value < 1 || value > 6) outOfBounds.push(value);
       counts.set(value, (counts.get(value) ?? 0) + 1);
     }
+    expect(outOfBounds).toEqual([]);
     expect(counts.size).toBe(6);
     for (const count of counts.values()) {
       expect(Math.abs(count / N - 1 / 6)).toBeLessThan(0.01);
@@ -104,16 +106,18 @@ describe('distribution (100,000 draws, fixed seed)', () => {
     expect(value).toBeLessThanOrEqual(2 ** 31 - 1);
   });
 
-  it('nextFloat and range stay in [min, max)', () => {
+  it('nextFloat and range stay in [min, max)', { timeout: 30_000 }, () => {
     const rng = createRng(seed);
     let sum = 0;
+    const outOfBounds: number[] = [];
     for (let i = 0; i < N; i++) {
       const f = rng.nextFloat();
-      expect(f >= 0 && f < 1).toBe(true);
+      if (!(f >= 0 && f < 1)) outOfBounds.push(f);
       const r = rng.range(-2, 3);
-      expect(r >= -2 && r < 3).toBe(true);
+      if (!(r >= -2 && r < 3)) outOfBounds.push(r);
       sum += f;
     }
+    expect(outOfBounds).toEqual([]);
     expect(Math.abs(sum / N - 0.5)).toBeLessThan(0.01);
     expect(rng.range(4, 4)).toBe(4);
   });

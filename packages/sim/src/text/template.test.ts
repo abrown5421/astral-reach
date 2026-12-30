@@ -360,27 +360,37 @@ describe('the registered templates', () => {
     expect(TEMPLATES.versions).toContain(CURRENT_TEMPLATE_VERSION);
   });
 
-  it('stay within each type’s length limit for every example and many seeds, without cutting', () => {
-    for (const version of TEMPLATES.versions) {
-      for (const [id, template] of Object.entries(TEMPLATES.get(version) ?? {})) {
-        const type = textTypeFor(id);
-        if (type === undefined) throw new Error(`unregistered ${id}`);
-        expect(type.examples.length, `${id} needs examples`).toBeGreaterThan(0);
-        for (const facts of type.examples) {
-          for (let i = 0; i < 300; i++) {
-            const seed = seedFor(`subject-${i}`, id);
-            // Rendered directly from the raw facts (unsanitized, so at their longest): a template that
-            // only fits because of the last-resort cut fails.
-            const text = renderCompiled(template, facts, seed);
-            expect([...text].length, `${id} v${version}`).toBeLessThanOrEqual(type.maxLength);
-            const shown = renderTemplate(type, facts, seed, version, TEMPLATES);
-            expect(renderTemplate(type, facts, seed, version, TEMPLATES)).toBe(shown);
-            expect(shown.endsWith('…'), `${id} v${version} needed cutting`).toBe(false);
+  // Problems are collected and asserted once: tens of thousands of expect calls can pass 5 s on a slow CI runner.
+  it(
+    'stay within each type’s length limit for every example and many seeds, without cutting',
+    { timeout: 30_000 },
+    () => {
+      const problems: string[] = [];
+      for (const version of TEMPLATES.versions) {
+        for (const [id, template] of Object.entries(TEMPLATES.get(version) ?? {})) {
+          const type = textTypeFor(id);
+          if (type === undefined) throw new Error(`unregistered ${id}`);
+          expect(type.examples.length, `${id} needs examples`).toBeGreaterThan(0);
+          for (const facts of type.examples) {
+            for (let i = 0; i < 300; i++) {
+              const seed = seedFor(`subject-${i}`, id);
+              // Rendered directly from the raw facts (unsanitized, so at their longest): a template that
+              // only fits because of the last-resort cut fails.
+              const text = renderCompiled(template, facts, seed);
+              if ([...text].length > type.maxLength)
+                problems.push(`${id} v${version} too long: ${text}`);
+              const shown = renderTemplate(type, facts, seed, version, TEMPLATES);
+              if (renderTemplate(type, facts, seed, version, TEMPLATES) !== shown) {
+                problems.push(`${id} v${version} renders differently twice`);
+              }
+              if (shown.endsWith('…')) problems.push(`${id} v${version} needed cutting`);
+            }
           }
         }
       }
-    }
-  });
+      expect(problems).toEqual([]);
+    },
+  );
 
   it('are frozen: each version matches its fixture', () => {
     for (const version of TEMPLATES.versions) {
