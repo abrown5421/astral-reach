@@ -2315,6 +2315,14 @@ export const tuning = defineTuning({
         "The milestones at which survey capability rises a tier from milestones alone (tier 2, 3, …; everyone starts at tier 1). Science's level adds to it (E13).",
       source: { question: 'Q105' },
     }),
+    muchWeakerGap: entry({
+      schema: z.number().int().min(1).max(20),
+      value: 3,
+      unit: 'count',
+      description:
+        'How many milestones below the attacker a defender must be to count as "much weaker" in combat (0066 49g, 0059).',
+      source: { question: 'Q90' },
+    }),
   },
 });
 

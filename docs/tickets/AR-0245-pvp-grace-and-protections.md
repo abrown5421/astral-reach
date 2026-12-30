@@ -6,7 +6,7 @@
 | Epic | E24 Encounters and diplomacy |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0244](AR-0244-war-declaration.md), [AR-0114](AR-0114-milestone-visibility.md) |
+| Depends on | [AR-0244](AR-0244-war-declaration.md), [AR-0114](done/AR-0114-milestone-visibility.md) |
 | Canon | [0005](../lore/decisions/0005-shared-galaxy-pve.md), [0009](../lore/decisions/0009-galaxy-lifecycle-and-encounters.md), [0011](../lore/decisions/0011-home-world-and-hold-strength.md), [0072](../lore/decisions/0072-plunder-and-raids.md) |
 | Branch | `feat-ar-0245-pvp-grace-and-protections` |
 | PR | |

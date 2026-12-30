@@ -85,3 +85,12 @@ export {
   type Unlock,
   type UnlocksPart,
 } from './unlocks.js';
+export {
+  isMuchWeaker,
+  knownMilestones,
+  knownMilestonesPart,
+  KnownMilestonesPartSchema,
+  NO_DETECTION,
+  type DetectionProvider,
+  type KnownMilestonesPart,
+} from './visibility.js';

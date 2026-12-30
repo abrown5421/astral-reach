@@ -32,7 +32,9 @@ import {
 } from '../departments/index.js';
 import {
   MEASURE_PROVIDERS,
+  knownMilestonesPart,
   MILESTONE_LEVEL_HOOKS,
+  NO_DETECTION,
   withMilestoneCommandChecks,
   withMilestoneTimerChecks,
   type MeasureProviders,
@@ -105,6 +107,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
     views: defineViewParts({
       ...BASE_VIEW_PARTS,
       departments: departmentsViewPart(tasks, levels),
+      // Other Commanders' milestones, for those the viewer detected (AR-0114): none until E24.
+      knownMilestones: knownMilestonesPart(NO_DETECTION),
       ...(dev ? DEV_VIEW_PARTS : {}),
     }),
     eventVisibility: defineEventVisibility({}),
