@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E11 Milestones |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0112](done/AR-0112-milestone-engine.md), [AR-0019](done/AR-0019-commander-views.md) |
-| Canon | [0066](../lore/decisions/0066-milestones.md) (49g), [0059](../lore/decisions/0059-combat.md) |
+| Depends on | [AR-0112](AR-0112-milestone-engine.md), [AR-0019](AR-0019-commander-views.md) |
+| Canon | [0066](../../lore/decisions/0066-milestones.md) (49g), [0059](../../lore/decisions/0059-combat.md) |
 | Branch | `feat-ar-0114-milestone-visibility` |
-| PR | |
+| PR | [#168](https://github.com/abrown5421/astral-reach/pull/168) |
 
 ## Context
 
@@ -19,7 +19,7 @@ A Commander's milestone is visible to anyone who has detected them, and "much we
 
 1. A view part exposing another Commander's milestone only if the viewer has detected them (detection provider from E24; none detected until then).
 2. A helper `isMuchWeaker(attacker, defender)` with the gap in tuning (Q90, default 3).
-3. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+3. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
