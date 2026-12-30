@@ -1967,6 +1967,33 @@ export const tuning = defineTuning({
         'How long crew take to move between departments (0055 46d; about 12 real minutes); while moving they count for neither.',
       source: { question: 'Q118' },
     }),
+    levelRaiseTime: entry({
+      schema: z.tuple([
+        GameDurationSchema,
+        GameDurationSchema,
+        GameDurationSchema,
+        GameDurationSchema,
+      ]),
+      value: [gameDays(10), gameDays(30), gameDays(90), gameDays(180)],
+      unit: 'gameDuration',
+      description:
+        "The base time of Engineering's task to raise a department to levels 2, 3, 4 and 5 (0055 46e), before the duration factors: about 40 real minutes, 2 hours, 6 hours and 12 hours.",
+      source: { question: 'Q118' },
+    }),
+    levelQuality: entry({
+      schema: z.tuple([
+        z.number().positive(),
+        z.number().positive(),
+        z.number().positive(),
+        z.number().positive(),
+        z.number().positive(),
+      ]),
+      value: [1, 1.1, 1.2, 1.3, 1.4],
+      unit: 'multiplier',
+      description:
+        "A department's quality multiplier at levels 1 to 5 (0055 46e): how good its tasks' results are, before its head's trait. Task kinds read it (e.g. Science's survey capability, 0054).",
+      source: { question: 'Q118' },
+    }),
     headStartingAge: entry({
       schema: yearRange,
       value: [35, 60],

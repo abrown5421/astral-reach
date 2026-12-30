@@ -228,8 +228,9 @@ describe('the dev task kinds and the view (AR-0102)', () => {
       'reorder-queue',
       'transfer-crew',
       'choose-head',
+      'raise-department-level',
     ]);
-    expect(Object.keys(gameRules({ dev: false }).tasks.kinds)).toEqual([]);
+    expect(Object.keys(gameRules({ dev: false }).tasks.kinds)).toEqual(['raise-department-level']);
     const dev = gameRules({ dev: true });
     expect(Object.keys(dev.tasks.kinds)).toContain('dev-drill-engineering');
     expect(Object.keys(dev.tasks.kinds)).toContain('dev-joint-sweep');

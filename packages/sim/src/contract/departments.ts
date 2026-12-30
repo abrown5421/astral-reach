@@ -8,8 +8,8 @@ import {
   HeadTraitIdSchema,
   MAX_DEPARTMENT_LEVEL,
 } from '../departments/schema.js';
-import { DurationBreakdownSchema } from '../departments/tasks-schema.js';
-import { RealTimestampSchema } from '../time/index.js';
+import { DurationBreakdownSchema, TaskInputSchema } from '../departments/tasks-schema.js';
+import { GameDurationSchema, RealTimestampSchema } from '../time/index.js';
 
 const HeadTraitAxisSchema = z.enum(['speed', 'quality', 'risk']);
 
@@ -78,6 +78,18 @@ export const TaskKindViewSchema = z.strictObject({
 });
 export type TaskKindView = z.infer<typeof TaskKindViewSchema>;
 
+/** What raising a department to its next level takes (AR-0107), and why it can't yet. */
+export const LevelRaiseViewSchema = z.strictObject({
+  level: z.number().int().min(2).max(MAX_DEPARTMENT_LEVEL),
+  /** Engineering's base time for it, before the duration factors. */
+  baseDuration: GameDurationSchema,
+  /** The structure's materials, taken when the raise starts. */
+  inputs: z.array(TaskInputSchema),
+  /** Why it can't start now (a milestone, a raise under way, …), or null if it can. */
+  blocked: z.string().nullable(),
+});
+export type LevelRaiseView = z.infer<typeof LevelRaiseViewSchema>;
+
 /** One department as the Commander sees it. */
 export const DepartmentViewSchema = z.strictObject({
   id: DepartmentIdSchema,
@@ -85,6 +97,12 @@ export const DepartmentViewSchema = z.strictObject({
   name: z.string(),
   unlocked: z.boolean(),
   level: z.number().int().min(1).max(MAX_DEPARTMENT_LEVEL),
+  /** The highest level its milestones allow now (E11). */
+  levelCap: z.number().int().min(1).max(MAX_DEPARTMENT_LEVEL),
+  /** Raising it to the next level, or null at the highest level. */
+  nextLevel: LevelRaiseViewSchema.nullable(),
+  /** Its quality multiplier: its level's, times its head's trait. */
+  quality: z.number().positive(),
   crew: z.number().int().min(0),
   /** Its head, or null while a Deputy (no benefit, no drawback) runs it. */
   head: DepartmentHeadViewSchema.nullable(),

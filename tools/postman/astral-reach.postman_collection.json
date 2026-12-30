@@ -7660,7 +7660,7 @@
         },
         {
           "name": "Departments",
-          "description": "Departments and their tasks (E10), local only: loads fresh-start, reads the departments, starts a dev drill, queues, reorders and removes tasks, transfers crew, shows the refusals (too many crew, a locked department, an unknown kind), cancels the running drill so the queued sweep starts, lets the sweep finish, then skips 45 days so every head has left and chooses a new head of Science from its candidates.",
+          "description": "Departments and their tasks (E10), local only: loads fresh-start, reads the departments, starts a dev drill, queues, reorders and removes tasks, transfers crew, shows the refusals (too many crew, a locked department, an unknown kind), cancels the running drill so the queued sweep starts, lets the sweep finish, then skips 45 days so every head has left chooses a new head of Science from its candidates, and raises Science to level 2.",
           "item": [
             {
               "name": "Load fresh-start",
@@ -8588,6 +8588,191 @@
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"type\": \"choose-head\",\n  \"department\": \"tactical\",\n  \"candidateId\": \"head-99999\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Raise Science to level 2",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, Engineering raising Science', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const body = pm.response.json();",
+                      "  pm.expect(body.events.map((e) => e.kind)).to.include('task-started');",
+                      "  const engineering = body.view.parts.departments.departments.find((d) => d.id === 'engineering');",
+                      "  const task = engineering.running.find((t) => t.kind === 'raise-department-level');",
+                      "  pm.expect(task.role).to.eql('lead');",
+                      "  const science = body.view.parts.departments.departments.find((d) => d.id === 'science');",
+                      "  pm.expect(science.level).to.eql(1);",
+                      "  pm.expect(science.nextLevel.blocked).to.include('already being raised');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
+                },
+                "description": "`raise-department-level` (AR-0107): Engineering builds Science's level structure, a task of 10 game days of base time (about 40 real minutes) times the duration factors. Raising needs a milestone (E11): until milestones exist, dev tools allow level 2 and no further. Structures cost nothing until recipes arrive (E15, E21).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"raise-department-level\",\n  \"department\": \"science\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Skip another hour",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/clock/skip",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock", "skip"]
+                },
+                "description": "Local and test only: past the raise's end.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"real\": { \"hours\": 1 }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Science is level 2",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, level 2, the next raise blocked', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const body = pm.response.json();",
+                      "  const science = body.view.parts.departments.departments.find((d) => d.id === 'science');",
+                      "  pm.expect(science.level).to.eql(2);",
+                      "  pm.expect(science.levelCap).to.eql(2);",
+                      "  pm.expect(science.quality).to.be.above(1);",
+                      "  pm.expect(science.nextLevel.level).to.eql(3);",
+                      "  pm.expect(science.nextLevel.blocked).to.include('milestone');",
+                      "  const raised = body.view.parts.report.events.find((e) => e.kind === 'department-level-raised');",
+                      "  pm.expect(raised.data).to.eql({ department: 'science', level: 2 });",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/view",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "view"]
+                },
+                "description": "The new level applies at once: a faster level factor and higher quality (more slots come at level 3). The next raise needs a milestone."
+              },
+              "response": []
+            },
+            {
+              "name": "Raise past the milestone (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 NOT_ALLOWED', () => {",
+                      "  pm.response.to.have.status(403);",
+                      "  pm.expect(pm.response.json().error.message).to.include('needs a milestone to reach level 3');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
+                },
+                "description": "No milestone allows level 3 yet.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"raise-department-level\",\n  \"department\": \"science\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"

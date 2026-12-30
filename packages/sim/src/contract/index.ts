@@ -185,6 +185,8 @@ export {
   DepartmentHeadViewSchema,
   DepartmentsPartSchema,
   HeadCandidateViewSchema,
+  LevelRaiseViewSchema,
+  type LevelRaiseView,
   HeadTraitViewSchema,
   type HeadCandidateView,
   type HeadTraitView,
