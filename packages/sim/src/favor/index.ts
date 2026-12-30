@@ -58,6 +58,7 @@ export {
   influenceWeights,
   type PopulationSource,
 } from './combined.js';
+export { awayAt, FAVOR_HELD_BACK_EVENT, OFFLINE_FLOORS, offlineFloorApplies } from './offline.js';
 export {
   CONQUERED_INTEGRATED_EVENT,
   FAVOR_YEAR_TIMER,

@@ -143,6 +143,11 @@ const KINDS: Readonly<Record<string, DescribeEvent>> = {
       cue: 'notify-general',
     };
   },
+  'favor-held-back': () => ({
+    text: 'While you were away, your people’s favor stopped falling short of rebellion.',
+    tone: 'info',
+    cue: null,
+  }),
   'underground-formed': () => ({
     text: 'The A.R.I. Loyalists have gone underground. Win them over, suppress them, or purge them.',
     tone: 'warning',

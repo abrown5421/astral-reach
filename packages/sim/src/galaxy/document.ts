@@ -30,12 +30,13 @@ import {
   GalaxyStateV14Schema,
   GalaxyStateV15Schema,
   GalaxyStateV16Schema,
+  GalaxyStateV17Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 16,
+  currentVersion: 17,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -54,6 +55,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     14: GalaxyStateV14Schema,
     15: GalaxyStateV15Schema,
     16: GalaxyStateV16Schema,
+    17: GalaxyStateV17Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -212,6 +214,12 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     15: migration(GalaxyStateV15Schema, GalaxyStateV16Schema, (doc) => ({
       ...doc,
       schemaVersion: 16 as const,
+    })),
+    // 16 → 17 (AR-0125): Commanders gain an optional time of their last return. Until a
+    // Commander comes back after being away it means since they joined, so nothing changes.
+    16: migration(GalaxyStateV16Schema, GalaxyStateV17Schema, (doc) => ({
+      ...doc,
+      schemaVersion: 17 as const,
     })),
   },
 });

@@ -10,6 +10,7 @@
 import { applyCommand, type CommandRegistry, type CommandResult } from '../commands/index.js';
 import type { CommanderState, GalaxyState } from '../galaxy/index.js';
 import { ensureNeglectWatch } from '../neglect/index.js';
+import { tuning } from '../tuning/index.js';
 
 type TimeField = 'lastActivityAt' | 'lastVisitAt';
 
@@ -38,9 +39,21 @@ export function recordActivity(state: GalaxyState, commanderId: string, now: num
   return touched === state ? state : ensureNeglectWatch(touched, commanderId, now);
 }
 
-/** Records the Commander reading the galaxy at `now`. Unchanged for an ownerless or unknown one. */
+/**
+ * Records the Commander reading the galaxy at `now`. A visit after an hour or more away is a
+ * return (AR-0125): the offline favor floor holds until they have been back 12 real hours.
+ * Unchanged for an ownerless or unknown one.
+ */
 export function recordVisit(state: GalaxyState, commanderId: string, now: number): GalaxyState {
-  return touch(state, commanderId, 'lastVisitAt', now);
+  const before = state.commanders[commanderId];
+  const touched = touch(state, commanderId, 'lastVisitAt', now);
+  if (touched === state || before === undefined) return touched;
+  if (now - before.lastVisitAt < tuning.favor.awayAfter.value) return touched;
+  const commander = touched.commanders[commanderId] as CommanderState;
+  return {
+    ...touched,
+    commanders: { ...touched.commanders, [commanderId]: { ...commander, returnedAt: now } },
+  };
 }
 
 /**

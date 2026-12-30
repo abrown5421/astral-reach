@@ -2400,6 +2400,22 @@ export const tuning = defineTuning({
         'Starting favor (0–100): the Crew and the A.R.I. Loyalists at the start, the Colonists and other internal factions when they appear, each conquered people, and A.R.I.',
       source: { settled: '0099' },
     }),
+    offlineFloorLiftsAfter: entry({
+      schema: z.number().int().min(0),
+      value: 12 * 3_600_000,
+      unit: 'realDuration',
+      description:
+        'How long a Commander must be back before the offline favor floor stops holding ambient losses (0099 F5).',
+      source: { settled: '0099' },
+    }),
+    awayAfter: entry({
+      schema: z.number().int().min(0),
+      value: 3_600_000,
+      unit: 'realDuration',
+      description:
+        'How long without a visit before a Commander counts as away for the offline favor floor; a visit after a longer gap is a return.',
+      source: { question: 'Q120' },
+    }),
     prosperityGain: entry({
       schema: z.number().min(0).max(100),
       value: 1,
