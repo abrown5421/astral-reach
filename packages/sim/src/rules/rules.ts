@@ -15,6 +15,12 @@ import {
   DEV_VIEW_PARTS,
 } from '../dev/index.js';
 import type { ActionRegistry } from '../actions/index.js';
+import {
+  CIVILIZATIONS_PART,
+  formSuccessorState,
+  npcCivilizationNameTexts,
+  withEndedCommanderGuard,
+} from '../civilizations/index.js';
 import { STARTING_PARTS, type StartingParts } from '../commanders/index.js';
 import { defineCommandRegistry, type CommandRegistry } from '../commands/index.js';
 import {
@@ -100,20 +106,23 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
   // facts (AR-0117) so milestones can be earned before those systems exist.
   const measures = dev ? withProviders(MEASURE_PROVIDERS, DEV_MEASURE_SOURCES) : MEASURE_PROVIDERS;
   return Object.freeze({
-    // Every command and every resolved timer checks milestones afterwards (AR-0112).
-    commands: withMilestoneCommandChecks(
-      defineCommandRegistry([
-        ...taskCommands(tasks),
-        ...CREW_COMMANDS,
-        ...HEAD_COMMANDS,
-        raiseLevelCommand(tasks),
-        closeMilestoneEvent,
-        ...FAVOR_COMMANDS,
-        // Relief hands out what the task system counts (materials, food, …: E15, E21).
-        ...recoveryCommands(tasks.inputs),
-        ...(dev ? DEV_COMMAND_DEFINITIONS : []),
-      ]),
-      measures,
+    // Every command and every resolved timer checks milestones afterwards (AR-0112). A Commander
+    // whose game is over (fallen or retired, AR-0128) sends none.
+    commands: withEndedCommanderGuard(
+      withMilestoneCommandChecks(
+        defineCommandRegistry([
+          ...taskCommands(tasks),
+          ...CREW_COMMANDS,
+          ...HEAD_COMMANDS,
+          raiseLevelCommand(tasks),
+          closeMilestoneEvent,
+          ...FAVOR_COMMANDS,
+          // Relief hands out what the task system counts (materials, food, …: E15, E21).
+          ...recoveryCommands(tasks.inputs),
+          ...(dev ? DEV_COMMAND_DEFINITIONS : []),
+        ]),
+        measures,
+      ),
     ),
     // Neglect decay (AR-0097) loses nothing until holdings (E21) fill in the hook.
     timerKinds: withMilestoneTimerChecks(
@@ -125,7 +134,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
         ...FAVOR_TIMER_KINDS,
         // Prosperity measures nothing until needs (E20, E21) fill in the hook.
         ...favorYearTimerKinds(NO_NEEDS),
-        ...collapseTimerKinds(peopleFavor),
+        // A fall makes the civilization a Successor State (AR-0128).
+        ...collapseTimerKinds(peopleFavor, formSuccessorState),
         ...(dev ? DEV_TIMER_KINDS : {}),
       }),
       measures,
@@ -143,10 +153,16 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       milestones: milestonesViewPart(measures),
       // The Commander's favor with each holder, their people's combined favor and the log (AR-0118).
       favor: FAVOR_VIEW_PART,
+      // NPC civilizations from Commanders and the galaxy's history (AR-0128).
+      civilizations: CIVILIZATIONS_PART,
       ...(dev ? DEV_VIEW_PARTS : {}),
     }),
     eventVisibility: defineEventVisibility({}),
-    inlineTexts: defineInlineTexts([galaxyNameTexts, milestoneEventTexts]),
+    inlineTexts: defineInlineTexts([
+      galaxyNameTexts,
+      milestoneEventTexts,
+      npcCivilizationNameTexts,
+    ]),
     devActions: dev ? DEV_ACTIONS : undefined,
     startingParts: STARTING_PARTS,
     tasks,

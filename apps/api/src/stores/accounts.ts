@@ -6,7 +6,8 @@
 //   user ID) appear only under `identities`, and no game data is keyed on them (0052).
 // - Email is optional, stored trimmed and lowercased, and unique when present. Sign-in identities
 //   are unique across accounts. A deleted or closed account clears them, freeing them (AR-0037).
-// - At most one Commander per galaxy: a schema rule, kept under concurrency by the version check.
+// - Each Commander linked once: a schema rule, kept under concurrency by the version check. One
+//   playing Commander per galaxy (0052, 0082 56f) is the galaxy's rule, checked when it's placed.
 // - Updates use optimistic concurrency (`version`), like galaxies: nothing is held in memory
 //   between requests (architecture rule 4).
 
@@ -144,7 +145,7 @@ export type AccountStoreError =
   | { readonly code: 'NOT_FOUND'; readonly accountId: string }
   | { readonly code: 'ALREADY_EXISTS'; readonly field: TakenField }
   | { readonly code: 'CONFLICT'; readonly accountId: string; readonly expectedVersion: number }
-  | { readonly code: 'COMMANDER_IN_GALAXY'; readonly accountId: string; readonly galaxyId: string };
+  | { readonly code: 'ALREADY_LINKED'; readonly accountId: string; readonly commanderId: string };
 
 export type AccountResult =
   | { readonly ok: true; readonly account: PlayerAccount }
@@ -166,8 +167,9 @@ export interface AccountStore {
    */
   update(account: PlayerAccount, expectedVersion: number): Promise<AccountResult>;
   /**
-   * Links a Commander to the account. COMMANDER_IN_GALAXY if it already has one in that galaxy;
-   * CONFLICT if the account changed meanwhile (retry).
+   * Links a Commander to the account. ALREADY_LINKED if that Commander is linked already;
+   * CONFLICT if the account changed meanwhile (retry). Whether the account may have another
+   * Commander in a galaxy is the galaxy's rule (0052, 0082 56f), checked when it's placed.
    */
   addCommander(accountId: string, commander: AccountCommander): Promise<AccountResult>;
 }
@@ -239,10 +241,14 @@ export function createAccountStore(collection: TypedCollection<PlayerAccount>): 
     async addCommander(accountId, commander) {
       const account = await findById(accountId);
       if (account === null) return { ok: false, error: { code: 'NOT_FOUND', accountId } };
-      if (account.commanders.some((c) => c.galaxyId === commander.galaxyId)) {
+      if (
+        account.commanders.some(
+          (c) => c.galaxyId === commander.galaxyId && c.commanderId === commander.commanderId,
+        )
+      ) {
         return {
           ok: false,
-          error: { code: 'COMMANDER_IN_GALAXY', accountId, galaxyId: commander.galaxyId },
+          error: { code: 'ALREADY_LINKED', accountId, commanderId: commander.commanderId },
         };
       }
       return update(

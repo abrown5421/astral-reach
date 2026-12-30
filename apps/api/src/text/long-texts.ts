@@ -9,6 +9,8 @@
 import {
   devSample,
   devSampleFacts,
+  galaxyHistoryEntry,
+  galaxyHistoryEntryFacts,
   headBio,
   headBioFacts,
   type GalaxyState,
@@ -47,11 +49,25 @@ const HEAD_BIO: LongTextSource = {
   facts: async ({ state, subjectId }) => headBioFacts(state, subjectId),
 };
 
+/**
+ * One entry of the galaxy's history (AR-0128): the subject is its entry ID; it names the
+ * Commander by their owner's display name.
+ */
+const GALAXY_HISTORY_ENTRY: LongTextSource = {
+  type: galaxyHistoryEntry as unknown as TextType,
+  facts: async ({ state, subjectId, displayNameOf }) => {
+    const entry = state.history.find((e) => e.id === subjectId);
+    if (entry === undefined) return undefined;
+    const name = (await displayNameOf(entry.commanderId)) ?? UNNAMED_COMMANDER;
+    return galaxyHistoryEntryFacts(state, subjectId, name);
+  },
+};
+
 export type LongTextSources = ReadonlyMap<TextTypeId, LongTextSource>;
 
 /** The long text a player can open; with dev tools on, the dev sample too. */
 export function longTextSourcesFor(dev: boolean): LongTextSources {
-  const sources: LongTextSource[] = [HEAD_BIO, ...(dev ? [DEV_SAMPLE] : [])];
+  const sources: LongTextSource[] = [HEAD_BIO, GALAXY_HISTORY_ENTRY, ...(dev ? [DEV_SAMPLE] : [])];
   for (const source of sources) {
     if (source.type.delivery !== 'long') {
       throw new Error(`${source.type.id} is short text: views carry it inline.`);

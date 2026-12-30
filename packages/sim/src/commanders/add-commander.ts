@@ -71,7 +71,9 @@ export function addCommander(
       }
       if (
         accountId !== null &&
-        Object.values(input.commanders).some((other) => other.accountId === accountId)
+        Object.values(input.commanders).some(
+          (other) => other.accountId === accountId && other.ended === undefined,
+        )
       ) {
         return reject('CONFLICT', 'That account already has a Commander in this galaxy.');
       }

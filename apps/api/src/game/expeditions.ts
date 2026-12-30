@@ -14,12 +14,14 @@
 import { randomInt as secureRandomInt } from 'node:crypto';
 import {
   addCommander,
+  advanceTo,
   closeEnrollmentIfDue,
   GENERATORS,
   hasRoom,
   tuning,
   usedRegions,
   type CommandResult,
+  type ChronicleEntry,
   type ExpeditionRefusal,
   type GalaxyState,
   type MyGalaxy,
@@ -106,12 +108,11 @@ export async function expeditionRequirements(
   account: PlayerAccount,
 ): Promise<ExpeditionRefusal[]> {
   const missing: ExpeditionRefusal[] = missingRequirements(account, deps.termsVersion);
-  const linked = new Set(account.commanders.map((commander) => commander.galaxyId));
   const now = deps.serverNow();
   const open = (await deps.galaxies.summaries({ status: 'enrolling' })).filter(
     (fields) => galaxySummary(fields, now).status === 'enrolling',
   );
-  if (open.length > 0 && open.every((fields) => linked.has(fields.galaxyId))) {
+  if (open.length > 0 && open.every((fields) => playsIn(fields, account))) {
     missing.push('ALREADY_IN_ENROLLING_GALAXY');
   }
   return missing;
@@ -126,7 +127,8 @@ export async function myGalaxies(
   deps: Pick<ExpeditionDeps, 'galaxies' | 'serverNow'>,
   account: PlayerAccount,
 ): Promise<MyGalaxy[]> {
-  const ids = account.commanders.map((commander) => commander.galaxyId);
+  const links = currentLinks(account);
+  const ids = links.map((commander) => commander.galaxyId);
   if (ids.length === 0) return [];
   const found = new Map<string, GalaxySummaryFields>(
     (await deps.galaxies.summaries({ galaxyIds: ids })).map((fields) => [fields.galaxyId, fields]),
@@ -136,7 +138,7 @@ export async function myGalaxies(
     if (loaded.ok) found.set(galaxyId, loaded.state);
   }
   const now = deps.serverNow();
-  return account.commanders
+  return links
     .flatMap((commander) => {
       const fields = found.get(commander.galaxyId);
       if (fields === undefined) return [];
@@ -149,6 +151,80 @@ export async function myGalaxies(
       ];
     })
     .sort((a, b) => b.joinedAt - a.joinedAt || a.galaxyId.localeCompare(b.galaxyId));
+}
+
+/**
+ * The account's Chronicle (AR-0128; 0082 56f): each of its Commanders whose game is over, with
+ * how it ended and what the civilization became, newest ended first. Each galaxy is brought up to
+ * now first (not saved), so a fall that is due shows even before anyone opens that galaxy.
+ */
+export async function myChronicle(
+  deps: Pick<ExpeditionDeps, 'galaxies' | 'rules' | 'serverNow'>,
+  account: PlayerAccount,
+): Promise<ChronicleEntry[]> {
+  const entries: ChronicleEntry[] = [];
+  const states = new Map<string, { state: GalaxyState; now: number } | null>();
+  for (const link of account.commanders) {
+    let at = states.get(link.galaxyId);
+    if (at === undefined) {
+      const loaded = await deps.galaxies.load(link.galaxyId);
+      if (loaded.ok) {
+        const now = Math.max(deps.serverNow(), loaded.state.advancedTo);
+        const advanced = advanceTo(loaded.state, now, deps.rules.timerKinds);
+        at = { state: advanced.ok ? advanced.state : loaded.state, now };
+      } else {
+        at = null;
+      }
+      states.set(link.galaxyId, at);
+    }
+    if (at === null) continue;
+    const { state, now } = at;
+    const ended = state.commanders[link.commanderId]?.ended;
+    if (ended === undefined) continue;
+    entries.push({
+      galaxyId: link.galaxyId,
+      galaxyName: galaxySummary(state, now).name,
+      commanderId: link.commanderId,
+      joinedAt: link.joinedAt,
+      endedAt: ended.at,
+      fate: ended.fate,
+      civilizationId: ended.civilizationId,
+    });
+  }
+  return entries.sort((a, b) => b.endedAt - a.endedAt || a.galaxyId.localeCompare(b.galaxyId));
+}
+
+/**
+ * Whether the account has a linked Commander still playing in the galaxy: one per galaxy (0052),
+ * but a Commander whose game is over doesn't count, so the player may rejoin while it enrolls
+ * (0082 56f). A Commander placed but never linked (an earlier request failed midway) doesn't count
+ * either: Begin Expedition finds and links it.
+ */
+export function playsIn(
+  fields: Pick<GalaxySummaryFields, 'galaxyId' | 'commanders'>,
+  account: Pick<PlayerAccount, 'accountId' | 'commanders'>,
+): boolean {
+  return Object.entries(fields.commanders).some(([commanderId, commander]) => {
+    if (typeof commander !== 'object' || commander === null) return false;
+    const record = commander as { readonly accountId?: unknown; readonly ended?: unknown };
+    return (
+      record.accountId === account.accountId &&
+      record.ended === undefined &&
+      account.commanders.some(
+        (link) => link.galaxyId === fields.galaxyId && link.commanderId === commanderId,
+      )
+    );
+  });
+}
+
+/**
+ * The account's newest link to each galaxy: the Commander it plays there (or last played, if that
+ * game is over). Earlier links to the same galaxy are Commanders whose game ended (0082 56f).
+ */
+export function currentLinks(account: PlayerAccount): PlayerAccount['commanders'] {
+  const newest = new Map<string, PlayerAccount['commanders'][number]>();
+  for (const link of account.commanders) newest.set(link.galaxyId, link);
+  return [...newest.values()];
 }
 
 /** Refuses an account that can't begin an expedition (0052 85d, 0053). */
@@ -182,10 +258,9 @@ export async function beginExpedition(
   logger: Logger,
 ): Promise<Expedition> {
   checkRequirements(account, deps.termsVersion);
-  const linked = new Set(account.commanders.map((commander) => commander.galaxyId));
   const placer = createPlacer(deps, account);
   for (let attempt = 1; attempt <= tuning.lifecycle.joinAttempts.value; attempt++) {
-    const galaxyId = await chooseGalaxy(deps, linked, logger);
+    const galaxyId = await chooseGalaxy(deps, account, logger);
     const placement = await placer(galaxyId);
     if (placement.kind === 'full' || placement.kind === 'raced') continue; // choose again
     return finish(deps, account, placement, 'expedition-begun', attempt, logger);
@@ -195,8 +270,8 @@ export async function beginExpedition(
 
 /**
  * Places the account's new Commander in one given galaxy (joining by invite code, AR-0095), or
- * refuses: 409 `GALAXY_CLOSED` once it's closed or full, `ALREADY_IN_GALAXY` if the account is in
- * it already.
+ * refuses: 409 `GALAXY_CLOSED` once it's closed or full, `ALREADY_IN_GALAXY` if the account has a
+ * Commander still playing there.
  */
 export async function joinGalaxy(
   deps: ExpeditionDeps,
@@ -205,7 +280,8 @@ export async function joinGalaxy(
   logger: Logger,
 ): Promise<Expedition> {
   checkRequirements(account, deps.termsVersion);
-  if (account.commanders.some((commander) => commander.galaxyId === galaxyId)) {
+  const [fields] = await deps.galaxies.summaries({ galaxyIds: [galaxyId] });
+  if (fields !== undefined && playsIn(fields, account)) {
     throw new ApiError('CONFLICT', 'You already have a Commander in that galaxy.', {
       reason: 'ALREADY_IN_GALAXY',
     });
@@ -278,7 +354,9 @@ function createPlacer(
     // What the attempt did, set by `apply` (which runs once per load).
     let outcome: Outcome = { kind: 'full' };
     const apply = (state: GalaxyState, now: number): CommandResult => {
-      const mine = Object.values(state.commanders).find((c) => c.accountId === account.accountId);
+      const mine = Object.values(state.commanders).find(
+        (c) => c.accountId === account.accountId && c.ended === undefined,
+      );
       if (mine !== undefined) {
         outcome = { kind: 'found', commanderId: mine.id };
         return { ok: false, rejection: { code: 'CONFLICT', message: 'Already placed.' } };
@@ -337,12 +415,12 @@ function createPlacer(
 }
 
 /**
- * The galaxy to try: the oldest enrolling one with room that the account isn't in yet, or a new
- * one. Enrolling galaxies found full or past their window are closed on the way.
+ * The galaxy to try: the oldest enrolling one with room that the account doesn't play in, or a
+ * new one. Enrolling galaxies found full or past their window are closed on the way.
  */
 async function chooseGalaxy(
   deps: ExpeditionDeps,
-  linked: ReadonlySet<string>,
+  account: PlayerAccount,
   logger: Logger,
 ): Promise<string> {
   const { galaxies, serverNow } = deps;
@@ -357,7 +435,7 @@ async function chooseGalaxy(
       await closeIfDue(deps, summary.galaxyId);
       continue;
     }
-    if (linked.has(summary.galaxyId)) {
+    if (playsIn(summary, account)) {
       alreadyIn = true;
       continue;
     }
@@ -368,7 +446,7 @@ async function chooseGalaxy(
     serverNow(),
     logger,
   );
-  if (!created.created && linked.has(created.state.galaxyId)) {
+  if (!created.created && playsIn(created.state, account)) {
     throw refuse(
       'CONFLICT',
       'ALREADY_IN_ENROLLING_GALAXY',
@@ -412,7 +490,7 @@ async function linkCommander(
     const result = await accounts.addCommander(accountId, commander);
     if (result.ok) return;
     if (result.error.code === 'CONFLICT') continue;
-    if (result.error.code === 'COMMANDER_IN_GALAXY') return; // linked by a concurrent request
+    if (result.error.code === 'ALREADY_LINKED') return; // linked by a concurrent request
     throw new ApiError('INTERNAL', `Could not link the Commander: ${result.error.code}.`);
   }
   throw new ApiError('CONFLICT', 'Your account changed meanwhile. Try again.');

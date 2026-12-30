@@ -26,6 +26,26 @@ export const MyGalaxySchema = GalaxySummarySchema.extend({
 }).strict();
 export type MyGalaxy = z.infer<typeof MyGalaxySchema>;
 
+/**
+ * One past civilization in the account's Chronicle (AR-0128; 0082 56f): where it was, how it ended
+ * and what it became. History and fates only: nothing that gives an advantage carries over.
+ */
+export const ChronicleEntrySchema = z.strictObject({
+  galaxyId: GalaxyIdSchema,
+  galaxyName: z.string().min(1),
+  commanderId: CommanderIdSchema,
+  joinedAt: RealTimestampSchema,
+  endedAt: RealTimestampSchema,
+  fate: z.enum(['fallen', 'retired']),
+  /** The Successor or Heir State it became. */
+  civilizationId: z.string().regex(/^civilization-\d+$/),
+});
+export type ChronicleEntry = z.infer<typeof ChronicleEntrySchema>;
+
+/** `GET /api/me/chronicle`: the account's past civilizations, newest ended first. */
+export const ChronicleResponseSchema = z.strictObject({ entries: z.array(ChronicleEntrySchema) });
+export type ChronicleResponse = z.infer<typeof ChronicleResponseSchema>;
+
 /** `GET /api/galaxies`: the signed-in account's galaxies, newest first. */
 export const MyGalaxiesResponseSchema = z.strictObject({ galaxies: z.array(MyGalaxySchema) });
 export type MyGalaxiesResponse = z.infer<typeof MyGalaxiesResponseSchema>;

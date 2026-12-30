@@ -33,12 +33,13 @@ import {
   GalaxyStateV17Schema,
   GalaxyStateV18Schema,
   GalaxyStateV19Schema,
+  GalaxyStateV20Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 19,
+  currentVersion: 20,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -60,6 +61,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     17: GalaxyStateV17Schema,
     18: GalaxyStateV18Schema,
     19: GalaxyStateV19Schema,
+    20: GalaxyStateV20Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -236,6 +238,14 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     18: migration(GalaxyStateV18Schema, GalaxyStateV19Schema, (doc) => ({
       ...doc,
       schemaVersion: 19 as const,
+    })),
+    // 19 → 20 (AR-0128): galaxies gain their NPC civilizations from Commanders and their history.
+    // No civilization has fallen, retired or broken away yet, so both start empty.
+    19: migration(GalaxyStateV19Schema, GalaxyStateV20Schema, (doc) => ({
+      ...doc,
+      schemaVersion: 20 as const,
+      civilizations: {},
+      history: [],
     })),
   },
 });

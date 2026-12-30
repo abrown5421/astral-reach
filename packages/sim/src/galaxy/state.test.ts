@@ -49,6 +49,8 @@ describe('a new galaxy state', () => {
       milestones: {},
       tasks: {},
       favor: {},
+      civilizations: {},
+      history: [],
     });
   });
 
@@ -102,6 +104,8 @@ describe('what is stored', () => {
         'tasks',
         'milestones',
         'favor',
+        'civilizations',
+        'history',
       ].sort(),
     );
   });

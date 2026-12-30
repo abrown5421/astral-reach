@@ -17,11 +17,14 @@ export function galaxyIdParam(req: Request): string {
   return galaxyId.data;
 }
 
-/** The Commander acting in `galaxyId`: the account's Commander there, or the dev header's. */
+/**
+ * The Commander acting in `galaxyId`: the account's newest Commander there (an earlier one's game
+ * is over, 0082 56f), or the dev header's.
+ */
 export function actingCommander(res: Response, galaxyId: string): string {
   const caller = callerOf(res);
   if (caller.kind === 'dev') return caller.commanderId;
-  const commander = caller.account.commanders.find((c) => c.galaxyId === galaxyId);
+  const commander = caller.account.commanders.findLast((c) => c.galaxyId === galaxyId);
   if (commander === undefined) {
     throw new ApiError('NOT_ALLOWED', 'You have no Commander in this galaxy.');
   }

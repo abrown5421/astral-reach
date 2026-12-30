@@ -2512,6 +2512,14 @@ export const tuning = defineTuning({
       description: 'The most favor one Relief can give each faction.',
       source: { question: 'Q108' },
     }),
+    breakawayStartingFavor: entry({
+      schema: z.number().min(0).max(100),
+      value: 21.43,
+      unit: 'amount',
+      description:
+        "A Breakaway's favor toward the Commander it left, when it forms: mid-Hostile (0082 56d).",
+      source: { question: 'Q108' },
+    }),
     awayAfter: entry({
       schema: z.number().int().min(0),
       value: 3_600_000,

@@ -97,6 +97,13 @@ describe('favor events (AR-0118)', () => {
     expect(eventText(event('commander-abdicated', {}))).toMatchObject({ cue: 'notify-critical' });
   });
 
+  it('tells of Breakaways and the Successor State', () => {
+    expect(eventText(event('breakaway-formed', {})).text).toContain('broke away');
+    expect(eventText(event('breakaway-ended', { by: 'conquest' })).text).toContain('by force');
+    expect(eventText(event('breakaway-ended', { by: 'reintegration' })).text).toContain('treaty');
+    expect(eventText(event('successor-state-formed', {})).text).toContain('Successor State');
+  });
+
   it('notes favor held back while away', () => {
     expect(eventText(event('favor-held-back', { holders: ['crew'] }))).toMatchObject({
       tone: 'info',
