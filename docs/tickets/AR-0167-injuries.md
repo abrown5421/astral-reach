@@ -6,7 +6,7 @@
 | Epic | E16 Crew survival |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0101](AR-0101-departments-and-starting-part.md) |
+| Depends on | [AR-0101](done/AR-0101-departments-and-starting-part.md) |
 | Canon | [0041](../lore/decisions/0041-disease-and-medicine.md), [0040](../lore/decisions/0040-food-medicine-logistics.md) |
 | Branch | `feat-ar-0167-injuries` |
 | PR | |

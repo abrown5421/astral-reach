@@ -6,7 +6,7 @@
 | Epic | E11 Milestones |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0101](AR-0101-departments-and-starting-part.md) |
+| Depends on | [AR-0101](done/AR-0101-departments-and-starting-part.md) |
 | Canon | [0098](../lore/decisions/0098-milestone-numbers-and-the-translocator.md) (M1), [0066](../lore/decisions/0066-milestones.md) |
 | Branch | `feat-ar-0111-civilization-measures` |
 | PR | |

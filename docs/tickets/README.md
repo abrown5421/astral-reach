@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0101](AR-0101-departments-and-starting-part.md) — Departments and their starting part (E10)
+*(none)*
 
 ### In review
 *(none)*
@@ -365,6 +365,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0101](done/AR-0101-departments-and-starting-part.md) — Departments and their starting part (E10)
 - [AR-0100](done/AR-0100-lifecycle-tests.md) — Lifecycle tests (E09)
 - [AR-0099](done/AR-0099-galaxy-screens.md) — Galaxy screens (E09)
 - [AR-0098](done/AR-0098-while-you-were-away-report.md) — "While you were away" report (E09)

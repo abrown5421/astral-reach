@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E10 Departments |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0092](done/AR-0092-commander-and-starting-state.md) |
-| Canon | [0023](../lore/decisions/0023-departments.md), [0024](../lore/decisions/0024-additional-departments.md), [0045](../lore/decisions/0045-ship-to-civilization.md), [0097](../lore/decisions/0097-department-details.md) (D1), [departments](../lore/mechanics/departments.md) |
+| Depends on | [AR-0092](AR-0092-commander-and-starting-state.md) |
+| Canon | [0023](../../lore/decisions/0023-departments.md), [0024](../../lore/decisions/0024-additional-departments.md), [0045](../../lore/decisions/0045-ship-to-civilization.md), [0097](../../lore/decisions/0097-department-details.md) (D1), [departments](../../lore/mechanics/departments.md) |
 | Branch | `feat-ar-0101-departments-and-starting-part` |
-| PR | |
+| PR | [#155](https://github.com/abrown5421/astral-reach/pull/155) |
 
 ## Context
 
@@ -23,7 +23,7 @@ The Commander acts through departments. Nine exist at the start; Farming and Log
 4. A view part (AR-0019) showing the Commander's departments.
 5. Glossary names exactly.
 6. Numbers are provisional entries in the tuning module tagged **Q118** (AR-0004).
-7. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+7. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
