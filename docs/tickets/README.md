@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0120](AR-0120-ripples-and-opinions.md) — Ripples and opinions (E12)
 
 ### In review
 *(none)*
@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0120](AR-0120-ripples-and-opinions.md) — Ripples and opinions (E12)
 - [AR-0121](AR-0121-internal-factions.md) — Internal factions (E12)
 - [AR-0122](AR-0122-faction-trouble.md) — Faction trouble (E12)
 - [AR-0123](AR-0123-factions-over-time.md) — Factions over time (E12)

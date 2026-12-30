@@ -1,4 +1,5 @@
-// Dev favor changes (AR-0118): change-dev-favor goes through the favor change API.
+// Dev favor changes (AR-0118, AR-0120): change-dev-favor goes through the favor change API,
+// ripples included.
 
 import { describe, expect, it } from 'vitest';
 import { applyAction } from '../actions/index.js';
@@ -21,6 +22,8 @@ describe('change-dev-favor (AR-0118)', () => {
     expect(favorOf(done.state, 'a').holders['crew']?.value).toBe(42.86);
     expect(favorOf(done.state, 'a').log).toEqual([
       expect.objectContaining({ source: 'deliberate', reason: 'dev-change', requested: -40 }),
+      // The Crew's rival, the A.R.I. Loyalists, gain 40 × 25% × 0.5.
+      expect.objectContaining({ holderId: 'ari-loyalists', requested: 5, via: 'crew' }),
     ]);
     expect(done.events.map((e) => e.kind)).toContain(FAVOR_TIER_CHANGED_EVENT);
   });

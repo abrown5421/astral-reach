@@ -62,3 +62,19 @@ export {
 export { FAVOR_PART, FAVOR_PART_ID, startingFavor } from './part.js';
 export { FAVOR_VIEW_PART, favorPart, FavorPartSchema, type FavorPart } from './view.js';
 export { favorRecordAt, favorValue, restPointAt, withRestShift } from './fading.js';
+export {
+  changeFavorWithRipples,
+  commanderStandingPreview,
+  enclaveOpinionSource,
+  FAVOR_OPINIONS,
+  INTERNAL_FACTION_OPINIONS,
+  opinionOf,
+  percentOpinion,
+  RIVAL_FACTIONS,
+  rippleChanges,
+  rippleThroughCommander,
+  withOpinionSources,
+  type FavorOpinions,
+  type OpinionSource,
+  type SeededOpinions,
+} from './ripples.js';

@@ -84,6 +84,8 @@ export function addFavorHolder(
 export interface FavorChange {
   readonly holderId: string;
   readonly delta: number;
+  /** For a ripple, the holder whose change caused it (AR-0120); logged as its own line. */
+  readonly via?: string;
 }
 
 export interface FavorChangeOptions {
@@ -92,7 +94,7 @@ export interface FavorChangeOptions {
   readonly reason: string;
   /** Server time (epoch ms). */
   readonly now: number;
-  /** For ripples, the holder whose change caused them (AR-0120). */
+  /** For ripples, the holder whose change caused them, unless a change names its own. */
   readonly via?: string;
 }
 
@@ -119,11 +121,18 @@ export function applyFavorChanges(
   const { source, reason, now, via } = options;
   const favor = favorOf(state, commanderId);
   const requested = new Map<string, number>();
-  for (const { holderId, delta } of changes) {
+  // Each holder's changes by cause: the direct change (no via) and each ripple's source.
+  const parts = new Map<string, Map<string | undefined, number>>();
+  for (const change of changes) {
+    const { holderId, delta } = change;
     if (!Object.hasOwn(favor.holders, holderId)) {
       throw new Error(`${commanderId} has no favor with "${holderId}".`);
     }
     requested.set(holderId, (requested.get(holderId) ?? 0) + delta);
+    const cause = change.via ?? via;
+    const byCause = parts.get(holderId) ?? new Map<string | undefined, number>();
+    byCause.set(cause, (byCause.get(cause) ?? 0) + delta);
+    parts.set(holderId, byCause);
   }
   if (requested.size === 0) return { state, events: [], applied: {} };
 
@@ -167,16 +176,21 @@ export function applyFavorChanges(
     const from = record.value;
     const value = clampFavor(from + d);
     holders[id] = { ...record, value };
-    entries.push({
-      at: now,
-      holderId: id,
-      source,
-      reason,
-      requested: requested.get(id) as number,
-      applied: value - from,
-      value,
-      ...(via === undefined ? {} : { via }),
-    });
+    // One log line per cause; a capped change is shared among its causes in proportion.
+    const total = requested.get(id) as number;
+    const made = value - from;
+    for (const [cause, part] of parts.get(id) as Map<string | undefined, number>) {
+      entries.push({
+        at: now,
+        holderId: id,
+        source,
+        reason,
+        requested: part,
+        applied: total === 0 ? 0 : (made * part) / total,
+        value,
+        ...(cause === undefined ? {} : { via: cause }),
+      });
+    }
     const fromTier = favorTier(from);
     const toTier = favorTier(value);
     if (fromTier !== toTier) {
