@@ -6,7 +6,7 @@
 | Epic | E11 Milestones |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0112](AR-0112-milestone-engine.md) |
+| Depends on | [AR-0112](done/AR-0112-milestone-engine.md) |
 | Canon | [0066](../lore/decisions/0066-milestones.md) (49d), [0098](../lore/decisions/0098-milestone-numbers-and-the-translocator.md) (M3), [0045](../lore/decisions/0045-ship-to-civilization.md), [0054](../lore/decisions/0054-exploring-a-system.md), [0056](../lore/decisions/0056-jump-drive-repair.md) |
 | Branch | `feat-ar-0113-unlock-registry` |
 | PR | |

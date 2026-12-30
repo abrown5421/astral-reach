@@ -32,6 +32,12 @@ import {
   taskTimerKinds,
   type TaskSystem,
 } from '../departments/index.js';
+import {
+  MEASURE_PROVIDERS,
+  withMilestoneCommandChecks,
+  withMilestoneTimerChecks,
+  type MeasureProviders,
+} from '../milestones/index.js';
 import { galaxyNameTexts } from '../space/galaxy-name.js';
 import { defineInlineTexts, type InlineTexts } from '../text/index.js';
 import { neglectTimerKinds, NO_HOLDINGS } from '../neglect/index.js';
@@ -59,6 +65,8 @@ export interface GameRules {
   readonly tasks: TaskSystem;
   /** What raising a department's level needs (AR-0107): milestones (E11) and structures (E15, E21). */
   readonly levels: DepartmentLevelHooks;
+  /** Where the civilization measures get their facts (AR-0111); milestones read them (AR-0112). */
+  readonly measures: MeasureProviders;
 }
 
 /** The rules the game plays by; with `dev`, the dev commands, timers, view parts and actions too. */
@@ -70,22 +78,31 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
   const tasks = defineTaskSystem({
     kinds: [raiseLevelKind(levels), ...(dev ? DEV_TASK_KINDS : [])],
   });
+  // Systems that later epics build register their measure sources here.
+  const measures = MEASURE_PROVIDERS;
   return Object.freeze({
-    commands: defineCommandRegistry([
-      ...taskCommands(tasks),
-      ...CREW_COMMANDS,
-      ...HEAD_COMMANDS,
-      raiseLevelCommand(tasks),
-      ...(dev ? DEV_COMMAND_DEFINITIONS : []),
-    ]),
+    // Every command and every resolved timer checks milestones afterwards (AR-0112).
+    commands: withMilestoneCommandChecks(
+      defineCommandRegistry([
+        ...taskCommands(tasks),
+        ...CREW_COMMANDS,
+        ...HEAD_COMMANDS,
+        raiseLevelCommand(tasks),
+        ...(dev ? DEV_COMMAND_DEFINITIONS : []),
+      ]),
+      measures,
+    ),
     // Neglect decay (AR-0097) loses nothing until holdings (E21) fill in the hook.
-    timerKinds: defineTimerKinds({
-      ...neglectTimerKinds(NO_HOLDINGS),
-      ...taskTimerKinds(tasks),
-      ...CREW_TIMER_KINDS,
-      ...HEAD_TIMER_KINDS,
-      ...(dev ? DEV_TIMER_KINDS : {}),
-    }),
+    timerKinds: withMilestoneTimerChecks(
+      defineTimerKinds({
+        ...neglectTimerKinds(NO_HOLDINGS),
+        ...taskTimerKinds(tasks),
+        ...CREW_TIMER_KINDS,
+        ...HEAD_TIMER_KINDS,
+        ...(dev ? DEV_TIMER_KINDS : {}),
+      }),
+      measures,
+    ),
     views: defineViewParts({
       ...BASE_VIEW_PARTS,
       departments: departmentsViewPart(tasks, levels),
@@ -97,5 +114,6 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
     startingParts: STARTING_PARTS,
     tasks,
     levels,
+    measures,
   });
 }

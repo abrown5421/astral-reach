@@ -185,59 +185,101 @@ export function civilizationMeasures(
   commanderId: string,
   providers: MeasureProviders = MEASURE_PROVIDERS,
 ): CivilizationMeasures {
-  const sum = (sources: readonly Source<number>[]) =>
-    sources.reduce((n, source) => n + Math.max(0, source(state, commanderId)), 0);
+  // Each measure is worked out the first time it's read, so checking a milestone only reads the
+  // measures its criteria name (AR-0112 checks after every command and timer).
+  const once = <T>(compute: () => T): (() => T) => {
+    let done = false;
+    let value: T;
+    return () => {
+      if (!done) {
+        value = compute();
+        done = true;
+      }
+      return value;
+    };
+  };
   const all = <T>(sources: readonly Source<readonly T[]>[]) =>
     sources.flatMap((source) => source(state, commanderId));
 
-  const holdings = all(providers.holdings);
-  const home = providers.home(state, commanderId);
-  const systems = new Set(holdings.map((h) => h.systemId));
-  const sectors = new Set(holdings.map((h) => h.sectorId));
-  const systemsBySector = new Map<string, Set<string>>();
-  for (const h of holdings) {
-    const inSector = systemsBySector.get(h.sectorId) ?? new Set<string>();
-    inSector.add(h.systemId);
-    systemsBySector.set(h.sectorId, inSector);
-  }
-  if (home !== null) {
-    systems.add(home.systemId);
-    sectors.add(home.sectorId);
-    const inSector = systemsBySector.get(home.sectorId) ?? new Set<string>();
-    inSector.add(home.systemId);
-    systemsBySector.set(home.sectorId, inSector);
-  }
-  const structures = all(providers.structures);
-  const partners = mergePartners(all(providers.partners)).filter(isInfluencePartner);
-  const departments = departmentsOf(state, commanderId);
-  const flags = Object.fromEntries(
-    FLAG_MEASURES.map((flag) => [
-      flag,
-      providers.flags[flag].some((source) => source(state, commanderId)),
-    ]),
-  ) as Record<FlagMeasure, boolean>;
+  const population = once(() =>
+    providers.population.reduce((n, source) => n + Math.max(0, source(state, commanderId)), 0),
+  );
+  const holdings = once(() => all(providers.holdings));
+  const reach = once(() => {
+    const home = providers.home(state, commanderId);
+    const systems = new Set(holdings().map((h) => h.systemId));
+    const sectors = new Set(holdings().map((h) => h.sectorId));
+    const systemsBySector = new Map<string, Set<string>>();
+    const add = (sectorId: string, systemId: string) => {
+      const inSector = systemsBySector.get(sectorId) ?? new Set<string>();
+      inSector.add(systemId);
+      systemsBySector.set(sectorId, inSector);
+    };
+    for (const h of holdings()) add(h.sectorId, h.systemId);
+    if (home !== null) {
+      systems.add(home.systemId);
+      sectors.add(home.sectorId);
+      add(home.sectorId, home.systemId);
+    }
+    return {
+      systems: systems.size,
+      sectors: sectors.size,
+      bestSector: Math.max(0, ...[...systemsBySector.values()].map((s) => s.size)),
+    };
+  });
+  const structures = once(() => all(providers.structures));
+  const partners = once(() => mergePartners(all(providers.partners)).filter(isInfluencePartner));
+  const flags = once(
+    () =>
+      Object.fromEntries(
+        FLAG_MEASURES.map((flag) => [
+          flag,
+          providers.flags[flag].some((source) => source(state, commanderId)),
+        ]),
+      ) as Record<FlagMeasure, boolean>,
+  );
 
   return {
-    population: sum(providers.population),
-    holdings: holdings.length,
-    systemsWithHoldings: systems.size,
-    sectorsWithHoldings: sectors.size,
-    systemsInBestSector: Math.max(0, ...[...systemsBySector.values()].map((s) => s.size)),
-    farthestHoldingLy: Math.max(0, ...holdings.map((h) => h.distanceFromCapitalLy)),
-    structuresWeighted: structures.reduce((n, s) => n + s.mark, 0),
+    get population() {
+      return population();
+    },
+    get holdings() {
+      return holdings().length;
+    },
+    get systemsWithHoldings() {
+      return reach().systems;
+    },
+    get sectorsWithHoldings() {
+      return reach().sectors;
+    },
+    get systemsInBestSector() {
+      return reach().bestSector;
+    },
+    get farthestHoldingLy() {
+      return Math.max(0, ...holdings().map((h) => h.distanceFromCapitalLy));
+    },
+    get structuresWeighted() {
+      return structures().reduce((n, s) => n + s.mark, 0);
+    },
     homeWorldStructures: (minMark) =>
-      structures.filter((s) => s.onHomeWorld && s.mark >= minMark).length,
-    departmentsAtLevel: (level) =>
-      departments === undefined
+      structures().filter((s) => s.onHomeWorld && s.mark >= minMark).length,
+    departmentsAtLevel: (level) => {
+      const departments = departmentsOf(state, commanderId);
+      return departments === undefined
         ? 0
         : DEPARTMENT_IDS.filter((id) => departments[id].unlocked && departments[id].level >= level)
-            .length,
-    influencePartners: partners.length,
+            .length;
+    },
+    get influencePartners() {
+      return partners().length;
+    },
     interstellarPowerPartners: (minTier) =>
-      partners.filter(
+      partners().filter(
         (p) => p.interstellarPower && (minTier === null || tierAtLeast(p.favor, minTier)),
       ).length,
-    flags,
+    get flags() {
+      return flags();
+    },
   };
 }
 

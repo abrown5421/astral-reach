@@ -91,7 +91,12 @@ describe('with an access token', () => {
     expect(response.status, await response.clone().text()).toBe(200);
     const body = CommandResponseSchema.parse(await response.json());
     expect(body.view.commanderId).toBe('cmdr-a');
-    expect(body.events.map((e) => [e.kind, e.commanderId])).toEqual([['dev-note-added', 'cmdr-a']]);
+    // The fixture's Commander was placed directly, so its first command also awards Expedition
+    // (AR-0112).
+    expect(body.events.map((e) => [e.kind, e.commanderId])).toEqual([
+      ['dev-note-added', 'cmdr-a'],
+      ['milestone-awarded', 'cmdr-a'],
+    ]);
   });
 
   it('refuses a galaxy where the account has no Commander (403)', async () => {

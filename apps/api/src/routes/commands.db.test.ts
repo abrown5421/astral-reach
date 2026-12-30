@@ -76,8 +76,15 @@ describe('POST /api/galaxies/:galaxyId/commands', () => {
     expect(result.notes).toEqual({ notes: ['hello'], pendingTimers: [] });
     expect(result.view.commanderId).toBe(A);
     expect(result.view.computedAt).toBe(api().clock.now());
+    // The fixture's Commander was placed directly, so its first command also awards Expedition
+    // (AR-0112).
     expect(result.events.map((e) => [e.kind, e.commanderId, e.data])).toEqual([
       ['dev-note-added', A, { text: 'hello' }],
+      [
+        'milestone-awarded',
+        A,
+        { number: 1, id: 'expedition', name: 'Expedition', stage: 'vessel' },
+      ],
     ]);
     expect(await storedVersion(api(), galaxy.galaxyId)).toBe(1);
 

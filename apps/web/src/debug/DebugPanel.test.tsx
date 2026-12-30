@@ -243,6 +243,7 @@ describe('the debug panel', () => {
       eventLogs: {},
       departments: {},
       tasks: {},
+      milestones: {},
     };
     const api = fakeFetch(
       routes({
