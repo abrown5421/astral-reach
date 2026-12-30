@@ -74,6 +74,8 @@ export interface ConfirmDialogProps {
   /** A danger confirm button for actions that destroy or can't be undone. */
   readonly danger?: boolean;
   readonly busy?: boolean;
+  /** Keeps the confirm button disabled, e.g. until a typed confirmation matches (AR-0130). */
+  readonly confirmDisabled?: boolean;
   /** The open and close cues (default the panel cues); null for none. */
   readonly cues?: PanelCues | null | undefined;
   readonly onConfirm: () => void;
@@ -88,6 +90,7 @@ export function ConfirmDialog({
   cancelLabel = 'Cancel',
   danger = false,
   busy = false,
+  confirmDisabled = false,
   cues,
   onConfirm,
   onCancel,
@@ -121,6 +124,7 @@ export function ConfirmDialog({
           <Button
             variant={danger ? 'danger' : 'primary'}
             busy={busy}
+            disabled={confirmDisabled}
             cue={null}
             onClick={onConfirm}
           >

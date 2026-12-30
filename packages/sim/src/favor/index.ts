@@ -177,7 +177,15 @@ export {
   type RecoveryOption,
 } from './recovery.js';
 export { FAVOR_PART, FAVOR_PART_ID, startingFavor } from './part.js';
-export { FAVOR_VIEW_PART, favorPart, FavorPartSchema, type FavorPart } from './view.js';
+export {
+  FAVOR_TRENDS,
+  FAVOR_VIEW_PART,
+  favorPart,
+  FavorPartSchema,
+  favorTrend,
+  type FavorPart,
+  type FavorTrend,
+} from './view.js';
 export { favorRecordAt, favorValue, restPointAt, withRestShift } from './fading.js';
 export {
   changeFavorWithRipples,

@@ -1,11 +1,13 @@
 // The favor view part (AR-0118): the viewing Commander's favor with each holder, as a value and a
 // tier, their people's combined favor, and the favor log. Only the Commander's own favor is shown.
+// For the faction panel (AR-0130; 0079 63h) each holder also says where fading takes it (its rest
+// point and trend) and, for an internal faction, the trouble it causes now.
 
 import { z } from 'zod';
 import { RealTimestampSchema } from '../time/index.js';
 import { viewPart } from '../views/index.js';
 import { factionInfluence, favorOf, peopleFavor } from './change.js';
-import { favorValue } from './fading.js';
+import { favorValue, restPointAt } from './fading.js';
 import { INTERNAL_FACTION_TYPES, internalFactionType } from './holders.js';
 import { recoveryOptions, RecoveryOptionSchema } from './recovery.js';
 import {
@@ -17,6 +19,28 @@ import {
   type FavorRecord,
 } from './schema.js';
 import { favorTier, FavorTierSchema, FavorValueSchema } from './tiers.js';
+import { FACTION_TROUBLE, SEVERE_EVENTS, TROUBLE_AREAS, troubleModifier } from './trouble.js';
+
+/** Which way fading moves a holder's favor now (AR-0130). */
+export const FAVOR_TRENDS = ['rising', 'falling', 'steady'] as const;
+export type FavorTrend = (typeof FAVOR_TRENDS)[number];
+
+/** Closer than this to the rest point, favor counts as steady. */
+const STEADY_WITHIN = 0.5;
+
+/** The direction fading takes `value` toward `restPoint` (steady if it doesn't fade). */
+export function favorTrend(value: number, restPoint: number | null): FavorTrend {
+  if (restPoint === null || Math.abs(restPoint - value) < STEADY_WITHIN) return 'steady';
+  return restPoint > value ? 'rising' : 'falling';
+}
+
+const HolderTroubleSchema = z.strictObject({
+  area: z.enum(TROUBLE_AREAS),
+  /** 0–1: 0.25 is a 25% effect in the area. */
+  strength: z.number().min(0).max(1),
+  /** The severe event it risks at Hated, or null. */
+  severe: z.enum(SEVERE_EVENTS).nullable(),
+});
 
 const HolderSchema = z.strictObject({
   holderId: FavorHolderIdSchema,
@@ -27,6 +51,11 @@ const HolderSchema = z.strictObject({
   influence: z.number().min(0).max(100).nullable(),
   /** When the value was last set. */
   setAt: RealTimestampSchema,
+  /** Where fading takes the value (0099 F2), or null if it doesn't fade (A.R.I. after defection). */
+  restPoint: FavorValueSchema.nullable(),
+  trend: z.enum(FAVOR_TRENDS),
+  /** The trouble an internal faction causes now (0079 63d), or null. */
+  trouble: HolderTroubleSchema.nullable(),
 });
 
 /** The `favor` view part. */
@@ -55,6 +84,22 @@ const factionOrder = (id: string) => {
   return type === null ? 0 : INTERNAL_FACTION_TYPES.indexOf(type);
 };
 
+/** The trouble an internal faction causes now, as its area's modifier counts it. */
+function troubleOf(
+  state: Parameters<typeof favorOf>[0],
+  commanderId: string,
+  holderId: string,
+  now: number,
+): z.infer<typeof HolderTroubleSchema> | null {
+  const type = internalFactionType(holderId);
+  if (type === null) return null;
+  const { area, severe } = FACTION_TROUBLE[type];
+  const cause = troubleModifier(state, commanderId, area, now).causes.find(
+    (c) => c.holderId === holderId,
+  );
+  return cause === undefined ? null : { area, strength: cause.strength, severe };
+}
+
 /** Builds the `favor` view part for a Commander at `now`. */
 export function favorPart(state: Parameters<typeof favorOf>[0], commanderId: string, now: number) {
   const { holders, log, underground, purgedAt, collapse } = favorOf(state, commanderId);
@@ -63,6 +108,7 @@ export function favorPart(state: Parameters<typeof favorOf>[0], commanderId: str
     .map(([holderId, record]: [string, FavorRecord]) => {
       const value = favorValue(record, now);
       const share = influence[holderId];
+      const restPoint = restPointAt(record, now);
       return {
         holderId,
         kind: record.kind,
@@ -70,6 +116,9 @@ export function favorPart(state: Parameters<typeof favorOf>[0], commanderId: str
         tier: favorTier(value),
         influence: share === undefined ? null : Math.min(100, share * 100),
         setAt: record.setAt,
+        restPoint,
+        trend: favorTrend(value, restPoint),
+        trouble: troubleOf(state, commanderId, holderId, now),
       };
     })
     .sort(
