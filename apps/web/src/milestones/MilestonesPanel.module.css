@@ -1,0 +1,103 @@
+/* The Milestones panel (AR-0116): the next milestone's progress, then the ladder. Calm and dense. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 56rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--color-text-muted);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.subhead {
+  margin: var(--space-4) 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.rule {
+  margin: 0 0 var(--space-3);
+}
+
+.note {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+}
+
+.criteria {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.criteria li {
+  display: grid;
+  grid-template-columns: 1.25rem 1fr max-content;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+.criteria li[data-met='true'] .mark {
+  color: var(--color-success);
+}
+
+.mark {
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.progress {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.paths {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-4);
+}
+
+.path {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.pathName {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.met {
+  color: var(--color-text-muted);
+  font-weight: normal;
+}
+
+.event {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.unlocks {
+  margin: 0;
+  padding-left: var(--space-5);
+}

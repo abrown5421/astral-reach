@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeStore } from '../app/store';
@@ -63,7 +63,8 @@ describe('the HUD', () => {
     expect(await within(bar).findByText('Commander Vale')).toBeDefined();
     expect(within(bar).getByText('bbbbbbbb')).toBeDefined();
     expect(within(bar).getByText(/^Year 1, month 1, day 1[67]/)).toBeDefined();
-    expect(within(bar).getByText('Expedition')).toBeDefined();
+    // This view has no milestones part; the Milestones panel tests cover the named milestone.
+    expect(within(bar).getByText('None yet')).toBeDefined();
     const nav = screen.getByRole('navigation', { name: 'Panels' });
     expect(
       within(nav)
@@ -247,6 +248,34 @@ describe('the HUD', () => {
     renderApp(`/galaxy/${GALAXY_ID}`, signedIn());
     expect(await screen.findByRole('main', { name: 'Overview' })).toBeDefined();
     expect(screen.queryByRole('list', { name: 'While you were away' })).toBeNull();
+  });
+
+  it('keeps the report when a command returns a view that counts from this visit (AR-0116)', async () => {
+    localStorage.clear();
+    const away = [awayEvent('dev-timer-fired', 20, { label: 'Calibration' })];
+    fakeFetch({
+      [VIEW_PATH]: () => Response.json({ view: withReport(away) }),
+      'GET /api/me': () => Response.json(profile()),
+      // The command's view counts from this visit: its report is empty.
+      [`POST /api/galaxies/${GALAXY_ID}/commands`]: () => {
+        const base = view(['first']);
+        return Response.json({
+          view: { ...base, parts: { ...base.parts, report: { since: START + 30, events: [] } } },
+          events: [],
+        });
+      },
+    });
+    renderApp(`/galaxy/${GALAXY_ID}/bridge`, signedIn());
+    await screen.findByRole('list', { name: 'While you were away' });
+    await userEvent.type(await screen.findByLabelText('Note'), 'first');
+    await userEvent.click(screen.getByRole('button', { name: 'Add note' }));
+    await waitFor(() => expect(screen.getByText('first')).toBeDefined());
+    const report = screen.getByRole('list', { name: 'While you were away' });
+    expect(
+      within(report)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['Dev timer done: Calibration']);
   });
 
   it('caps a long report, with the rest in the feed', async () => {

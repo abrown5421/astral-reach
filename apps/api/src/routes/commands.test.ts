@@ -153,6 +153,7 @@ describe('outside local and test', () => {
         'interface',
         'knownMilestones',
         'milestoneEvents',
+        'milestones',
         'report',
         'self',
         'unlocks',

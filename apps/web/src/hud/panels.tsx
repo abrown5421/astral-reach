@@ -11,6 +11,7 @@ import type { LoadedView } from '../galaxy/view-api';
 import { Panel } from '../ui';
 import { InviteCodes } from '../galaxies/InviteCodes';
 import { DepartmentsPanel, departmentsOverview } from '../departments/DepartmentsPanel';
+import { MilestonesPanel, milestonesOverview } from '../milestones/MilestonesPanel';
 import { BridgePanel, bridgeOverview, GalaxyRecord } from './BridgePanel';
 
 export interface PanelContext {
@@ -105,6 +106,16 @@ const GAME_PANELS: readonly PanelDefinition[] = [
     intro: "The vessel's crew stations: their heads, crew, levels and tasks.",
     render: (context) => <DepartmentsPanel {...context} />,
     overview: departmentsOverview,
+  },
+  {
+    id: 'milestones',
+    name: 'Milestones',
+    stage: 'vessel',
+    unlock: null,
+    intro:
+      'Where the civilization stands on the ladder of 21 milestones, and what the next one needs.',
+    render: (context) => <MilestonesPanel {...context} />,
+    overview: milestonesOverview,
   },
 ];
 

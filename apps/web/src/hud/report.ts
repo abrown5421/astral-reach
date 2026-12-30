@@ -4,6 +4,8 @@
 // - Lines group events by kind, oldest kind first; each shows its latest event's text and a count.
 //   At most `REPORT_LINES` lines show; the rest are "more in the feed".
 // - Its events go into the event feed once, as one batch (one cue, 0122).
+// - It holds the events it has shown until they're dismissed: a later view (say, the one a command
+//   returns) counts from this visit and reports nothing, but the report stays (AR-0116).
 // - Dismissing it remembers the newest event it showed, in localStorage, so the same events never
 //   show again here (another browser shows them once more).
 import { ReportPartSchema, type GameEvent } from '@astral-reach/sim';
@@ -66,6 +68,23 @@ function writeDismissed(galaxyId: string, commanderId: string, at: number): void
   }
 }
 
+const NO_EVENTS: readonly GameEvent[] = [];
+
+const eventKey = (e: GameEvent) =>
+  `${e.at}|${e.kind}|${e.commanderId ?? ''}|${JSON.stringify(e.data)}`;
+
+/** The events of both lists, each once, oldest first. */
+export function mergeReportEvents(
+  held: readonly GameEvent[],
+  fresh: readonly GameEvent[],
+): readonly GameEvent[] {
+  if (fresh.length === 0) return held;
+  const keys = new Set(held.map(eventKey));
+  const added = fresh.filter((e) => !keys.has(eventKey(e)));
+  if (added.length === 0) return held;
+  return [...held, ...added].sort((a, b) => a.at - b.at);
+}
+
 export interface Report {
   /** The events not yet dismissed, oldest first; empty when there's nothing to report. */
   readonly events: readonly GameEvent[];
@@ -77,12 +96,18 @@ export function useReport(galaxyId: string, loaded: LoadedView): Report {
   const dispatch = useDispatch();
   const commanderId = loaded.view.commanderId;
   const [dismissed, setDismissed] = useState(() => readDismissed(galaxyId, commanderId));
+  const key = `${galaxyId}:${commanderId}`;
   const part = ReportPartSchema.safeParse(loaded.view.parts['report']);
-  const all = part.success ? part.data.events : null;
-  const events = useMemo(
-    () => (all ?? []).filter((event) => event.at > dismissed),
-    [all, dismissed],
-  );
+  const fresh = part.success ? part.data.events : null;
+  const [held, setHeld] = useState<{ key: string; events: readonly GameEvent[] }>({
+    key,
+    events: [],
+  });
+  const before = held.key === key ? held.events : NO_EVENTS;
+  const all = useMemo(() => mergeReportEvents(before, fresh ?? []), [before, fresh]);
+  // New events join the held ones (React's "adjust state while rendering"; it settles at once).
+  if (all !== before) setHeld({ key, events: all });
+  const events = useMemo(() => all.filter((event) => event.at > dismissed), [all, dismissed]);
 
   useEffect(() => {
     if (events.length > 0) dispatch(reportReceived({ galaxyId, events }));

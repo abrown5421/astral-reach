@@ -15,6 +15,7 @@ import {
   MILESTONE_AWARDED_EVENT,
   NO_DETECTION,
   type DetectionProvider,
+  type MilestonesPart,
 } from './index.js';
 
 const base = departmentsGalaxy('visibility', ['a', 'b', 'c']);
@@ -55,8 +56,11 @@ describe('milestone visibility (AR-0114)', () => {
     const view = viewFor(state, 'a', T0, rules.views);
     if (!view.ok) throw new Error(view.error.message);
     expect(view.view.parts.knownMilestones).toEqual({ commanders: [] });
-    // Nothing else in the view names another Commander's milestone either.
-    const text = JSON.stringify(view.view);
+    // Nothing else in the view names another Commander's milestone either. The viewer's own
+    // milestones part names all 21 on its ladder (AR-0116), so it's checked on its own: it's a's.
+    const { milestones: own, ...rest } = view.view.parts;
+    expect((own as MilestonesPart).current.number).toBe(3);
+    const text = JSON.stringify({ ...view.view, parts: rest });
     expect(text).not.toContain('Outpost');
     expect(text).not.toContain('"b"');
   });

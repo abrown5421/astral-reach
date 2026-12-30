@@ -38,6 +38,7 @@ import {
   MILESTONE_EVENTS_PART,
   MILESTONE_LEVEL_HOOKS,
   milestoneEventTexts,
+  milestonesViewPart,
   NO_DETECTION,
   withMilestoneCommandChecks,
   withMilestoneTimerChecks,
@@ -118,6 +119,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       knownMilestones: knownMilestonesPart(NO_DETECTION),
       // The open milestone events, shown one at a time (AR-0115).
       milestoneEvents: MILESTONE_EVENTS_PART,
+      // Where the Commander stands, what comes next and the ladder of 21 (AR-0116).
+      milestones: milestonesViewPart(measures),
       ...(dev ? DEV_VIEW_PARTS : {}),
     }),
     eventVisibility: defineEventVisibility({}),
