@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | fix |
 | Epic | E11 Milestones |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0110](done/AR-0110-milestone-definitions.md), [AR-0117](done/AR-0117-milestone-tests-and-scenario.md) |
-| Canon | [0098](../lore/decisions/0098-milestone-numbers-and-the-translocator.md), [0066](../lore/decisions/0066-milestones.md), [0061](../lore/decisions/0061-no-unwinnable-states.md), [0026](../lore/decisions/0026-ari-alignment-and-player-freedom.md) |
+| Depends on | [AR-0110](AR-0110-milestone-definitions.md), [AR-0117](AR-0117-milestone-tests-and-scenario.md) |
+| Canon | [0098](../../lore/decisions/0098-milestone-numbers-and-the-translocator.md), [0066](../../lore/decisions/0066-milestones.md), [0061](../../lore/decisions/0061-no-unwinnable-states.md), [0026](../../lore/decisions/0026-ari-alignment-and-player-freedom.md) |
 | Branch | `fix-ar-0403-system-network-development-level` |
-| PR | |
+| PR | [#173](https://github.com/abrown5421/astral-reach/pull/173) |
 
 ## Context
 
