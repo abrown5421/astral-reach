@@ -1,6 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { commander, loadScenario, resetClock, signInAs, skipTime } from './dev';
 
+// The dev clock outlives a test, and the next test's scenario loads at its time: put it back.
+let skipped: string | null = null;
+test.afterEach(async ({ request }) => {
+  if (skipped !== null) await resetClock(request, skipped);
+  skipped = null;
+});
+
 test('a Commander starts a department task, watches its timer, and sees it finish after a skip', async ({
   page,
   request,
@@ -30,6 +37,7 @@ test('a Commander starts a department task, watches its timer, and sees it finis
   await expect(page.getByRole('tooltip').filter({ hasText: 'Base time: 5 days' })).toBeVisible();
 
   // Five game days is about 20 real minutes.
+  skipped = a.commanderId;
   await skipTime(request, a.commanderId, { real: { hours: 1 } });
   await page.reload();
   await expect(science.getByText('Nothing running.')).toBeVisible();
