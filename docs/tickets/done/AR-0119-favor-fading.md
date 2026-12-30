@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E12 Favor and factions |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0118](done/AR-0118-favor-core.md) |
-| Canon | [0099](../lore/decisions/0099-favor-numbers.md) (F1, F2), [0029](../lore/decisions/0029-favor-system.md), [0080](../lore/decisions/0080-the-line-of-defection.md), [0002](../lore/decisions/0002-time-model.md) |
+| Depends on | [AR-0118](AR-0118-favor-core.md) |
+| Canon | [0099](../../lore/decisions/0099-favor-numbers.md) (F1, F2), [0029](../../lore/decisions/0029-favor-system.md), [0080](../../lore/decisions/0080-the-line-of-defection.md), [0002](../../lore/decisions/0002-time-model.md) |
 | Branch | `feat-ar-0119-favor-fading` |
-| PR | |
+| PR | [#175](https://github.com/abrown5421/astral-reach/pull/175) |
 
 ## Context
 
@@ -23,7 +23,7 @@ Favor runs on "what have you done for me lately?" It fades toward each holder's 
 4. Every change first brings the value up to date, then applies the delta and stores the new value and time.
 5. Fading toward a rest point is an ambient change but never crosses the rest point.
 6. Values go in the tuning module tagged **Q57 (settled, 0099)**: changing them needs a new decision.
-7. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+7. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
