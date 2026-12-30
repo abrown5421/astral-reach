@@ -6,7 +6,7 @@
 | Epic | E25 Chat and safety |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0113](AR-0113-unlock-registry.md), [AR-0240](AR-0240-traces-and-detection.md) |
+| Depends on | [AR-0113](done/AR-0113-unlock-registry.md), [AR-0240](AR-0240-traces-and-detection.md) |
 | Canon | [0012](../lore/decisions/0012-commander-communication.md), [0066](../lore/decisions/0066-milestones.md), [0103](../lore/decisions/0103-defaults-from-ticket-writing.md) |
 | Branch | `feat-ar-0249-comms-range` |
 | PR | |

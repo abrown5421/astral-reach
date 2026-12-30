@@ -6,7 +6,7 @@
 | Epic | E22 Logistics |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0226](AR-0226-supply-routes.md), [AR-0113](AR-0113-unlock-registry.md) |
+| Depends on | [AR-0226](AR-0226-supply-routes.md), [AR-0113](done/AR-0113-unlock-registry.md) |
 | Canon | [0068](../lore/decisions/0068-logistics.md), [0070](../lore/decisions/0070-colony-simulation.md) |
 | Branch | `feat-ar-0227-networks-and-stock-rules` |
 | PR | |

@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E11 Milestones |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0112](done/AR-0112-milestone-engine.md) |
-| Canon | [0066](../lore/decisions/0066-milestones.md) (49d), [0098](../lore/decisions/0098-milestone-numbers-and-the-translocator.md) (M3), [0045](../lore/decisions/0045-ship-to-civilization.md), [0054](../lore/decisions/0054-exploring-a-system.md), [0056](../lore/decisions/0056-jump-drive-repair.md) |
+| Depends on | [AR-0112](AR-0112-milestone-engine.md) |
+| Canon | [0066](../../lore/decisions/0066-milestones.md) (49d), [0098](../../lore/decisions/0098-milestone-numbers-and-the-translocator.md) (M3), [0045](../../lore/decisions/0045-ship-to-civilization.md), [0054](../../lore/decisions/0054-exploring-a-system.md), [0056](../../lore/decisions/0056-jump-drive-repair.md) |
 | Branch | `feat-ar-0113-unlock-registry` |
-| PR | |
+| PR | [#167](https://github.com/abrown5421/astral-reach/pull/167) |
 
 ## Context
 
@@ -22,7 +22,7 @@ Many systems unlock with milestones: interface stages, department level caps, ju
 3. Replace the placeholder milestone hook in AR-0107 with the real level cap.
 4. The three Translocator Schematic pieces as unlocks; `canBuildTranslocator` is true only with all three (the build itself is E22).
 5. A view part listing unlocks so the UI can show what's new.
-6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 

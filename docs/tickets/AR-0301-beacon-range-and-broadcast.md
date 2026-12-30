@@ -6,7 +6,7 @@
 | Epic | E31 Distress beacons |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0113](AR-0113-unlock-registry.md), [AR-0240](AR-0240-traces-and-detection.md) |
+| Depends on | [AR-0113](done/AR-0113-unlock-registry.md), [AR-0240](AR-0240-traces-and-detection.md) |
 | Canon | [0086](../lore/decisions/0086-distress-beacons.md), [0102](../lore/decisions/0102-the-nutrillium-ladder.md) |
 | Branch | `feat-ar-0301-beacon-range-and-broadcast` |
 | PR | |

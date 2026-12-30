@@ -6,7 +6,7 @@
 | Epic | E11 Milestones |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0112](done/AR-0112-milestone-engine.md), [AR-0113](AR-0113-unlock-registry.md), [AR-0114](AR-0114-milestone-visibility.md), [AR-0115](AR-0115-milestone-events-and-text.md) |
+| Depends on | [AR-0112](done/AR-0112-milestone-engine.md), [AR-0113](done/AR-0113-unlock-registry.md), [AR-0114](AR-0114-milestone-visibility.md), [AR-0115](AR-0115-milestone-events-and-text.md) |
 | Canon | [0066](../lore/decisions/0066-milestones.md), [0098](../lore/decisions/0098-milestone-numbers-and-the-translocator.md), [0061](../lore/decisions/0061-no-unwinnable-states.md), [CLAUDE.md](../../CLAUDE.md) testing rules |
 | Branch | `test-ar-0117-milestone-tests-and-scenario` |
 | PR | |

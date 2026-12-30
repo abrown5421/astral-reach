@@ -6,7 +6,7 @@
 | Epic | E21 Colonies and structures |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0210](AR-0210-holdings-and-hold-strength.md), [AR-0113](AR-0113-unlock-registry.md) |
+| Depends on | [AR-0210](AR-0210-holdings-and-hold-strength.md), [AR-0113](done/AR-0113-unlock-registry.md) |
 | Canon | [0065](../lore/decisions/0065-the-home-world.md), [0045](../lore/decisions/0045-ship-to-civilization.md), [0069](../lore/decisions/0069-structures-and-colony-building.md) |
 | Branch | `feat-ar-0218-governors-and-policies` |
 | PR | |

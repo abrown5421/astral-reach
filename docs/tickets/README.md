@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0113](AR-0113-unlock-registry.md) — Unlock registry (E11)
+*(none)*
 
 ### In review
 *(none)*
@@ -353,6 +353,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0113](done/AR-0113-unlock-registry.md) — Unlock registry (E11)
 - [AR-0112](done/AR-0112-milestone-engine.md) — Milestone engine (E11)
 - [AR-0111](done/AR-0111-civilization-measures.md) — Civilization measures (E11)
 - [AR-0110](done/AR-0110-milestone-definitions.md) — Milestone definitions (E11)

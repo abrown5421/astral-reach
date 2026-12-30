@@ -6,7 +6,7 @@
 | Epic | E32 Genetics |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0311](AR-0311-genome-designs-and-growing.md), [AR-0113](AR-0113-unlock-registry.md) |
+| Depends on | [AR-0311](AR-0311-genome-designs-and-growing.md), [AR-0113](done/AR-0113-unlock-registry.md) |
 | Canon | [0064](../lore/decisions/0064-nutrillium-hybrids.md) |
 | Branch | `feat-ar-0316-nutrillium-hybrids` |
 | PR | |
