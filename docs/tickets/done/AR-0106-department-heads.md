@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E10 Departments |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0101](done/AR-0101-departments-and-starting-part.md), [AR-0064](done/AR-0064-template-engine.md) |
-| Canon | [0055](../lore/decisions/0055-department-mechanics.md) (46c), [0097](../lore/decisions/0097-department-details.md) (D3), [0035](../lore/decisions/0035-ai-characterization.md) |
+| Depends on | [AR-0101](AR-0101-departments-and-starting-part.md), [AR-0064](AR-0064-template-engine.md) |
+| Canon | [0055](../../lore/decisions/0055-department-mechanics.md) (46c), [0097](../../lore/decisions/0097-department-details.md) (D3), [0035](../../lore/decisions/0035-ai-characterization.md) |
 | Branch | `feat-ar-0106-department-heads` |
-| PR | |
+| PR | [#160](https://github.com/abrown5421/astral-reach/pull/160) |
 
 ## Context
 
@@ -24,7 +24,7 @@ Each department has a head with a benefit and a drawback. Heads age, retire or d
 5. A **head-bio** text type (description tier) with templates written to the guide (AR-0067).
 6. Events for retirement, death and appointment.
 7. Numbers are provisional entries in the tuning module tagged **Q118** (AR-0004).
-8. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+8. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 

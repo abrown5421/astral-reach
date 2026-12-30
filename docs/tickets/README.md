@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0106](AR-0106-department-heads.md) — Department heads (E10)
+*(none)*
 
 ### In review
 *(none)*
@@ -360,6 +360,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0106](done/AR-0106-department-heads.md) — Department heads (E10)
 - [AR-0105](done/AR-0105-crew-and-transfers.md) — Crew and transfers (E10)
 - [AR-0104](done/AR-0104-duration-formula.md) — Duration formula (E10)
 - [AR-0103](done/AR-0103-queues-and-cancelling.md) — Queues and cancelling (E10)
