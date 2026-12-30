@@ -1,9 +1,11 @@
 // The one write path for a galaxy (architecture rule 3), shared by player commands (AR-0020),
 // dev actions (AR-0041) and system actions (AR-0037):
 //
-//   load → advanceTo(serverNow) → close enrollment if due → apply → save, retrying from a fresh
-//   load on a save conflict
+//   load → advanceTo(serverNow) → close enrollment if due → apply → log events → save, retrying
+//   from a fresh load on a save conflict
 //
+// The events (timers resolved on the way, then the change's own) go into each Commander's event
+// log (AR-0098) with the save, for the "while you were away" report.
 // Enrollment closes lazily (AR-0094): a galaxy at capacity or past its window is stored closed by
 // the next save, whatever caused it.
 // Saves use optimistic concurrency (AR-0017), up to `tuning.engine.commandAttempts` attempts,
@@ -12,6 +14,7 @@
 import {
   advanceTo,
   closeEnrollmentIfDue,
+  logEvents,
   tuning,
   type CommandResult,
   type GalaxyState,
@@ -66,10 +69,12 @@ export async function writeGalaxy(
     const advanced = advanceTo(state, now, rules.timerKinds);
     if (!advanced.ok) throw new ApiError('INTERNAL', advanced.error.message);
 
-    const result = apply(closeEnrollmentIfDue(advanced.state, now), now);
+    const ready = logEvents(advanced.state, advanced.events, rules.eventVisibility);
+    const result = apply(closeEnrollmentIfDue(ready, now), now);
     if (!result.ok) return { ok: false, rejection: result.rejection, attempts: attempt };
 
-    const saved = await galaxies.save(result.state, state.stateVersion);
+    const logged = logEvents(result.state, result.events, rules.eventVisibility);
+    const saved = await galaxies.save(logged, state.stateVersion);
     if (!saved.ok) {
       if (saved.error.code === 'CONFLICT') {
         conflict = saved.error;

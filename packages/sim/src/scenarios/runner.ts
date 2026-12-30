@@ -20,7 +20,7 @@ import { rootSeed } from '../seed/index.js';
 import { migrate } from '../storage/index.js';
 import { RealTimestampSchema } from '../time/index.js';
 import { advanceTo } from '../timers/index.js';
-import { viewFor } from '../views/index.js';
+import { logEvents, viewFor } from '../views/index.js';
 import {
   SCENARIO_DOCUMENT,
   scenarioCommanderId,
@@ -182,7 +182,8 @@ export function runScenario(
   const advance = (): string | null => {
     const advanced = advanceTo(state, now, rules.timerKinds);
     if (!advanced.ok) return advanced.error.message;
-    state = advanced.state;
+    // Logged as the API logs them (AR-0098), for the "while you were away" report.
+    state = logEvents(advanced.state, advanced.events, rules.eventVisibility);
     events.push(...advanced.events);
     return null;
   };
@@ -260,7 +261,7 @@ export function runScenario(
             result.rejection,
           );
         }
-        state = result.state;
+        state = logEvents(result.state, result.events, rules.eventVisibility);
         events.push(...result.events);
         break;
       }

@@ -8,6 +8,8 @@
 
 import { z } from 'zod';
 import { ChangeIndexSchema } from '../changes/schema.js';
+import { GameEventSchema } from '../commands/events.js';
+import { CommanderIdSchema, type CommanderId } from './ids.js';
 import { SeedSchema, seedToHex } from '../seed/index.js';
 import { TimerSchema } from '../timers/schema.js';
 import type { Seed } from '../rng/index.js';
@@ -20,12 +22,11 @@ import {
 import { CURRENT_TEMPLATE_VERSION } from '../text/version.js';
 import { RealTimestampSchema } from '../time/index.js';
 
+export { CommanderIdSchema, type CommanderId };
+
 /** A deterministic ID: a lowercase prefix and a sequence number, e.g. `timer-42`. */
 export const EntityIdSchema = z.string().regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*-\d+$/);
 export type EntityId = z.infer<typeof EntityIdSchema>;
-
-/** A Commander's ID (assigned by the API from the account; its shape is E03's). */
-export const CommanderIdSchema = z.string().min(1);
 
 /**
  * A galaxy's ID: `galaxy-` and 32 hex digits. Dev galaxies, scenarios and tests derive it from the
@@ -33,7 +34,6 @@ export const CommanderIdSchema = z.string().min(1);
  * never reveals the hidden seed.
  */
 export const GalaxyIdSchema = z.string().regex(/^galaxy-[0-9a-f]{32}$/, 'Not a galaxy ID.');
-export type CommanderId = z.infer<typeof CommanderIdSchema>;
 
 /** A Commander in version 1 of the galaxy document. */
 export const CommanderStateV1Schema = z.object({
@@ -155,8 +155,21 @@ export const GalaxyStateV5Schema = GalaxyStateV4Schema.extend({
   commanders: z.record(CommanderIdSchema, CommanderStateSchema),
 });
 
+/**
+ * Version 6 (AR-0098): each Commander's recent events, kept for the "while you were away" report.
+ * Otherwise the same as version 5.
+ */
+export const GalaxyStateV6Schema = GalaxyStateV5Schema.extend({
+  schemaVersion: z.literal(6),
+  /**
+   * Each Commander's most recent events (those they may perceive), oldest first, capped at
+   * `tuning.engine.eventLogLimit`. Ownerless Commanders keep none.
+   */
+  eventLogs: z.record(CommanderIdSchema, z.array(GameEventSchema)),
+});
+
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV5Schema;
+export const GalaxyStateSchema = GalaxyStateV6Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -193,7 +206,7 @@ export function createGalaxyState(
     enrollment = { status: 'closed', windowEndsAt: now, closedAt: now },
   } = options;
   return GalaxyStateSchema.parse({
-    schemaVersion: 5,
+    schemaVersion: 6,
     generatorVersion,
     templateVersion,
     galaxyId,
@@ -206,6 +219,7 @@ export function createGalaxyState(
     changes: {},
     timers: [],
     enrollment,
+    eventLogs: {},
   });
 }
 

@@ -38,6 +38,12 @@ const KINDS: Readonly<Record<string, DescribeEvent>> = {
     tone: 'warning',
     cue: 'notify-warning',
   }),
+  // Neglect decay (AR-0097): an outer holding was lost while the Commander was away.
+  'neglect-decay': () => ({
+    text: 'An outer holding was lost to neglect.',
+    tone: 'warning',
+    cue: 'notify-warning',
+  }),
 };
 
 /** `dev-note-added` → "Dev note added". */

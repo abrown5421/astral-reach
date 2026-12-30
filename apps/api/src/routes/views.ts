@@ -14,6 +14,7 @@
 import {
   advanceTo,
   closeEnrollmentIfDue,
+  logEvents,
   recordVisit,
   timerEndsAt,
   tuning,
@@ -64,8 +65,10 @@ export function viewRoutes(deps: ViewRouteDeps): Router {
     const due = state.timers.filter((timer) => timerEndsAt(timer) <= now).length;
     const advanced = advanceTo(state, now, rules.timerKinds);
     if (!advanced.ok) throw new ApiError('INTERNAL', advanced.error.message);
-    // Enrollment closes lazily (AR-0094); a read stores it only if it saves anyway.
-    const closed = closeEnrollmentIfDue(advanced.state, now);
+    // Resolved timers' events go into the event logs (AR-0098), saved with them. Enrollment closes
+    // lazily (AR-0094); a read stores it only if it saves anyway.
+    const logged = logEvents(advanced.state, advanced.events, rules.eventVisibility);
+    const closed = closeEnrollmentIfDue(logged, now);
     // The visit (AR-0096): kept in the view's state, stored when the stored one is stale.
     const lastVisitAt = state.commanders[commanderId]?.lastVisitAt ?? now;
     const current = recordVisit(closed, commanderId, now);
@@ -80,7 +83,8 @@ export function viewRoutes(deps: ViewRouteDeps): Router {
       else throw storeError(saved.error);
     }
 
-    const view = await commanderViewBody(current, commanderId, now, rules, textService, logger);
+    // Built before this visit is recorded, so its report counts from the stored last visit.
+    const view = await commanderViewBody(closed, commanderId, now, rules, textService, logger);
     logger.info('view', {
       galaxyId,
       commanderId,

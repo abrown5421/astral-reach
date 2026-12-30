@@ -38,6 +38,17 @@ export const SelfPartSchema = z.strictObject({
 export const VisibleEventsSchema = z.array(GameEventSchema);
 
 /**
+ * The "while you were away" report (AR-0098; 0096 Y7): the Commander's events since their stored
+ * last visit, oldest first (at most the event log's limit). Empty when nothing happened.
+ */
+export const ReportPartSchema = z.strictObject({
+  /** The last visit the report counts from (epoch ms). */
+  since: RealTimestampSchema,
+  events: VisibleEventsSchema,
+});
+export type ReportPart = z.infer<typeof ReportPartSchema>;
+
+/**
  * A Commander's view as the API sends it. `parts` depends on the server's registered view parts;
  * check a part with its own schema (e.g. `GalaxyInfoPartSchema`). `texts` holds the view's short
  * text (AR-0066), keyed by the slot IDs parts refer to.

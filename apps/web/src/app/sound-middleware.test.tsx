@@ -6,7 +6,7 @@ import { viewApi } from '../galaxy/view-api';
 import { sessionStarted } from '../auth/session';
 import { setSoundPlayer, SoundPlayer, type CueId } from '../sound';
 import { ToastProvider, useToast, type ToastInput } from '../ui';
-import { eventsReceived } from '../galaxy/feed';
+import { eventsReceived, reportReceived } from '../galaxy/feed';
 import { COMMAND_CUES, commandCue } from './sound-middleware';
 import { makeStore } from './store';
 import { apiError, fakeFetch, GALAXY_ID, profile, session } from './test-fetch';
@@ -147,6 +147,27 @@ describe('sounds for the server’s answers', () => {
     store.dispatch(eventsReceived({ galaxyId: GALAXY_ID, events: [] }));
     expect(played).toHaveLength(2);
     expect(batches).toBe(3);
+  });
+
+  it('plays a report’s new events as one batch, once (AR-0098)', () => {
+    const store = signedIn();
+    const at = (kind: string, minutes: number) => ({
+      kind,
+      data: {},
+      at: START + minutes,
+      gameDate: { year: 1, month: 1, day: 1, hour: 0, dayOfYear: 1 },
+      commanderId: 'commander-a',
+    });
+    const report = [at('dev-timer-fired', 1), at('neglect-decay', 2)];
+    store.dispatch(reportReceived({ galaxyId: GALAXY_ID, events: report }));
+    expect(played).toEqual(['notify-warning']);
+    // The same report again (a refresh) plays nothing; a newer event plays on its own.
+    store.dispatch(reportReceived({ galaxyId: GALAXY_ID, events: report }));
+    store.dispatch(
+      reportReceived({ galaxyId: GALAXY_ID, events: [...report, at('dev-timer-fired', 3)] }),
+    );
+    expect(played).toEqual(['notify-warning', 'notify-timer-complete']);
+    expect(batches).toBe(2);
   });
 
   it('plays nothing when the HUD first loads the view, events and all', async () => {

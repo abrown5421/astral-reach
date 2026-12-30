@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0098](AR-0098-while-you-were-away-report.md) — "While you were away" report (E09)
 
 ### In review
 *(none)*
@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0098](AR-0098-while-you-were-away-report.md) — "While you were away" report (E09)
 - [AR-0099](AR-0099-galaxy-screens.md) — Galaxy screens (E09)
 - [AR-0100](AR-0100-lifecycle-tests.md) — Lifecycle tests (E09)
 - [AR-0101](AR-0101-departments-and-starting-part.md) — Departments and their starting part (E10)

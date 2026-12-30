@@ -12,12 +12,14 @@ import {
   type GalaxyState,
 } from '@astral-reach/sim';
 import { afterAll, describe, expect, it } from 'vitest';
+import { TTL_SAFE_CLOCK_START } from '../testing/clock.js';
 import { generatedArrivalSystem } from '../game/expeditions.js';
 import { createGalaxy } from '../game/galaxy-lifecycle.js';
 import { newAccountId, type PlayerAccount } from '../stores/accounts.js';
 import { startTestApi, useTestApi, type TestApi } from '../testing/harness.js';
 
-const api = useTestApi();
+// Rate-limit counters expire through a TTL index, which deletes by real time (AR-0369).
+const api = useTestApi({ clockStart: TTL_SAFE_CLOCK_START });
 const raw = () => api().database.db.collection('galaxies');
 
 let counter = 0;

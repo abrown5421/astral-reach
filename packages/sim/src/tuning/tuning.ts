@@ -62,6 +62,14 @@ export const tuning = defineTuning({
         'How many times the command path loads, applies and saves before giving up on a galaxy that keeps changing underneath it (409).',
       source: { engine: 'AR-0020' },
     }),
+    eventLogLimit: entry({
+      schema: z.number().int().min(1),
+      value: 100,
+      unit: 'count',
+      description:
+        'How many recent events each Commander\'s log keeps for the "while you were away" report (AR-0098); older ones drop off.',
+      source: { engine: 'AR-0098' },
+    }),
     visitSaveInterval: entry({
       schema: z.number().int().min(0),
       value: 5 * 60_000,

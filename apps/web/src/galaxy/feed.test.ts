@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { makeStore } from '../app/store';
 import { sessionEnded } from '../auth/session';
 import { eventText } from '../hud/event-text';
-import { eventsReceived, FEED_LIMIT, selectFeed } from './feed';
+import { eventsReceived, FEED_LIMIT, reportReceived, selectFeed } from './feed';
 
 const event = (kind: string, at: number, data: unknown = {}) => ({
   kind,
@@ -23,6 +23,16 @@ describe('the event feed', () => {
     store.dispatch(eventsReceived({ galaxyId: 'g1', events: many }));
     expect(selectFeed(store.getState(), 'g1')).toHaveLength(FEED_LIMIT);
     expect(selectFeed(store.getState(), 'g1')[0]?.at).toBe(FEED_LIMIT + 4);
+  });
+
+  it('adds a report’s events once, newest first, and only newer ones later (AR-0098)', () => {
+    const store = makeStore();
+    const report = [event('a', 1), event('b', 2)];
+    store.dispatch(reportReceived({ galaxyId: 'g1', events: report }));
+    store.dispatch(reportReceived({ galaxyId: 'g1', events: report }));
+    expect(selectFeed(store.getState(), 'g1').map((e) => e.kind)).toEqual(['b', 'a']);
+    store.dispatch(reportReceived({ galaxyId: 'g1', events: [...report, event('c', 3)] }));
+    expect(selectFeed(store.getState(), 'g1').map((e) => e.kind)).toEqual(['c', 'b', 'a']);
   });
 
   it('forgets everything when the session ends', () => {
