@@ -14,6 +14,8 @@ import {
   type Rejection,
 } from '../commands/index.js';
 import {
+  CREW_COMMANDS,
+  CREW_TIMER_KINDS,
   STARTING_DEPARTMENT_IDS,
   defineTaskSystem,
   taskCommands,
@@ -139,11 +141,12 @@ export function standInWorld(kinds: readonly TaskKind[] = STAND_IN_KINDS): Depar
   const system = defineTaskSystem({ kinds, inputs: { supplies: SUPPLY_INPUT } });
   return {
     system,
-    commands: defineCommandRegistry(taskCommands(system)),
+    commands: defineCommandRegistry([...taskCommands(system), ...CREW_COMMANDS]),
     // Placed Commanders carry a neglect decay timer (AR-0097), so its kind is registered too.
     timerKinds: defineTimerKinds({
       ...neglectTimerKinds(NO_HOLDINGS),
       ...taskTimerKinds(system),
+      ...CREW_TIMER_KINDS,
     }),
   };
 }

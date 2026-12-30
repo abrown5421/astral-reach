@@ -180,6 +180,8 @@ export {
   type TextSource,
 } from './text.js';
 export {
+  CrewTransferViewSchema,
+  type CrewTransferView,
   DepartmentHeadViewSchema,
   DepartmentsPartSchema,
   DepartmentViewSchema,

@@ -64,3 +64,14 @@ export {
   type TaskOutcome,
   type TaskSystem,
 } from './tasks.js';
+export {
+  addTrainedCrew,
+  CREW_COMMANDS,
+  CREW_TIMER_KINDS,
+  CREW_TRANSFER_TIMER,
+  removeCrew,
+  returnCrew,
+  transferCrew,
+  transfersOf,
+  type CrewTransfer,
+} from './crew.js';
