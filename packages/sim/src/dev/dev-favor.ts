@@ -1,12 +1,12 @@
 // Dev favor changes (AR-0118): `change-dev-favor` changes a Commander's favor with one holder
-// through the favor change API, so the caps, the log and the tier events can be tried before the
-// systems that change favor exist. Local and test only.
+// through the favor change API, with its ripples (AR-0120), so the caps, ripples, the log and the
+// tier events can be tried before the systems that change favor exist. Local and test only.
 
 import { z } from 'zod';
 import { defineAction } from '../actions/index.js';
 import { reject } from '../commands/index.js';
 import {
-  changeFavor,
+  changeFavorWithRipples,
   FavorHolderIdSchema,
   favorOf,
   FavorReasonSchema,
@@ -31,7 +31,11 @@ export const changeDevFavor = defineAction(
     if (!Object.hasOwn(favorOf(state, commanderId).holders, holderId)) {
       return reject('NOT_FOUND', `${commanderId} has no favor with "${holderId}".`);
     }
-    const changed = changeFavor(state, commanderId, holderId, delta, { source, reason, now });
+    const changed = changeFavorWithRipples(state, commanderId, [{ holderId, delta }], {
+      source,
+      reason,
+      now,
+    });
     return { state: changed.state, events: changed.events };
   },
 );

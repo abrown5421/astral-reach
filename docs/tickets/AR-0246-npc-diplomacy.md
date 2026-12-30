@@ -6,7 +6,7 @@
 | Epic | E24 Encounters and diplomacy |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0242](AR-0242-relationship-states.md), [AR-0120](AR-0120-ripples-and-opinions.md) |
+| Depends on | [AR-0242](AR-0242-relationship-states.md), [AR-0120](done/AR-0120-ripples-and-opinions.md) |
 | Canon | [0030](../lore/decisions/0030-living-npc-factions.md), [0033](../lore/decisions/0033-favor-holders-and-internal-factions.md), [0005](../lore/decisions/0005-shared-galaxy-pve.md) |
 | Branch | `feat-ar-0246-npc-diplomacy` |
 | PR | |

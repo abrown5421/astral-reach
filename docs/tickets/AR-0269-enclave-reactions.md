@@ -6,7 +6,7 @@
 | Epic | E27 Enclaves and uplift |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0268](AR-0268-enclave-runtime-state.md), [AR-0120](AR-0120-ripples-and-opinions.md) |
+| Depends on | [AR-0268](AR-0268-enclave-runtime-state.md), [AR-0120](done/AR-0120-ripples-and-opinions.md) |
 | Canon | [0030](../lore/decisions/0030-living-npc-factions.md), [0034](../lore/decisions/0034-opinions-of-commanders.md), [0085](../lore/decisions/0085-uplift.md), [0102](../lore/decisions/0102-the-nutrillium-ladder.md) |
 | Branch | `feat-ar-0269-enclave-reactions` |
 | PR | |

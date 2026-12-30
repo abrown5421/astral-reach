@@ -27,7 +27,7 @@ function baseRestPoint(record: FavorRecord): number | null {
     case 'enclave':
       return rest.enclaves;
     case 'npc-faction':
-      return rest.npcFactions;
+      return tuning.favor.npcFactionRestPoint.value;
   }
 }
 

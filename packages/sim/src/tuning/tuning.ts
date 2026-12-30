@@ -2330,14 +2330,21 @@ export const tuning = defineTuning({
       schema: z.strictObject({
         internalFactions: z.number().min(0).max(100),
         enclaves: z.number().min(0).max(100),
-        npcFactions: z.number().min(0).max(100),
         ariBeforeDefection: z.number().min(0).max(100),
       }),
-      value: { internalFactions: 50, enclaves: 50, npcFactions: 50, ariBeforeDefection: 60 },
+      value: { internalFactions: 50, enclaves: 50, ariBeforeDefection: 60 },
       unit: 'amount',
       description:
-        'The favor each holder fades toward (0099 F1): Neutral for internal factions and Enclaves (and NPC factions), Friendly for A.R.I. before defection. After defection A.R.I. favor does not fade.',
+        'The favor each holder fades toward (0099 F1): Neutral for internal factions and Enclaves, Friendly for A.R.I. before defection. After defection A.R.I. favor does not fade.',
       source: { settled: '0099' },
+    }),
+    npcFactionRestPoint: entry({
+      schema: z.number().min(0).max(100),
+      value: 50,
+      unit: 'amount',
+      description:
+        'The favor NPC factions fade toward. 0099 F1 names internal factions, Enclaves and A.R.I.; Neutral, as for Enclaves, is proposed. Provisional.',
+      source: { question: 'Q120' },
     }),
     fadeHalfLife: entry({
       schema: GameDurationSchema,
@@ -2346,6 +2353,30 @@ export const tuning = defineTuning({
       description:
         'How long fading takes to halve the distance between favor and its rest point (0099 F5: 7 game years, 7 real days).',
       source: { settled: '0099' },
+    }),
+    rippleShare: entry({
+      schema: z.number().min(0).max(1),
+      value: 0.25,
+      unit: 'fraction',
+      description:
+        "How much of a favor change ripples to each holder that has an opinion of the holder changed: this share times the receiver's opinion, −1 to +1 (0099 F3, F5). One hop only.",
+      source: { settled: '0099' },
+    }),
+    commanderRippleShare: entry({
+      schema: z.number().min(0).max(1),
+      value: 0.125,
+      unit: 'fraction',
+      description:
+        "How much of a chosen action toward another Commander ripples through each Enclave's opinion of them (0034 64d, 0099 F5).",
+      source: { settled: '0099' },
+    }),
+    rivalOpinion: entry({
+      schema: z.number().min(-1).max(0),
+      value: -0.5,
+      unit: 'fraction',
+      description:
+        "Rival internal factions' opinion of each other, −1 to +1: the Guard and the Exchange, the Academy and the Remembrance, the A.R.I. Loyalists and the Crew, the Guilds and the Colonists (0079). Provisional.",
+      source: { question: 'Q120' },
     }),
     startingFavor: entry({
       schema: z.strictObject({
