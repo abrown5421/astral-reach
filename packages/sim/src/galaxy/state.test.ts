@@ -30,7 +30,7 @@ describe('a new galaxy state', () => {
   it('is valid and empty', () => {
     expect(GalaxyStateSchema.safeParse(state).success).toBe(true);
     expect(state).toEqual({
-      schemaVersion: 7,
+      schemaVersion: GALAXY_DOCUMENT.currentVersion,
       generatorVersion: 1,
       templateVersion: CURRENT_TEMPLATE_VERSION,
       galaxyId: galaxyIdFor(seed),
@@ -45,6 +45,7 @@ describe('a new galaxy state', () => {
       enrollment: { status: 'closed', windowEndsAt: NOW, closedAt: NOW },
       eventLogs: {},
       departments: {},
+      tasks: {},
     });
   });
 
@@ -95,6 +96,7 @@ describe('what is stored', () => {
         'enrollment',
         'eventLogs',
         'departments',
+        'tasks',
       ].sort(),
     );
   });
@@ -161,7 +163,7 @@ describe('the galaxy document type', () => {
     const state = createGalaxyState(seed, 1, NOW);
     expect(migrate(GALAXY_DOCUMENT, JSON.parse(JSON.stringify(state)))).toEqual({
       ok: true,
-      fromVersion: 7,
+      fromVersion: GALAXY_DOCUMENT.currentVersion,
       value: state,
     });
   });
@@ -175,7 +177,7 @@ describe('the galaxy document type', () => {
       fromVersion: 2,
       value: {
         ...v2,
-        schemaVersion: 7,
+        schemaVersion: GALAXY_DOCUMENT.currentVersion,
         templateVersion: 1,
         enrollment: { status: 'closed', windowEndsAt: NOW, closedAt: NOW },
       },
@@ -190,7 +192,7 @@ describe('the galaxy document type', () => {
       fromVersion: 3,
       value: {
         ...v3,
-        schemaVersion: 7,
+        schemaVersion: GALAXY_DOCUMENT.currentVersion,
         enrollment: { status: 'closed', windowEndsAt: NOW + 5, closedAt: NOW + 5 },
       },
     });

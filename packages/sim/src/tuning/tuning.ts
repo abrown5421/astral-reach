@@ -1885,6 +1885,20 @@ export const tuning = defineTuning({
         'How many seeded one-crew moves between starting departments make the variation; the total stays the same.',
       source: { question: 'Q118' },
     }),
+    taskSlotsByLevel: entry({
+      schema: z.tuple([
+        z.number().int().min(1),
+        z.number().int().min(1),
+        z.number().int().min(1),
+        z.number().int().min(1),
+        z.number().int().min(1),
+      ]),
+      value: [1, 1, 2, 2, 3],
+      unit: 'count',
+      description:
+        'Task slots a department has at each level, 1 to 5 (0055 46a, 46e): one task at a time at the start.',
+      source: { question: 'Q118' },
+    }),
     headStartingAge: entry({
       schema: yearRange,
       value: [35, 60],

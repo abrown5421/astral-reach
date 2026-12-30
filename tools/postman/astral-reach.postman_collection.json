@@ -8782,6 +8782,444 @@
           ]
         },
         {
+          "name": "Departments",
+          "description": "Departments and their tasks (E10), local only: loads fresh-start, reads the departments, starts a dev drill, shows the refusals (no free slot, a locked department, an unknown kind) and lets the drill finish.",
+          "item": [
+            {
+              "name": "Load fresh-start",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const body = pm.response.json();",
+                      "  pm.environment.set('deptGalaxyId', body.galaxyId);",
+                      "  pm.environment.set('deptCommanderId', body.commanders[0].commanderId);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Requested-With",
+                    "value": "astral-reach"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "http://localhost:5173"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/scenarios/fresh-start/load",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dev",
+                    "scenarios",
+                    "fresh-start",
+                    "load"
+                  ]
+                },
+                "description": "Local and test only: a fresh galaxy with one Commander. Saves `{{deptGalaxyId}}` and `{{deptCommanderId}}`.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Departments in the view",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 with nine unlocked departments and 90 crew', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const { departments, crewTotal } = pm.response.json().view.parts.departments;",
+                      "  pm.expect(departments).to.have.length(12);",
+                      "  pm.expect(departments.filter((d) => d.unlocked)).to.have.length(9);",
+                      "  pm.expect(crewTotal).to.eql(90);",
+                      "  const science = departments.find((d) => d.id === 'science');",
+                      "  pm.expect(science.slots).to.eql(1);",
+                      "  pm.expect(science.head).to.not.eql(null);",
+                      "  pm.expect(science.taskKinds.map((k) => k.id)).to.include('dev-drill-science');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/view",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{deptGalaxyId}}",
+                    "view"
+                  ]
+                },
+                "description": "The departments part (AR-0101, AR-0102): all 12 departments in order, the nine starting ones unlocked with 90 crew between them and a head each; one task slot each at level 1, and the task kinds each can start (the dev drills, in local and test)."
+              },
+              "response": []
+            },
+            {
+              "name": "Start a task: Science drill",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, running in Science', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const body = pm.response.json();",
+                      "  pm.expect(body.events.map((e) => e.kind)).to.include('task-started');",
+                      "  const science = body.view.parts.departments.departments.find((d) => d.id === 'science');",
+                      "  pm.expect(science.running).to.have.length(1);",
+                      "  pm.expect(science.running[0].breakdown.duration).to.be.above(0);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{deptGalaxyId}}",
+                    "commands"
+                  ]
+                },
+                "description": "`start-task` (AR-0102): starts a dev drill in Science for 5 game days of base time (about 20 real minutes). It holds Science's only slot until it completes.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"dev-drill-science\",\n  \"params\": { \"gameDays\": 5 }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Joint task needs a free slot in both (422)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('422 RULE_REJECTED: no free slot', () => {",
+                      "  pm.response.to.have.status(422);",
+                      "  const { error } = pm.response.json();",
+                      "  pm.expect(error.details.rejection).to.eql('CONFLICT');",
+                      "  pm.expect(error.message).to.include('Science has no free task slot');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{deptGalaxyId}}",
+                    "commands"
+                  ]
+                },
+                "description": "A joint task holds a slot in its lead and its supporting department; Science is busy, so the joint sweep (Science with Tactical) is refused.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"dev-joint-sweep\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Locked department (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 NOT_ALLOWED', () => {",
+                      "  pm.response.to.have.status(403);",
+                      "  pm.expect(pm.response.json().error.message).to.include(\"Farming isn't open yet\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{deptGalaxyId}}",
+                    "commands"
+                  ]
+                },
+                "description": "Farming opens at founding (E20); until then it runs no tasks.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"dev-drill-farming\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Unknown task kind (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('404 NOT_FOUND', () => pm.response.to.have.status(404));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{deptGalaxyId}}",
+                    "commands"
+                  ]
+                },
+                "description": "There is no such task kind.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"no-such-task\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Skip an hour",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  },
+                  {
+                    "key": "X-Requested-With",
+                    "value": "astral-reach"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "http://localhost:5173"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/clock/skip",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dev",
+                    "clock",
+                    "skip"
+                  ]
+                },
+                "description": "Local and test only: moves the dev clock on one real hour, past the drill's end.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"real\": { \"hours\": 1 }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "The drill completed",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, Science free, the readouts in the report', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const { parts } = pm.response.json().view;",
+                      "  const science = parts.departments.departments.find((d) => d.id === 'science');",
+                      "  pm.expect(science.running).to.have.length(0);",
+                      "  const done = parts.report.events.find((e) => e.kind === 'task-completed');",
+                      "  pm.expect(done.data.readouts.department).to.eql('Science');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/view",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{deptGalaxyId}}",
+                    "view"
+                  ]
+                },
+                "description": "The drill finished while the clock moved: Science's slot is free again, and the report lists `task-completed` with its readouts."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
           "name": "Texts",
           "description": "Text (AR-0066), local only. Run in order: it loads the fresh-start scenario and signs in, so nothing needs filling in by hand. Short text arrives inline in `view.texts`; long text is fetched on open. Without AI every text is its template (`source: template`), and the first fetch records the first read, which never moves.",
           "item": [

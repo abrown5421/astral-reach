@@ -1,4 +1,4 @@
-import { CURRENT_GENERATOR_VERSION } from '@astral-reach/sim';
+import { CURRENT_GENERATOR_VERSION, GALAXY_DOCUMENT } from '@astral-reach/sim';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -227,7 +227,7 @@ describe('the debug panel', () => {
 
   it('shows the raw galaxy state and resets the galaxy after confirming', async () => {
     const state = {
-      schemaVersion: 7,
+      schemaVersion: GALAXY_DOCUMENT.currentVersion,
       generatorVersion: CURRENT_GENERATOR_VERSION,
       templateVersion: 1,
       galaxyId: GALAXY_ID,
@@ -242,6 +242,7 @@ describe('the debug panel', () => {
       enrollment: { status: 'closed', windowEndsAt: START, closedAt: START },
       eventLogs: {},
       departments: {},
+      tasks: {},
     };
     const api = fakeFetch(
       routes({

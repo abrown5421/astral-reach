@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { ChangeIndexSchema } from '../changes/schema.js';
 import { GameEventSchema } from '../commands/events.js';
 import { CommanderDepartmentsSchema } from '../departments/schema.js';
+import { CommanderTasksSchema } from '../departments/tasks-schema.js';
 import { CommanderIdSchema, type CommanderId } from './ids.js';
 import { SeedSchema, seedToHex } from '../seed/index.js';
 import { TimerSchema } from '../timers/schema.js';
@@ -178,8 +179,15 @@ export const GalaxyStateV7Schema = GalaxyStateV6Schema.extend({
   departments: z.record(CommanderIdSchema, CommanderDepartmentsSchema),
 });
 
+/** Version 8 (AR-0102): each Commander's department tasks. Otherwise the same as version 7. */
+export const GalaxyStateV8Schema = GalaxyStateV7Schema.extend({
+  schemaVersion: z.literal(8),
+  /** Each Commander's running and queued tasks; a Commander with none may have no entry. */
+  tasks: z.record(CommanderIdSchema, CommanderTasksSchema),
+});
+
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV7Schema;
+export const GalaxyStateSchema = GalaxyStateV8Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -216,7 +224,7 @@ export function createGalaxyState(
     enrollment = { status: 'closed', windowEndsAt: now, closedAt: now },
   } = options;
   return GalaxyStateSchema.parse({
-    schemaVersion: 7,
+    schemaVersion: 8,
     generatorVersion,
     templateVersion,
     galaxyId,
@@ -231,6 +239,7 @@ export function createGalaxyState(
     enrollment,
     eventLogs: {},
     departments: {},
+    tasks: {},
   });
 }
 

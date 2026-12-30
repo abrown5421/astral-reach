@@ -1,0 +1,204 @@
+// Test kit for departments (E10). Test-only: excluded from the build.
+//
+// Stand-in task kinds and a stand-in input kind ("supplies", kept as changes on the Commander), a
+// galaxy with placed Commanders, and helpers to send commands and advance time the way the API does.
+
+import { z } from 'zod';
+import { changeKind, defineChangeKinds, recordChange, viewEntity } from '../changes/index.js';
+import { placeCommanders } from '../commanders/index.js';
+import {
+  applyCommand,
+  defineCommandRegistry,
+  type CommandRegistry,
+  type GameEvent,
+  type Rejection,
+} from '../commands/index.js';
+import {
+  defineTaskSystem,
+  taskCommands,
+  taskKind,
+  taskTimerKinds,
+  type AfterTask,
+  type TaskInputKind,
+  type TaskKind,
+  type TaskSystem,
+} from '../departments/index.js';
+import { createGalaxyState, type GalaxyState } from '../galaxy/index.js';
+import { CURRENT_GENERATOR_VERSION } from '../generators/index.js';
+import { rootSeed } from '../seed/index.js';
+import { gameDays } from '../time/index.js';
+import { neglectTimerKinds, NO_HOLDINGS } from '../neglect/index.js';
+import { advanceTo, defineTimerKinds, type TimerKinds } from '../timers/index.js';
+
+export const T0 = 1_767_225_600_000;
+
+const supplyEntity = (commanderId: string): string => `commander:${commanderId}/supplies:test`;
+
+const SUPPLY_CHANGES = defineChangeKinds({
+  'test-supply': changeKind(
+    z.object({ id: z.string(), delta: z.number() }),
+    (entity, { id, delta }) => {
+      const current = entity as Record<string, number>;
+      return { ...current, [id]: (current[id] ?? 0) + delta };
+    },
+  ),
+});
+
+/** How much of a stand-in supply a Commander has. */
+export function suppliesOf(state: GalaxyState, commanderId: string): Record<string, number> {
+  const viewed = viewEntity<Record<string, number>>(
+    state,
+    supplyEntity(commanderId),
+    {},
+    SUPPLY_CHANGES,
+  );
+  if (!viewed.ok) throw new Error(viewed.error.message);
+  return viewed.value;
+}
+
+/** Gives (or with a negative amount, takes) a stand-in supply. */
+export function grantSupply(
+  state: GalaxyState,
+  commanderId: string,
+  id: string,
+  delta: number,
+  now: number,
+): GalaxyState {
+  const recorded = recordChange(
+    state,
+    { entity: supplyEntity(commanderId), kind: 'test-supply', data: { id, delta } },
+    now,
+    SUPPLY_CHANGES,
+  );
+  if (!recorded.ok) throw new Error(recorded.error.message);
+  return recorded.value.state;
+}
+
+/** The stand-in input kind: supplies. */
+export const SUPPLY_INPUT: TaskInputKind = {
+  available: (state, commanderId, id) => suppliesOf(state, commanderId)[id] ?? 0,
+  take: (state, commanderId, id, amount, now) => grantSupply(state, commanderId, id, -amount, now),
+  give: (state, commanderId, id, amount, now) => grantSupply(state, commanderId, id, amount, now),
+};
+
+/** A stand-in single-department task: `days` of base time, optionally taking supplies. */
+export function standInTask(
+  id: string,
+  lead: TaskKind['lead'],
+  options: {
+    readonly support?: TaskKind['support'];
+    readonly days?: number;
+    readonly takes?: Readonly<Record<string, number>>;
+    readonly check?: TaskKind['check'];
+  } = {},
+): TaskKind {
+  return taskKind({
+    id,
+    name: `Stand-in ${id}`,
+    lead,
+    ...(options.support === undefined ? {} : { support: options.support }),
+    params: z.strictObject({ note: z.string().optional() }),
+    baseDuration: () => gameDays(options.days ?? 10),
+    inputs: () =>
+      Object.entries(options.takes ?? {}).map(([supply, amount]) => ({
+        kind: 'supplies',
+        id: supply,
+        amount,
+      })),
+    ...(options.check === undefined ? {} : { check: options.check }),
+    complete: (state, _commanderId, task, { rng }) => ({
+      state,
+      readouts: { roll: rng.nextInt(1, 1000), note: task.params.note ?? null },
+    }),
+  });
+}
+
+/** The stand-in kinds most tests use. */
+export const STAND_IN_KINDS: readonly TaskKind[] = [
+  standInTask('survey', 'science'),
+  standInTask('ground-survey', 'science', { support: 'tactical' }),
+  standInTask('patrol', 'tactical'),
+  standInTask('refine', 'mining-and-refining', { takes: { ore: 5 } }),
+  standInTask('farm', 'farming'),
+  standInTask('picky', 'engineering', {
+    check: (_state, _commanderId, params) =>
+      (params as { note?: string }).note === 'no' ? 'Not today.' : undefined,
+  }),
+];
+
+export interface DepartmentsWorld {
+  readonly system: TaskSystem;
+  readonly commands: CommandRegistry;
+  readonly timerKinds: TimerKinds;
+}
+
+/** A task system of stand-in kinds with the commands and timers that go with it. */
+export function standInWorld(
+  kinds: readonly TaskKind[] = STAND_IN_KINDS,
+  after?: AfterTask,
+): DepartmentsWorld {
+  const system = defineTaskSystem({ kinds, inputs: { supplies: SUPPLY_INPUT } });
+  return {
+    system,
+    commands: defineCommandRegistry(taskCommands(system)),
+    // Placed Commanders carry a neglect decay timer (AR-0097), so its kind is registered too.
+    timerKinds: defineTimerKinds({
+      ...neglectTimerKinds(NO_HOLDINGS),
+      ...taskTimerKinds(system, after),
+    }),
+  };
+}
+
+/** A galaxy with Commanders placed at T0 through every starting part. */
+export function departmentsGalaxy(
+  text = 'departments-kit',
+  commanderIds: readonly string[] = ['a'],
+): GalaxyState {
+  return placeCommanders(
+    createGalaxyState(rootSeed(text), CURRENT_GENERATOR_VERSION, T0),
+    commanderIds,
+    T0,
+  );
+}
+
+export type Sent =
+  | { readonly ok: true; readonly state: GalaxyState; readonly events: readonly GameEvent[] }
+  | { readonly ok: false; readonly rejection: Rejection; readonly state: GalaxyState };
+
+/** Advances to `now`, then applies the command, as the API does. On rejection, the advanced state. */
+export function send(
+  world: DepartmentsWorld,
+  state: GalaxyState,
+  command: unknown,
+  now: number,
+  commanderId = 'a',
+): Sent {
+  const advanced = advance(world, state, now);
+  const result = applyCommand(world.commands, advanced.state, command, { now, commanderId });
+  if (!result.ok) return { ok: false, rejection: result.rejection, state: advanced.state };
+  return { ok: true, state: result.state, events: [...advanced.events, ...result.events] };
+}
+
+/** Like {@link send}, but throws on rejection. */
+export function must(
+  world: DepartmentsWorld,
+  state: GalaxyState,
+  command: unknown,
+  now: number,
+  commanderId = 'a',
+): { readonly state: GalaxyState; readonly events: readonly GameEvent[] } {
+  const sent = send(world, state, command, now, commanderId);
+  if (!sent.ok) throw new Error(`${sent.rejection.code}: ${sent.rejection.message}`);
+  return sent;
+}
+
+/** Advances to `now`; throws on a timer error. */
+export function advance(
+  world: DepartmentsWorld,
+  state: GalaxyState,
+  now: number,
+): { readonly state: GalaxyState; readonly events: readonly GameEvent[] } {
+  const advanced = advanceTo(state, now, world.timerKinds);
+  if (!advanced.ok) throw new Error(advanced.error.message);
+  return advanced;
+}

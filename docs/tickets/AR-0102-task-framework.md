@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E10 Departments |
-| Status | Backlog |
+| Status | In progress |
 | Size | L |
 | Depends on | [AR-0101](done/AR-0101-departments-and-starting-part.md), [AR-0010](done/AR-0010-timer-engine.md) |
 | Canon | [0055](../lore/decisions/0055-department-mechanics.md) (46a, 46g), [0067](../lore/decisions/0067-hands-on-play.md), [departments](../lore/mechanics/departments.md) |
@@ -26,10 +26,10 @@ Every hands-on action in the game is a department task: started by a command, ru
 
 ## Acceptance criteria
 
-- [ ] Tasks start, run and complete through commands and timers.
-- [ ] Joint tasks hold a slot in both departments.
-- [ ] Invalid starts are rejected without side effects.
-- [ ] Readouts appear as events.
+- [x] Tasks start, run and complete through commands and timers.
+- [x] Joint tasks hold a slot in both departments.
+- [x] Invalid starts are rejected without side effects.
+- [x] Readouts appear as events.
 
 ## Test plan
 
@@ -46,3 +46,5 @@ Every hands-on action in the game is a department task: started by a command, ru
 ## Notes
 
 Readouts are what make tasks hands-on (design rule 12): every task kind should return something that informs the next choice.
+
+Built with: `departments/tasks.ts`: task kinds (lead, optional support for a joint task, typed params, base game-time duration, inputs, own checks, a completion handler returning readouts), input kinds (available/take/give, so materials and NT plug in later), `defineTaskSystem`, `startTask`, the `start-task` command and the `department-task` timer kind. A start checks the kind, that every department involved is unlocked, the params, the kind's checks, a free slot in each department, and the inputs; then takes the inputs, fixes the duration breakdown (base × crew × head × level × morale, all 1 until AR-0104) and schedules the timer. Completion runs at the end time with the task's own stream (galaxy seed + task ID), frees the slots and emits `task-completed` with the readouts; an `after` hook is where AR-0103 starts queued tasks. Galaxy document v8 stores each Commander's running and queued tasks. Slots per level are tuned (Q118: 1, 1, 2, 2, 3). The departments view part shows each department's slots, running tasks (role, partner, timing, breakdown) and the kinds it can start. Dev drill task kinds (one per department plus a joint Science/Tactical sweep) stand in for real kinds in local and test only. Version-pinned tests now read `GALAXY_DOCUMENT.currentVersion`. Walk: new Postman folder Galaxy → Departments against the local API, ALL PASSED (start a drill, the three refusals, skip an hour, the drill completed with its readouts in the report).

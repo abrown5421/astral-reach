@@ -12,12 +12,13 @@ import {
   GalaxyStateV5Schema,
   GalaxyStateV6Schema,
   GalaxyStateV7Schema,
+  GalaxyStateV8Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 7,
+  currentVersion: 8,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -27,6 +28,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     5: GalaxyStateV5Schema,
     6: GalaxyStateV6Schema,
     7: GalaxyStateV7Schema,
+    8: GalaxyStateV8Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -92,5 +94,11 @@ export const GALAXY_DOCUMENT = defineDocumentType({
       }
       return { ...doc, schemaVersion: 7 as const, sequence, departments };
     }),
+    // 7 → 8 (AR-0102): department tasks. Nothing ran before, so nobody has any.
+    7: migration(GalaxyStateV7Schema, GalaxyStateV8Schema, (doc) => ({
+      ...doc,
+      schemaVersion: 8 as const,
+      tasks: {},
+    })),
   },
 });

@@ -4,6 +4,7 @@
 import {
   createGalaxyState,
   CURRENT_GENERATOR_VERSION,
+  GALAXY_DOCUMENT,
   rootSeed,
   type GalaxyState,
 } from '@astral-reach/sim';
@@ -164,7 +165,7 @@ describe('galaxy store migration on read', () => {
   it('loads a version 1 galaxy migrated to the current version, and stores it on the next save', async () => {
     // Version 2 (AR-0037) only adds an optional field; version 3 (AR-0063) pins template version 1;
     // version 4 (AR-0091) closes it since its start; version 5 (AR-0092) only changes Commanders,
-    // and this galaxy has none, so version 7 (AR-0101) adds no departments.
+    // and this galaxy has none, so version 7 (AR-0101) adds no departments and version 8 (AR-0102) no tasks.
     const current = newGalaxy();
     const old = Object.fromEntries(
       Object.entries({ ...current, schemaVersion: 1 }).filter(
@@ -175,7 +176,7 @@ describe('galaxy store migration on read', () => {
     };
     const upgraded = {
       ...old,
-      schemaVersion: 7,
+      schemaVersion: GALAXY_DOCUMENT.currentVersion,
       templateVersion: 1,
       enrollment: { status: 'closed', windowEndsAt: old.createdAt, closedAt: old.createdAt },
     };
