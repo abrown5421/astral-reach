@@ -7660,7 +7660,7 @@
         },
         {
           "name": "Departments",
-          "description": "Departments and their tasks (E10), local only: loads fresh-start, reads the departments, starts a dev drill, queues, reorders and removes tasks, transfers crew, shows the refusals (too many crew, a locked department, an unknown kind), cancels the running drill so the queued sweep starts, lets the sweep finish, then skips 45 days so every head has left chooses a new head of Science from its candidates, and raises Science to level 2.",
+          "description": "Departments and their tasks (E10), local only: loads fresh-start, reads the departments, starts a dev drill, queues, reorders and removes tasks, transfers crew, shows the refusals (too many crew, a locked department, an unknown kind), cancels the running drill so the queued sweep starts, lets the sweep finish, then skips 45 days so every head has left chooses a new head of Science from its candidates, awards milestones through Settlement with a dev action, and raises Science to level 2.",
           "item": [
             {
               "name": "Load fresh-start",
@@ -8598,6 +8598,59 @@
               "response": []
             },
             {
+              "name": "Award milestones through Settlement (dev)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, Settlement reached: departments may rise to level 2', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const { view } = pm.response.json();",
+                      "  pm.expect(view.parts.unlocks.milestone).to.eql(4);",
+                      "  pm.expect(view.parts.unlocks.caps.departmentLevel).to.eql(2);",
+                      "  pm.expect(view.parts.unlocks.unlocks.map((u) => u.id)).to.include('department-level-2');",
+                      "  pm.expect(view.parts.interface.stage).to.eql('home-system');",
+                      "  const science = view.parts.departments.departments.find((d) => d.id === 'science');",
+                      "  pm.expect(science.levelCap).to.eql(2);",
+                      "  pm.expect(science.nextLevel.blocked).to.eql(null);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"grant-dev-milestone\",\n  \"commanderId\": \"{{deptCommanderId}}\",\n  \"number\": 4\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/galaxies/{{deptGalaxyId}}/actions",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{deptGalaxyId}}", "actions"]
+                },
+                "description": "`grant-dev-milestone` (AR-0113, local only) awards the Commander every milestone up to Settlement (4), whatever its requirements. The unlock registry caps department levels by milestone: level 2 at Settlement, 3 at Colony (7), 4 at System Network (11), 5 at Sector Power (15). The view's `unlocks` part lists what's held and the caps."
+              },
+              "response": []
+            },
+            {
               "name": "Raise Science to level 2",
               "event": [
                 {
@@ -8637,7 +8690,7 @@
                   "host": ["{{baseUrl}}"],
                   "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
                 },
-                "description": "`raise-department-level` (AR-0107): Engineering builds Science's level structure, a task of 10 game days of base time (about 40 real minutes) times the duration factors. Raising needs a milestone (E11): until milestones exist, dev tools allow level 2 and no further. Structures cost nothing until recipes arrive (E15, E21).",
+                "description": "`raise-department-level` (AR-0107): Engineering builds Science's level structure, a task of 10 game days of base time (about 40 real minutes) times the duration factors. Raising needs a milestone (AR-0113): Settlement allows level 2. Structures cost nothing until recipes arrive (E15, E21).",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"type\": \"raise-department-level\",\n  \"department\": \"science\"\n}",
@@ -8732,7 +8785,7 @@
                   "host": ["{{baseUrl}}"],
                   "path": ["api", "galaxies", "{{deptGalaxyId}}", "view"]
                 },
-                "description": "The new level applies at once: a faster level factor and higher quality (more slots come at level 3). The next raise needs a milestone."
+                "description": "The new level applies at once: a faster level factor and higher quality (more slots come at level 3). The next raise needs a milestone (Colony, 7)."
               },
               "response": []
             },
@@ -9479,7 +9532,7 @@
         },
         {
           "name": "Dev actions",
-          "description": "Dev actions (AR-0041): debug changes with their own channel, never the command path. Run `npm run dev:galaxy` first. The built-in `add-dev-note` adds a note to any Commander, and `grant-dev-unlock` raises a Commander's interface stage or adds an unlock key (AR-0057); later epics add real ones (grant materials, reveal the map).",
+          "description": "Dev actions (AR-0041): debug changes with their own channel, never the command path. Run `npm run dev:galaxy` first. The built-in `add-dev-note` adds a note to any Commander, and `grant-dev-unlock` raises a Commander's interface stage or adds an unlock key (AR-0057), and `grant-dev-milestone` awards milestones up to a number (AR-0113); later epics add real ones (grant materials, reveal the map).",
           "item": [
             {
               "name": "Run a dev action",
@@ -9574,7 +9627,7 @@
                   "host": ["{{baseUrl}}"],
                   "path": ["api", "dev", "galaxies", "{{galaxyId}}", "actions"]
                 },
-                "description": "AR-0057: `grant-dev-unlock` raises the Commander's interface stage (stages only rise) and/or adds an unlock key, standing in for milestone unlocks until E11. The view's `interface` part shows both; the dev-only \"Dev panel\" in the HUD needs `dev-panel`."
+                "description": "AR-0057: `grant-dev-unlock` raises the Commander's interface stage (stages only rise) and/or adds an unlock key, on top of what the Commander's milestones give (AR-0113). The view's `interface` part shows both; the dev-only \"Dev panel\" in the HUD needs `dev-panel`."
               },
               "response": []
             },

@@ -4,6 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { GalaxyState } from '../galaxy/index.js';
+import { MILESTONE_LEVEL_HOOKS } from '../milestones/index.js';
 import { gameRules } from '../rules/index.js';
 import {
   advance,
@@ -59,16 +60,25 @@ function raised(
 }
 
 describe('raising a department level (AR-0107)', () => {
-  it('needs a milestone: the game allows no raise until milestones exist (E11)', () => {
+  it('needs a milestone: the cap comes from the unlock registry (AR-0113)', () => {
     const world = standInWorld(STAND_IN_KINDS, NO_LEVEL_MILESTONES);
     const refused = send(world, departmentsGalaxy('no-milestones'), raise('science'), T0);
     expect(refused.ok || refused.rejection).toEqual({
       code: 'NOT_ALLOWED',
       message: 'Science needs a milestone to reach level 2.',
     });
-    // The real rules: no raise in production, level 2 with dev tools (the placeholder).
-    expect(gameRules({ dev: false }).levels).toBe(NO_LEVEL_MILESTONES);
-    expect(gameRules({ dev: true }).levels).toBe(PLACEHOLDER_LEVEL_HOOKS);
+    // The real rules, dev tools or not: the milestone cap.
+    expect(gameRules({ dev: false }).levels).toBe(MILESTONE_LEVEL_HOOKS);
+    expect(gameRules({ dev: true }).levels).toBe(MILESTONE_LEVEL_HOOKS);
+    const real = standInWorld(STAND_IN_KINDS, MILESTONE_LEVEL_HOOKS);
+    const fresh = departmentsGalaxy('milestone-cap');
+    expect(send(real, fresh, raise('science'), T0).ok).toBe(false);
+    // Settlement (milestone 4) allows level 2.
+    const settled = {
+      ...fresh,
+      milestones: { a: { awarded: [1, 2, 3, 4].map((number) => ({ number, at: T0 })) } },
+    };
+    expect(send(real, settled, raise('science'), T0).ok).toBe(true);
   });
 
   it('is an Engineering task for the tuned time; the level rises when it completes', () => {
@@ -191,7 +201,12 @@ describe('raising a department level (AR-0107)', () => {
 
   it('shows the cap, the next level and why it is blocked in the view', () => {
     const rules = gameRules({ dev: true });
-    const state = departmentsGalaxy('view');
+    const fresh = departmentsGalaxy('view');
+    // At Settlement (milestone 4), level 2 is allowed.
+    const state = {
+      ...fresh,
+      milestones: { a: { awarded: [1, 2, 3, 4].map((number) => ({ number, at: T0 })) } },
+    };
     const view = viewFor(state, 'a', T0, rules.views);
     if (!view.ok) throw new Error(view.error.message);
     const part = view.view.parts['departments'] as {
@@ -209,7 +224,7 @@ describe('raising a department level (AR-0107)', () => {
     });
     const farming = part.departments.find((x) => x.id === 'farming');
     expect(farming?.nextLevel?.blocked).toBe("Farming isn't open yet.");
-    const production = viewFor(state, 'a', T0, gameRules({ dev: false }).views);
+    const production = viewFor(fresh, 'a', T0, gameRules({ dev: false }).views);
     if (!production.ok) throw new Error(production.error.message);
     const prodScience = (production.view.parts['departments'] as typeof part).departments[1];
     expect(prodScience?.nextLevel?.blocked).toBe('Science needs a milestone to reach level 2.');

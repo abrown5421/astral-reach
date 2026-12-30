@@ -8,8 +8,10 @@
 //   resolving before a command applies.
 // - The `devNotes` view part shows a Commander their notes and pending dev timers.
 // - The `grant-dev-unlock` dev action raises a Commander's interface stage or adds an unlock key,
-//   and the dev `interface` view part (replacing the base one) adds those grants, so the HUD's
-//   panels and unlock notices can be tried before milestones exist (AR-0057).
+//   and the dev `interface` view part (replacing the base one) adds those grants to what the
+//   Commander's milestones give, so the HUD's panels and unlock notices can be tried (AR-0057).
+// - The `grant-dev-milestone` dev action awards a Commander every milestone up to a number, so
+//   what milestones unlock (a department level, a jump stage) can be tried (AR-0113).
 //
 // Notes live as changes on the Commander's own entity (`commander:<id>`), so they are private.
 
@@ -35,6 +37,14 @@ import { CommanderIdSchema, type GalaxyState } from '../galaxy/index.js';
 import { gameHours } from '../time/index.js';
 import { defineTimerKinds, scheduleTimer, timerKind } from '../timers/index.js';
 import { timerEndsAt } from '../timers/schema.js';
+import {
+  milestone,
+  milestoneAwardedEvent,
+  milestoneInterface,
+  MilestoneNumberSchema,
+  milestonesOf,
+  type MilestoneNumber,
+} from '../milestones/index.js';
 import { viewPart } from '../views/index.js';
 
 /** The entity that holds a Commander's dev notes. */
@@ -211,8 +221,40 @@ export const grantDevUnlock = defineAction(
   },
 );
 
+/**
+ * Awards a Commander every milestone up to `number` that they don't have yet, whatever its
+ * requirements, as if each were met now. Milestones only rise, as in play (49g).
+ */
+export const grantDevMilestone = defineAction(
+  'grant-dev-milestone',
+  { commanderId: CommanderIdSchema, number: MilestoneNumberSchema },
+  (state, { commanderId, number }, { now }) => {
+    if (!Object.hasOwn(state.commanders, commanderId)) {
+      return reject('NOT_FOUND', `No Commander ${commanderId} in this galaxy.`);
+    }
+    const awarded = [...milestonesOf(state, commanderId).awarded];
+    if (awarded.length >= number) {
+      return reject('INVALID_CONTEXT', `Commander ${commanderId} already has milestone ${number}.`);
+    }
+    const events = [];
+    while (awarded.length < number) {
+      const next = milestone((awarded.length + 1) as MilestoneNumber);
+      awarded.push({ number: next.number, at: now });
+      events.push(milestoneAwardedEvent(commanderId, next));
+    }
+    return {
+      state: { ...state, milestones: { ...state.milestones, [commanderId]: { awarded } } },
+      events,
+    };
+  },
+);
+
 /** The dev actions channel, for local and test builds only. */
-export const DEV_ACTIONS = defineActionRegistry('dev', [addDevNote, grantDevUnlock]);
+export const DEV_ACTIONS = defineActionRegistry('dev', [
+  addDevNote,
+  grantDevUnlock,
+  grantDevMilestone,
+]);
 
 export const DevNotesPartSchema = z.strictObject({
   notes: z.array(z.string()),
@@ -222,8 +264,12 @@ export const DevNotesPartSchema = z.strictObject({
 /** Dev view parts. `interface` replaces the base part in dev builds, adding the dev grants. */
 export const DEV_VIEW_PARTS = {
   interface: viewPart(InterfacePartSchema, (state, commanderId) => {
-    const { stage, unlocks } = devInterfaceOf(state, commanderId);
-    return { stage, unlocks: [...unlocks] };
+    const fromMilestones = milestoneInterface(state, commanderId);
+    const grants = devInterfaceOf(state, commanderId);
+    return {
+      stage: laterStage(fromMilestones.stage, grants.stage),
+      unlocks: [...new Set([...fromMilestones.unlocks, ...grants.unlocks])],
+    };
   }),
   devNotes: viewPart(DevNotesPartSchema, (state, commanderId) => ({
     notes: [...devNotesOf(state, commanderId)],

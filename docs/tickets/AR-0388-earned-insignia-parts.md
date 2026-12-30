@@ -6,7 +6,7 @@
 | Epic | E38 Insignia |
 | Status | Backlog |
 | Size | M |
-| Depends on | AR-0391, [AR-0112](done/AR-0112-milestone-engine.md), [AR-0113](AR-0113-unlock-registry.md) |
+| Depends on | AR-0391, [AR-0112](done/AR-0112-milestone-engine.md), [AR-0113](done/AR-0113-unlock-registry.md) |
 | Canon | [0120](../lore/decisions/0120-account-menu-and-insignia.md), [0121](../lore/decisions/0121-insignia-unlocks-and-builder.md), [0066](../lore/decisions/0066-milestones.md) |
 | Branch | `feat-ar-0388-earned-insignia-parts` |
 | PR | — |

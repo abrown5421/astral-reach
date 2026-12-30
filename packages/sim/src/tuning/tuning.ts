@@ -2304,6 +2304,17 @@ export const tuning = defineTuning({
         'The path requirements of milestones 6–21 (meet any 2 of 3): Expansion holdings; Development structures and departments at a level; Influence partners, some of them Interstellar Powers (at Allied where set).',
       source: { settled: '0098' },
     }),
+    surveyCapability: entry({
+      schema: z
+        .array(z.number().int().min(2).max(21))
+        .min(1)
+        .refine((a) => a.every((n, i) => i === 0 || n > (a[i - 1] as number)), 'In order.'),
+      value: [2, 6, 10, 17],
+      unit: 'count',
+      description:
+        "The milestones at which survey capability rises a tier from milestones alone (tier 2, 3, …; everyone starts at tier 1). Science's level adds to it (E13).",
+      source: { question: 'Q105' },
+    }),
   },
 });
 

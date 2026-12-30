@@ -6,7 +6,7 @@
 | Epic | E32 Genetics |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0113](AR-0113-unlock-registry.md), [AR-0166](AR-0166-hunting.md) |
+| Depends on | [AR-0113](done/AR-0113-unlock-registry.md), [AR-0166](AR-0166-hunting.md) |
 | Canon | [0063](../lore/decisions/0063-genetics.md) |
 | Branch | `feat-ar-0308-genetics-unlock-and-samples` |
 | PR | |

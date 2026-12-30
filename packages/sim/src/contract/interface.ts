@@ -1,7 +1,7 @@
 // Interface stages and unlocks (AR-0057; 0045 81f, 0066). The HUD grows through four interface
 // stages, each adding panels and map levels; nothing is removed. The view's `interface` part says
-// which stage a Commander has reached and which unlock keys they hold. Milestones (E11) will grant
-// them; until then every Commander is at the Vessel stage with no unlocks.
+// which stage a Commander has reached and which unlock keys they hold, from their milestones (the
+// unlock registry, AR-0113).
 
 import { z } from 'zod';
 

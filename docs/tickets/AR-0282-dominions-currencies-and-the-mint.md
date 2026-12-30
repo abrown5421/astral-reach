@@ -6,7 +6,7 @@
 | Epic | E28 Trade and currency |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0277](AR-0277-credits-and-reference-value.md), [AR-0113](AR-0113-unlock-registry.md), [AR-0211](AR-0211-structures-catalog.md) |
+| Depends on | [AR-0277](AR-0277-credits-and-reference-value.md), [AR-0113](done/AR-0113-unlock-registry.md), [AR-0211](AR-0211-structures-catalog.md) |
 | Canon | [0077](../lore/decisions/0077-trade.md) |
 | Branch | `feat-ar-0282-dominions-currencies-and-the-mint` |
 | PR | |

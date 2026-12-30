@@ -68,6 +68,15 @@ export function milestoneMet(m: Milestone, measures: CivilizationMeasures): bool
   return m.paths === null || pathsMet(m, measures) >= PATHS_NEEDED;
 }
 
+/** The `milestone-awarded` event for a Commander's award of `m`. */
+export function milestoneAwardedEvent(commanderId: string, m: Milestone): EventInput {
+  return {
+    kind: MILESTONE_AWARDED_EVENT,
+    commanderId,
+    data: { number: m.number, id: m.id, name: m.name, stage: m.stage },
+  };
+}
+
 export interface Awarded {
   readonly state: GalaxyState;
   readonly events: readonly EventInput[];
@@ -89,11 +98,7 @@ export function awardMilestones(
     const next = milestone((awarded.length + 1) as Milestone['number']);
     if (!milestoneMet(next, measures)) break;
     awarded.push({ number: next.number, at });
-    events.push({
-      kind: MILESTONE_AWARDED_EVENT,
-      commanderId,
-      data: { number: next.number, id: next.id, name: next.name, stage: next.stage },
-    });
+    events.push(milestoneAwardedEvent(commanderId, next));
   }
   if (events.length === 0) return { state, events };
   return {
