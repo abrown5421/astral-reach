@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E11 Milestones |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0112](done/AR-0112-milestone-engine.md), [AR-0064](done/AR-0064-template-engine.md) |
-| Canon | [0066](../lore/decisions/0066-milestones.md) (49b, 49i), [0098](../lore/decisions/0098-milestone-numbers-and-the-translocator.md) (M4), [0035](../lore/decisions/0035-ai-characterization.md), [0093](../lore/decisions/0093-template-text-storage.md) |
+| Depends on | [AR-0112](AR-0112-milestone-engine.md), [AR-0064](AR-0064-template-engine.md) |
+| Canon | [0066](../../lore/decisions/0066-milestones.md) (49b, 49i), [0098](../../lore/decisions/0098-milestone-numbers-and-the-translocator.md) (M4), [0035](../../lore/decisions/0035-ai-characterization.md), [0093](../../lore/decisions/0093-template-text-storage.md) |
 | Branch | `feat-ar-0115-milestone-events-and-text` |
-| PR | |
+| PR | [#169](https://github.com/abrown5421/astral-reach/pull/169) |
 
 ## Context
 

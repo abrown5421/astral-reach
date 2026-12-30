@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0115](AR-0115-milestone-events-and-text.md) — Milestone events and text (E11)
+*(none)*
 
 ### In review
 *(none)*
@@ -351,6 +351,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0115](done/AR-0115-milestone-events-and-text.md) — Milestone events and text (E11)
 - [AR-0114](done/AR-0114-milestone-visibility.md) — Milestone visibility (E11)
 - [AR-0113](done/AR-0113-unlock-registry.md) — Unlock registry (E11)
 - [AR-0112](done/AR-0112-milestone-engine.md) — Milestone engine (E11)

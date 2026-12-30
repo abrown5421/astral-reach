@@ -6,7 +6,7 @@
 | Epic | E17 The opening arc |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0092](done/AR-0092-commander-and-starting-state.md), [AR-0115](AR-0115-milestone-events-and-text.md) |
+| Depends on | [AR-0092](done/AR-0092-commander-and-starting-state.md), [AR-0115](done/AR-0115-milestone-events-and-text.md) |
 | Canon | [0021](../lore/decisions/0021-opening-arc.md), [0025](../lore/decisions/0025-story-spine-and-milestones.md), [0101](../lore/decisions/0101-finishing-the-tickets-and-defaults.md), [0037](../lore/decisions/0037-earth-climate-and-location.md) |
 | Branch | `feat-ar-0173-awakening-and-the-call` |
 | PR | |
