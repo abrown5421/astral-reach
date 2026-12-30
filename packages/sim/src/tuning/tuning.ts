@@ -1840,6 +1840,60 @@ export const tuning = defineTuning({
       source: { question: 'Q117' },
     }),
   },
+  departments: {
+    startingCrew: entry({
+      schema: z.strictObject({
+        engineering: z.number().int().min(1),
+        science: z.number().int().min(1),
+        medical: z.number().int().min(1),
+        telemetry: z.number().int().min(1),
+        admin: z.number().int().min(1),
+        communications: z.number().int().min(1),
+        'mining-and-refining': z.number().int().min(1),
+        tactical: z.number().int().min(1),
+        hunting: z.number().int().min(1),
+      }),
+      value: {
+        engineering: 14,
+        science: 12,
+        medical: 8,
+        telemetry: 8,
+        admin: 10,
+        communications: 6,
+        'mining-and-refining': 14,
+        tactical: 10,
+        hunting: 8,
+      },
+      unit: 'count',
+      description:
+        "The default split of the vessel's 90 crew (0054) across the nine starting departments (0097 D1), before seeded variation. It must add up to 90.",
+      source: { question: 'Q118' },
+    }),
+    startingCrewVariation: entry({
+      schema: z.number().int().min(0),
+      value: 2,
+      unit: 'count',
+      description:
+        'How far seeded variation may move a starting department away from its default crew, either way (0097 D1).',
+      source: { question: 'Q118' },
+    }),
+    startingCrewMoves: entry({
+      schema: z.number().int().min(0),
+      value: 4,
+      unit: 'count',
+      description:
+        'How many seeded one-crew moves between starting departments make the variation; the total stays the same.',
+      source: { question: 'Q118' },
+    }),
+    headStartingAge: entry({
+      schema: yearRange,
+      value: [35, 60],
+      unit: 'amount',
+      description:
+        "A starting department head's age range in game years (heads age 1 year per real day, 0013).",
+      source: { question: 'Q118' },
+    }),
+  },
 });
 
 export type Tuning = typeof tuning;

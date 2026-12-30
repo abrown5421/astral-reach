@@ -6,7 +6,7 @@
 | Epic | E10 Departments |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0101](AR-0101-departments-and-starting-part.md) |
+| Depends on | [AR-0101](done/AR-0101-departments-and-starting-part.md) |
 | Canon | [0055](../lore/decisions/0055-department-mechanics.md) (46d), [0097](../lore/decisions/0097-department-details.md) (D1) |
 | Branch | `feat-ar-0105-crew-and-transfers` |
 | PR | |

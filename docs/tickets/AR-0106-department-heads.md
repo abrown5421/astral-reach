@@ -6,7 +6,7 @@
 | Epic | E10 Departments |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0101](AR-0101-departments-and-starting-part.md), [AR-0064](done/AR-0064-template-engine.md) |
+| Depends on | [AR-0101](done/AR-0101-departments-and-starting-part.md), [AR-0064](done/AR-0064-template-engine.md) |
 | Canon | [0055](../lore/decisions/0055-department-mechanics.md) (46c), [0097](../lore/decisions/0097-department-details.md) (D3), [0035](../lore/decisions/0035-ai-characterization.md) |
 | Branch | `feat-ar-0106-department-heads` |
 | PR | |

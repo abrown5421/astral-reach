@@ -179,3 +179,11 @@ export {
   type TextResponse,
   type TextSource,
 } from './text.js';
+export {
+  DepartmentHeadViewSchema,
+  DepartmentsPartSchema,
+  DepartmentViewSchema,
+  type DepartmentHeadView,
+  type DepartmentsPart,
+  type DepartmentView,
+} from './departments.js';

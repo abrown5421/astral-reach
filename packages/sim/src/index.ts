@@ -16,6 +16,7 @@ export * from './changes/index.js';
 export * from './commands/index.js';
 export * from './actions/index.js';
 export * from './commanders/index.js';
+export * from './departments/index.js';
 export * from './neglect/index.js';
 export * from './timers/index.js';
 export * from './contract/index.js';

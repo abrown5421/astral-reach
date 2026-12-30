@@ -30,7 +30,7 @@ describe('a new galaxy state', () => {
   it('is valid and empty', () => {
     expect(GalaxyStateSchema.safeParse(state).success).toBe(true);
     expect(state).toEqual({
-      schemaVersion: 6,
+      schemaVersion: 7,
       generatorVersion: 1,
       templateVersion: CURRENT_TEMPLATE_VERSION,
       galaxyId: galaxyIdFor(seed),
@@ -44,6 +44,7 @@ describe('a new galaxy state', () => {
       timers: [],
       enrollment: { status: 'closed', windowEndsAt: NOW, closedAt: NOW },
       eventLogs: {},
+      departments: {},
     });
   });
 
@@ -93,6 +94,7 @@ describe('what is stored', () => {
         'timers',
         'enrollment',
         'eventLogs',
+        'departments',
       ].sort(),
     );
   });
@@ -159,7 +161,7 @@ describe('the galaxy document type', () => {
     const state = createGalaxyState(seed, 1, NOW);
     expect(migrate(GALAXY_DOCUMENT, JSON.parse(JSON.stringify(state)))).toEqual({
       ok: true,
-      fromVersion: 6,
+      fromVersion: 7,
       value: state,
     });
   });
@@ -173,7 +175,7 @@ describe('the galaxy document type', () => {
       fromVersion: 2,
       value: {
         ...v2,
-        schemaVersion: 6,
+        schemaVersion: 7,
         templateVersion: 1,
         enrollment: { status: 'closed', windowEndsAt: NOW, closedAt: NOW },
       },
@@ -188,7 +190,7 @@ describe('the galaxy document type', () => {
       fromVersion: 3,
       value: {
         ...v3,
-        schemaVersion: 6,
+        schemaVersion: 7,
         enrollment: { status: 'closed', windowEndsAt: NOW + 5, closedAt: NOW + 5 },
       },
     });
@@ -225,6 +227,9 @@ describe('Commanders in version 5 (AR-0092)', () => {
           a: { ...current.commanders['a'], ...at },
           b: { ...current.commanders['b'], ...at },
         },
+        // Version 7 gives both Commanders their departments: nine heads each.
+        sequence: 18,
+        departments: { a: expect.any(Object), b: expect.any(Object) },
       },
     });
   });
