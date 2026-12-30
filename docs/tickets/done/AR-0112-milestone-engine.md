@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E11 Milestones |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0110](done/AR-0110-milestone-definitions.md), [AR-0111](done/AR-0111-civilization-measures.md), [AR-0010](done/AR-0010-timer-engine.md) |
-| Canon | [0066](../lore/decisions/0066-milestones.md) (49b, 49c), [0098](../lore/decisions/0098-milestone-numbers-and-the-translocator.md), [milestones](../lore/mechanics/milestones.md) |
+| Depends on | [AR-0110](AR-0110-milestone-definitions.md), [AR-0111](AR-0111-civilization-measures.md), [AR-0010](AR-0010-timer-engine.md) |
+| Canon | [0066](../../lore/decisions/0066-milestones.md) (49b, 49c), [0098](../../lore/decisions/0098-milestone-numbers-and-the-translocator.md), [milestones](../../lore/mechanics/milestones.md) |
 | Branch | `feat-ar-0112-milestone-engine` |
-| PR | |
+| PR | [#166](https://github.com/abrown5421/astral-reach/pull/166) |
 
 ## Context
 
@@ -23,7 +23,7 @@ Milestones are awarded automatically and in order once their criteria are met, a
 4. Each award records the milestone and its game time in the Commander's state and emits a `MilestoneAwarded` event.
 5. **Never lost:** nothing removes an awarded milestone (losing holdings, succession, neglect decay).
 6. Award timing during catch-up uses the time the criterion became true, so ordering with other timers is deterministic.
-7. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+7. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
