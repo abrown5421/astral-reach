@@ -40,6 +40,7 @@ import {
   favorYearTimerKinds,
   NO_NEEDS,
   peopleFavor,
+  recoveryCommands,
 } from '../favor/index.js';
 import {
   MEASURE_PROVIDERS,
@@ -108,6 +109,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
         raiseLevelCommand(tasks),
         closeMilestoneEvent,
         ...FAVOR_COMMANDS,
+        // Relief hands out what the task system counts (materials, food, …: E15, E21).
+        ...recoveryCommands(tasks.inputs),
         ...(dev ? DEV_COMMAND_DEFINITIONS : []),
       ]),
       measures,

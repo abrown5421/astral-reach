@@ -141,6 +141,10 @@ describe('outside local and test', () => {
         'close-milestone-event',
         'suppress-underground',
         'purge-underground',
+        'grant-concessions',
+        'grant-amnesty',
+        'send-relief',
+        'abdicate',
       ]);
       expect(Object.keys(rules.timerKinds)).toEqual([
         'neglect-decay',
@@ -169,15 +173,19 @@ describe('outside local and test', () => {
     }
     for (const env of ['local', 'test'] as const) {
       expect(Object.keys(gameRulesFor(devToolsAllowed(env)).commands.definitions).sort()).toEqual([
+        'abdicate',
         'cancel-task',
         'choose-head',
         'close-milestone-event',
         'dev-note',
         'dev-schedule',
+        'grant-amnesty',
+        'grant-concessions',
         'purge-underground',
         'raise-department-level',
         'remove-queued-task',
         'reorder-queue',
+        'send-relief',
         'start-task',
         'suppress-underground',
         'transfer-crew',

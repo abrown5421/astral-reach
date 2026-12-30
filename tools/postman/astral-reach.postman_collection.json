@@ -8892,6 +8892,144 @@
           "description": "AR-0123: the loyalist underground after defection, suppression and the purge, on the Departments folder's galaxy.",
           "item": [
             {
+              "name": "Concessions for a content faction (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403: concessions are for a troubled faction', () => {",
+                      "  pm.response.to.have.status(403);",
+                      "  pm.expect(pm.response.json().error.message).to.include('Unfriendly or worse');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
+                },
+                "description": "AR-0127: Concessions (0082 56c) grant autonomy to a faction at Unfriendly or worse, paid in output and control.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"grant-concessions\",\n  \"holderId\": \"crew\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Amnesty without rebels (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403: there is no rebellion to pardon', () => {",
+                      "  pm.response.to.have.status(403);",
+                      "  pm.expect(pm.response.json().error.message).to.include('no rebellion');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
+                },
+                "description": "AR-0127: Amnesty (0082 56c) pardons rebels at Rebellion or in a Collapse Crisis; the Guard pays.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"grant-amnesty\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Abdicate outside a Crisis (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403: abdication is the last resort, only in a Crisis', () => {",
+                      "  pm.response.to.have.status(403);",
+                      "  pm.expect(pm.response.json().error.message).to.include('Collapse Crisis');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
+                },
+                "description": "AR-0127: Abdication (0082 56c) is open only in a Collapse Crisis, with \"confirm\": true; it resets combined favor to Unfriendly.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"abdicate\",\n  \"confirm\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
               "name": "Purge before defection (403)",
               "event": [
                 {

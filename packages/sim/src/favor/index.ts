@@ -157,6 +157,23 @@ export {
   type CombinedFavorAt,
   type RecoveryAction,
 } from './collapse.js';
+export {
+  abdicate,
+  abdicationWarning,
+  activeConcessions,
+  AMNESTY_GRANTED_EVENT,
+  COMMANDER_ABDICATED_EVENT,
+  concessionModifier,
+  CONCESSIONS_GRANTED_EVENT,
+  grantAmnesty,
+  grantConcessions,
+  recoveryCommands,
+  recoveryOptions,
+  RecoveryOptionSchema,
+  RELIEF_SENT_EVENT,
+  sendReliefCommand,
+  type RecoveryOption,
+} from './recovery.js';
 export { FAVOR_PART, FAVOR_PART_ID, startingFavor } from './part.js';
 export { FAVOR_VIEW_PART, favorPart, FavorPartSchema, type FavorPart } from './view.js';
 export { favorRecordAt, favorValue, restPointAt, withRestShift } from './fading.js';

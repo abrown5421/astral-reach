@@ -314,6 +314,7 @@ describe('the favor view part', () => {
       underground: null,
       purgedAt: null,
       collapse: null,
+      recovery: [],
     });
     const other = viewFor(state, 'b', AT, rules.views);
     if (!other.ok) throw new Error(other.error.message);

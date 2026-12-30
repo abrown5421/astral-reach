@@ -188,11 +188,36 @@ export const CommanderFavorV5Schema = z.strictObject({
   purgedAt: RealTimestampSchema.optional(),
 });
 
+/** A Commander's favor in version 18 of the galaxy document: adds the collapse stage. */
+export const CommanderFavorV6Schema = CommanderFavorV5Schema.extend({
+  collapse: CollapseSchema.optional(),
+});
+
+/** Autonomy granted to a faction (AR-0127): output and control are paid until it ends. */
+export const ConcessionSchema = z.strictObject({
+  holderId: FavorHolderIdSchema,
+  at: RealTimestampSchema,
+  until: RealTimestampSchema,
+});
+export type Concession = z.infer<typeof ConcessionSchema>;
+
+/** The recovery actions a Commander has taken (AR-0127; 0082 56c). */
+export const RecoverySchema = z.strictObject({
+  /** Concessions in force (ended ones are dropped when the next is granted). */
+  concessions: z.array(ConcessionSchema).optional(),
+  /** The last amnesty: one a game year. */
+  amnestyAt: RealTimestampSchema.optional(),
+  /** When the Commander stepped down; successor choice follows (E23). */
+  abdicatedAt: RealTimestampSchema.optional(),
+});
+export type Recovery = z.infer<typeof RecoverySchema>;
+
 /**
  * A Commander's favor: a record per holder, the capped log of changes, their Atrocities, the
- * loyalist underground after defection, and their collapse stage (AR-0126).
+ * loyalist underground after defection, their collapse stage (AR-0126) and the recovery actions
+ * taken (AR-0127).
  */
-export const CommanderFavorSchema = CommanderFavorV5Schema.extend({
-  collapse: CollapseSchema.optional(),
+export const CommanderFavorSchema = CommanderFavorV6Schema.extend({
+  recovery: RecoverySchema.optional(),
 });
 export type CommanderFavor = z.infer<typeof CommanderFavorSchema>;
