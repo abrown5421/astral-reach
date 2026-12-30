@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "generatorVersion": 1,
+  "name": "milestone-ladder",
+  "description": "One Commander (label a) who earns three milestones in one skip (AR-0117). Dev milestone facts stand in for the arrival system mapped, the home world founded, the first wave awake and the first harvest; a Science drill finishes during the skip, and the check after it awards Survey, Landfall and Settlement at once. Four milestone events wait in order, Expedition first: close them one at a time. Settlement allows department level 2.",
+  "seed": "milestone-ladder",
+  "steps": [
+    {
+      "step": "add-commander",
+      "label": "a"
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "dev-drill-science",
+        "params": {
+          "gameDays": 5
+        }
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "set-dev-milestone-facts",
+        "commanderId": "commander-a",
+        "flags": {
+          "arrivalSystemMapped": true,
+          "homeWorldFounded": true,
+          "firstWaveAwake": true,
+          "firstHarvest": true
+        }
+      }
+    },
+    {
+      "step": "expect",
+      "as": "a",
+      "view": {
+        "parts": {
+          "unlocks": {
+            "milestone": 1
+          }
+        }
+      }
+    },
+    {
+      "step": "skip",
+      "by": {
+        "real": {
+          "hours": 2
+        }
+      }
+    },
+    {
+      "step": "expect",
+      "as": "a",
+      "view": {
+        "parts": {
+          "unlocks": {
+            "milestone": 4,
+            "caps": {
+              "departmentLevel": 2
+            }
+          },
+          "interface": {
+            "stage": "home-system"
+          },
+          "milestoneEvents": {
+            "queue": [
+              { "number": 1, "name": "Expedition" },
+              { "number": 2, "name": "Survey" },
+              { "number": 3, "name": "Landfall" },
+              { "number": 4, "name": "Settlement" }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

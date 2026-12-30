@@ -16,3 +16,9 @@ export {
 } from './dev.js';
 export { DEV_SAMPLE_RECENT_NOTES, DEV_TEXT_TYPES, devSample, devSampleFacts } from './dev-text.js';
 export { DEV_TASK_KINDS } from './dev-tasks.js';
+export {
+  DEV_FACT_CHANGE_KINDS,
+  DEV_MEASURE_SOURCES,
+  devMilestoneFacts,
+  setDevMilestoneFacts,
+} from './dev-milestone-facts.js';

@@ -8687,7 +8687,7 @@
                   "host": ["{{baseUrl}}"],
                   "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
                 },
-                "description": "`close-milestone-event` (AR-0115): closes the first open milestone event, so the next one opens. It names the milestone it closes; anything else is refused (409), so two devices closing at once can't skip one. The `milestoneEvents` part lists the open events, each with its unlocks and the slot IDs of its two inline texts.",
+                "description": "`close-milestone-event` (AR-0115): closes the first open milestone event, so the next one opens. It names the milestone it closes; anything else is refused (422), so two devices closing at once can't skip one. The `milestoneEvents` part lists the open events, each with its unlocks and the slot IDs of its two inline texts.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"type\": \"close-milestone-event\",\n  \"number\": 1\n}",
@@ -9588,7 +9588,7 @@
         },
         {
           "name": "Dev actions",
-          "description": "Dev actions (AR-0041): debug changes with their own channel, never the command path. Run `npm run dev:galaxy` first. The built-in `add-dev-note` adds a note to any Commander, and `grant-dev-unlock` raises a Commander's interface stage or adds an unlock key (AR-0057), and `grant-dev-milestone` awards milestones up to a number (AR-0113); later epics add real ones (grant materials, reveal the map).",
+          "description": "Dev actions (AR-0041): debug changes with their own channel, never the command path. Run `npm run dev:galaxy` first. The built-in `add-dev-note` adds a note to any Commander, and `grant-dev-unlock` raises a Commander's interface stage or adds an unlock key (AR-0057), `grant-dev-milestone` awards milestones up to a number (AR-0113), and `set-dev-milestone-facts` sets stand-in milestone facts (AR-0117); later epics add real ones (grant materials, reveal the map).",
           "item": [
             {
               "name": "Run a dev action",
@@ -9684,6 +9684,54 @@
                   "path": ["api", "dev", "galaxies", "{{galaxyId}}", "actions"]
                 },
                 "description": "AR-0057: `grant-dev-unlock` raises the Commander's interface stage (stages only rise) and/or adds an unlock key, on top of what the Commander's milestones give (AR-0113). The view's `interface` part shows both; the dev-only \"Dev panel\" in the HUD needs `dev-panel`."
+              },
+              "response": []
+            },
+            {
+              "name": "Set dev milestone facts",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, the facts set and nothing awarded yet', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const { view } = pm.response.json();",
+                      "  // Setting facts awards nothing by itself: the next command or timer checks milestones.",
+                      "  pm.expect(view.parts.unlocks.milestone).to.be.a('number');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{commanderId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"set-dev-milestone-facts\",\n  \"commanderId\": \"{{commanderId}}\",\n  \"flags\": {\n    \"arrivalSystemMapped\": true\n  },\n  \"population\": 100\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/galaxies/{{galaxyId}}/actions",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{galaxyId}}", "actions"]
+                },
+                "description": "AR-0117: `set-dev-milestone-facts` stands in for facts later epics will measure (the arrival system mapped, the home world founded, the first wave awake, the first harvest, more people, holdings), so milestones can be earned by their criteria. It sets the facts named and keeps the rest. Nothing is awarded until the next command or timer checks milestones, as in play. The `milestone-ladder` scenario uses it."
               },
               "response": []
             },

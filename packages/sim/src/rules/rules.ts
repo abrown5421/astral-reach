@@ -9,6 +9,7 @@
 import {
   DEV_ACTIONS,
   DEV_COMMAND_DEFINITIONS,
+  DEV_MEASURE_SOURCES,
   DEV_TASK_KINDS,
   DEV_TIMER_KINDS,
   DEV_VIEW_PARTS,
@@ -40,6 +41,7 @@ import {
   NO_DETECTION,
   withMilestoneCommandChecks,
   withMilestoneTimerChecks,
+  withProviders,
   type MeasureProviders,
 } from '../milestones/index.js';
 import { galaxyNameTexts } from '../space/galaxy-name.js';
@@ -82,8 +84,9 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
   const tasks = defineTaskSystem({
     kinds: [raiseLevelKind(levels), ...(dev ? DEV_TASK_KINDS : [])],
   });
-  // Systems that later epics build register their measure sources here.
-  const measures = MEASURE_PROVIDERS;
+  // Systems that later epics build register their measure sources here; dev tools add stand-in
+  // facts (AR-0117) so milestones can be earned before those systems exist.
+  const measures = dev ? withProviders(MEASURE_PROVIDERS, DEV_MEASURE_SOURCES) : MEASURE_PROVIDERS;
   return Object.freeze({
     // Every command and every resolved timer checks milestones afterwards (AR-0112).
     commands: withMilestoneCommandChecks(
