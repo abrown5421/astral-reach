@@ -1,0 +1,55 @@
+// The departments view part (AR-0101, AR-0102): every department in display order, with its crew,
+// level, head, slots, running tasks and the task kinds it can start.
+
+import { DepartmentsPartSchema } from '../contract/departments.js';
+import { viewPart, type ViewPart } from '../views/view.js';
+import { departmentsOf, gameYearsBetween } from './access.js';
+import { DEPARTMENT_IDS, DEPARTMENT_NAMES } from './schema.js';
+import { taskSlots, tasksOf, type TaskSystem } from './tasks.js';
+
+/** The departments view part for a task system. */
+export function departmentsViewPart(system: TaskSystem): ViewPart<typeof DepartmentsPartSchema> {
+  return viewPart(DepartmentsPartSchema, (state, commanderId, now) => {
+    const own = departmentsOf(state, commanderId);
+    if (own === undefined) return { departments: [], crewTotal: 0 };
+    const tasks = tasksOf(state, commanderId);
+    const kinds = Object.values(system.kinds);
+    const nameOf = (kind: string): string =>
+      Object.hasOwn(system.kinds, kind) ? (system.kinds[kind]?.name ?? kind) : kind;
+    const departments = DEPARTMENT_IDS.map((id) => {
+      const department = own[id];
+      return {
+        id,
+        name: DEPARTMENT_NAMES[id],
+        unlocked: department.unlocked,
+        level: department.level,
+        crew: department.crew,
+        head:
+          department.head === null
+            ? null
+            : {
+                id: department.head.id,
+                age: gameYearsBetween(department.head.bornAt, now),
+                appointedAt: department.head.appointedAt,
+              },
+        slots: taskSlots(department),
+        running: tasks.running
+          .filter((t) => t.lead === id || t.support === id)
+          .map((t) => ({
+            id: t.id,
+            kind: t.kind,
+            name: nameOf(t.kind),
+            role: t.lead === id ? ('lead' as const) : ('support' as const),
+            partner: t.lead === id ? t.support : t.lead,
+            startedAt: t.startedAt,
+            endsAt: t.endsAt,
+            breakdown: t.breakdown,
+          })),
+        taskKinds: kinds
+          .filter((k) => k.lead === id)
+          .map((k) => ({ id: k.id, name: k.name, support: k.support ?? null })),
+      };
+    });
+    return { departments, crewTotal: departments.reduce((sum, d) => sum + d.crew, 0) };
+  });
+}

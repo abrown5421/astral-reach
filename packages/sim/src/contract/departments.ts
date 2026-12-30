@@ -3,6 +3,7 @@
 
 import { z } from 'zod';
 import { DepartmentIdSchema, MAX_DEPARTMENT_LEVEL } from '../departments/schema.js';
+import { DurationBreakdownSchema } from '../departments/tasks-schema.js';
 import { RealTimestampSchema } from '../time/index.js';
 
 /** A Department Head as the Commander sees them. */
@@ -14,6 +15,32 @@ export const DepartmentHeadViewSchema = z.strictObject({
 });
 export type DepartmentHeadView = z.infer<typeof DepartmentHeadViewSchema>;
 
+/** A running task as one of its departments shows it (a joint task shows in both). */
+export const TaskViewSchema = z.strictObject({
+  id: z.string(),
+  kind: z.string(),
+  /** The task kind's name. */
+  name: z.string(),
+  /** Whether this department leads the task or supports it. */
+  role: z.enum(['lead', 'support']),
+  /** The other department of a joint task, or null. */
+  partner: DepartmentIdSchema.nullable(),
+  startedAt: RealTimestampSchema,
+  endsAt: RealTimestampSchema,
+  /** Every factor of its duration (0055 46f). */
+  breakdown: DurationBreakdownSchema,
+});
+export type TaskView = z.infer<typeof TaskViewSchema>;
+
+/** A task kind a department can start. */
+export const TaskKindViewSchema = z.strictObject({
+  id: z.string(),
+  name: z.string(),
+  /** The supporting department of a joint task, or null. */
+  support: DepartmentIdSchema.nullable(),
+});
+export type TaskKindView = z.infer<typeof TaskKindViewSchema>;
+
 /** One department as the Commander sees it. */
 export const DepartmentViewSchema = z.strictObject({
   id: DepartmentIdSchema,
@@ -24,6 +51,12 @@ export const DepartmentViewSchema = z.strictObject({
   crew: z.number().int().min(0),
   /** Its head, or null while a Deputy runs it. */
   head: DepartmentHeadViewSchema.nullable(),
+  /** How many tasks it can run at once. */
+  slots: z.number().int().min(1),
+  /** Its running tasks, as lead or support. */
+  running: z.array(TaskViewSchema),
+  /** The task kinds it leads. */
+  taskKinds: z.array(TaskKindViewSchema),
 });
 export type DepartmentView = z.infer<typeof DepartmentViewSchema>;
 

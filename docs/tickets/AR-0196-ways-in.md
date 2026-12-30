@@ -6,7 +6,7 @@
 | Epic | E19 The derelict |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0195](AR-0195-derelict-state-and-defenses.md), [AR-0102](AR-0102-task-framework.md) |
+| Depends on | [AR-0195](AR-0195-derelict-state-and-defenses.md), [AR-0102](done/AR-0102-task-framework.md) |
 | Canon | [0057](../lore/decisions/0057-the-arrival-derelict.md) |
 | Branch | `feat-ar-0196-ways-in` |
 | PR | |

@@ -6,7 +6,7 @@
 | Epic | E29 Missions and contracts |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0102](AR-0102-task-framework.md) |
+| Depends on | [AR-0102](done/AR-0102-task-framework.md) |
 | Canon | [0071](../lore/decisions/0071-missions-and-contracts.md) |
 | Branch | `feat-ar-0286-missions-board-model` |
 | PR | |

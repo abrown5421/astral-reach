@@ -6,7 +6,7 @@
 | Epic | E10 Departments |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0102](AR-0102-task-framework.md) |
+| Depends on | [AR-0102](done/AR-0102-task-framework.md) |
 | Canon | [0055](../lore/decisions/0055-department-mechanics.md) (46e), [0069](../lore/decisions/0069-structures-and-colony-building.md) (72f), [0066](../lore/decisions/0066-milestones.md) |
 | Branch | `feat-ar-0107-department-levels` |
 | PR | |

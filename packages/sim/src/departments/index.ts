@@ -12,10 +12,44 @@ export {
   type DepartmentHead,
   type DepartmentId,
 } from './schema.js';
-export { DEPARTMENTS_PART_ID, startingCrew, startingDepartments } from './starting.js';
 export {
-  DEPARTMENTS_PART,
-  DEPARTMENTS_VIEW_PART,
-  departmentsOf,
-  gameYearsBetween,
-} from './part.js';
+  CommanderTasksSchema,
+  DurationBreakdownSchema,
+  QueuedTaskSchema,
+  RunningTaskSchema,
+  TaskIdSchema,
+  TaskInputSchema,
+  type CommanderTasks,
+  type DurationBreakdown,
+  type QueuedTask,
+  type RunningTask,
+  type TaskInput,
+} from './tasks-schema.js';
+export { DEPARTMENTS_PART_ID, startingCrew, startingDepartments } from './starting.js';
+export { departmentsOf, gameYearsBetween } from './access.js';
+export { DEPARTMENTS_PART } from './part.js';
+export { departmentsViewPart } from './view.js';
+export { taskDuration } from './duration.js';
+export {
+  checkTaskOrder,
+  defineTaskSystem,
+  departmentsInvolved,
+  NO_TASKS,
+  slotsInUse,
+  startTask,
+  TASK_TIMER,
+  taskCommands,
+  taskKind,
+  taskSlots,
+  taskStartedEvent,
+  tasksOf,
+  taskTimerKinds,
+  withTasks,
+  type AfterTask,
+  type TaskContext,
+  type TaskInputKind,
+  type TaskKind,
+  type TaskOrder,
+  type TaskOutcome,
+  type TaskSystem,
+} from './tasks.js';

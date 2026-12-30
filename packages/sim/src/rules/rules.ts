@@ -9,13 +9,20 @@
 import {
   DEV_ACTIONS,
   DEV_COMMAND_DEFINITIONS,
+  DEV_TASK_KINDS,
   DEV_TIMER_KINDS,
   DEV_VIEW_PARTS,
 } from '../dev/index.js';
 import type { ActionRegistry } from '../actions/index.js';
 import { STARTING_PARTS, type StartingParts } from '../commanders/index.js';
 import { defineCommandRegistry, type CommandRegistry } from '../commands/index.js';
-import { DEPARTMENTS_VIEW_PART } from '../departments/index.js';
+import {
+  defineTaskSystem,
+  departmentsViewPart,
+  taskCommands,
+  taskTimerKinds,
+  type TaskSystem,
+} from '../departments/index.js';
 import { galaxyNameTexts } from '../space/galaxy-name.js';
 import { defineInlineTexts, type InlineTexts } from '../text/index.js';
 import { neglectTimerKinds, NO_HOLDINGS } from '../neglect/index.js';
@@ -39,26 +46,35 @@ export interface GameRules {
   readonly devActions: ActionRegistry | undefined;
   /** What a new Commander starts with (AR-0092), part by part. */
   readonly startingParts: StartingParts;
+  /** The department task kinds and the input kinds they use (AR-0102). */
+  readonly tasks: TaskSystem;
 }
 
 /** The rules the game plays by; with `dev`, the dev commands, timers, view parts and actions too. */
 export function gameRules(options: { readonly dev: boolean }): GameRules {
   const { dev } = options;
+  // Real task kinds arrive with their epics; the dev drills stand in until then (local and test).
+  const tasks = defineTaskSystem({ kinds: dev ? DEV_TASK_KINDS : [] });
   return Object.freeze({
-    commands: defineCommandRegistry(dev ? DEV_COMMAND_DEFINITIONS : []),
+    commands: defineCommandRegistry([
+      ...taskCommands(tasks),
+      ...(dev ? DEV_COMMAND_DEFINITIONS : []),
+    ]),
     // Neglect decay (AR-0097) loses nothing until holdings (E21) fill in the hook.
     timerKinds: defineTimerKinds({
       ...neglectTimerKinds(NO_HOLDINGS),
+      ...taskTimerKinds(tasks),
       ...(dev ? DEV_TIMER_KINDS : {}),
     }),
     views: defineViewParts({
       ...BASE_VIEW_PARTS,
-      departments: DEPARTMENTS_VIEW_PART,
+      departments: departmentsViewPart(tasks),
       ...(dev ? DEV_VIEW_PARTS : {}),
     }),
     eventVisibility: defineEventVisibility({}),
     inlineTexts: defineInlineTexts([galaxyNameTexts]),
     devActions: dev ? DEV_ACTIONS : undefined,
     startingParts: STARTING_PARTS,
+    tasks,
   });
 }

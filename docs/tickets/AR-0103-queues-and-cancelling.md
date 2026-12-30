@@ -6,7 +6,7 @@
 | Epic | E10 Departments |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0102](AR-0102-task-framework.md) |
+| Depends on | [AR-0102](done/AR-0102-task-framework.md) |
 | Canon | [0055](../lore/decisions/0055-department-mechanics.md) (46b), [0097](../lore/decisions/0097-department-details.md) (D2) |
 | Branch | `feat-ar-0103-queues-and-cancelling` |
 | PR | |

@@ -128,9 +128,10 @@ describe('outside local and test', () => {
   it('registers no dev commands, timers or view parts', () => {
     for (const env of ['staging', 'production'] as const) {
       const rules = gameRulesFor(devToolsAllowed(env));
-      expect(Object.keys(rules.commands.definitions)).toEqual([]);
-      // Only the game's own timers: neglect decay (AR-0097).
-      expect(Object.keys(rules.timerKinds)).toEqual(['neglect-decay']);
+      // Only the game's own commands and timers: tasks (AR-0102) and neglect decay (AR-0097).
+      expect(Object.keys(rules.commands.definitions)).toEqual(['start-task']);
+      expect(Object.keys(rules.timerKinds)).toEqual(['neglect-decay', 'department-task']);
+      expect(Object.keys(rules.tasks.kinds)).toEqual([]);
       expect(Object.keys(rules.views.parts).sort()).toEqual([
         'departments',
         'galaxy',
@@ -144,6 +145,7 @@ describe('outside local and test', () => {
       expect(Object.keys(gameRulesFor(devToolsAllowed(env)).commands.definitions).sort()).toEqual([
         'dev-note',
         'dev-schedule',
+        'start-task',
       ]);
     }
   });

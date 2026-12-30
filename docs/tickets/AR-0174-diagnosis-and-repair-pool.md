@@ -6,7 +6,7 @@
 | Epic | E17 The opening arc |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0173](AR-0173-awakening-and-the-call.md), [AR-0102](AR-0102-task-framework.md) |
+| Depends on | [AR-0173](AR-0173-awakening-and-the-call.md), [AR-0102](done/AR-0102-task-framework.md) |
 | Canon | [0056](../lore/decisions/0056-jump-drive-repair.md), [0088](../lore/decisions/0088-repair-pool.md), [0101](../lore/decisions/0101-finishing-the-tickets-and-defaults.md) |
 | Branch | `feat-ar-0174-diagnosis-and-repair-pool` |
 | PR | |
