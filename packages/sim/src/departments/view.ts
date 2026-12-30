@@ -4,6 +4,7 @@
 import { DepartmentsPartSchema } from '../contract/departments.js';
 import { viewPart, type ViewPart } from '../views/view.js';
 import { departmentsOf, gameYearsBetween } from './access.js';
+import { transfersOf } from './crew.js';
 import { DEPARTMENT_IDS, DEPARTMENT_NAMES } from './schema.js';
 import { queueLength, queueOf, taskSlots, tasksOf, type TaskSystem } from './tasks.js';
 
@@ -11,7 +12,8 @@ import { queueLength, queueOf, taskSlots, tasksOf, type TaskSystem } from './tas
 export function departmentsViewPart(system: TaskSystem): ViewPart<typeof DepartmentsPartSchema> {
   return viewPart(DepartmentsPartSchema, (state, commanderId, now) => {
     const own = departmentsOf(state, commanderId);
-    if (own === undefined) return { departments: [], crewTotal: 0 };
+    if (own === undefined)
+      return { departments: [], crewTotal: 0, transfers: [], crewInTransfer: 0 };
     const tasks = tasksOf(state, commanderId);
     const kinds = Object.values(system.kinds);
     const nameOf = (kind: string): string =>
@@ -58,6 +60,12 @@ export function departmentsViewPart(system: TaskSystem): ViewPart<typeof Departm
           .map((k) => ({ id: k.id, name: k.name, support: k.support ?? null })),
       };
     });
-    return { departments, crewTotal: departments.reduce((sum, d) => sum + d.crew, 0) };
+    const transfers = transfersOf(state, commanderId);
+    return {
+      departments,
+      crewTotal: departments.reduce((sum, d) => sum + d.crew, 0),
+      transfers,
+      crewInTransfer: transfers.reduce((sum, t) => sum + t.count, 0),
+    };
   });
 }

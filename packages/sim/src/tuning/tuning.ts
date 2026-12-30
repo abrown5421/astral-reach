@@ -4,7 +4,7 @@
 // description, and the numbers question it belongs to until a decision settles it. Values that
 // change generation belong to the generator version (AR-0006).
 
-import { gameYears, GameDurationSchema } from '../time/index.js';
+import { gameDays, gameYears, GameDurationSchema } from '../time/index.js';
 import { z } from 'zod';
 import { ARCHETYPE_VALUES, ArchetypeTableSchema } from './archetypes.js';
 import { defineTuning, entry } from './define.js';
@@ -1957,6 +1957,14 @@ export const tuning = defineTuning({
       unit: 'multiplier',
       description:
         "The bounds on crew morale's effect on duration: high morale is faster (neutral until favor with the crew arrives, E12).",
+      source: { question: 'Q118' },
+    }),
+    crewTransferTime: entry({
+      schema: GameDurationSchema,
+      value: gameDays(3),
+      unit: 'gameDuration',
+      description:
+        'How long crew take to move between departments (0055 46d; about 12 real minutes); while moving they count for neither.',
       source: { question: 'Q118' },
     }),
     headStartingAge: entry({

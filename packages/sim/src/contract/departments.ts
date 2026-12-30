@@ -75,10 +75,23 @@ export const DepartmentViewSchema = z.strictObject({
 });
 export type DepartmentView = z.infer<typeof DepartmentViewSchema>;
 
+/** Crew moving between departments (AR-0105): they count for neither until they arrive. */
+export const CrewTransferViewSchema = z.strictObject({
+  from: DepartmentIdSchema,
+  to: DepartmentIdSchema,
+  count: z.number().int().min(1),
+  arrivesAt: RealTimestampSchema,
+});
+export type CrewTransferView = z.infer<typeof CrewTransferViewSchema>;
+
 /** Every department of the Commander's vessel, in display order, locked ones included. */
 export const DepartmentsPartSchema = z.strictObject({
   departments: z.array(DepartmentViewSchema),
-  /** Crew assigned to departments, in total. */
+  /** Crew assigned to departments, in total (not counting crew in transfer). */
   crewTotal: z.number().int().min(0),
+  /** Transfers in progress, soonest first. */
+  transfers: z.array(CrewTransferViewSchema),
+  /** Crew in transfer, in total. */
+  crewInTransfer: z.number().int().min(0),
 });
 export type DepartmentsPart = z.infer<typeof DepartmentsPartSchema>;

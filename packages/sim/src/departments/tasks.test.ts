@@ -226,6 +226,7 @@ describe('the dev task kinds and the view (AR-0102)', () => {
       'cancel-task',
       'remove-queued-task',
       'reorder-queue',
+      'transfer-crew',
     ]);
     expect(Object.keys(gameRules({ dev: false }).tasks.kinds)).toEqual([]);
     const dev = gameRules({ dev: true });

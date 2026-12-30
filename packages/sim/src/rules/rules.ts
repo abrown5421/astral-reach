@@ -17,6 +17,8 @@ import type { ActionRegistry } from '../actions/index.js';
 import { STARTING_PARTS, type StartingParts } from '../commanders/index.js';
 import { defineCommandRegistry, type CommandRegistry } from '../commands/index.js';
 import {
+  CREW_COMMANDS,
+  CREW_TIMER_KINDS,
   defineTaskSystem,
   departmentsViewPart,
   taskCommands,
@@ -58,12 +60,14 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
   return Object.freeze({
     commands: defineCommandRegistry([
       ...taskCommands(tasks),
+      ...CREW_COMMANDS,
       ...(dev ? DEV_COMMAND_DEFINITIONS : []),
     ]),
     // Neglect decay (AR-0097) loses nothing until holdings (E21) fill in the hook.
     timerKinds: defineTimerKinds({
       ...neglectTimerKinds(NO_HOLDINGS),
       ...taskTimerKinds(tasks),
+      ...CREW_TIMER_KINDS,
       ...(dev ? DEV_TIMER_KINDS : {}),
     }),
     views: defineViewParts({

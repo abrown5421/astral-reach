@@ -8783,7 +8783,7 @@
         },
         {
           "name": "Departments",
-          "description": "Departments and their tasks (E10), local only: loads fresh-start, reads the departments, starts a dev drill, queues, reorders and removes tasks, shows the refusals (a locked department, an unknown kind), cancels the running drill so the queued sweep starts, and lets the sweep finish.",
+          "description": "Departments and their tasks (E10), local only: loads fresh-start, reads the departments, starts a dev drill, queues, reorders and removes tasks, transfers crew, shows the refusals (too many crew, a locked department, an unknown kind), cancels the running drill so the queued sweep starts, and lets the sweep finish.",
           "item": [
             {
               "name": "Load fresh-start",
@@ -9182,6 +9182,117 @@
               "response": []
             },
             {
+              "name": "Transfer crew: Admin to Science",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, 3 crew in transfer', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const body = pm.response.json();",
+                      "  pm.expect(body.events.map((e) => e.kind)).to.include('crew-transfer-started');",
+                      "  const part = body.view.parts.departments;",
+                      "  pm.expect(part.crewInTransfer).to.eql(3);",
+                      "  pm.expect(part.crewTotal).to.eql(87);",
+                      "  pm.expect(part.transfers[0]).to.include({ from: 'admin', to: 'science', count: 3 });",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{deptGalaxyId}}",
+                    "commands"
+                  ]
+                },
+                "description": "`transfer-crew` (AR-0105): 3 Admin crew leave at once and reach Science after the transfer time (3 game days, about 12 real minutes); until then they count for neither department.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"transfer-crew\",\n  \"from\": \"admin\",\n  \"to\": \"science\",\n  \"count\": 3\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Transfer more crew than there are (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 NOT_ALLOWED', () => {",
+                      "  pm.response.to.have.status(403);",
+                      "  pm.expect(pm.response.json().error.message).to.include('crew to move');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{deptGalaxyId}}",
+                    "commands"
+                  ]
+                },
+                "description": "A department can only send the crew it has.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"transfer-crew\",\n  \"from\": \"admin\",\n  \"to\": \"science\",\n  \"count\": 999\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
               "name": "Locked department (403)",
               "event": [
                 {
@@ -9408,6 +9519,8 @@
                       "  const done = body.view.parts.report.events.find((e) => e.kind === 'task-completed');",
                       "  pm.expect(done.data.taskId).to.eql(pm.environment.get('deptSweepId'));",
                       "  pm.expect(done.data.readouts.department).to.eql('Science');",
+                      "  pm.expect(body.view.parts.departments.transfers).to.eql([]);",
+                      "  pm.expect(body.view.parts.departments.crewTotal).to.eql(90);",
                       "});"
                     ]
                   }
@@ -9437,7 +9550,7 @@
                     "view"
                   ]
                 },
-                "description": "The sweep finished while the clock moved: both slots are free again, and the report lists `task-completed` with its readouts."
+                "description": "The sweep finished while the clock moved: both slots are free again, the report lists `task-completed` with its readouts, and the transferred crew have arrived (90 in departments again)."
               },
               "response": []
             }

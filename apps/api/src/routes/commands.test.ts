@@ -134,8 +134,13 @@ describe('outside local and test', () => {
         'cancel-task',
         'remove-queued-task',
         'reorder-queue',
+        'transfer-crew',
       ]);
-      expect(Object.keys(rules.timerKinds)).toEqual(['neglect-decay', 'department-task']);
+      expect(Object.keys(rules.timerKinds)).toEqual([
+        'neglect-decay',
+        'department-task',
+        'crew-transfer',
+      ]);
       expect(Object.keys(rules.tasks.kinds)).toEqual([]);
       expect(Object.keys(rules.views.parts).sort()).toEqual([
         'departments',
@@ -154,6 +159,7 @@ describe('outside local and test', () => {
         'remove-queued-task',
         'reorder-queue',
         'start-task',
+        'transfer-crew',
       ]);
     }
   });
