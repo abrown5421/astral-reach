@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0127](AR-0127-recovery-actions.md) — Recovery actions (E12)
+*(none)*
 
 ### In review
 *(none)*
@@ -339,6 +339,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0127](done/AR-0127-recovery-actions.md) — Recovery actions (E12)
 - [AR-0126](done/AR-0126-collapse-stages.md) — Collapse stages (E12)
 - [AR-0125](done/AR-0125-offline-favor-floor.md) — Offline favor floor (E12)
 - [AR-0123](done/AR-0123-factions-over-time.md) — Factions over time (E12)
