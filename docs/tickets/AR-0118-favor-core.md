@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E12 Favor and factions |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0092](done/AR-0092-commander-and-starting-state.md), [AR-0010](done/AR-0010-timer-engine.md) |
 | Canon | [0029](../lore/decisions/0029-favor-system.md), [0033](../lore/decisions/0033-favor-holders-and-internal-factions.md), [0099](../lore/decisions/0099-favor-numbers.md) (F4, F5), [0062](../lore/decisions/0062-no-win-audit-floors.md), [factions and favor](../lore/mechanics/factions-and-favor.md) |
@@ -30,9 +30,9 @@ Favor is one system for every holder: A.R.I., Enclaves and NPC factions, and the
 
 ## Acceptance criteria
 
-- [ ] Tier boundaries match 0029.
-- [ ] No single event drops an internal faction or the total by more than one tier.
-- [ ] Every change carries a source and a reason.
+- [x] Tier boundaries match 0029.
+- [x] No single event drops an internal faction or the total by more than one tier.
+- [x] Every change carries a source and a reason.
 
 ## Test plan
 
@@ -50,3 +50,18 @@ Favor is one system for every holder: A.R.I., Enclaves and NPC factions, and the
 ## Notes
 
 Every later system changes favor only through this API.
+
+Built with: The favor module (`packages/sim/src/favor/`):
+
+- **Records:** per Commander per holder, `{kind, value, setAt}`, in the galaxy state's new `favor` field (schema v12; the 11 → 12 migration gives each Commander the starting favor, set when they joined). Holder kinds: internal faction, A.R.I., Enclave, NPC faction. A holder ID can never name a Commander (0033 59g).
+- **Tiers:** `favorTier` exactly as 0029's table. The tiers moved here from milestones, which re-export them.
+- **One change API:** `applyFavorChanges` (one event, several holders) and `changeFavor` (one holder), each with a source (deliberate or ambient), a reason code and the time. Every change goes into the Commander's favor log (the latest 50) with the change asked for, the change made and the value after.
+- **One-tier cap:** an internal faction drops at most to the bottom of the next tier down. If the factions' losses would take the combined total further, they are scaled down together until it stops at the bottom of the next tier down. A.R.I., Enclaves and gains are not capped.
+- **Combined favor:** the influence-weighted average of the internal factions. Until AR-0121 adds population shares, influence is role clout alone (Crew 20, Loyalists 10).
+- **Starting favor** (starting part `favor`): A.R.I. 75, the Crew 60, the A.R.I. Loyalists 60.
+- **Events:** `favor-tier-changed` and `combined-favor-tier-changed`, with feed text and 0122's `diplomacy-favor-up` and `diplomacy-favor-down` cues.
+- **View part `favor`:** each holder's value, tier and time set, the combined favor and the log, for the viewing Commander only.
+- **Tuning:** `favor.startingFavor` and `favor.roleClout`, settled by 0099.
+- **Dev action** `change-dev-favor` (local and test only), with a Postman request.
+
+Walk: the local API migrated the 14-Commander dev galaxy to v12 (A.R.I. 75, the Crew and the Loyalists 60, combined 60). A −40 change to the Crew stopped at 42.86, the bottom of Neutral; it was logged as asked −40, made −17.14, with both tier events. The Postman Dev actions folder passed.

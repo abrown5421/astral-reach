@@ -8,6 +8,7 @@
 // combination.
 
 import { DEPARTMENTS_PART } from '../departments/part.js';
+import { FAVOR_PART } from '../favor/part.js';
 import type { CommanderId, CommanderStart, GalaxyState } from '../galaxy/index.js';
 import { ensureNeglectWatch } from '../neglect/index.js';
 import type { Rng } from '../rng/index.js';
@@ -81,4 +82,8 @@ export const NEGLECT_WATCH_PART: StartingPart = {
 };
 
 /** The game's starting parts. Later epics add theirs here. */
-export const STARTING_PARTS = defineStartingParts([NEGLECT_WATCH_PART, DEPARTMENTS_PART]);
+export const STARTING_PARTS = defineStartingParts([
+  NEGLECT_WATCH_PART,
+  DEPARTMENTS_PART,
+  FAVOR_PART,
+]);

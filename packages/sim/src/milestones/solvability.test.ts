@@ -5,11 +5,11 @@
 
 import { describe, expect, it } from 'vitest';
 import { departmentsGalaxy, T0 } from '../testing/departments-kit.js';
+import { FAVOR_TIERS, type FavorTier } from '../favor/index.js';
 import {
   COUNT_MEASURES,
   criterionTarget,
   departmentLevelCap,
-  FAVOR_TIERS,
   FLAG_MEASURES,
   milestoneMet,
   MILESTONES,
@@ -17,7 +17,6 @@ import {
   pathsMet,
   type CivilizationMeasures,
   type Criterion,
-  type FavorTier,
   type Milestone,
   type PathId,
 } from './index.js';

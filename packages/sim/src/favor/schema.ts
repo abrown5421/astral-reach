@@ -1,0 +1,69 @@
+// Favor records (AR-0118; 0029, 0033, 0099): what a Commander's standing with each holder is
+// stored as. Favor is one system for every holder: the Commander's internal factions, A.R.I.,
+// Enclave civilizations and NPC factions. Other Commanders hold no favor (0033 59g), so a holder ID
+// can never name a Commander.
+
+import { z } from 'zod';
+import { RealTimestampSchema } from '../time/index.js';
+import { FavorValueSchema } from './tiers.js';
+
+/** What kind of holder a favor record is with. */
+export const FAVOR_HOLDER_KINDS = ['internal-faction', 'ari', 'enclave', 'npc-faction'] as const;
+export const FavorHolderKindSchema = z.enum(FAVOR_HOLDER_KINDS);
+export type FavorHolderKind = z.infer<typeof FavorHolderKindSchema>;
+
+/** A favor holder's ID: lowercase words joined by hyphens, never a Commander. */
+export const FavorHolderIdSchema = z
+  .string()
+  .regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/, 'A favor holder ID is lowercase words joined by hyphens.')
+  .refine((id) => !id.startsWith('commander'), 'Commanders hold no favor (0033 59g).');
+export type FavorHolderId = z.infer<typeof FavorHolderIdSchema>;
+
+/** Where a favor change comes from (0099 F4; glossary: Deliberate Change, Ambient Change). */
+export const FAVOR_SOURCES = ['deliberate', 'ambient'] as const;
+export const FavorSourceSchema = z.enum(FAVOR_SOURCES);
+export type FavorSource = z.infer<typeof FavorSourceSchema>;
+
+/** Why favor changed: a reason code the UI turns into words, e.g. `dev-change`. */
+export const FavorReasonSchema = z
+  .string()
+  .regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/, 'A favor reason is lowercase words joined by hyphens.')
+  .max(60);
+
+/**
+ * A Commander's favor with one holder: the value and the time it was set. Fading (AR-0119) is
+ * computed from these for any later time.
+ */
+export const FavorRecordSchema = z.strictObject({
+  kind: FavorHolderKindSchema,
+  value: FavorValueSchema,
+  setAt: RealTimestampSchema,
+});
+export type FavorRecord = z.infer<typeof FavorRecordSchema>;
+
+/** One change in the favor log. */
+export const FavorLogEntrySchema = z.strictObject({
+  at: RealTimestampSchema,
+  holderId: FavorHolderIdSchema,
+  source: FavorSourceSchema,
+  reason: FavorReasonSchema,
+  /** The change asked for. */
+  requested: z.number(),
+  /** The change made, after the one-tier cap and the 0–100 limits. */
+  applied: z.number(),
+  /** The value after the change. */
+  value: FavorValueSchema,
+  /** For a ripple, the holder whose change caused it (AR-0120). */
+  via: FavorHolderIdSchema.optional(),
+});
+export type FavorLogEntry = z.infer<typeof FavorLogEntrySchema>;
+
+/** How many changes the favor log keeps, newest last. */
+export const FAVOR_LOG_LENGTH = 50;
+
+/** A Commander's favor: a record per holder and the capped log of changes. */
+export const CommanderFavorSchema = z.strictObject({
+  holders: z.record(FavorHolderIdSchema, FavorRecordSchema),
+  log: z.array(FavorLogEntrySchema).max(FAVOR_LOG_LENGTH),
+});
+export type CommanderFavor = z.infer<typeof CommanderFavorSchema>;

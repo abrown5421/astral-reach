@@ -2,7 +2,14 @@
 // as they arrive, and each kind must name its cue: choose it from 0122's cue table (the "Plays when"
 // column), or `null` for a silent kind. The type makes `cue` required, so a kind can't skip the
 // choice. Any other kind gets a plain fallback built from its name, silent, so nothing is hidden.
-import { DEPARTMENT_NAMES, type DepartmentId, type GameEvent } from '@astral-reach/sim';
+import {
+  DEPARTMENT_NAMES,
+  FAVOR_TIERS,
+  type DepartmentId,
+  type FavorTier,
+  type GameEvent,
+} from '@astral-reach/sim';
+import { favorHolderName, favorTierName } from '../favor/names';
 import type { CueId } from '../sound';
 import type { Tone } from '../ui';
 
@@ -119,7 +126,29 @@ const KINDS: Readonly<Record<string, DescribeEvent>> = {
     tone: 'success',
     cue: 'industry-build-complete',
   }),
+  'favor-tier-changed': (d) => {
+    const up = rises(d);
+    const holder = favorHolderName(str(d['holderId']), str(d['holderKind']));
+    return {
+      text: `Favor with ${holder} ${up ? 'rose' : 'fell'} to ${favorTierName(str(d['to']))}.`,
+      tone: up ? 'success' : 'warning',
+      cue: up ? 'diplomacy-favor-up' : 'diplomacy-favor-down',
+    };
+  },
+  'combined-favor-tier-changed': (d) => {
+    const up = rises(d);
+    return {
+      text: `Your people’s favor ${up ? 'rose' : 'fell'} to ${favorTierName(str(d['to']))}.`,
+      tone: up ? 'success' : 'warning',
+      cue: up ? 'diplomacy-favor-up' : 'diplomacy-favor-down',
+    };
+  },
 };
+
+/** Whether a tier change goes up. */
+function rises(d: Record<string, unknown>): boolean {
+  return FAVOR_TIERS.indexOf(d['to'] as FavorTier) > FAVOR_TIERS.indexOf(d['from'] as FavorTier);
+}
 
 /** `dev-note-added` → "Dev note added". */
 function fallback(kind: string): string {

@@ -1,0 +1,66 @@
+// The favor view part (AR-0118): the viewing Commander's favor with each holder, as a value and a
+// tier, their people's combined favor, and the favor log. Only the Commander's own favor is shown.
+
+import { z } from 'zod';
+import { RealTimestampSchema } from '../time/index.js';
+import { viewPart } from '../views/index.js';
+import { favorOf, favorValue, peopleFavor } from './change.js';
+import { INTERNAL_FACTION_TYPES, internalFactionType } from './holders.js';
+import {
+  FavorHolderIdSchema,
+  FavorHolderKindSchema,
+  FavorLogEntrySchema,
+  type FavorRecord,
+} from './schema.js';
+import { favorTier, FavorTierSchema, FavorValueSchema } from './tiers.js';
+
+const HolderSchema = z.strictObject({
+  holderId: FavorHolderIdSchema,
+  kind: FavorHolderKindSchema,
+  value: FavorValueSchema,
+  tier: FavorTierSchema,
+  /** When the value was last set. */
+  setAt: RealTimestampSchema,
+});
+
+/** The `favor` view part. */
+export const FavorPartSchema = z.strictObject({
+  /** Internal factions first (in 0079's order), then A.R.I., then the rest by ID. */
+  holders: z.array(HolderSchema),
+  /** Your people's combined favor, or null before they have internal factions. */
+  combined: z.strictObject({ value: FavorValueSchema, tier: FavorTierSchema }).nullable(),
+  /** The latest changes, newest last. */
+  log: z.array(FavorLogEntrySchema),
+});
+export type FavorPart = z.infer<typeof FavorPartSchema>;
+
+const KIND_ORDER = { 'internal-faction': 0, ari: 1, enclave: 2, 'npc-faction': 3 } as const;
+
+const factionOrder = (id: string) => {
+  const type = internalFactionType(id);
+  return type === null ? 0 : INTERNAL_FACTION_TYPES.indexOf(type);
+};
+
+/** Builds the `favor` view part for a Commander at `now`. */
+export function favorPart(state: Parameters<typeof favorOf>[0], commanderId: string, now: number) {
+  const { holders, log } = favorOf(state, commanderId);
+  const listed = Object.entries(holders)
+    .map(([holderId, record]: [string, FavorRecord]) => {
+      const value = favorValue(record, now);
+      return { holderId, kind: record.kind, value, tier: favorTier(value), setAt: record.setAt };
+    })
+    .sort(
+      (a, b) =>
+        KIND_ORDER[a.kind] - KIND_ORDER[b.kind] ||
+        factionOrder(a.holderId) - factionOrder(b.holderId) ||
+        a.holderId.localeCompare(b.holderId),
+    );
+  const combined = peopleFavor(state, commanderId, now);
+  return {
+    holders: listed,
+    combined: combined === null ? null : { value: combined, tier: favorTier(combined) },
+    log,
+  };
+}
+
+export const FAVOR_VIEW_PART = viewPart(FavorPartSchema, favorPart);

@@ -1,8 +1,6 @@
 export {
   COUNT_MEASURES,
   CriterionSchema,
-  FAVOR_TIERS,
-  FavorTierSchema,
   FLAG_MEASURES,
   MILESTONE_COUNT,
   MilestoneNumberSchema,
@@ -13,7 +11,6 @@ export {
   PathIdSchema,
   RequirementSchema,
   type Criterion,
-  type FavorTier,
   type MeasureId,
   type Milestone,
   type MilestoneNumber,

@@ -22,3 +22,4 @@ export {
   devMilestoneFacts,
   setDevMilestoneFacts,
 } from './dev-milestone-facts.js';
+export { changeDevFavor } from './dev-favor.js';

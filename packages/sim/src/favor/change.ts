@@ -1,0 +1,223 @@
+// The one way favor changes (AR-0118; 0029, 0099 F4, F5). Every later system changes favor through
+// `changeFavor` or `applyFavorChanges`: each change carries a source (deliberate or ambient) and a
+// reason, and lands in the Commander's capped favor log.
+//
+// The one-tier cap (0099 F5, 0062 92g): one event lowers an internal faction by at most one tier,
+// stopping at the bottom of the next tier down, and lowers the combined total by at most one tier
+// too. If the factions' losses would take the combined total further, the losses are scaled down
+// together until it stops at the bottom of the next tier down.
+
+import type { EventInput } from '../commands/index.js';
+import type { GalaxyState } from '../galaxy/index.js';
+import { combinedFavor, influenceWeights } from './combined.js';
+import {
+  FAVOR_LOG_LENGTH,
+  type CommanderFavor,
+  type FavorHolderKind,
+  type FavorLogEntry,
+  type FavorRecord,
+  type FavorSource,
+} from './schema.js';
+import { clampFavor, favorTier, oneTierFloor } from './tiers.js';
+
+/** Event: a holder's favor moved into another tier. */
+export const FAVOR_TIER_CHANGED_EVENT = 'favor-tier-changed';
+/** Event: the combined favor of the Commander's people moved into another tier. */
+export const COMBINED_FAVOR_TIER_CHANGED_EVENT = 'combined-favor-tier-changed';
+
+const NONE: CommanderFavor = { holders: {}, log: [] };
+
+/** A Commander's favor records and log (none before the Commander starts). */
+export function favorOf(state: GalaxyState, commanderId: string): CommanderFavor {
+  return Object.hasOwn(state.favor, commanderId)
+    ? (state.favor[commanderId] as CommanderFavor)
+    : NONE;
+}
+
+/** A record's value at `now`. Fading arrives with AR-0119; until then it holds. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- AR-0119 fades from `setAt` to `now`.
+export function favorValue(record: FavorRecord, now: number): number {
+  return record.value;
+}
+
+/** The Commander's favor with a holder at `now`, or null if they have none with it. */
+export function favorWith(
+  state: GalaxyState,
+  commanderId: string,
+  holderId: string,
+  now: number,
+): number | null {
+  const record = favorOf(state, commanderId).holders[holderId];
+  return record === undefined ? null : favorValue(record, now);
+}
+
+/** The combined favor of the Commander's people at `now`, or null without internal factions. */
+export function peopleFavor(state: GalaxyState, commanderId: string, now: number): number | null {
+  const { holders } = favorOf(state, commanderId);
+  return combinedFavor(influenceWeights(holders), (id) =>
+    favorValue(holders[id] as FavorRecord, now),
+  );
+}
+
+const withFavor = (state: GalaxyState, commanderId: string, favor: CommanderFavor) => ({
+  ...state,
+  favor: { ...state.favor, [commanderId]: favor },
+});
+
+/**
+ * Gives the Commander favor with a new holder (a faction appearing, first contact). A holder they
+ * already have keeps its record.
+ */
+export function addFavorHolder(
+  state: GalaxyState,
+  commanderId: string,
+  holderId: string,
+  kind: FavorHolderKind,
+  value: number,
+  now: number,
+): GalaxyState {
+  const favor = favorOf(state, commanderId);
+  if (Object.hasOwn(favor.holders, holderId)) return state;
+  return withFavor(state, commanderId, {
+    ...favor,
+    holders: { ...favor.holders, [holderId]: { kind, value: clampFavor(value), setAt: now } },
+  });
+}
+
+/** One holder's change in a favor event. */
+export interface FavorChange {
+  readonly holderId: string;
+  readonly delta: number;
+}
+
+export interface FavorChangeOptions {
+  readonly source: FavorSource;
+  /** A reason code the UI turns into words. */
+  readonly reason: string;
+  /** Server time (epoch ms). */
+  readonly now: number;
+  /** For ripples, the holder whose change caused them (AR-0120). */
+  readonly via?: string;
+}
+
+export interface FavorChanged {
+  readonly state: GalaxyState;
+  readonly events: readonly EventInput[];
+  /** Each holder's change as made, after the caps. */
+  readonly applied: Readonly<Record<string, number>>;
+}
+
+/** Keeps the scaled total from dipping below its floor through rounding. */
+const SCALE_MARGIN = 1e-9;
+
+/**
+ * Applies one event's favor changes for a Commander: the one-tier caps, the 0–100 limits, the log
+ * and the tier-change events. Throws for a holder the Commander has no favor with.
+ */
+export function applyFavorChanges(
+  state: GalaxyState,
+  commanderId: string,
+  changes: readonly FavorChange[],
+  options: FavorChangeOptions,
+): FavorChanged {
+  const { source, reason, now, via } = options;
+  const favor = favorOf(state, commanderId);
+  const requested = new Map<string, number>();
+  for (const { holderId, delta } of changes) {
+    if (!Object.hasOwn(favor.holders, holderId)) {
+      throw new Error(`${commanderId} has no favor with "${holderId}".`);
+    }
+    requested.set(holderId, (requested.get(holderId) ?? 0) + delta);
+  }
+  if (requested.size === 0) return { state, events: [], applied: {} };
+
+  const before = (id: string) => favorValue(favor.holders[id] as FavorRecord, now);
+  const isFaction = (id: string) => favor.holders[id]?.kind === 'internal-faction';
+
+  // Each holder's change within 0–100, and for internal factions, at most one tier down.
+  const applied = new Map<string, number>();
+  for (const [id, delta] of requested) {
+    const value = before(id);
+    let target = clampFavor(value + delta);
+    if (isFaction(id) && delta < 0) target = Math.max(target, oneTierFloor(value));
+    applied.set(id, target - value);
+  }
+
+  // The combined total drops at most one tier: scale the factions' losses down together.
+  const weights = influenceWeights(favor.holders);
+  const combinedBefore = combinedFavor(weights, before);
+  if (combinedBefore !== null) {
+    let gains = 0;
+    let losses = 0;
+    for (const [id, d] of applied) {
+      const w = weights[id] ?? 0;
+      if (d > 0) gains += w * d;
+      else losses += w * d;
+    }
+    const floor = oneTierFloor(combinedBefore);
+    if (losses < 0 && combinedBefore + gains + losses < floor) {
+      const k = Math.max(0, (floor - combinedBefore - gains) / losses - SCALE_MARGIN);
+      for (const [id, d] of applied) if (isFaction(id) && d < 0) applied.set(id, d * k);
+    }
+  }
+
+  const holders: Record<string, FavorRecord> = { ...favor.holders };
+  const entries: FavorLogEntry[] = [];
+  const events: EventInput[] = [];
+  for (const [id, d] of applied) {
+    const record = favor.holders[id] as FavorRecord;
+    const from = before(id);
+    const value = clampFavor(from + d);
+    holders[id] = { ...record, value, setAt: now };
+    entries.push({
+      at: now,
+      holderId: id,
+      source,
+      reason,
+      requested: requested.get(id) as number,
+      applied: value - from,
+      value,
+      ...(via === undefined ? {} : { via }),
+    });
+    const fromTier = favorTier(from);
+    const toTier = favorTier(value);
+    if (fromTier !== toTier) {
+      events.push({
+        kind: FAVOR_TIER_CHANGED_EVENT,
+        commanderId,
+        data: { holderId: id, holderKind: record.kind, from: fromTier, to: toTier },
+      });
+    }
+  }
+  if (combinedBefore !== null) {
+    const after = combinedFavor(weights, (id) => (holders[id] as FavorRecord).value);
+    const fromTier = favorTier(combinedBefore);
+    const toTier = favorTier(after as number);
+    if (fromTier !== toTier) {
+      events.push({
+        kind: COMBINED_FAVOR_TIER_CHANGED_EVENT,
+        commanderId,
+        data: { from: fromTier, to: toTier },
+      });
+    }
+  }
+  const log = [...favor.log, ...entries].slice(-FAVOR_LOG_LENGTH);
+  return {
+    state: withFavor(state, commanderId, { holders, log }),
+    events,
+    applied: Object.fromEntries(
+      [...applied].map(([id]) => [id, (holders[id] as FavorRecord).value - before(id)]),
+    ),
+  };
+}
+
+/** Changes the Commander's favor with one holder: `applyFavorChanges` for a single change. */
+export function changeFavor(
+  state: GalaxyState,
+  commanderId: string,
+  holderId: string,
+  delta: number,
+  options: FavorChangeOptions,
+): FavorChanged {
+  return applyFavorChanges(state, commanderId, [{ holderId, delta }], options);
+}

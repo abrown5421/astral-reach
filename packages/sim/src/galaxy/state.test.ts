@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { withoutKey } from '../testing/without-key.js';
 import { DOCUMENT_TYPES } from '../documents.js';
+import { startingFavor } from '../favor/index.js';
 import { CURRENT_GENERATOR_VERSION, GENERATORS } from '../generators/index.js';
 import { rootSeed } from '../seed/index.js';
 import { checkMigrationChain, migrate } from '../storage/index.js';
@@ -47,6 +48,7 @@ describe('a new galaxy state', () => {
       departments: {},
       milestones: {},
       tasks: {},
+      favor: {},
     });
   });
 
@@ -99,6 +101,7 @@ describe('what is stored', () => {
         'departments',
         'tasks',
         'milestones',
+        'favor',
       ].sort(),
     );
   });
@@ -237,6 +240,8 @@ describe('Commanders in version 5 (AR-0092)', () => {
         departments: { a: expect.any(Object), b: expect.any(Object) },
         // Version 10: Expedition for each, awarded when they joined.
         milestones: { a: { awarded: [{ number: 1, at: NOW }], closed: 0 }, b: expect.any(Object) },
+        // Version 12: starting favor, set when each joined.
+        favor: { a: startingFavor(NOW), b: startingFavor(NOW) },
         timers: expect.any(Array),
       },
     });

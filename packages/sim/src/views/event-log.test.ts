@@ -109,6 +109,7 @@ describe('galaxy document version 6', () => {
         sequence: expect.any(Number),
         departments: expect.any(Object),
         milestones: expect.any(Object),
+        favor: expect.any(Object),
         timers: expect.any(Array),
       },
     });
