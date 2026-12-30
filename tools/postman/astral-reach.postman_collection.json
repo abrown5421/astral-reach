@@ -8783,7 +8783,7 @@
         },
         {
           "name": "Departments",
-          "description": "Departments and their tasks (E10), local only: loads fresh-start, reads the departments, starts a dev drill, shows the refusals (no free slot, a locked department, an unknown kind) and lets the drill finish.",
+          "description": "Departments and their tasks (E10), local only: loads fresh-start, reads the departments, starts a dev drill, queues, reorders and removes tasks, shows the refusals (a locked department, an unknown kind), cancels the running drill so the queued sweep starts, and lets the sweep finish.",
           "item": [
             {
               "name": "Load fresh-start",
@@ -8855,12 +8855,14 @@
                     "exec": [
                       "pm.test('200 with nine unlocked departments and 90 crew', () => {",
                       "  pm.response.to.have.status(200);",
-                      "  const { departments, crewTotal } = pm.response.json().view.parts.departments;",
+                      "  const body = pm.response.json();",
+                      "  const { departments, crewTotal } = body.view.parts.departments;",
                       "  pm.expect(departments).to.have.length(12);",
                       "  pm.expect(departments.filter((d) => d.unlocked)).to.have.length(9);",
                       "  pm.expect(crewTotal).to.eql(90);",
-                      "  const science = departments.find((d) => d.id === 'science');",
+                      "  const science = body.view.parts.departments.departments.find((d) => d.id === 'science');",
                       "  pm.expect(science.slots).to.eql(1);",
+                      "  pm.expect(science.queueLength).to.eql(3);",
                       "  pm.expect(science.head).to.not.eql(null);",
                       "  pm.expect(science.taskKinds.map((k) => k.id)).to.include('dev-drill-science');",
                       "});"
@@ -8892,7 +8894,7 @@
                     "view"
                   ]
                 },
-                "description": "The departments part (AR-0101, AR-0102): all 12 departments in order, the nine starting ones unlocked with 90 crew between them and a head each; one task slot each at level 1, and the task kinds each can start (the dev drills, in local and test)."
+                "description": "The departments part (AR-0101 – AR-0103): all 12 departments in order, the nine starting ones unlocked with 90 crew between them and a head each; one task slot each at level 1, a queue of 3, and the task kinds each can start (the dev drills, in local and test)."
               },
               "response": []
             },
@@ -8911,6 +8913,7 @@
                       "  const science = body.view.parts.departments.departments.find((d) => d.id === 'science');",
                       "  pm.expect(science.running).to.have.length(1);",
                       "  pm.expect(science.running[0].breakdown.duration).to.be.above(0);",
+                      "  pm.environment.set('deptTaskId', science.running[0].id);",
                       "});"
                     ]
                   }
@@ -8940,7 +8943,7 @@
                     "commands"
                   ]
                 },
-                "description": "`start-task` (AR-0102): starts a dev drill in Science for 5 game days of base time (about 20 real minutes). It holds Science's only slot until it completes.",
+                "description": "`start-task` (AR-0102): starts a dev drill in Science for 5 game days of base time (about 20 real minutes). It holds Science's only slot. Saves `{{deptTaskId}}`.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"dev-drill-science\",\n  \"params\": { \"gameDays\": 5 }\n}",
@@ -8954,18 +8957,21 @@
               "response": []
             },
             {
-              "name": "Joint task needs a free slot in both (422)",
+              "name": "Queue a joint sweep",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test('422 RULE_REJECTED: no free slot', () => {",
-                      "  pm.response.to.have.status(422);",
-                      "  const { error } = pm.response.json();",
-                      "  pm.expect(error.details.rejection).to.eql('CONFLICT');",
-                      "  pm.expect(error.message).to.include('Science has no free task slot');",
+                      "pm.test('200, queued first', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const body = pm.response.json();",
+                      "  const queued = body.events.find((e) => e.kind === 'task-queued');",
+                      "  pm.expect(queued.data.position).to.eql(1);",
+                      "  const science = body.view.parts.departments.departments.find((d) => d.id === 'science');",
+                      "  pm.expect(science.queue.map((t) => t.kind)).to.eql(['dev-joint-sweep']);",
+                      "  pm.environment.set('deptSweepId', queued.data.taskId);",
                       "});"
                     ]
                   }
@@ -8995,10 +9001,175 @@
                     "commands"
                   ]
                 },
-                "description": "A joint task holds a slot in its lead and its supporting department; Science is busy, so the joint sweep (Science with Tactical) is refused.",
+                "description": "A joint task needs a free slot in its lead and its supporting department. Science is busy, so the joint sweep (Science with Tactical) waits first in Science's queue (AR-0103). Saves `{{deptSweepId}}`.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"dev-joint-sweep\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Queue another drill",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, queued second', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const queued = pm.response.json().events.find((e) => e.kind === 'task-queued');",
+                      "  pm.expect(queued.data.position).to.eql(2);",
+                      "  pm.environment.set('deptQueuedId', queued.data.taskId);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{deptGalaxyId}}",
+                    "commands"
+                  ]
+                },
+                "description": "It waits second. Saves `{{deptQueuedId}}`.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"dev-drill-science\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Reorder the queue",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, the drill first', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const body = pm.response.json();",
+                      "  const science = body.view.parts.departments.departments.find((d) => d.id === 'science');",
+                      "  pm.expect(science.queue.map((t) => t.id)).to.eql([pm.environment.get('deptQueuedId'), pm.environment.get('deptSweepId')]);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{deptGalaxyId}}",
+                    "commands"
+                  ]
+                },
+                "description": "`reorder-queue` (free): list every task in the department's queue in the new order. The drill moves ahead of the sweep.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"reorder-queue\",\n  \"department\": \"science\",\n  \"taskIds\": [\"{{deptQueuedId}}\", \"{{deptSweepId}}\"]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Remove a queued task",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, only the sweep waits', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const body = pm.response.json();",
+                      "  const science = body.view.parts.departments.departments.find((d) => d.id === 'science');",
+                      "  pm.expect(science.queue.map((t) => t.id)).to.eql([pm.environment.get('deptSweepId')]);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{deptGalaxyId}}",
+                    "commands"
+                  ]
+                },
+                "description": "`remove-queued-task` (free): queued tasks have taken nothing yet.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"remove-queued-task\",\n  \"taskId\": \"{{deptQueuedId}}\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -9112,6 +9283,64 @@
               "response": []
             },
             {
+              "name": "Cancel the running drill",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, cancelled, the sweep running', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const body = pm.response.json();",
+                      "  pm.expect(body.events.map((e) => e.kind)).to.include.members(['task-cancelled', 'task-started']);",
+                      "  const science = body.view.parts.departments.departments.find((d) => d.id === 'science');",
+                      "  pm.expect(science.running.map((t) => t.id)).to.eql([pm.environment.get('deptSweepId')]);",
+                      "  const tactical = body.view.parts.departments.departments.find((d) => d.id === 'tactical');",
+                      "  pm.expect(tactical.running[0].role).to.eql('support');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{deptGalaxyId}}",
+                    "commands"
+                  ]
+                },
+                "description": "`cancel-task` (0097 D2): the drill's time is lost and its inputs come back in full (dev drills take none). Science's slot frees, so the queued sweep starts at once, holding Science and Tactical.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"cancel-task\",\n  \"taskId\": \"{{deptTaskId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
               "name": "Skip an hour",
               "event": [
                 {
@@ -9134,14 +9363,6 @@
                   {
                     "key": "X-Dev-Commander",
                     "value": "{{deptCommanderId}}"
-                  },
-                  {
-                    "key": "X-Requested-With",
-                    "value": "astral-reach"
-                  },
-                  {
-                    "key": "Origin",
-                    "value": "http://localhost:5173"
                   }
                 ],
                 "url": {
@@ -9156,7 +9377,7 @@
                     "skip"
                   ]
                 },
-                "description": "Local and test only: moves the dev clock on one real hour, past the drill's end.",
+                "description": "Local and test only: moves the dev clock on one real hour, past the sweep's end.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"real\": { \"hours\": 1 }\n}",
@@ -9170,7 +9391,7 @@
               "response": []
             },
             {
-              "name": "The drill completed",
+              "name": "The sweep completed",
               "event": [
                 {
                   "listen": "test",
@@ -9179,10 +9400,11 @@
                     "exec": [
                       "pm.test('200, Science free, the readouts in the report', () => {",
                       "  pm.response.to.have.status(200);",
-                      "  const { parts } = pm.response.json().view;",
-                      "  const science = parts.departments.departments.find((d) => d.id === 'science');",
+                      "  const body = pm.response.json();",
+                      "  const science = body.view.parts.departments.departments.find((d) => d.id === 'science');",
                       "  pm.expect(science.running).to.have.length(0);",
-                      "  const done = parts.report.events.find((e) => e.kind === 'task-completed');",
+                      "  const done = body.view.parts.report.events.find((e) => e.kind === 'task-completed');",
+                      "  pm.expect(done.data.taskId).to.eql(pm.environment.get('deptSweepId'));",
                       "  pm.expect(done.data.readouts.department).to.eql('Science');",
                       "});"
                     ]
@@ -9213,7 +9435,7 @@
                     "view"
                   ]
                 },
-                "description": "The drill finished while the clock moved: Science's slot is free again, and the report lists `task-completed` with its readouts."
+                "description": "The sweep finished while the clock moved: both slots are free again, and the report lists `task-completed` with its readouts."
               },
               "response": []
             }

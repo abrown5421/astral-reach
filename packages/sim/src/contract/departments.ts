@@ -32,6 +32,17 @@ export const TaskViewSchema = z.strictObject({
 });
 export type TaskView = z.infer<typeof TaskViewSchema>;
 
+/** A task waiting in a department's queue. */
+export const QueuedTaskViewSchema = z.strictObject({
+  id: z.string(),
+  kind: z.string(),
+  name: z.string(),
+  /** The supporting department of a joint task, or null. */
+  partner: DepartmentIdSchema.nullable(),
+  queuedAt: RealTimestampSchema,
+});
+export type QueuedTaskView = z.infer<typeof QueuedTaskViewSchema>;
+
 /** A task kind a department can start. */
 export const TaskKindViewSchema = z.strictObject({
   id: z.string(),
@@ -55,6 +66,10 @@ export const DepartmentViewSchema = z.strictObject({
   slots: z.number().int().min(1),
   /** Its running tasks, as lead or support. */
   running: z.array(TaskViewSchema),
+  /** Tasks waiting to start, in order (it leads them). */
+  queue: z.array(QueuedTaskViewSchema),
+  /** How many tasks its queue holds. */
+  queueLength: z.number().int().min(1),
   /** The task kinds it leads. */
   taskKinds: z.array(TaskKindViewSchema),
 });

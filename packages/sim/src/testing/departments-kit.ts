@@ -18,7 +18,6 @@ import {
   taskCommands,
   taskKind,
   taskTimerKinds,
-  type AfterTask,
   type TaskInputKind,
   type TaskKind,
   type TaskSystem,
@@ -133,10 +132,7 @@ export interface DepartmentsWorld {
 }
 
 /** A task system of stand-in kinds with the commands and timers that go with it. */
-export function standInWorld(
-  kinds: readonly TaskKind[] = STAND_IN_KINDS,
-  after?: AfterTask,
-): DepartmentsWorld {
+export function standInWorld(kinds: readonly TaskKind[] = STAND_IN_KINDS): DepartmentsWorld {
   const system = defineTaskSystem({ kinds, inputs: { supplies: SUPPLY_INPUT } });
   return {
     system,
@@ -144,7 +140,7 @@ export function standInWorld(
     // Placed Commanders carry a neglect decay timer (AR-0097), so its kind is registered too.
     timerKinds: defineTimerKinds({
       ...neglectTimerKinds(NO_HOLDINGS),
-      ...taskTimerKinds(system, after),
+      ...taskTimerKinds(system),
     }),
   };
 }

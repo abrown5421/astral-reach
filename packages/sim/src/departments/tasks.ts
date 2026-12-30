@@ -13,18 +13,30 @@
 // Each task's randomness comes from its own stream (the galaxy seed and the task's ID).
 
 import { z } from 'zod';
-import { defineCommand, type EventInput, type Rejection } from '../commands/index.js';
+import { defineCommand, reject, type EventInput, type Rejection } from '../commands/index.js';
 import { nextId, type GalaxyState } from '../galaxy/index.js';
 import { GENERATORS } from '../generators/index.js';
 import type { Rng } from '../rng/index.js';
 import type { GameDuration } from '../time/index.js';
 import { toRealMs } from '../time/index.js';
-import { defineTimerKinds, scheduleTimer, timerKind, type TimerKinds } from '../timers/index.js';
+import {
+  cancelTimer,
+  defineTimerKinds,
+  scheduleTimer,
+  timerKind,
+  type TimerKinds,
+} from '../timers/index.js';
 import { tuning } from '../tuning/index.js';
 import { taskDuration } from './duration.js';
 import { departmentsOf } from './access.js';
-import { DEPARTMENT_NAMES, type Department, type DepartmentId } from './schema.js';
-import type { CommanderTasks, RunningTask, TaskInput } from './tasks-schema.js';
+import {
+  DEPARTMENT_IDS,
+  DEPARTMENT_NAMES,
+  DepartmentIdSchema,
+  type Department,
+  type DepartmentId,
+} from './schema.js';
+import type { CommanderTasks, QueuedTask, RunningTask, TaskInput } from './tasks-schema.js';
 
 /** The timer kind that ends a running task. */
 export const TASK_TIMER = 'department-task';
@@ -326,20 +338,74 @@ function taskRng(state: GalaxyState, taskId: string): Rng {
   return found.generator.rng(found.generator.seeds.stream(state.seed, 'task', taskId));
 }
 
-/** What happens after a task finishes and frees its slots (AR-0103 starts queued tasks here). */
-export type AfterTask = (
+/** How many tasks can wait in one department's queue (Q118). */
+export function queueLength(): number {
+  return tuning.departments.queueLength.value;
+}
+
+/** A department's queue: the queued tasks it leads, in order. */
+export function queueOf(tasks: CommanderTasks, departmentId: DepartmentId): QueuedTask[] {
+  return tasks.queued.filter((t) => t.lead === departmentId);
+}
+
+/** The `task-skipped` event: a queued task couldn't start when its turn came. */
+function taskSkippedEvent(task: QueuedTask, reason: string): EventInput {
+  return {
+    kind: 'task-skipped',
+    data: { taskId: task.id, kind: task.kind, lead: task.lead, support: task.support, reason },
+  };
+}
+
+/**
+ * Starts queued tasks wherever slots are free, department by department, each queue in order. A
+ * queue waits while its first task lacks a slot; a first task that can't start for another reason
+ * (missing inputs, a failed check) is skipped with a readout, and the next one is tried. Runs after
+ * every task ends or is cancelled, so queues chain correctly while the Commander is away.
+ */
+export function startQueuedTasks(
   state: GalaxyState,
+  system: TaskSystem,
   commanderId: string,
   now: number,
-) => { readonly state: GalaxyState; readonly events: readonly EventInput[] };
-
-const NOTHING_AFTER: AfterTask = (state) => ({ state, events: [] });
+): { readonly state: GalaxyState; readonly events: readonly EventInput[] } {
+  let next = state;
+  const events: EventInput[] = [];
+  for (const departmentId of DEPARTMENT_IDS) {
+    for (;;) {
+      const [first] = queueOf(tasksOf(next, commanderId), departmentId);
+      if (first === undefined) break;
+      const withoutFirst = (from: GalaxyState): GalaxyState => {
+        const tasks = tasksOf(from, commanderId);
+        return withTasks(from, commanderId, {
+          ...tasks,
+          queued: tasks.queued.filter((t) => t.id !== first.id),
+        });
+      };
+      const started = startTask(
+        withoutFirst(next),
+        system,
+        commanderId,
+        { id: first.id, kind: first.kind, params: first.params },
+        now,
+      );
+      if (started.ok) {
+        next = started.state;
+        events.push(taskStartedEvent(started.task));
+        continue;
+      }
+      if (started.blocked === 'slot') break;
+      next = withoutFirst(next);
+      events.push(taskSkippedEvent(first, started.rejection.message));
+    }
+  }
+  return { state: next, events };
+}
 
 /**
  * The `department-task` timer kind for a task system: runs the task's completion handler at its
- * end time, frees its slots, then runs `after`. Register it in the game rules.
+ * end time, frees its slots, then starts queued tasks. Register it in the game rules.
  */
-export function taskTimerKinds(system: TaskSystem, after: AfterTask = NOTHING_AFTER): TimerKinds {
+export function taskTimerKinds(system: TaskSystem): TimerKinds {
   return defineTimerKinds({
     [TASK_TIMER]: timerKind(z.strictObject({ taskId: z.string() }), (state, timer, { now }) => {
       const commanderId = timer.owner;
@@ -356,7 +422,7 @@ export function taskTimerKinds(system: TaskSystem, after: AfterTask = NOTHING_AF
         kind === undefined
           ? { state: freed, readouts: {} }
           : kind.complete(freed, commanderId, task, { now, rng: taskRng(state, task.id) });
-      const then = after(outcome.state, commanderId, now);
+      const then = startQueuedTasks(outcome.state, system, commanderId, now);
       return {
         state: then.state,
         events: [
@@ -381,7 +447,120 @@ export function taskTimerKinds(system: TaskSystem, after: AfterTask = NOTHING_AF
 // Scheduling checks only the kind and payload, so it doesn't need the real system.
 const SCHEDULING_KINDS = taskTimerKinds(NO_TASKS);
 
-/** The `start-task` command for a task system. */
+/**
+ * Starts a task, or queues it in its lead department: when a slot it needs is taken, or when tasks
+ * are already waiting there (the queue keeps its order). Queuing checks the order now and takes
+ * nothing; the inputs are checked and taken when it starts.
+ */
+export function startOrQueueTask(
+  state: GalaxyState,
+  system: TaskSystem,
+  commanderId: string,
+  order: Pick<TaskOrder, 'kind' | 'params'>,
+  now: number,
+):
+  | { readonly ok: true; readonly state: GalaxyState; readonly events: readonly EventInput[] }
+  | { readonly ok: false; readonly rejection: Rejection } {
+  const checked = checkTaskOrder(state, system, commanderId, order);
+  if (!checked.ok) return checked;
+  const { kind, params } = checked;
+  const waiting = queueOf(tasksOf(state, commanderId), kind.lead);
+  if (waiting.length === 0) {
+    const started = startTask(state, system, commanderId, order, now);
+    if (started.ok)
+      return { ok: true, state: started.state, events: [taskStartedEvent(started.task)] };
+    if (started.blocked !== 'slot') return { ok: false, rejection: started.rejection };
+  }
+  if (waiting.length >= queueLength()) {
+    return {
+      ok: false,
+      rejection: { code: 'CONFLICT', message: `${DEPARTMENT_NAMES[kind.lead]}'s queue is full.` },
+    };
+  }
+  const made = nextId(state, 'task');
+  const queued: QueuedTask = {
+    id: made.id,
+    kind: kind.id,
+    lead: kind.lead,
+    support: kind.support ?? null,
+    params,
+    queuedAt: now,
+  };
+  const tasks = tasksOf(made.state, commanderId);
+  return {
+    ok: true,
+    state: withTasks(made.state, commanderId, { ...tasks, queued: [...tasks.queued, queued] }),
+    events: [
+      {
+        kind: 'task-queued',
+        data: {
+          taskId: queued.id,
+          kind: queued.kind,
+          lead: queued.lead,
+          support: queued.support,
+          position: waiting.length + 1,
+        },
+      },
+    ],
+  };
+}
+
+/**
+ * Cancels a running task (0097 D2): its time is lost, its inputs come back in full, its slots free
+ * up and queued tasks start.
+ */
+export function cancelTask(
+  state: GalaxyState,
+  system: TaskSystem,
+  commanderId: string,
+  taskId: string,
+  now: number,
+):
+  | { readonly ok: true; readonly state: GalaxyState; readonly events: readonly EventInput[] }
+  | { readonly ok: false; readonly rejection: Rejection } {
+  const tasks = tasksOf(state, commanderId);
+  const task = tasks.running.find((t) => t.id === taskId);
+  if (task === undefined) {
+    return { ok: false, rejection: { code: 'NOT_FOUND', message: `No running task ${taskId}.` } };
+  }
+  let next = cancelTimer(state, task.timerId).state;
+  next = withTasks(next, commanderId, {
+    ...tasksOf(next, commanderId),
+    running: tasks.running.filter((t) => t.id !== taskId),
+  });
+  for (const input of task.inputs) {
+    const inputKind = Object.hasOwn(system.inputs, input.kind)
+      ? system.inputs[input.kind]
+      : undefined;
+    if (inputKind === undefined) throw new Error(`No task input kind "${input.kind}".`);
+    next = inputKind.give(next, commanderId, input.id, input.amount, now);
+  }
+  const then = startQueuedTasks(next, system, commanderId, now);
+  return {
+    ok: true,
+    state: then.state,
+    events: [
+      {
+        kind: 'task-cancelled',
+        data: {
+          taskId: task.id,
+          kind: task.kind,
+          lead: task.lead,
+          support: task.support,
+          refunded: task.inputs,
+        },
+      },
+      ...then.events,
+    ],
+  };
+}
+
+const TaskRefSchema = z.string().regex(/^task-\d+$/);
+
+/**
+ * The task commands for a task system: `start-task` (starts or queues), `cancel-task` (a running
+ * task, refunded in full), `remove-queued-task` and `reorder-queue` (free).
+ */
 export function taskCommands(system: TaskSystem) {
   const startTaskCommand = defineCommand(
     'start-task',
@@ -390,16 +569,76 @@ export function taskCommands(system: TaskSystem) {
       params: z.unknown().optional(),
     },
     (state, command, { commanderId, now }) => {
-      const started = startTask(
+      const result = startOrQueueTask(
         state,
         system,
         commanderId,
         { kind: command.kind, params: command.params },
         now,
       );
-      if (!started.ok) return { rejected: started.rejection };
-      return { state: started.state, events: [taskStartedEvent(started.task)] };
+      return result.ok ? result : { rejected: result.rejection };
     },
   );
-  return [startTaskCommand] as const;
+
+  const cancelTaskCommand = defineCommand(
+    'cancel-task',
+    { taskId: TaskRefSchema },
+    (state, { taskId }, { commanderId, now }) => {
+      const result = cancelTask(state, system, commanderId, taskId, now);
+      return result.ok ? result : { rejected: result.rejection };
+    },
+  );
+
+  const removeQueuedTaskCommand = defineCommand(
+    'remove-queued-task',
+    { taskId: TaskRefSchema },
+    (state, { taskId }, { commanderId }) => {
+      const tasks = tasksOf(state, commanderId);
+      const task = tasks.queued.find((t) => t.id === taskId);
+      if (task === undefined) return reject('NOT_FOUND', `No queued task ${taskId}.`);
+      return {
+        state: withTasks(state, commanderId, {
+          ...tasks,
+          queued: tasks.queued.filter((t) => t.id !== taskId),
+        }),
+        events: [{ kind: 'task-removed', data: { taskId, kind: task.kind, lead: task.lead } }],
+      };
+    },
+  );
+
+  const reorderQueueCommand = defineCommand(
+    'reorder-queue',
+    {
+      department: DepartmentIdSchema,
+      /** The department's queued task IDs, every one of them, in the new order. */
+      taskIds: z.array(TaskRefSchema).max(20),
+    },
+    (state, { department, taskIds }, { commanderId }) => {
+      const tasks = tasksOf(state, commanderId);
+      const queue = queueOf(tasks, department);
+      const same =
+        taskIds.length === queue.length &&
+        new Set(taskIds).size === taskIds.length &&
+        taskIds.every((id) => queue.some((t) => t.id === id));
+      if (!same) {
+        return reject(
+          'CONFLICT',
+          `List every task in ${DEPARTMENT_NAMES[department]}'s queue, each once.`,
+        );
+      }
+      const reordered = taskIds.map((id) => queue.find((t) => t.id === id) as QueuedTask);
+      const others = tasks.queued.filter((t) => t.lead !== department);
+      return {
+        state: withTasks(state, commanderId, { ...tasks, queued: [...others, ...reordered] }),
+        events: [{ kind: 'queue-reordered', data: { department, taskIds } }],
+      };
+    },
+  );
+
+  return [
+    startTaskCommand,
+    cancelTaskCommand,
+    removeQueuedTaskCommand,
+    reorderQueueCommand,
+  ] as const;
 }

@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0103](AR-0103-queues-and-cancelling.md) — Queues and cancelling (E10)
 - [AR-0104](AR-0104-duration-formula.md) — Duration formula (E10)
 - [AR-0105](AR-0105-crew-and-transfers.md) — Crew and transfers (E10)
 - [AR-0106](AR-0106-department-heads.md) — Department heads (E10)
@@ -364,6 +363,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0103](done/AR-0103-queues-and-cancelling.md) — Queues and cancelling (E10)
 - [AR-0102](done/AR-0102-task-framework.md) — Task framework (E10)
 - [AR-0101](done/AR-0101-departments-and-starting-part.md) — Departments and their starting part (E10)
 - [AR-0100](done/AR-0100-lifecycle-tests.md) — Lifecycle tests (E09)

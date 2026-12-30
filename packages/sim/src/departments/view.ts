@@ -5,7 +5,7 @@ import { DepartmentsPartSchema } from '../contract/departments.js';
 import { viewPart, type ViewPart } from '../views/view.js';
 import { departmentsOf, gameYearsBetween } from './access.js';
 import { DEPARTMENT_IDS, DEPARTMENT_NAMES } from './schema.js';
-import { taskSlots, tasksOf, type TaskSystem } from './tasks.js';
+import { queueLength, queueOf, taskSlots, tasksOf, type TaskSystem } from './tasks.js';
 
 /** The departments view part for a task system. */
 export function departmentsViewPart(system: TaskSystem): ViewPart<typeof DepartmentsPartSchema> {
@@ -45,6 +45,14 @@ export function departmentsViewPart(system: TaskSystem): ViewPart<typeof Departm
             endsAt: t.endsAt,
             breakdown: t.breakdown,
           })),
+        queue: queueOf(tasks, id).map((t) => ({
+          id: t.id,
+          kind: t.kind,
+          name: nameOf(t.kind),
+          partner: t.support,
+          queuedAt: t.queuedAt,
+        })),
+        queueLength: queueLength(),
         taskKinds: kinds
           .filter((k) => k.lead === id)
           .map((k) => ({ id: k.id, name: k.name, support: k.support ?? null })),
