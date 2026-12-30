@@ -243,7 +243,13 @@ export const grantDevMilestone = defineAction(
       events.push(milestoneAwardedEvent(commanderId, next));
     }
     return {
-      state: { ...state, milestones: { ...state.milestones, [commanderId]: { awarded } } },
+      state: {
+        ...state,
+        milestones: {
+          ...state.milestones,
+          [commanderId]: { awarded, closed: milestonesOf(state, commanderId).closed },
+        },
+      },
       events,
     };
   },

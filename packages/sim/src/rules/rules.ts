@@ -32,8 +32,11 @@ import {
 } from '../departments/index.js';
 import {
   MEASURE_PROVIDERS,
+  closeMilestoneEvent,
   knownMilestonesPart,
+  MILESTONE_EVENTS_PART,
   MILESTONE_LEVEL_HOOKS,
+  milestoneEventTexts,
   NO_DETECTION,
   withMilestoneCommandChecks,
   withMilestoneTimerChecks,
@@ -89,6 +92,7 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
         ...CREW_COMMANDS,
         ...HEAD_COMMANDS,
         raiseLevelCommand(tasks),
+        closeMilestoneEvent,
         ...(dev ? DEV_COMMAND_DEFINITIONS : []),
       ]),
       measures,
@@ -109,10 +113,12 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       departments: departmentsViewPart(tasks, levels),
       // Other Commanders' milestones, for those the viewer detected (AR-0114): none until E24.
       knownMilestones: knownMilestonesPart(NO_DETECTION),
+      // The open milestone events, shown one at a time (AR-0115).
+      milestoneEvents: MILESTONE_EVENTS_PART,
       ...(dev ? DEV_VIEW_PARTS : {}),
     }),
     eventVisibility: defineEventVisibility({}),
-    inlineTexts: defineInlineTexts([galaxyNameTexts]),
+    inlineTexts: defineInlineTexts([galaxyNameTexts, milestoneEventTexts]),
     devActions: dev ? DEV_ACTIONS : undefined,
     startingParts: STARTING_PARTS,
     tasks,

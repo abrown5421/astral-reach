@@ -6,7 +6,7 @@
 | Epic | E34 Story content |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0115](AR-0115-milestone-events-and-text.md) |
+| Depends on | [AR-0115](done/AR-0115-milestone-events-and-text.md) |
 | Canon | [0025](../lore/decisions/0025-story-spine-and-milestones.md), [0066](../lore/decisions/0066-milestones.md), [0101](../lore/decisions/0101-finishing-the-tickets-and-defaults.md) |
 | Branch | `feat-ar-0327-story-beat-system` |
 | PR | |

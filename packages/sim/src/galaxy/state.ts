@@ -11,7 +11,7 @@ import { ChangeIndexSchema } from '../changes/schema.js';
 import { GameEventSchema } from '../commands/events.js';
 import { CommanderDepartmentsSchema, CommanderDepartmentsV1Schema } from '../departments/schema.js';
 import { CommanderTasksSchema } from '../departments/tasks-schema.js';
-import { CommanderMilestonesSchema } from '../milestones/state.js';
+import { CommanderMilestonesSchema, CommanderMilestonesV1Schema } from '../milestones/state.js';
 import { CommanderIdSchema, type CommanderId } from './ids.js';
 import { SeedSchema, seedToHex } from '../seed/index.js';
 import { TimerSchema } from '../timers/schema.js';
@@ -202,11 +202,20 @@ export const GalaxyStateV9Schema = GalaxyStateV8Schema.extend({
  */
 export const GalaxyStateV10Schema = GalaxyStateV9Schema.extend({
   schemaVersion: z.literal(10),
+  milestones: z.record(CommanderIdSchema, CommanderMilestonesV1Schema),
+});
+
+/**
+ * Version 11 (AR-0115): each Commander's milestones also count the milestone events they have
+ * closed. Otherwise the same as version 10.
+ */
+export const GalaxyStateV11Schema = GalaxyStateV10Schema.extend({
+  schemaVersion: z.literal(11),
   milestones: z.record(CommanderIdSchema, CommanderMilestonesSchema),
 });
 
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV10Schema;
+export const GalaxyStateSchema = GalaxyStateV11Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -243,7 +252,7 @@ export function createGalaxyState(
     enrollment = { status: 'closed', windowEndsAt: now, closedAt: now },
   } = options;
   return GalaxyStateSchema.parse({
-    schemaVersion: 10,
+    schemaVersion: 11,
     generatorVersion,
     templateVersion,
     galaxyId,

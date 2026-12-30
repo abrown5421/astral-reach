@@ -103,8 +103,8 @@ describe('galaxy document version 2', () => {
       sequence: current.sequence + 36,
       departments: { a: expect.any(Object), b: expect.any(Object) },
       milestones: {
-        a: { awarded: [{ number: 1, at: T0 }] },
-        b: { awarded: [{ number: 1, at: T0 }] },
+        a: { awarded: [{ number: 1, at: T0 }], closed: 0 },
+        b: { awarded: [{ number: 1, at: T0 }], closed: 0 },
       },
       timers: expect.any(Array),
       templateVersion: 1,

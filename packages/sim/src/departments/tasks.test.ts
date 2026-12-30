@@ -236,6 +236,7 @@ describe('the dev task kinds and the view (AR-0102)', () => {
       'transfer-crew',
       'choose-head',
       'raise-department-level',
+      'close-milestone-event',
     ]);
     expect(Object.keys(gameRules({ dev: false }).tasks.kinds)).toEqual(['raise-department-level']);
     const dev = gameRules({ dev: true });

@@ -34,7 +34,7 @@ import type { AwardedMilestone, CommanderMilestones } from './state.js';
 /** The event emitted for each award. */
 export const MILESTONE_AWARDED_EVENT = 'milestone-awarded';
 
-const NONE: CommanderMilestones = Object.freeze({ awarded: [] });
+const NONE: CommanderMilestones = Object.freeze({ awarded: [], closed: 0 });
 
 /** A Commander's milestones (none if they have no entry). */
 export function milestonesOf(state: GalaxyState, commanderId: string): CommanderMilestones {
@@ -102,7 +102,13 @@ export function awardMilestones(
   }
   if (events.length === 0) return { state, events };
   return {
-    state: { ...state, milestones: { ...state.milestones, [commanderId]: { awarded } } },
+    state: {
+      ...state,
+      milestones: {
+        ...state.milestones,
+        [commanderId]: { awarded, closed: milestonesOf(state, commanderId).closed },
+      },
+    },
     events,
   };
 }

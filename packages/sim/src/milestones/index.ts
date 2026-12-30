@@ -42,6 +42,7 @@ export {
 export {
   AwardedMilestoneSchema,
   CommanderMilestonesSchema,
+  CommanderMilestonesV1Schema,
   type AwardedMilestone,
   type CommanderMilestones,
 } from './state.js';
@@ -94,3 +95,20 @@ export {
   type DetectionProvider,
   type KnownMilestonesPart,
 } from './visibility.js';
+export {
+  ariMilestoneMessage,
+  closeMilestoneEvent,
+  MILESTONE_EVENTS_PART,
+  MILESTONE_STORY_BEATS,
+  milestoneEventFacts,
+  milestoneEventQueue,
+  milestoneEventsPart,
+  MilestoneEventsPartSchema,
+  milestoneEventSubject,
+  milestoneEventText,
+  milestoneEventTexts,
+  storyBeat,
+  type MilestoneEventFacts,
+  type MilestoneEventsPart,
+} from './events.js';
+export { unlockName } from './unlock-names.js';

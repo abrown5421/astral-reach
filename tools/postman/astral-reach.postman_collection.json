@@ -8651,6 +8651,56 @@
               "response": []
             },
             {
+              "name": "Close the Expedition milestone event",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, Survey opens next', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const body = pm.response.json();",
+                      "  const queue = body.view.parts.milestoneEvents.queue;",
+                      "  pm.expect(queue.map((e) => e.number)).to.eql([2, 3, 4]);",
+                      "  pm.expect(queue[0].name).to.eql('Survey');",
+                      "  pm.expect(body.view.texts[queue[0].text].text).to.include('Survey');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{deptCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{deptGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{deptGalaxyId}}", "commands"]
+                },
+                "description": "`close-milestone-event` (AR-0115): closes the first open milestone event, so the next one opens. It names the milestone it closes; anything else is refused (409), so two devices closing at once can't skip one. The `milestoneEvents` part lists the open events, each with its unlocks and the slot IDs of its two inline texts.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"close-milestone-event\",\n  \"number\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
               "name": "Raise Science to level 2",
               "event": [
                 {
@@ -8986,9 +9036,15 @@
                       "pm.test('200 with the inline texts map', () => {",
                       "  pm.response.to.have.status(200);",
                       "  const { view } = pm.response.json();",
-                      "  pm.expect(view.commanderId).to.eql(pm.environment.get('scenarioCommanderId'));",
-                      "  // No short text types exist yet, so the map is empty.",
+                      "  const id = pm.environment.get('scenarioCommanderId');",
+                      "  pm.expect(view.commanderId).to.eql(id);",
                       "  pm.expect(view.texts).to.be.an('object');",
+                      "  // Expedition's milestone event is open, so its two texts arrive inline (AR-0115).",
+                      "  const [first] = view.parts.milestoneEvents.queue;",
+                      "  pm.expect(first.number).to.eql(1);",
+                      "  pm.expect(view.texts[first.text].source).to.eql('template');",
+                      "  pm.expect(view.texts[first.text].text).to.include('Expedition');",
+                      "  pm.expect(view.texts[first.message].text).to.match(/A\\.R\\.I\\.|Astral Reach Institute/);",
                       "});"
                     ]
                   }
@@ -9007,7 +9063,7 @@
                   "host": ["{{baseUrl}}"],
                   "path": ["api", "galaxies", "{{scenarioGalaxyId}}", "view"]
                 },
-                "description": "Short text arrives inline in `view.texts`, keyed by slot ID. None is registered yet, so it is `{}`."
+                "description": "Short text arrives inline in `view.texts`, keyed by slot ID. The open milestone events carry theirs (AR-0115): Expedition's event text and A.R.I.'s message."
               },
               "response": []
             },

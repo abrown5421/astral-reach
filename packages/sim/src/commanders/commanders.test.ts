@@ -90,6 +90,7 @@ describe('addCommander (AR-0092)', () => {
     ]);
     expect(result.state.milestones['commander-0']).toEqual({
       awarded: [{ number: 1, at: T0 + 9 }],
+      closed: 0,
     });
     expect(GalaxyStateSchema.safeParse(result.state).success).toBe(true);
     // Pure: the input is unchanged, and the sequence moved on.
