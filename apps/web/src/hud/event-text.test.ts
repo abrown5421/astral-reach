@@ -102,6 +102,9 @@ describe('favor events (AR-0118)', () => {
     expect(eventText(event('breakaway-ended', { by: 'conquest' })).text).toContain('by force');
     expect(eventText(event('breakaway-ended', { by: 'reintegration' })).text).toContain('treaty');
     expect(eventText(event('successor-state-formed', {})).text).toContain('Successor State');
+    expect(eventText(event('command-retired', { heir: 'remembrance' })).text).toContain(
+      'The Remembrance inherited',
+    );
   });
 
   it('notes favor held back while away', () => {

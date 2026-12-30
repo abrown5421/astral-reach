@@ -145,6 +145,7 @@ describe('outside local and test', () => {
         'grant-amnesty',
         'send-relief',
         'abdicate',
+        'retire-command',
       ]);
       expect(Object.keys(rules.timerKinds)).toEqual([
         'neglect-decay',
@@ -186,6 +187,7 @@ describe('outside local and test', () => {
         'raise-department-level',
         'remove-queued-task',
         'reorder-queue',
+        'retire-command',
         'send-relief',
         'start-task',
         'suppress-underground',

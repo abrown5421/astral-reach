@@ -6,7 +6,7 @@
 | Epic | E12 Favor and factions |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0118](done/AR-0118-favor-core.md), [AR-0119](done/AR-0119-favor-fading.md), [AR-0120](done/AR-0120-ripples-and-opinions.md), [AR-0121](done/AR-0121-internal-factions.md), [AR-0122](done/AR-0122-faction-trouble.md), [AR-0123](done/AR-0123-factions-over-time.md), [AR-0124](done/AR-0124-atrocities.md), [AR-0125](done/AR-0125-offline-favor-floor.md), [AR-0126](done/AR-0126-collapse-stages.md), [AR-0127](done/AR-0127-recovery-actions.md), [AR-0128](done/AR-0128-breakaways-and-successor-states.md), [AR-0129](AR-0129-retire-command.md) |
+| Depends on | [AR-0118](done/AR-0118-favor-core.md), [AR-0119](done/AR-0119-favor-fading.md), [AR-0120](done/AR-0120-ripples-and-opinions.md), [AR-0121](done/AR-0121-internal-factions.md), [AR-0122](done/AR-0122-faction-trouble.md), [AR-0123](done/AR-0123-factions-over-time.md), [AR-0124](done/AR-0124-atrocities.md), [AR-0125](done/AR-0125-offline-favor-floor.md), [AR-0126](done/AR-0126-collapse-stages.md), [AR-0127](done/AR-0127-recovery-actions.md), [AR-0128](done/AR-0128-breakaways-and-successor-states.md), [AR-0129](done/AR-0129-retire-command.md) |
 | Canon | [0099](../lore/decisions/0099-favor-numbers.md), [0062](../lore/decisions/0062-no-win-audit-floors.md), [0049](../lore/decisions/0049-nt7-clock-and-offline-safeguard.md), [0082](../lore/decisions/0082-collapse-and-retirement.md), [0061](../lore/decisions/0061-no-unwinnable-states.md), [CLAUDE.md](../../CLAUDE.md) testing rules |
 | Branch | `test-ar-0131-favor-tests-and-scenario` |
 | PR | |

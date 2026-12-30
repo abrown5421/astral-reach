@@ -10710,6 +10710,136 @@
                 "description": "Puts the scenario galaxy back the way the requests after this one expect it."
               },
               "response": []
+            },
+            {
+              "name": "Retire without confirming (403, the warning)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 with the warning and the word to type', () => {",
+                      "  pm.response.to.have.status(403);",
+                      "  pm.expect(pm.response.json().error.message).to.include('Type RETIRE');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "commander-a"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"retire-command\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{scenarioGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{scenarioGalaxyId}}", "commands"]
+                },
+                "description": "AR-0129 (0082 56g): Retire Command ends the civilization for good, so without `\"confirmation\": \"RETIRE\"` it is refused with the warning."
+              },
+              "response": []
+            },
+            {
+              "name": "Retire Command (confirmed)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, an Heir State from one of the factions; the history records a retirement', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const part = pm.response.json().view.parts.civilizations;",
+                      "  pm.expect(part.ended.fate).to.eql('retired');",
+                      "  const heirState = part.civilizations.find((c) => c.id === part.ended.civilizationId);",
+                      "  pm.expect(heirState.kind).to.eql('heir-state');",
+                      "  pm.expect(['crew', 'ari-loyalists']).to.include(heirState.heir);",
+                      "  pm.expect(part.history.at(-1)).to.include({ kind: 'retirement', commanderId: 'commander-a' });",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "commander-a"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"retire-command\",\n  \"confirmation\": \"RETIRE\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{scenarioGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{scenarioGalaxyId}}", "commands"]
+                },
+                "description": "AR-0129 (0082 56g): retiring isn't a loss. The seed picks the heir among the internal factions, weighted by influence × favor (Q108), and the civilization lives on as an Heir State. Closed during a Collapse Crisis."
+              },
+              "response": []
+            },
+            {
+              "name": "Load fresh-start again (restored after retiring)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, replaced: Commander a plays again', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().replaced).to.eql(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/scenarios/fresh-start/load",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "scenarios", "fresh-start", "load"]
+                },
+                "description": "Puts the scenario galaxy back the way the requests after this one expect it."
+              },
+              "response": []
             }
           ]
         },

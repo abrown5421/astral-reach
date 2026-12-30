@@ -202,6 +202,15 @@ const KINDS: Readonly<Record<string, DescribeEvent>> = {
     tone: 'info',
     cue: 'notify-general',
   }),
+  'command-retired': (d) => {
+    const heir = typeof d['heir'] === 'string' ? favorHolderName(d['heir']) : 'your people';
+    const name = heir.charAt(0).toUpperCase() + heir.slice(1);
+    return {
+      text: `You retired from command. ${name} inherited your civilization, which lives on as an Heir State: your legacy in the galaxy. Begin a new expedition whenever you like.`,
+      tone: 'success',
+      cue: 'notify-general',
+    };
+  },
   'successor-state-formed': () => ({
     text: 'The rebels rebranded your civilization. It lives on as a Successor State. Begin a new expedition to play again.',
     tone: 'danger',
