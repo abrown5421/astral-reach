@@ -55,10 +55,19 @@ export const FavorRecordV2Schema = FavorRecordV1Schema.extend({
   ariDefected: z.literal(true).optional(),
 });
 
-/** A Commander's favor with one holder (version 14 adds the time of its last severe event). */
-export const FavorRecordSchema = FavorRecordV2Schema.extend({
+/** A Commander's favor with one holder in versions 14 and 15: adds its last severe event. */
+export const FavorRecordV3Schema = FavorRecordV2Schema.extend({
   /** When the faction's last severe event happened (AR-0122): one per absence (0079 63g). */
   severeAt: RealTimestampSchema.optional(),
+});
+
+/** A Commander's favor with one holder (version 16 adds its time at Friendly or better). */
+export const FavorRecordSchema = FavorRecordV3Schema.extend({
+  /**
+   * For a conquered people or the underground: the first yearly check that found it at Friendly
+   * or better, since when it has stayed there (AR-0123: integration, winning over).
+   */
+  friendlySince: RealTimestampSchema.optional(),
 });
 export type FavorRecord = z.infer<typeof FavorRecordSchema>;
 
@@ -96,7 +105,7 @@ export const CommanderFavorV2Schema = z.strictObject({
 
 /** A Commander's favor in version 14 of the galaxy document. */
 export const CommanderFavorV3Schema = z.strictObject({
-  holders: z.record(FavorHolderIdSchema, FavorRecordSchema),
+  holders: z.record(FavorHolderIdSchema, FavorRecordV3Schema),
   log: z.array(FavorLogEntrySchema).max(FAVOR_LOG_LENGTH),
 });
 
@@ -124,9 +133,33 @@ export const AtrocitySchema = z.strictObject({
 });
 export type Atrocity = z.infer<typeof AtrocitySchema>;
 
-/** A Commander's favor: a record per holder, the capped log of changes, and their Atrocities. */
-export const CommanderFavorSchema = CommanderFavorV3Schema.extend({
+/** A Commander's favor in version 15 of the galaxy document: adds their Atrocities. */
+export const CommanderFavorV4Schema = CommanderFavorV3Schema.extend({
   /** Every Atrocity the Commander committed, oldest first, kept for good (AR-0124). */
   atrocities: z.array(AtrocitySchema).optional(),
+});
+
+/** The loyalist underground after defection (AR-0123; 0079 63f). */
+export const UndergroundSchema = z.strictObject({
+  /** When the Loyalists went underground. */
+  since: RealTimestampSchema,
+  /** How much of their former weight remains: 1 at first, shrinking 3% a game year. */
+  share: z.number().min(0).max(1),
+  /** When the Commander suppressed it (tyrannical conduct): its sabotage stops. */
+  suppressedAt: RealTimestampSchema.optional(),
+});
+export type Underground = z.infer<typeof UndergroundSchema>;
+
+/**
+ * A Commander's favor: a record per holder, the capped log of changes, their Atrocities, and the
+ * loyalist underground after defection.
+ */
+export const CommanderFavorSchema = z.strictObject({
+  holders: z.record(FavorHolderIdSchema, FavorRecordSchema),
+  log: z.array(FavorLogEntrySchema).max(FAVOR_LOG_LENGTH),
+  atrocities: z.array(AtrocitySchema).optional(),
+  underground: UndergroundSchema.optional(),
+  /** When the Commander purged the underground (AR-0123): sabotage ended for good. */
+  purgedAt: RealTimestampSchema.optional(),
 });
 export type CommanderFavor = z.infer<typeof CommanderFavorSchema>;

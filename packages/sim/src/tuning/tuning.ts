@@ -2400,6 +2400,66 @@ export const tuning = defineTuning({
         'Starting favor (0–100): the Crew and the A.R.I. Loyalists at the start, the Colonists and other internal factions when they appear, each conquered people, and A.R.I.',
       source: { settled: '0099' },
     }),
+    prosperityGain: entry({
+      schema: z.number().min(0).max(100),
+      value: 1,
+      unit: 'amount',
+      description:
+        'Prosperity: the favor every internal faction gains each game year while needs are met (0099 F5).',
+      source: { settled: '0099' },
+    }),
+    prosperityNeedsMet: entry({
+      schema: z.number().min(0).max(1),
+      value: 0.8,
+      unit: 'fraction',
+      description: 'The share of needs that must be met for prosperity (0099 F5).',
+      source: { settled: '0099' },
+    }),
+    integrationTime: entry({
+      schema: GameDurationSchema,
+      value: gameYears(30),
+      unit: 'gameDuration',
+      description:
+        'How long a conquered people stays at Friendly or better before it merges into the regular factions (0099 F5).',
+      source: { settled: '0099' },
+    }),
+    undergroundShrink: entry({
+      schema: z.number().min(0).max(1),
+      value: 0.03,
+      unit: 'fraction',
+      description: 'How much of its share the loyalist underground loses each game year (0099 F5).',
+      source: { settled: '0099' },
+    }),
+    undergroundWinOverTime: entry({
+      schema: GameDurationSchema,
+      value: gameYears(14),
+      unit: 'gameDuration',
+      description:
+        'How long the underground stays at Friendly or better before it is won over and ends (0099 F5).',
+      source: { settled: '0099' },
+    }),
+    purgeRestShifts: entry({
+      schema: z.strictObject({ remembrance: z.number(), colonists: z.number() }),
+      value: { remembrance: -15, colonists: -10 },
+      unit: 'amount',
+      description:
+        "How far a purge moves the Remembrance's and the Colonists' rest points (0099 F5).",
+      source: { settled: '0099' },
+    }),
+    purgeRestShiftFor: entry({
+      schema: GameDurationSchema,
+      value: gameYears(90),
+      unit: 'gameDuration',
+      description: "How long a purge's rest point shifts last (0099 F5).",
+      source: { settled: '0099' },
+    }),
+    purgeGuardGain: entry({
+      schema: z.number().min(0).max(100),
+      value: 3,
+      unit: 'amount',
+      description: 'The favor the Guard gains from a purge, instead of dropping a tier (0099 F5).',
+      source: { settled: '0099' },
+    }),
     atrocityLoss: entry({
       schema: z.number().min(0).max(100),
       value: 20,

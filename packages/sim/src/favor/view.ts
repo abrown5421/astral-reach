@@ -11,6 +11,7 @@ import {
   FavorHolderIdSchema,
   FavorHolderKindSchema,
   FavorLogEntrySchema,
+  UndergroundSchema,
   type FavorRecord,
 } from './schema.js';
 import { favorTier, FavorTierSchema, FavorValueSchema } from './tiers.js';
@@ -34,6 +35,10 @@ export const FavorPartSchema = z.strictObject({
   combined: z.strictObject({ value: FavorValueSchema, tier: FavorTierSchema }).nullable(),
   /** The latest changes, newest last. */
   log: z.array(FavorLogEntrySchema),
+  /** The loyalist underground after defection (AR-0123), or null. */
+  underground: UndergroundSchema.nullable(),
+  /** When the Commander purged the underground, or null. */
+  purgedAt: RealTimestampSchema.nullable(),
 });
 export type FavorPart = z.infer<typeof FavorPartSchema>;
 
@@ -46,7 +51,7 @@ const factionOrder = (id: string) => {
 
 /** Builds the `favor` view part for a Commander at `now`. */
 export function favorPart(state: Parameters<typeof favorOf>[0], commanderId: string, now: number) {
-  const { holders, log } = favorOf(state, commanderId);
+  const { holders, log, underground, purgedAt } = favorOf(state, commanderId);
   const influence = factionInfluence(state, commanderId);
   const listed = Object.entries(holders)
     .map(([holderId, record]: [string, FavorRecord]) => {
@@ -72,6 +77,8 @@ export function favorPart(state: Parameters<typeof favorOf>[0], commanderId: str
     holders: listed,
     combined: combined === null ? null : { value: combined, tier: favorTier(combined) },
     log,
+    underground: underground ?? null,
+    purgedAt: purgedAt ?? null,
   };
 }
 

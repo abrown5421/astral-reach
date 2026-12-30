@@ -49,6 +49,8 @@ function shares(amounts: readonly number[]): number[] {
 export function influenceWeights(
   holders: Readonly<Record<string, FavorRecord>>,
   population: Readonly<Record<string, number>> = {},
+  /** Factions weighing less than their type says: the underground's share (AR-0123). */
+  scale: Readonly<Record<string, number>> = {},
 ): Readonly<Record<string, number>> {
   const ids = Object.entries(holders)
     .filter(([, record]) => record.kind === 'internal-faction')
@@ -58,10 +60,10 @@ export function influenceWeights(
     ids.map((id) => {
       const type = internalFactionType(id);
       if (type === null) throw new Error(`"${id}" is not an internal faction.`);
-      return roleClout(type);
+      return roleClout(type) * (scale[id] ?? 1);
     }),
   );
-  const people = ids.map((id) => Math.max(0, population[id] ?? 0));
+  const people = ids.map((id) => Math.max(0, population[id] ?? 0) * (scale[id] ?? 1));
   const peopleShares = people.some((n) => n > 0) ? shares(people) : clout;
   const { population: popWeight, clout: cloutWeight } = tuning.favor.influenceShares.value;
   return Object.fromEntries(

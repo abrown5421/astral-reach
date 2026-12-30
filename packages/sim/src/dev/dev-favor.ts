@@ -2,13 +2,17 @@
 // through the favor change API, with its ripples (AR-0120), so the caps, ripples, the log and the
 // tier events can be tried before the systems that change favor exist. `emerge-dev-faction` fires
 // a faction's trigger (AR-0121) before the systems behind the triggers exist; `commit-dev-atrocity`
-// records an Atrocity (AR-0124) before the deeds that cause them exist. Local and test only.
+// records an Atrocity (AR-0124) before the deeds that cause them exist; `start-dev-underground`
+// defects from A.R.I. as far as favor goes and sends the Loyalists underground (AR-0123) before
+// defection exists (E26). Local and test only.
 
 import { z } from 'zod';
 import { defineAction } from '../actions/index.js';
 import { reject } from '../commands/index.js';
 import {
   AtrocityKindSchema,
+  goUnderground,
+  markAriDefected,
   changeFavorWithRipples,
   commitAtrocity,
   emergeFaction,
@@ -78,5 +82,21 @@ export const commitDevAtrocity = defineAction(
     }
     const done = commitAtrocity(state, commanderId, { kind, victim, sectorId }, { now });
     return { state: done.state, events: done.events };
+  },
+);
+
+/** Defection as far as favor goes: A.R.I. favor stops fading and rising; the Loyalists go underground. */
+export const startDevUnderground = defineAction(
+  'start-dev-underground',
+  { commanderId: CommanderIdSchema },
+  (state, { commanderId }, { now }) => {
+    if (!Object.hasOwn(state.commanders, commanderId)) {
+      return reject('NOT_FOUND', `No Commander ${commanderId} in this galaxy.`);
+    }
+    const done = goUnderground(state, commanderId, now);
+    if (done.state === state) {
+      return reject('CONFLICT', `${commanderId} has no open Loyalists to send underground.`);
+    }
+    return { state: markAriDefected(done.state, commanderId, now), events: done.events };
   },
 );

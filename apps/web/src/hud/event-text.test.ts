@@ -68,6 +68,19 @@ describe('favor events (AR-0118)', () => {
     ).toBe('Your people’s favor fell to Neutral.');
   });
 
+  it('tells the underground’s story, and a conquered people’s integration', () => {
+    expect(eventText(event('underground-formed', {})).text).toContain('gone underground');
+    expect(eventText(event('underground-purged', {}))).toMatchObject({
+      tone: 'danger',
+      cue: 'notify-critical',
+    });
+    expect(eventText(event('underground-won-over', {})).tone).toBe('success');
+    expect(eventText(event('underground-suppressed', {})).cue).toBeNull();
+    expect(eventText(event('conquered-integrated', { holderId: 'conquered-1' })).text).toBe(
+      'A conquered people has joined your civilization as one of your own.',
+    );
+  });
+
   it('marks an Atrocity, and two for a species', () => {
     expect(eventText(event('atrocity-committed', { kind: 'purge', count: 1 }))).toMatchObject({
       text: 'You committed an Atrocity. Everyone who learns of it will remember.',

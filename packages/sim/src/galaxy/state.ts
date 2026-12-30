@@ -16,6 +16,7 @@ import {
   CommanderFavorV1Schema,
   CommanderFavorV2Schema,
   CommanderFavorV3Schema,
+  CommanderFavorV4Schema,
 } from '../favor/schema.js';
 import { CommanderMilestonesSchema, CommanderMilestonesV1Schema } from '../milestones/state.js';
 import { CommanderIdSchema, type CommanderId } from './ids.js';
@@ -253,11 +254,21 @@ export const GalaxyStateV14Schema = GalaxyStateV13Schema.extend({
  */
 export const GalaxyStateV15Schema = GalaxyStateV14Schema.extend({
   schemaVersion: z.literal(15),
+  favor: z.record(CommanderIdSchema, CommanderFavorV4Schema),
+});
+
+/**
+ * Version 16 (AR-0123): faction records may carry their time at Friendly or better, and a
+ * Commander's favor the loyalist underground and the time of a purge. Otherwise the same as
+ * version 15.
+ */
+export const GalaxyStateV16Schema = GalaxyStateV15Schema.extend({
+  schemaVersion: z.literal(16),
   favor: z.record(CommanderIdSchema, CommanderFavorSchema),
 });
 
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV15Schema;
+export const GalaxyStateSchema = GalaxyStateV16Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -294,7 +305,7 @@ export function createGalaxyState(
     enrollment = { status: 'closed', windowEndsAt: now, closedAt: now },
   } = options;
   return GalaxyStateSchema.parse({
-    schemaVersion: 15,
+    schemaVersion: 16,
     generatorVersion,
     templateVersion,
     galaxyId,

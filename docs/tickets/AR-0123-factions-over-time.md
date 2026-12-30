@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E12 Favor and factions |
-| Status | Backlog |
+| Status | In progress |
 | Size | L |
 | Depends on | [AR-0121](done/AR-0121-internal-factions.md), [AR-0124](done/AR-0124-atrocities.md) |
 | Canon | [0079](../lore/decisions/0079-internal-factions.md) (63e, 63f), [0099](../lore/decisions/0099-favor-numbers.md) (F5), [0065](../lore/decisions/0065-the-home-world.md) |
@@ -26,9 +26,9 @@ Prosperity raises everyone; conquered peoples integrate; loyalists go undergroun
 
 ## Acceptance criteria
 
-- [ ] Prosperity, integration and the underground behave as specified over long gaps.
-- [ ] A purge respects the one-tier cap and the protected floor.
-- [ ] A purge before defection is rejected.
+- [x] Prosperity, integration and the underground behave as specified over long gaps.
+- [x] A purge respects the one-tier cap and the protected floor.
+- [x] A purge before defection is rejected.
 
 ## Test plan
 
@@ -46,3 +46,15 @@ Prosperity raises everyone; conquered peoples integrate; loyalists go undergroun
 ## Notes
 
 The purge must read as a grave choice: confirmation text spells out every cost.
+
+Built with: Factions over time (`packages/sim/src/favor/years.ts`, `underground.ts`):
+
+- **The favor year** (`favor-year` timer): once a game year, only while there is something to track (a conquered people, the underground, or measured needs); conquest and the underground start it with `ensureFavorYear`, and it stops when nothing is left.
+  - **Prosperity:** +1 (ambient, reason `prosperity`) with every internal faction while needs are met at 80% or more. Needs come from a `NeedsProvider` (`NO_NEEDS` until E20 and E21, which will start the year for prosperity).
+  - **Integration:** a conquered people at Friendly or better for 30 game years merges into the regular factions (`conquered-integrated`). Time at Friendly is counted from the first yearly check that finds it there (`friendlySince`), and restarts below.
+  - **Underground:** shrinks by 3% of its share a year (its influence is scaled by the share); 14 game years at Friendly or better wins it over (`underground-won-over`), removing the Loyalists.
+- **Defection hook:** `goUnderground` (E26); dev `start-dev-underground` also marks A.R.I. defected.
+- **Commands:** `suppress-underground` (halts sabotage: no trouble or severe events from the Loyalists; tyrannical conduct for E23) and `purge-underground` (`confirm: true` needed; otherwise refused with `purgeWarning()`, every cost spelled out). The purge, in one event: every internal faction drops one tier, the Guard excepted (+3); every other holder −20; the Remembrance's rest point −15 and the Colonists' −10 for 90 game years; an Atrocity record; the Loyalists removed and sabotage ended for good; `underground-purged` carries the Loyalists' share and the A.R.I. enforcement surge for E21 and E26. `purgePopulationLoss` keeps the population above the protected floor.
+- Galaxy state v16 (identity migration). The favor view shows the underground and the purge time. All values in tuning, settled 0099.
+
+Walk: on the local API, the Postman Departments folder then the new Favor folder: purge before defection refused (403), defection (dev), purge without confirming refused with the warning, suppression, then the confirmed purge (Loyalists gone, Atrocity recorded). The Dev actions folder passed; the dev clock was reset.

@@ -22,4 +22,9 @@ export {
   devMilestoneFacts,
   setDevMilestoneFacts,
 } from './dev-milestone-facts.js';
-export { changeDevFavor, commitDevAtrocity, emergeDevFaction } from './dev-favor.js';
+export {
+  changeDevFavor,
+  commitDevAtrocity,
+  emergeDevFaction,
+  startDevUnderground,
+} from './dev-favor.js';

@@ -139,6 +139,8 @@ describe('outside local and test', () => {
         'choose-head',
         'raise-department-level',
         'close-milestone-event',
+        'suppress-underground',
+        'purge-underground',
       ]);
       expect(Object.keys(rules.timerKinds)).toEqual([
         'neglect-decay',
@@ -146,6 +148,7 @@ describe('outside local and test', () => {
         'crew-transfer',
         'head-departure',
         'faction-trouble-check',
+        'favor-year',
       ]);
       expect(Object.keys(rules.tasks.kinds)).toEqual(['raise-department-level']);
       expect(Object.keys(rules.views.parts).sort()).toEqual([
@@ -170,10 +173,12 @@ describe('outside local and test', () => {
         'close-milestone-event',
         'dev-note',
         'dev-schedule',
+        'purge-underground',
         'raise-department-level',
         'remove-queued-task',
         'reorder-queue',
         'start-task',
+        'suppress-underground',
         'transfer-crew',
       ]);
     }
