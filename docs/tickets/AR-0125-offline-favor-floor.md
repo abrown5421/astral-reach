@@ -6,7 +6,7 @@
 | Epic | E12 Favor and factions |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0118](AR-0118-favor-core.md), [AR-0096](done/AR-0096-activity-tracking.md) |
+| Depends on | [AR-0118](done/AR-0118-favor-core.md), [AR-0096](done/AR-0096-activity-tracking.md) |
 | Canon | [0049](../lore/decisions/0049-nt7-clock-and-offline-safeguard.md), [0062](../lore/decisions/0062-no-win-audit-floors.md), [0099](../lore/decisions/0099-favor-numbers.md) (F4, F5) |
 | Branch | `feat-ar-0125-offline-favor-floor` |
 | PR | |

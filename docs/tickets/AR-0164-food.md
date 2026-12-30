@@ -6,7 +6,7 @@
 | Epic | E16 Crew survival |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0163](AR-0163-starting-manifest.md), [AR-0118](AR-0118-favor-core.md) |
+| Depends on | [AR-0163](AR-0163-starting-manifest.md), [AR-0118](done/AR-0118-favor-core.md) |
 | Canon | [0040](../lore/decisions/0040-food-medicine-logistics.md), [0047](../lore/decisions/0047-starting-inventory.md), [0062](../lore/decisions/0062-no-win-audit-floors.md) |
 | Branch | `feat-ar-0164-food` |
 | PR | |

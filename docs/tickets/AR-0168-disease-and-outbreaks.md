@@ -6,7 +6,7 @@
 | Epic | E16 Crew survival |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0167](AR-0167-injuries.md), [AR-0083](done/AR-0083-species-from-physics.md), [AR-0118](AR-0118-favor-core.md) |
+| Depends on | [AR-0167](AR-0167-injuries.md), [AR-0083](done/AR-0083-species-from-physics.md), [AR-0118](done/AR-0118-favor-core.md) |
 | Canon | [0041](../lore/decisions/0041-disease-and-medicine.md), [0062](../lore/decisions/0062-no-win-audit-floors.md), [0078](../lore/decisions/0078-puzzle-layers.md), [0042](../lore/decisions/0042-medical-numbers.md) |
 | Branch | `feat-ar-0168-disease-and-outbreaks` |
 | PR | |

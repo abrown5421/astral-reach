@@ -6,7 +6,7 @@
 | Epic | E26 A.R.I. |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0118](AR-0118-favor-core.md) |
+| Depends on | [AR-0118](done/AR-0118-favor-core.md) |
 | Canon | [0026](../lore/decisions/0026-ari-alignment-and-player-freedom.md), [0027](../lore/decisions/0027-ari-presence-and-defection.md), [0080](../lore/decisions/0080-the-line-of-defection.md), [0081](../lore/decisions/0081-commander-style.md), [0101](../lore/decisions/0101-finishing-the-tickets-and-defaults.md) |
 | Branch | `feat-ar-0259-ari-stance-and-pledge` |
 | PR | |

@@ -6,7 +6,7 @@
 | Epic | E23 Commander and succession |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0231](AR-0231-commander-record.md), [AR-0118](AR-0118-favor-core.md) |
+| Depends on | [AR-0231](AR-0231-commander-record.md), [AR-0118](done/AR-0118-favor-core.md) |
 | Canon | [0084](../lore/decisions/0084-succession-details.md) |
 | Branch | `feat-ar-0232-death-and-plots` |
 | PR | |
