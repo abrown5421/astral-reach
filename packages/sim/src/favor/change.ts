@@ -21,6 +21,7 @@ import {
   type FavorSource,
 } from './schema.js';
 import { clampFavor, favorTier, oneTierFloor } from './tiers.js';
+import { ensureTroubleChecks } from './trouble.js';
 
 /** Event: a holder's favor moved into another tier. */
 export const FAVOR_TIER_CHANGED_EVENT = 'favor-tier-changed';
@@ -229,7 +230,8 @@ export function applyFavorChanges(
   }
   const log = [...favor.log, ...entries].slice(-FAVOR_LOG_LENGTH);
   return {
-    state: withFavor(state, commanderId, { holders, log }),
+    // A faction now Hated starts its severe event checks (AR-0122).
+    state: ensureTroubleChecks(withFavor(state, commanderId, { holders, log }), commanderId, now),
     events,
     applied: Object.fromEntries(
       [...applied].map(([id]) => [id, (holders[id] as FavorRecord).value - before(id)]),

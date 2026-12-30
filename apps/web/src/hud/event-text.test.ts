@@ -68,6 +68,20 @@ describe('favor events (AR-0118)', () => {
     ).toBe('Your people’s favor fell to Neutral.');
   });
 
+  it('names a Hated faction’s severe event', () => {
+    expect(
+      eventText(event('faction-severe-event', { holderId: 'guilds', severe: 'strike' })),
+    ).toMatchObject({
+      text: 'The Guilds have gone on strike.',
+      tone: 'danger',
+      cue: 'notify-warning',
+    });
+    expect(
+      eventText(event('faction-severe-event', { holderId: 'conquered-1', severe: 'uprising' }))
+        .text,
+    ).toBe('A conquered people rose up against your rule.');
+  });
+
   it('announces a new faction', () => {
     expect(eventText(event('faction-emerged', { holderId: 'academy' }))).toMatchObject({
       text: 'A new faction formed among your people: the Academy.',

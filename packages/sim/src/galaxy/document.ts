@@ -27,12 +27,13 @@ import {
   GalaxyStateV11Schema,
   GalaxyStateV12Schema,
   GalaxyStateV13Schema,
+  GalaxyStateV14Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 13,
+  currentVersion: 14,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -48,6 +49,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     11: GalaxyStateV11Schema,
     12: GalaxyStateV12Schema,
     13: GalaxyStateV13Schema,
+    14: GalaxyStateV14Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -187,6 +189,12 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     12: migration(GalaxyStateV12Schema, GalaxyStateV13Schema, (doc) => ({
       ...doc,
       schemaVersion: 13 as const,
+    })),
+    // 13 → 14 (AR-0122): faction records gain the optional time of their last severe event. None
+    // has happened yet, so every record carries over as it is.
+    13: migration(GalaxyStateV13Schema, GalaxyStateV14Schema, (doc) => ({
+      ...doc,
+      schemaVersion: 14 as const,
     })),
   },
 });

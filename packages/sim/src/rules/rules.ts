@@ -31,7 +31,7 @@ import {
   taskTimerKinds,
   type TaskSystem,
 } from '../departments/index.js';
-import { FAVOR_VIEW_PART } from '../favor/index.js';
+import { FAVOR_TIMER_KINDS, FAVOR_VIEW_PART } from '../favor/index.js';
 import {
   MEASURE_PROVIDERS,
   closeMilestoneEvent,
@@ -109,6 +109,7 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
         ...taskTimerKinds(tasks),
         ...CREW_TIMER_KINDS,
         ...HEAD_TIMER_KINDS,
+        ...FAVOR_TIMER_KINDS,
         ...(dev ? DEV_TIMER_KINDS : {}),
       }),
       measures,

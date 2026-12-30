@@ -51,6 +51,21 @@ export {
   type PopulationSource,
 } from './combined.js';
 export {
+  ensureTroubleChecks,
+  FACTION_SEVERE_EVENT,
+  FACTION_TROUBLE,
+  FACTION_TROUBLE_TIMER,
+  FAVOR_TIMER_KINDS,
+  SEVERE_EVENTS,
+  TROUBLE_AREAS,
+  troubleModifier,
+  troubleStrength,
+  type SevereEvent,
+  type TroubleArea,
+  type TroubleCause,
+  type TroubleModifier,
+} from './trouble.js';
+export {
   emergeFaction,
   FACTION_CONCERNS,
   FACTION_EMERGED_EVENT,
