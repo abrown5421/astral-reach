@@ -6,7 +6,7 @@
 | Epic | E34 Story content |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0128](AR-0128-breakaways-and-successor-states.md) |
+| Depends on | [AR-0128](done/AR-0128-breakaways-and-successor-states.md) |
 | Canon | [0082](../lore/decisions/0082-collapse-and-retirement.md), [0081](../lore/decisions/0081-commander-style.md) |
 | Branch | `feat-ar-0330-chronicle` |
 | PR | |

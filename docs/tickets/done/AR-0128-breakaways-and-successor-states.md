@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E12 Favor and factions |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0126](done/AR-0126-collapse-stages.md) |
-| Canon | [0082](../lore/decisions/0082-collapse-and-retirement.md), [0030](../lore/decisions/0030-living-npc-factions.md), [0036](../lore/decisions/0036-quick-resolutions-batch-1.md) |
+| Depends on | [AR-0126](AR-0126-collapse-stages.md) |
+| Canon | [0082](../../lore/decisions/0082-collapse-and-retirement.md), [0030](../../lore/decisions/0030-living-npc-factions.md), [0036](../../lore/decisions/0036-quick-resolutions-batch-1.md) |
 | Branch | `feat-ar-0128-breakaways-and-successor-states` |
-| PR | |
+| PR | [#184](https://github.com/abrown5421/astral-reach/pull/184) |
 
 ## Context
 
@@ -21,7 +21,7 @@ Rebel holdings become a living NPC civilization; a civilization that collapses b
 2. **Game over:** the civilization becomes a **Successor State** (rebels rebrand it) and lives on as an NPC civilization; its fall enters the galaxy's history.
 3. The Commander's account gets a **Chronicle** entry, and can start again in an enrolling galaxy (AR-0091, AR-0092); nothing that gives an advantage carries over.
 4. Text types for the Breakaway and Successor State names and history entries (templates per AR-0067).
-5. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+5. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
