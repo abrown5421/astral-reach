@@ -150,6 +150,7 @@ describe('outside local and test', () => {
         'departments',
         'galaxy',
         'interface',
+        'knownMilestones',
         'report',
         'self',
         'unlocks',

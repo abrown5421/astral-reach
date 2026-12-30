@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E11 Milestones |
-| Status | Backlog |
+| Status | In progress |
 | Size | S |
 | Depends on | [AR-0112](done/AR-0112-milestone-engine.md), [AR-0019](done/AR-0019-commander-views.md) |
 | Canon | [0066](../lore/decisions/0066-milestones.md) (49g), [0059](../lore/decisions/0059-combat.md) |
@@ -23,8 +23,8 @@ A Commander's milestone is visible to anyone who has detected them, and "much we
 
 ## Acceptance criteria
 
-- [ ] Undetected Commanders' milestones never appear in a view.
-- [ ] The helper matches the gap.
+- [x] Undetected Commanders' milestones never appear in a view.
+- [x] The helper matches the gap.
 
 ## Test plan
 
@@ -41,3 +41,7 @@ A Commander's milestone is visible to anyone who has detected them, and "much we
 ## Notes
 
 This is a view rule: test it against the projection, not just the helper.
+
+Built with: `packages/sim/src/milestones/visibility.ts`. The `knownMilestones` view part lists the current milestone (number and name) of each other Commander the viewer has detected, in ID order. It never lists the viewer, anyone not in the galaxy or anyone without a milestone. Detection is a provider (`DetectionProvider`, filled in by E24); the game rules register `NO_DETECTION`, so no other Commander's milestone appears in any view yet. `milestone-awarded` events already reach only their own Commander. `isMuchWeaker(state, attacker, defender)` is true when the attacker is at least `tuning.milestones.muchWeakerGap` milestones ahead (3, Q90).
+
+Walk: the local API passed the Postman Departments folder, and a view from the 14-Commander dev galaxy listed no other Commander's milestone.

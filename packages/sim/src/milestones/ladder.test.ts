@@ -191,10 +191,10 @@ describe('the milestone ladder (AR-0110)', () => {
 
   it('takes every amount from tuning entries settled by 0098 (Q96)', () => {
     for (const [key, e] of Object.entries(tuning.milestones)) {
-      // Survey capability tiers are puzzle numbers, still open (Q105; AR-0113).
-      expect(e.source, key).toEqual(
-        key === 'surveyCapability' ? { question: 'Q105' } : { settled: '0098' },
-      );
+      // Survey capability tiers are puzzle numbers, still open (Q105; AR-0113), and the
+      // "much weaker" gap stays tunable in Q90 (AR-0114).
+      const open: Record<string, string> = { surveyCapability: 'Q105', muchWeakerGap: 'Q90' };
+      expect(e.source, key).toEqual(key in open ? { question: open[key] } : { settled: '0098' });
     }
     // Every criterion with an amount is positive and whole except distance.
     for (const m of MILESTONES) {
