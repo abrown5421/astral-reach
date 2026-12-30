@@ -63,7 +63,8 @@ describe('the HUD', () => {
     expect(await within(bar).findByText('Commander Vale')).toBeDefined();
     expect(within(bar).getByText('bbbbbbbb')).toBeDefined();
     expect(within(bar).getByText(/^Year 1, month 1, day 1[67]/)).toBeDefined();
-    expect(within(bar).getByText('Expedition')).toBeDefined();
+    // This view has no milestones part; the Milestones panel tests cover the named milestone.
+    expect(within(bar).getByText('None yet')).toBeDefined();
     const nav = screen.getByRole('navigation', { name: 'Panels' });
     expect(
       within(nav)

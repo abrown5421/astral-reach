@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { commander, loadScenario, resetClock, signInAs, skipTime } from './dev';
+import {
+  closeMilestoneEvents,
+  commander,
+  loadScenario,
+  resetClock,
+  signInAs,
+  skipTime,
+} from './dev';
 
 test('a fresh-start Commander signs in, opens the Bridge from the Overview, and time moves on', async ({
   page,
@@ -11,6 +18,7 @@ test('a fresh-start Commander signs in, opens the Bridge from the Overview, and 
   await signInAs(page, a.accountId);
 
   await page.goto(`/galaxy/${loaded.galaxyId}`);
+  await closeMilestoneEvents(page, ['Milestone 1: Expedition']);
   // A galaxy opens at the Overview; a panel's card opens its Focus (Command Depths, 0119).
   await expect(page.getByRole('main', { name: 'Overview' })).toBeVisible();
   await page
@@ -42,6 +50,7 @@ test('a returning Commander reads the "while you were away" report, then dismiss
   // Two days away: both dev timers finish while the Commander is gone (AR-0098).
   await skipTime(request, a.commanderId, { real: { days: 2 } });
   await page.goto(`/galaxy/${loaded.galaxyId}`);
+  await closeMilestoneEvents(page, ['Milestone 1: Expedition']);
   const report = page.getByRole('list', { name: 'While you were away' });
   await expect(report.getByRole('listitem')).toHaveText(['Dev timer done: Calibration ×2']);
   const feed = page.getByRole('list', { name: 'Events' });

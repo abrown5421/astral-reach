@@ -112,3 +112,10 @@ export {
   type MilestoneEventsPart,
 } from './events.js';
 export { unlockName } from './unlock-names.js';
+export {
+  milestonesPart,
+  MilestonesPartSchema,
+  milestonesViewPart,
+  type CriterionProgress,
+  type MilestonesPart,
+} from './progress.js';

@@ -25,6 +25,8 @@ import { AccountMenu } from '../frame/AccountMenu';
 import { selectFeed } from '../galaxy/feed';
 import { useCommanderViewQuery, type LoadedView } from '../galaxy/view-api';
 import { useViewRefresh, type ViewRefresh } from '../galaxy/view-refresh';
+import { MilestoneEventModal } from '../milestones/MilestoneEventModal';
+import { currentMilestoneName } from '../milestones/MilestonesPanel';
 import { Button, Dialog, LoadingState, Notice, Panel, type PanelCues } from '../ui';
 import { EventList, GameDateDisplay, TimerDoneContext, type EventItem } from '../widgets';
 import { eventText } from './event-text';
@@ -249,6 +251,11 @@ function Hud({
         </main>
         <Feed galaxyId={galaxyId} report={report} />
         <UnlockNotice announcement={helpOpen ? null : ui.announcement} onClose={ui.acknowledge} />
+        <MilestoneEventModal
+          galaxyId={galaxyId}
+          loaded={loaded}
+          suppressed={helpOpen || ui.announcement !== null}
+        />
         <Dialog open={helpOpen} title="Keyboard shortcuts" onClose={() => setHelpOpen(false)}>
           <dl className={styles.shortcuts}>
             <div>
@@ -478,8 +485,7 @@ function TopBar({
         </div>
         <div>
           <dt>Milestone</dt>
-          {/* Every Commander starts at milestone 1; E11 tracks the rest. */}
-          <dd>Expedition</dd>
+          <dd>{currentMilestoneName(loaded)}</dd>
         </div>
         <div>
           <dt>Interface stage</dt>

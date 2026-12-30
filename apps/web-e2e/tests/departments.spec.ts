@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { commander, loadScenario, resetClock, signInAs, skipTime } from './dev';
+import {
+  closeMilestoneEvents,
+  commander,
+  loadScenario,
+  resetClock,
+  signInAs,
+  skipTime,
+} from './dev';
 
 // The dev clock outlives a test, and the next test's scenario loads at its time: put it back.
 let skipped: string | null = null;
@@ -18,6 +25,7 @@ test('a Commander starts a department task, watches its timer, and sees it finis
   await signInAs(page, a.accountId);
 
   await page.goto(`/galaxy/${loaded.galaxyId}`);
+  await closeMilestoneEvents(page, ['Milestone 1: Expedition']);
   await page
     .getByRole('list', { name: 'Panels at a glance' })
     .getByRole('link', { name: 'Open the Departments' })
@@ -54,6 +62,7 @@ test('on a busy vessel, a Commander chooses a head, trims a queue, cancels a tas
   skipped = a.commanderId;
   await signInAs(page, a.accountId);
   await page.goto(`/galaxy/${loaded.galaxyId}/departments`);
+  await closeMilestoneEvents(page, ['Milestone 1: Expedition']);
   const card = (name: string) =>
     page.locator('section').filter({ has: page.getByRole('heading', { name, exact: true }) });
 

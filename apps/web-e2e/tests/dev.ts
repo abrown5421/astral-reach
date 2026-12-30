@@ -63,3 +63,17 @@ export async function resetClock(request: APIRequestContext, commanderId: string
   });
   expect(response.status(), await response.text()).toBe(200);
 }
+
+/**
+ * Closes the open milestone events (AR-0116), which show one at a time, by their dialog names in
+ * order ("Milestone 1: Expedition", …); then no milestone event is left. A new Commander has
+ * Expedition waiting.
+ */
+export async function closeMilestoneEvents(page: Page, names: readonly string[]): Promise<void> {
+  for (const name of names) {
+    const dialog = page.getByRole('dialog', { name });
+    await dialog.getByRole('button', { name: 'Continue' }).click();
+    await expect(dialog).toHaveCount(0);
+  }
+  await expect(page.getByRole('dialog', { name: /^Milestone \d+:/ })).toHaveCount(0);
+}
