@@ -347,9 +347,9 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0388](AR-0388-earned-insignia-parts.md) — Earned Insignia parts (E38)
 - [AR-0389](AR-0389-succession-mark.md) — Succession Mark (E38)
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
-- [AR-0403](AR-0403-system-network-development-level.md) — System Network's Development path at level 3 (E11)
 
 ### Done
+- [AR-0403](done/AR-0403-system-network-development-level.md) — System Network's Development path at level 3 (E11)
 - [AR-0116](done/AR-0116-milestone-panel.md) — Milestone panel (E11)
 - [AR-0117](done/AR-0117-milestone-tests-and-scenario.md) — Milestone tests and scenario (E11)
 - [AR-0115](done/AR-0115-milestone-events-and-text.md) — Milestone events and text (E11)

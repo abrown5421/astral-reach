@@ -111,7 +111,7 @@ describe('milestone solvability (AR-0117)', () => {
     }
   });
 
-  it('lets each Development path reach its department level before it is needed, but for 11', () => {
+  it('lets each Development path reach its department level before it is needed (0125)', () => {
     const base = departmentsGalaxy('solvability');
     const reachedBy = (n: number) => {
       const awarded = Array.from({ length: n }, (_, i) => ({ number: i + 1, at: T0 }));
@@ -122,9 +122,8 @@ describe('milestone solvability (AR-0117)', () => {
         (c) => c.measure === 'departmentsAtLevel' && c.level > reachedBy(m.number - 1),
       ),
     );
-    // Canon gap, flagged for a design call: 0098 gives System Network (11) "3 departments at level
-    // 4", but level 4 unlocks at 11 itself, so its Development path can't be met there and the other
-    // two are required. The 2-of-3 rule still leaves a way forward (Expansion + Influence).
-    expect(out.map((m) => m.number)).toEqual([11]);
+    // 0125: no Development path needs a level that unlocks at its own milestone or later. (0098 gave
+    // System Network "3 at level 4", and level 4 unlocks at 11 itself.)
+    expect(out.map((m) => m.number)).toEqual([]);
   });
 });

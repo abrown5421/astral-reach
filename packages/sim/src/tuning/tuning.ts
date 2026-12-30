@@ -2192,8 +2192,9 @@ export const tuning = defineTuning({
           milestone: 11,
           holdings: 8,
           structures: 90,
-          departments: 3,
-          departmentLevel: 4,
+          // 0125: level 4 unlocks at 11 itself, so 0098's "3 at level 4" could never be met.
+          departments: 10,
+          departmentLevel: 3,
           partners: 5,
           interstellarPowers: 0,
           interstellarPowersAllied: false,
@@ -2301,7 +2302,7 @@ export const tuning = defineTuning({
       ],
       unit: 'count',
       description:
-        'The path requirements of milestones 6–21 (meet any 2 of 3): Expansion holdings; Development structures and departments at a level; Influence partners, some of them Interstellar Powers (at Allied where set).',
+        'The path requirements of milestones 6–21 (meet any 2 of 3): Expansion holdings; Development structures and departments at a level; Influence partners, some of them Interstellar Powers (at Allied where set). Milestone 11’s Development path is amended by 0125.',
       source: { settled: '0098' },
     }),
     surveyCapability: entry({

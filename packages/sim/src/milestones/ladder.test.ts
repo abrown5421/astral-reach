@@ -108,7 +108,7 @@ describe('the milestone ladder (AR-0110)', () => {
     ]);
   });
 
-  it('matches the path requirements of 0098 M2', () => {
+  it('matches the path requirements of 0098 M2, as amended by 0125', () => {
     const rows = MILESTONES.filter((m) => m.paths !== null).map((m) => [
       m.number,
       m.paths?.expansion.map(short),
@@ -136,7 +136,7 @@ describe('the milestone ladder (AR-0110)', () => {
       row(8, 4, 40, 3, 3, [p(3)]),
       row(9, 5, 55, 6, 3, [p(3)]),
       row(10, 6, 70, 8, 3, [p(4)]),
-      row(11, 8, 90, 3, 4, [p(5)]),
+      row(11, 8, 90, 10, 3, [p(5)]), // 0125: 0098 had 3 at level 4
       row(12, 10, 110, 5, 4, [p(6)]),
       row(13, 13, 135, 8, 4, [p(7)]),
       row(14, 16, 160, 10, 4, [p(8)]),
