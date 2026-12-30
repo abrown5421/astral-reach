@@ -22,3 +22,20 @@ export {
   type Requirement,
 } from './schema.js';
 export { MILESTONES, milestone, milestoneStage } from './ladder.js';
+export {
+  civilizationMeasures,
+  criterionMet,
+  criterionTarget,
+  criterionValue,
+  crewPopulation,
+  isInfluencePartner,
+  MEASURE_PROVIDERS,
+  withProviders,
+  type CivilizationMeasures,
+  type FlagMeasure,
+  type HoldingFact,
+  type HomeFact,
+  type MeasureProviders,
+  type PartnerFact,
+  type StructureFact,
+} from './measures.js';
