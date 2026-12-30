@@ -6,7 +6,7 @@
 | Epic | E12 Favor and factions |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0118](AR-0118-favor-core.md), [AR-0104](AR-0104-duration-formula.md) |
+| Depends on | [AR-0118](AR-0118-favor-core.md), [AR-0104](done/AR-0104-duration-formula.md) |
 | Canon | [0079](../lore/decisions/0079-internal-factions.md), [0099](../lore/decisions/0099-favor-numbers.md) (F5), [factions and favor](../lore/mechanics/factions-and-favor.md) |
 | Branch | `feat-ar-0121-internal-factions` |
 | PR | |

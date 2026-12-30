@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E10 Departments |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0102](done/AR-0102-task-framework.md) |
-| Canon | [0055](../lore/decisions/0055-department-mechanics.md) (46f), [0062](../lore/decisions/0062-no-win-audit-floors.md), [departments](../lore/mechanics/departments.md) |
+| Depends on | [AR-0102](AR-0102-task-framework.md) |
+| Canon | [0055](../../lore/decisions/0055-department-mechanics.md) (46f), [0062](../../lore/decisions/0062-no-win-audit-floors.md), [departments](../../lore/mechanics/departments.md) |
 | Branch | `feat-ar-0104-duration-formula` |
-| PR | |
+| PR | [#158](https://github.com/abrown5421/astral-reach/pull/158) |
 
 ## Context
 
@@ -23,7 +23,7 @@ Duration = base time × crew × head traits × department level × crew morale, 
 4. The view includes each task's factor breakdown so the UI can show it.
 5. Duration is fixed when a task starts (later changes in crew don't alter running tasks).
 6. Numbers are provisional entries in the tuning module tagged **Q118** (AR-0004).
-7. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+7. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
