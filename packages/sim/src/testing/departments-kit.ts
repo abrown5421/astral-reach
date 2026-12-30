@@ -14,12 +14,14 @@ import {
   type Rejection,
 } from '../commands/index.js';
 import {
+  STARTING_DEPARTMENT_IDS,
   defineTaskSystem,
   taskCommands,
   taskKind,
   taskTimerKinds,
   type TaskInputKind,
   type TaskKind,
+  type DepartmentId,
   type TaskSystem,
 } from '../departments/index.js';
 import { createGalaxyState, type GalaxyState } from '../galaxy/index.js';
@@ -28,6 +30,7 @@ import { rootSeed } from '../seed/index.js';
 import { gameDays } from '../time/index.js';
 import { neglectTimerKinds, NO_HOLDINGS } from '../neglect/index.js';
 import { advanceTo, defineTimerKinds, type TimerKinds } from '../timers/index.js';
+import { tuning } from '../tuning/index.js';
 
 export const T0 = 1_767_225_600_000;
 
@@ -145,16 +148,47 @@ export function standInWorld(kinds: readonly TaskKind[] = STAND_IN_KINDS): Depar
   };
 }
 
-/** A galaxy with Commanders placed at T0 through every starting part. */
+/**
+ * A galaxy with Commanders placed at T0 through every starting part. By default each starting
+ * department gets the crew reference (10, still 90 in all), so the crew factor is 1 and durations
+ * equal their base; `seededCrew` keeps the seeded split.
+ */
 export function departmentsGalaxy(
   text = 'departments-kit',
   commanderIds: readonly string[] = ['a'],
+  options: { readonly seededCrew?: boolean } = {},
 ): GalaxyState {
-  return placeCommanders(
+  const placed = placeCommanders(
     createGalaxyState(rootSeed(text), CURRENT_GENERATOR_VERSION, T0),
     commanderIds,
     T0,
   );
+  if (options.seededCrew === true) return placed;
+  let state = placed;
+  for (const id of commanderIds) {
+    for (const department of STARTING_DEPARTMENT_IDS) {
+      state = withCrew(state, id, department, tuning.departments.crewReference.value);
+    }
+  }
+  return state;
+}
+
+/** The state with a department's crew set (test setup only; real changes go through commands). */
+export function withCrew(
+  state: GalaxyState,
+  commanderId: string,
+  department: DepartmentId,
+  crew: number,
+): GalaxyState {
+  const own = state.departments[commanderId];
+  if (own === undefined) throw new Error(`${commanderId} has no departments`);
+  return {
+    ...state,
+    departments: {
+      ...state.departments,
+      [commanderId]: { ...own, [department]: { ...own[department], crew } },
+    },
+  };
 }
 
 export type Sent =

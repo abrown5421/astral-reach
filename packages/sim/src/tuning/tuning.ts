@@ -1907,6 +1907,58 @@ export const tuning = defineTuning({
         'How many tasks can wait in one department queue (0055 46b: about 3); they start on their own as slots free up.',
       source: { question: 'Q118' },
     }),
+    crewReference: entry({
+      schema: z.number().positive(),
+      value: 10,
+      unit: 'count',
+      description:
+        'The crew at which the crew factor of a task duration is 1 (0055 46f): more crew is faster, fewer is slower.',
+      source: { question: 'Q118' },
+    }),
+    crewExponent: entry({
+      schema: z.number().positive(),
+      value: 0.5,
+      unit: 'amount',
+      description:
+        'How strongly crew changes a duration: the crew factor is (reference ÷ crew) to this power, so doubling the crew cuts the time by about 30%.',
+      source: { question: 'Q118' },
+    }),
+    crewFactorBounds: entry({
+      schema: z.tuple([z.number().positive(), z.number().positive()]),
+      value: [0.6, 2],
+      unit: 'multiplier',
+      description:
+        'The fastest and slowest the crew factor can be. With no crew the head still runs one slot at the slowest (0062 92a).',
+      source: { question: 'Q118' },
+    }),
+    headFactorBounds: entry({
+      schema: z.tuple([z.number().positive(), z.number().positive()]),
+      value: [0.8, 1.25],
+      unit: 'multiplier',
+      description: "The bounds on a head's traits' effect on duration (a Deputy is 1).",
+      source: { question: 'Q118' },
+    }),
+    levelFactors: entry({
+      schema: z.tuple([
+        z.number().positive(),
+        z.number().positive(),
+        z.number().positive(),
+        z.number().positive(),
+        z.number().positive(),
+      ]),
+      value: [1, 0.9, 0.8, 0.7, 0.6],
+      unit: 'multiplier',
+      description: 'The level factor of a task duration at department levels 1 to 5 (0055 46e).',
+      source: { question: 'Q118' },
+    }),
+    moraleFactorBounds: entry({
+      schema: z.tuple([z.number().positive(), z.number().positive()]),
+      value: [0.8, 1.25],
+      unit: 'multiplier',
+      description:
+        "The bounds on crew morale's effect on duration: high morale is faster (neutral until favor with the crew arrives, E12).",
+      source: { question: 'Q118' },
+    }),
     headStartingAge: entry({
       schema: yearRange,
       value: [35, 60],

@@ -8912,7 +8912,9 @@
                       "  pm.expect(body.events.map((e) => e.kind)).to.include('task-started');",
                       "  const science = body.view.parts.departments.departments.find((d) => d.id === 'science');",
                       "  pm.expect(science.running).to.have.length(1);",
-                      "  pm.expect(science.running[0].breakdown.duration).to.be.above(0);",
+                      "  const b = science.running[0].breakdown;",
+                      "  pm.expect(b.duration).to.be.closeTo(b.base * b.crew * b.head * b.level * b.morale, 1);",
+                      "  pm.expect(b.crew).to.be.within(0.6, 2);",
                       "  pm.environment.set('deptTaskId', science.running[0].id);",
                       "});"
                     ]
@@ -8943,7 +8945,7 @@
                     "commands"
                   ]
                 },
-                "description": "`start-task` (AR-0102): starts a dev drill in Science for 5 game days of base time (about 20 real minutes). It holds Science's only slot. Saves `{{deptTaskId}}`.",
+                "description": "`start-task` (AR-0102): starts a dev drill in Science for 5 game days of base time (about 20 real minutes) times the duration factors (AR-0104: crew, head, level, morale), shown in its breakdown. It holds Science's only slot. Saves `{{deptTaskId}}`.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"dev-drill-science\",\n  \"params\": { \"gameDays\": 5 }\n}",
