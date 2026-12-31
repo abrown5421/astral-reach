@@ -13,6 +13,7 @@ import {
   NutrilliumIdSchema,
   UNSTABLE_IDS,
 } from './behaviors.js';
+import { BOOSTS, boostAmount, BoostIdSchema } from './boosts.js';
 import { VentOrderSchema } from './schema.js';
 import { capacityAt, containedOf, nutrilliumOf, stockAt } from './stock.js';
 
@@ -32,6 +33,23 @@ export const NutrilliumStockViewSchema = z.strictObject({
   halfLife: GameDurationSchema.nullable(),
 });
 
+export const BoostViewSchema = z.strictObject({
+  id: BoostIdSchema,
+  name: z.string(),
+  behavior: NutrilliumIdSchema,
+  /** kg of NT it uses. */
+  amount: z.number().positive(),
+  systems: z.array(z.string()),
+  /** The epic that builds its systems. */
+  epic: z.string(),
+  effect: z.string(),
+  risk: z.string().nullable(),
+  /** The task kinds it can attach to now; empty until its system lands. */
+  taskKinds: z.array(z.string()),
+  /** Whether there's enough of its behavior for one use now. */
+  affordable: z.boolean(),
+});
+
 export const NutrilliumPartSchema = z.strictObject({
   behaviors: z.array(NutrilliumStockViewSchema),
   /** Containment in kg. */
@@ -41,6 +59,8 @@ export const NutrilliumPartSchema = z.strictObject({
   /** kg of unstable stock beyond containment: decaying, and risking incidents. */
   overCapacity: z.number().min(0),
   ventOrder: VentOrderSchema,
+  /** The consumable boosts (AR-0147). */
+  boosts: z.array(BoostViewSchema),
 });
 export type NutrilliumPart = z.infer<typeof NutrilliumPartSchema>;
 
@@ -71,6 +91,18 @@ export function nutrilliumPart(state: GalaxyState, commanderId: string): Nutrill
     used: round3(used),
     overCapacity: round3(over),
     ventOrder: n.ventOrder,
+    boosts: BOOSTS.map((b) => ({
+      id: b.id,
+      name: b.name,
+      behavior: b.behavior,
+      amount: boostAmount(b.id),
+      systems: [...b.systems],
+      epic: b.epic,
+      effect: b.effect,
+      risk: b.risk,
+      taskKinds: [...b.taskKinds],
+      affordable: stock[b.behavior] >= boostAmount(b.id),
+    })),
   };
 }
 

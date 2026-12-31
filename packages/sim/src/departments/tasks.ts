@@ -116,6 +116,8 @@ export interface TaskInputKind {
     amount: number,
     now: number,
   ) => GalaxyState;
+  /** How players read an input ID (e.g. "NT-4 (Echo)"); the ID itself when absent. */
+  readonly label?: (id: string) => string;
 }
 
 /** The task kinds and input kinds the game plays with. */
@@ -284,7 +286,10 @@ export function startTask(
       : undefined;
     if (inputKind === undefined) throw new Error(`No task input kind "${input.kind}".`);
     if (inputKind.available(next, commanderId, input.id) < input.amount) {
-      return refused('NOT_ALLOWED', `Not enough ${input.id} for ${kind.name}.`);
+      return refused(
+        'NOT_ALLOWED',
+        `Not enough ${inputKind.label?.(input.id) ?? input.id} for ${kind.name}.`,
+      );
     }
     next = inputKind.take(next, commanderId, input.id, input.amount, now);
   }

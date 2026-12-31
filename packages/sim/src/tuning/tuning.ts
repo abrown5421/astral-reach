@@ -14,6 +14,13 @@ const shareRange = z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)])
 
 const weight = z.number().min(0);
 
+/** One consumable boost's numbers (AR-0147). */
+const boost = z.strictObject({
+  kg: z.number().positive(),
+  effect: z.number().min(0),
+  risk: z.number().min(0).max(1),
+});
+
 /** Body-type odds in one orbit zone (AR-0071). */
 const BodyTypeWeightsSchema = z.strictObject({
   rocky: weight,
@@ -2566,6 +2573,50 @@ export const tuning = defineTuning({
       description:
         'The smallest amount of a behavior tracked, in kg (a gram): uncontained stock decayed below it is gone.',
       source: { engine: 'AR-0146' },
+    }),
+    boosts: entry({
+      schema: z.strictObject({
+        'flash-blasting-charge': boost,
+        'flash-flare': boost,
+        'flash-celebration': boost,
+        'static-surge-cell': boost,
+        'static-emp-charge': boost,
+        'bloom-fertilizer': boost,
+        'bloom-field-medicine': boost,
+        'bloom-culture-accelerant': boost,
+        'echo-scan-tuning': boost,
+        'echo-probe-tuning': boost,
+        'anchor-lining': boost,
+        'anchor-stabilizer': boost,
+        'anchor-upkeep': boost,
+      }),
+      value: {
+        'flash-blasting-charge': { kg: 0.2, effect: 0.1, risk: 0.05 },
+        'flash-flare': { kg: 0.1, effect: 1, risk: 0.05 },
+        'flash-celebration': { kg: 0.5, effect: 0.02, risk: 0.05 },
+        'static-surge-cell': { kg: 0.2, effect: 0.5, risk: 0.05 },
+        'static-emp-charge': { kg: 0.3, effect: 0.5, risk: 0.05 },
+        'bloom-fertilizer': { kg: 0.2, effect: 0.15, risk: 0.1 },
+        'bloom-field-medicine': { kg: 0.1, effect: 0.5, risk: 0.05 },
+        'bloom-culture-accelerant': { kg: 0.1, effect: 0.5, risk: 0.1 },
+        'echo-scan-tuning': { kg: 0.1, effect: 0.6, risk: 0 },
+        'echo-probe-tuning': { kg: 0.1, effect: 0.5, risk: 0 },
+        'anchor-lining': { kg: 0.5, effect: 2, risk: 0 },
+        'anchor-stabilizer': { kg: 0.2, effect: 0.5, risk: 0 },
+        'anchor-upkeep': { kg: 0.1, effect: 1, risk: 0 },
+      },
+      unit: 'amount',
+      description:
+        "Each consumable boost (0102 N1, AR-0147): the NT it uses (kg), the size of its effect in its system's terms (a multiplier on time or noise, a share of yield or Prosperity, containment in kg for a lining, beacon range stages for a flare) and the chance of its catch where it has one (incident, discharge, crop flaw, side effect). Scan Tuning multiplies exotic-band noise; a lining adds its capacity.",
+      source: { question: 'Q119' },
+    }),
+    lining: entry({
+      schema: z.strictObject({ time: GameDurationSchema, lifetime: GameDurationSchema }),
+      value: { time: gameDays(10), lifetime: gameYears(3) },
+      unit: 'gameDuration',
+      description:
+        'Containment Lining (AR-0147): how long Engineering takes to line containment with Anchor (game time, about 40 real minutes), and how long the lining lasts before it wears out (about 3 real days; Anchor slowly loses strength, 0102 N2).',
+      source: { question: 'Q119' },
     }),
     starting: entry({
       schema: z.strictObject({ 'nt-8': range, 'nt-9': range }),

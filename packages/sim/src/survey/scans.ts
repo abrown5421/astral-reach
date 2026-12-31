@@ -16,6 +16,7 @@
 
 import { z } from 'zod';
 import { departmentsOf } from '../departments/access.js';
+import { boostInput, ECHO_SCAN_TUNING } from '../nutrillium/boosts.js';
 import { taskKind, type TaskKind } from '../departments/tasks.js';
 import type { GalaxyState } from '../galaxy/index.js';
 import type { Rng } from '../rng/index.js';
@@ -217,6 +218,8 @@ const PlaceScanParamsSchema = z.strictObject({
   x: z.number().int().min(0),
   y: z.number().int().min(0),
   band: z.enum(SCAN_BANDS),
+  /** Scan Tuning (Echo, NT-4): less noise on an exotic-band scan (AR-0147). */
+  boost: z.literal(ECHO_SCAN_TUNING).optional(),
 });
 
 /** The `place-scan` task kind: one scan point on a body's board, read by Telemetry alone. */
@@ -233,7 +236,12 @@ export function placeScanKind(
       const found = surveyTarget(state, commanderId, params, location);
       return toGameDuration(scanTime(typeof found === 'string' ? 1 : found.body.radius));
     },
+    inputs: (_state, _commanderId, params) =>
+      params.boost === undefined ? [] : [boostInput(params.boost)],
     check: (state, commanderId, params) => {
+      if (params.boost !== undefined && params.band !== 'exotic') {
+        return 'Scan Tuning only helps an exotic-band scan.';
+      }
       const found = surveyTarget(state, commanderId, params, location);
       if (typeof found === 'string') return found;
       const { system, body } = found;
@@ -259,8 +267,10 @@ export function placeScanKind(
       }
       const { system, body } = found;
       const systemId = system.system.id;
-      const { x, y, band } = task.params;
+      const { x, y, band, boost } = task.params;
       const n = scansOf(state, commanderId, systemId, body.id).length;
+      // Scan Tuning lowers this scan's noise on top of any Signature Profile.
+      const tuned = boost === undefined ? 1 : tuning.nutrillium.boosts.value[boost].effect;
       const reading = scanReading(
         state,
         commanderId,
@@ -268,7 +278,7 @@ export function placeScanKind(
         body,
         board,
         { n, x, y, band },
-        profiles,
+        (s, c, b, target) => profiles(s, c, b, target) * tuned,
       );
       const next = withScan(state, commanderId, systemId, body.id, {
         n,
@@ -288,6 +298,7 @@ export function placeScanKind(
           y,
           band,
           reading,
+          ...(boost === undefined ? {} : { boost }),
           remaining: scanBudget(next, commanderId, system, body, board, location).remaining,
         },
       };

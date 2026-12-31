@@ -6,7 +6,7 @@
 | Epic | E20 Founding and the home world |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0202](AR-0202-founding.md), [AR-0147](AR-0147-consumable-boosts.md) |
+| Depends on | [AR-0202](AR-0202-founding.md), [AR-0147](done/AR-0147-consumable-boosts.md) |
 | Canon | [0065](../lore/decisions/0065-the-home-world.md), [0040](../lore/decisions/0040-food-medicine-logistics.md) |
 | Branch | `feat-ar-0204-farming` |
 | PR | |

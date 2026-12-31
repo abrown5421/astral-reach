@@ -13,9 +13,28 @@ export {
   type NutrilliumId,
   type UnstableId,
 } from './behaviors.js';
+export {
+  ANCHOR_LINING,
+  BOOST_IDS,
+  BoostIdSchema,
+  BOOSTS,
+  boostAmount,
+  boostInput,
+  boostOf,
+  boostProblem,
+  ECHO_SCAN_TUNING,
+  LINE_CONTAINMENT,
+  NUTRILLIUM_FACTION_HOOKS,
+  type Boost,
+  type BoostId,
+  type BoostSystem,
+  type NutrilliumFactionHook,
+} from './boosts.js';
 export { NUTRILLIUM_COMMANDS, setVentOrder, ventNutrillium } from './commands.js';
+export { lineContainmentKind } from './lining.js';
 export {
   ensureIncidentWatch,
+  LINING_WORN_TIMER,
   NO_NUTRILLIUM_HOOKS,
   NUTRILLIUM_INCIDENT_TIMER,
   nutrilliumTimerKinds,

@@ -10724,6 +10724,260 @@
               "response": []
             },
             {
+              "name": "Boosts and what they cost",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: thirteen boosts, none affordable on arrival', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const boosts = pm.response.json().view.parts.nutrillium.boosts;",
+                      "  pm.expect(boosts.length).to.eql(13);",
+                      "  const lining = boosts.find((b) => b.id === 'anchor-lining');",
+                      "  pm.expect(lining.behavior).to.eql('nt-6');",
+                      "  pm.expect(lining.affordable).to.eql(false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/view",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "view"]
+                },
+                "description": "AR-0147: the consumable boosts (0102), each with the behavior it spends, how much and whether the Commander can afford it now."
+              },
+              "response": []
+            },
+            {
+              "name": "Containment Lining without NT-6 (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403', () => {",
+                      "  pm.response.to.have.status(403);",
+                      "  pm.expect(pm.response.json().error.message).to.include('NT-6 (Anchor)');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "commands"]
+                },
+                "description": "AR-0147: a boost needs its Nutrillium at the start; the vessel arrives with none of NT-6.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"line-containment\",\n  \"params\": {}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Grant 1 kg NT-6 (dev)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/galaxies/{{travGalaxyId}}/actions",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{travGalaxyId}}", "actions"]
+                },
+                "description": "Local and test only: `grant-dev-nutrillium` adds Nutrillium to the stock, as if refined, until refining exists (E15).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"grant-dev-nutrillium\",\n  \"commanderId\": \"{{travCommanderId}}\",\n  \"behavior\": \"nt-6\",\n  \"amount\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Start a Containment Lining",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: NT-6 spent', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const n = pm.response.json().view.parts.nutrillium;",
+                      "  pm.expect(n.behaviors.find((b) => b.id === 'nt-6').amount).to.be.closeTo(0.5, 0.001);",
+                      "  pm.expect(n.capacity).to.eql(5);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "commands"]
+                },
+                "description": "AR-0147: Engineering spends 0.5 kg NT-6 to line containment: more capacity for about 3 real days once the lining is done.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"line-containment\",\n  \"params\": {}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Skip 1 real hour",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/clock/skip",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock", "skip"]
+                },
+                "description": "Local and test only.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"real\": {\n    \"hours\": 1\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Containment lined",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: capacity 7 kg', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().view.parts.nutrillium.capacity).to.eql(7);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/view",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "view"]
+                },
+                "description": "AR-0147: the lining adds 2 kg of containment until it wears out."
+              },
+              "response": []
+            },
+            {
               "name": "Reset the clock",
               "event": [
                 {
@@ -11467,7 +11721,7 @@
         },
         {
           "name": "Dev actions",
-          "description": "Dev actions (AR-0041): debug changes with their own channel, never the command path. Run `npm run dev:galaxy` first. The built-in `add-dev-note` adds a note to any Commander, and `grant-dev-unlock` raises a Commander's interface stage or adds an unlock key (AR-0057), `grant-dev-milestone` awards milestones up to a number (AR-0113), `set-dev-milestone-facts` sets stand-in milestone facts (AR-0117), and `change-dev-favor` changes favor with one holder (AR-0118); later epics add real ones (grant materials, reveal the map).",
+          "description": "Dev actions (AR-0041): debug changes with their own channel, never the command path. Run `npm run dev:galaxy` first. The built-in `add-dev-note` adds a note to any Commander, and `grant-dev-unlock` raises a Commander's interface stage or adds an unlock key (AR-0057), `grant-dev-milestone` awards milestones up to a number (AR-0113), `set-dev-milestone-facts` sets stand-in milestone facts (AR-0117), `change-dev-favor` changes favor with one holder (AR-0118), and `grant-dev-nutrillium` adds Nutrillium to a Commander's stock (AR-0147); later epics add real ones (grant materials, reveal the map).",
           "item": [
             {
               "name": "Run a dev action",

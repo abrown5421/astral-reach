@@ -2,7 +2,7 @@
 // the task framework (AR-0102), which gives it back in full if the task is cancelled.
 
 import type { TaskInputKind } from '../departments/index.js';
-import { NutrilliumIdSchema } from './behaviors.js';
+import { behaviorLabel, NutrilliumIdSchema } from './behaviors.js';
 import { addNutrillium, takeNutrillium } from './store.js';
 import { availableNutrillium } from './stock.js';
 
@@ -23,6 +23,7 @@ const input: TaskInputKind = {
     takeNutrillium(state, commanderId, behavior(id), amount, now),
   give: (state, commanderId, id, amount, now) =>
     addNutrillium(state, commanderId, behavior(id), amount, now).state,
+  label: (id) => (NutrilliumIdSchema.safeParse(id).success ? behaviorLabel(behavior(id)) : id),
 };
 
 export const NUTRILLIUM_INPUT: TaskInputKind = Object.freeze(input);
