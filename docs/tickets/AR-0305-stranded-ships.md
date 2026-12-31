@@ -6,7 +6,7 @@
 | Epic | E31 Distress beacons |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0151](AR-0151-stranding-and-residual-ore.md), [AR-0301](AR-0301-beacon-range-and-broadcast.md) |
+| Depends on | [AR-0151](done/AR-0151-stranding-and-residual-ore.md), [AR-0301](AR-0301-beacon-range-and-broadcast.md) |
 | Canon | [0086](../lore/decisions/0086-distress-beacons.md), [0022](../lore/decisions/0022-stranding-recovery.md) |
 | Branch | `feat-ar-0305-stranded-ships` |
 | PR | |
