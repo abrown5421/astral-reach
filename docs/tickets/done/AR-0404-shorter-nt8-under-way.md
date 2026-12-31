@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E14 Travel and Nutrillium |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0148](done/AR-0148-in-system-travel.md) |
-| Canon | [travel.md](../lore/mechanics/travel.md), [0017](../lore/decisions/0017-travel-and-jump-drive.md), Q97 |
+| Depends on | [AR-0148](AR-0148-in-system-travel.md) |
+| Canon | [travel.md](../../lore/mechanics/travel.md), [0017](../../lore/decisions/0017-travel-and-jump-drive.md), Q97 |
 | Branch | `feat-ar-0404-shorter-nt8-under-way` |
-| PR | (added when opened) |
+| PR | [#211](https://github.com/abrown5421/astral-reach/pull/211) |
 
 ## Context
 
