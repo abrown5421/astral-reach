@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0153](AR-0153-travel-tests-and-scenario.md) — Travel tests and scenario (E14)
+*(none)*
 
 ### In review
 *(none)*
@@ -313,6 +313,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0153](done/AR-0153-travel-tests-and-scenario.md) — Travel tests and scenario (E14)
 - [AR-0152](done/AR-0152-travel-ui.md) — Travel UI (E14)
 - [AR-0151](done/AR-0151-stranding-and-residual-ore.md) — Stranding and residual ore (E14)
 - [AR-0150](done/AR-0150-jumps.md) — Jumps (E14)
