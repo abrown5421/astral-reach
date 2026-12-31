@@ -3847,6 +3847,47 @@ export const tuning = defineTuning({
         "Medicine (AR-0169; 0041 79f–79h, 0042 80f, 0074): the milestone from which treatment research opens (it also needs samples: an outbreak of that type) and its base time (about 8 real hours); resistance's reductions by level (0042 80f, never full immunity), a level's base time (times the level being reached) and its Medical Extracts (kg, times the level); and one batch of medical supplies (kg of cargo in, Medpacs or doses out, base time a batch): Medpacs from common materials, the A.R.I. standard treatment from Medical Extracts, and the better treatment from Solace Lichen, more doses a batch.",
       source: { question: 'Q95' },
     }),
+    lab: entry({
+      schema: z.strictObject({
+        symptoms: z.number().int().min(1).max(5),
+        spreadsBy: z.number().int().min(1).max(5),
+        tests: z.strictObject({
+          culture: z.strictObject({ time: GameDurationSchema, medpacs: z.number().int().min(0) }),
+          stain: z.strictObject({ time: GameDurationSchema, medpacs: z.number().int().min(0) }),
+          'sequencing-panel': z.strictObject({
+            time: GameDurationSchema,
+            medpacs: z.number().int().min(0),
+          }),
+          'exposure-tracing': z.strictObject({
+            time: GameDurationSchema,
+            medpacs: z.number().int().min(0),
+          }),
+        }),
+        trial: z.strictObject({
+          time: GameDurationSchema,
+          doseShare: z.number().positive().max(1),
+        }),
+        identifiedResearch: z.number().positive().max(1),
+        targetedDoses: z.number().positive().max(1),
+      }),
+      value: {
+        symptoms: 2,
+        spreadsBy: 4,
+        tests: {
+          culture: { time: gameDays(15), medpacs: 2 },
+          stain: { time: gameDays(8), medpacs: 1 },
+          'sequencing-panel': { time: gameDays(15), medpacs: 3 },
+          'exposure-tracing': { time: gameDays(11), medpacs: 0 },
+        },
+        trial: { time: gameDays(11), doseShare: 0.5 },
+        identifiedResearch: 0.25,
+        targetedDoses: 0.5,
+      },
+      unit: 'amount',
+      description:
+        "The pathogen puzzle (AR-0170; 0078 98d): symptoms per pathogen (of five; an outbreak presents one) and the exposure sources each can come by (of five); each lab test's base time (game days: about an hour, 30 minutes, an hour and 45 minutes) and Medpacs; the treatment trial's base time and the share of a treatment's doses it uses; how much of treatment research's time is left once a pathogen of that type is identified; and the share of doses a targeted treatment (a Treatment Protocol) needs.",
+      source: { question: 'Q105' },
+    }),
     cryoBurn: entry({
       schema: z.number().positive(),
       value: 0.01,

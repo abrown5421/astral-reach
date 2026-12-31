@@ -52,12 +52,13 @@ import {
   GalaxyStateV36Schema,
   GalaxyStateV37Schema,
   GalaxyStateV38Schema,
+  GalaxyStateV39Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 38,
+  currentVersion: 39,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -98,6 +99,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     36: GalaxyStateV36Schema,
     37: GalaxyStateV37Schema,
     38: GalaxyStateV38Schema,
+    39: GalaxyStateV39Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -413,6 +415,24 @@ export const GALAXY_DOCUMENT = defineDocumentType({
       ...doc,
       schemaVersion: 38 as const,
       medicine: {},
+    })),
+    // 38 → 39 (AR-0170): outbreaks gain what the lab knows. Nothing yet: no lab test had run and no
+    // pathogen had been named.
+    38: migration(GalaxyStateV38Schema, GalaxyStateV39Schema, (doc) => ({
+      ...doc,
+      schemaVersion: 39 as const,
+      outbreaks: Object.fromEntries(
+        Object.entries(doc.outbreaks).map(([id, own]) => [
+          id,
+          {
+            ...own,
+            list: own.list.map((o) => ({
+              ...o,
+              lab: { results: {}, ruledOut: [], identified: false },
+            })),
+          },
+        ]),
+      ),
     })),
   },
 });

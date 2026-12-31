@@ -23,9 +23,11 @@ import type { CommanderId, GalaxyState } from '../galaxy/index.js';
 import { materialInputs } from '../materials/input.js';
 import { cargoAmount, takeCargo } from '../materials/stockpile.js';
 import { currentMilestone } from '../milestones/engine.js';
+import type { GameDuration } from '../time/index.js';
 import { tuning } from '../tuning/index.js';
 import { storesOf, withStores } from './manifest.js';
 import type { CommanderMedicine } from './medicine-schema.js';
+import { makeProtocol, profiledPathogens } from './pathogen-artifacts.js';
 import { INFECTION_TYPES, type InfectionType } from './pathogens.js';
 
 export const RESEARCH_TREATMENT = 'research-treatment';
@@ -147,18 +149,30 @@ export function researchTreatmentKind(): TaskKind {
     lead: 'medical',
     support: 'science',
     params: TypeParamsSchema,
-    baseDuration: () => tuning.survival.medicine.value.researchTime,
+    // An identified pathogen of the type cuts the research sharply (0078 98d, AR-0170).
+    baseDuration: (params, state, commanderId) => {
+      const time = tuning.survival.medicine.value.researchTime;
+      const known = profiledPathogens(state, commanderId, params.type).length > 0;
+      return known ? ((time * tuning.survival.lab.value.identifiedResearch) as GameDuration) : time;
+    },
     check: (state, commanderId, params) => researchProblem(state, commanderId, params.type),
-    complete: (state, commanderId, task) => {
+    complete: (state, commanderId, task, { now }) => {
       const m = medicineOf(state, commanderId);
       const type = task.params.type;
-      const next = m.researched.includes(type)
+      let next = m.researched.includes(type)
         ? state
         : withMedicine(state, commanderId, {
             ...m,
             researched: INFECTION_TYPES.filter((t) => t === type || m.researched.includes(t)),
           });
-      return { state: next, readouts: { type, treatment: TREATMENT_FOR[type] } };
+      // Each identified pathogen of the type gets its targeted treatment (AR-0170).
+      const protocols: string[] = [];
+      for (const pathogen of profiledPathogens(next, commanderId, type)) {
+        const made = makeProtocol(next, commanderId, pathogen, RESEARCH_TREATMENT, now);
+        next = made.state;
+        if (made.artifactId !== null) protocols.push(made.artifactId);
+      }
+      return { state: next, readouts: { type, treatment: TREATMENT_FOR[type], protocols } };
     },
   });
 }
@@ -320,15 +334,17 @@ export function standingOrders(
   commanderId: CommanderId,
   type: InfectionType,
   doses: number,
+  /** Doses of the matching treatment: fewer when targeted (a Treatment Protocol, AR-0170). */
+  treatmentDoses: number = doses,
 ): OrderOutcome {
   const m = medicineOf(state, commanderId);
   const treatment = TREATMENT_FOR[type];
-  if (m.researched.includes(type) && m.supplies[treatment] >= doses) {
+  if (m.researched.includes(type) && m.supplies[treatment] >= treatmentDoses) {
     return {
       kind: 'cured',
-      state: changeSupply(state, commanderId, treatment, -doses),
+      state: changeSupply(state, commanderId, treatment, -treatmentDoses),
       treatment,
-      doses,
+      doses: treatmentDoses,
     };
   }
   let next = state;

@@ -8,6 +8,7 @@
 import { z } from 'zod';
 import { NutrilliumIdSchema } from '../nutrillium/behaviors.js';
 import { ProcessVariantSchema, SettingsSchema } from '../refining/refinery-schema.js';
+import { InfectionTypeSchema } from '../survival/medicine-schema.js';
 import type { ArtifactKind } from './schema.js';
 
 const PlotSchema = z.strictObject({ x: z.number().int().min(0), y: z.number().int().min(0) });
@@ -55,8 +56,24 @@ export const ProcessPayloadSchema = z.strictObject({
 });
 export type ProcessPayload = z.infer<typeof ProcessPayloadSchema>;
 
+/** A Pathogen Profile (0078 98d): a saved identification of one of the galaxy's pathogens. */
+export const PathogenProfilePayloadSchema = z.strictObject({
+  pathogenId: z.string().min(1),
+  type: InfectionTypeSchema,
+});
+export type PathogenProfilePayload = z.infer<typeof PathogenProfilePayloadSchema>;
+
+/** A Treatment Protocol (0078 98d): the targeted treatment for an identified pathogen. */
+export const TreatmentProtocolPayloadSchema = z.strictObject({
+  pathogenId: z.string().min(1),
+  type: InfectionTypeSchema,
+});
+export type TreatmentProtocolPayload = z.infer<typeof TreatmentProtocolPayloadSchema>;
+
 export const ARTIFACT_PAYLOADS: Partial<Record<ArtifactKind, z.ZodType>> = {
   'survey-chart': SurveyChartPayloadSchema,
   'signature-profile': SignatureProfilePayloadSchema,
   process: ProcessPayloadSchema,
+  'pathogen-profile': PathogenProfilePayloadSchema,
+  'treatment-protocol': TreatmentProtocolPayloadSchema,
 };

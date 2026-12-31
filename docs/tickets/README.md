@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0170](AR-0170-pathogen-puzzle.md) — Pathogen puzzle (E16)
 
 ### In review
 *(none)*
@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0170](AR-0170-pathogen-puzzle.md) — Pathogen puzzle (E16)
 - [AR-0171](AR-0171-survival-ui.md) — Survival UI (E16)
 - [AR-0172](AR-0172-survival-tests-and-scenario.md) — Survival tests and scenario (E16)
 - [AR-0173](AR-0173-awakening-and-the-call.md) — Awakening and the call from Engineering (E17)
