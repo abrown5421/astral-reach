@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0135](AR-0135-estimates-and-capability.md) — Estimates and survey capability (E13)
+*(none)*
 
 ### In review
 *(none)*
@@ -331,6 +331,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0135](done/AR-0135-estimates-and-capability.md) — Estimates and survey capability (E13)
 - [AR-0134](done/AR-0134-survey-levels.md) — Survey levels (E13)
 - [AR-0133](done/AR-0133-system-sweep.md) — System Sweep (E13)
 - [AR-0132](done/AR-0132-knowledge-model.md) — Knowledge model (E13)

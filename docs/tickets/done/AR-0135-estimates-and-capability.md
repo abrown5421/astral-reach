@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E13 Exploring and surveying |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0134](done/AR-0134-survey-levels.md), [AR-0113](done/AR-0113-unlock-registry.md) |
-| Canon | [0054](../lore/decisions/0054-exploring-a-system.md) (8g), [0100](../lore/decisions/0100-surveying-details.md) (S3) |
+| Depends on | [AR-0134](AR-0134-survey-levels.md), [AR-0113](AR-0113-unlock-registry.md) |
+| Canon | [0054](../../lore/decisions/0054-exploring-a-system.md) (8g), [0100](../../lore/decisions/0100-surveying-details.md) (S3) |
 | Branch | `feat-ar-0135-estimates-and-capability` |
-| PR | |
+| PR | [#191](https://github.com/abrown5421/astral-reach/pull/191) |
 
 ## Context
 
@@ -22,7 +22,7 @@ Survey results are estimates with a range; deeper surveys and better capability 
 3. Re-surveying with better capability narrows the stored level's estimate.
 4. Estimates are formatted for the view (e.g. "iron, roughly 2,000–6,000 t").
 5. Numbers are provisional entries in the tuning module tagged **Q105** (AR-0004).
-6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
