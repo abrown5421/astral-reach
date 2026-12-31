@@ -314,6 +314,7 @@ describe('the Local Star Chart', () => {
           color: 'yellow',
           companions: 1,
           distance: 13,
+          offset: { x: 13, y: 0 },
           visited: false,
           charted: true,
         },
@@ -326,7 +327,175 @@ describe('the Local Star Chart', () => {
     const cells = within(table)
       .getAllByRole('cell')
       .map((c) => c.textContent);
-    expect(cells).toEqual(['PMG-5228', 'Yellow dwarf with 1 companion', '13 ly', 'Charted']);
+    expect(cells).toEqual(['PMG-5228', 'Yellow dwarf with 1 companion', '13 ly', 'Charted', '—']);
+  });
+});
+
+describe('travel (AR-0152)', () => {
+  const STAR_ID = 's-9-4:19-6:3';
+  const travel = (overrides: Record<string, unknown> = {}) => ({
+    systemId: SYSTEM_ID,
+    bodyId: null,
+    underWay: null,
+    destinations: [
+      {
+        bodyId: 'b2',
+        designation: 'PMG-3906 c',
+        au: 1.2,
+        nt8: 0.5,
+        nt8Time: gameHours(14),
+        thrusterTime: gameDays(72),
+        problem: null,
+        affordable: true,
+      },
+    ],
+    jumping: null,
+    jumps: [],
+    residualOre: { kg: 200, floor: 200, problem: null },
+    stranded: null,
+    ...overrides,
+  });
+  const chart = {
+    fromSystemId: SYSTEM_ID,
+    range: 15,
+    stars: [
+      {
+        systemId: STAR_ID,
+        code: 'PMG-5228',
+        starClass: 'yellow-dwarf',
+        color: 'yellow',
+        companions: 0,
+        distance: 13,
+        offset: { x: 12, y: -5 },
+        visited: false,
+        charted: true,
+      },
+    ],
+  };
+  const jump = {
+    systemId: STAR_ID,
+    code: 'PMG-5228',
+    ly: 13,
+    nt9: 1,
+    left: 0.05,
+    risk: 0,
+    warning: 'Only 0.05 kg NT-9 would be left, less than any jump.',
+    problem: null,
+    affordable: true,
+  };
+  const withParts = (parts: Record<string, unknown>) => ({
+    [VIEW_PATH]: () => Response.json({ view: view(parts) }),
+  });
+
+  beforeEach(() => {
+    screenWidth(false);
+    localStorage.clear();
+    vi.spyOn(HTMLCanvasElement.prototype, 'getBoundingClientRect').mockReturnValue(
+      DOMRect.fromRect({ x: 0, y: 0, width: 800, height: 600 }),
+    );
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('plots a course to a body on NT-8 or the Conventional Thrusters, with cost and time', async () => {
+    const api = setUp('system', withParts({ travel: travel() }));
+    await choose('PMG-3906 c, planet');
+    const body = await panel('PMG-3906 c');
+    const section = within(body).getByRole('region', { name: 'Travel' });
+    expect(within(section).getByText(/0\.5 kg NT-8 · 14 hours/)).toBeDefined();
+    expect(within(section).getByText(/No NT-8 · 2 months/)).toBeDefined();
+    await userEvent.click(
+      within(section).getByRole('button', { name: 'Plot course on Conventional Thrusters' }),
+    );
+    expect(await sent(api)).toEqual({
+      type: 'start-task',
+      kind: 'plot-course',
+      params: { bodyId: 'b2', drive: 'conventional-thrusters' },
+    });
+  });
+
+  it('holds back NT-8 when there isn’t enough, and shows why', async () => {
+    const [destination] = travel().destinations;
+    setUp(
+      'system',
+      withParts({ travel: travel({ destinations: [{ ...destination, affordable: false }] }) }),
+    );
+    await choose('PMG-3906 c, planet');
+    const section = within(await panel('PMG-3906 c')).getByRole('region', { name: 'Travel' });
+    const nt8 = within(section).getByRole('button', { name: 'Plot course on NT-8' });
+    expect((nt8 as HTMLButtonElement).disabled).toBe(true);
+    expect(within(section).getByText('Not enough NT-8: the trip needs 0.5 kg.')).toBeDefined();
+  });
+
+  it('counts down a course under way and cancels it', async () => {
+    const underWay = { taskId: 'task-3', bodyId: 'b2', drive: 'nt-8', endsAt: NOW + 600_000 };
+    const api = setUp('system', withParts({ travel: travel({ underWay }) }));
+    await choose('PMG-3906 c, planet');
+    const section = within(await panel('PMG-3906 c')).getByRole('region', { name: 'Travel' });
+    expect(within(section).getByRole('timer', { name: /Under way to PMG-3906 c/ })).toBeDefined();
+    await userEvent.click(within(section).getByRole('button', { name: 'Cancel course' }));
+    expect(await sent(api)).toEqual({ type: 'cancel-task', taskId: 'task-3' });
+  });
+
+  it('says where the vessel is', async () => {
+    setUp('system', withParts({ travel: travel({ bodyId: 'b1' }) }));
+    await choose('Your vessel');
+    expect(await screen.findByText('The vessel orbits PMG-3906 b.')).toBeDefined();
+  });
+
+  it('jumps from the star chart, warning first when the jump would strand the vessel', async () => {
+    const api = setUp(
+      'system/star-chart',
+      withParts({ starChart: chart, travel: travel({ jumps: [jump] }) }),
+    );
+    const table = await screen.findByRole('table', { name: 'Stars in range' });
+    expect(within(table).getByText(/Only 0\.05 kg NT-9 would be left/)).toBeDefined();
+    expect(screen.getByRole('img', { name: /Jump range: 15 light-years, 1 stars/ })).toBeDefined();
+    await userEvent.click(within(table).getByRole('button', { name: 'Jump (1 kg NT-9)' }));
+    expect(await sent(api)).toEqual({
+      type: 'start-task',
+      kind: 'jump',
+      params: { systemId: STAR_ID },
+    });
+  });
+
+  it('counts down a jump and cancels it before it fires', async () => {
+    const jumping = { taskId: 'task-4', systemId: STAR_ID, endsAt: NOW + 90_000 };
+    const api = setUp(
+      'system/star-chart',
+      withParts({ starChart: chart, travel: travel({ jumping, jumps: [jump] }) }),
+    );
+    expect(await screen.findByRole('timer', { name: /Jump fires in/ })).toBeDefined();
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel jump' }));
+    expect(await sent(api)).toEqual({ type: 'cancel-task', taskId: 'task-4' });
+  });
+
+  it('shows stranding with its ways out and refines residual ore', async () => {
+    const stranded = {
+      systemId: SYSTEM_ID,
+      nt9: 0.05,
+      needed: 1,
+      nearest: { systemId: STAR_ID, ly: 13 },
+      waysOut: [
+        { kind: 'residual-ore', ore: 200, floor: 200, batchNt9: 0.5, batchTime: gameDays(365) },
+        { kind: 'distress-beacon', available: false },
+      ],
+    };
+    const api = setUp(
+      'system/star-chart',
+      withParts({ starChart: chart, travel: travel({ stranded }) }),
+    );
+    expect(await screen.findByText(/the shortest jump out needs 1 kg/)).toBeDefined();
+    expect(screen.getByText(/a distress beacon \(not yet available\)/)).toBeDefined();
+    await userEvent.click(screen.getByRole('button', { name: 'Refine residual ore' }));
+    expect(await sent(api)).toEqual({
+      type: 'start-task',
+      kind: 'refine-residual-ore',
+      params: {},
+    });
   });
 });
 
@@ -338,7 +507,7 @@ describe('the system map layout', () => {
     ]);
     const system = k.systems[0];
     if (system === undefined) throw new Error('no system');
-    const layout = systemLayout(system, false);
+    const layout = systemLayout(system, null);
     expect(layout.objects.map((o) => o.id)).toEqual(['star', 'b1', 'b1-m1']);
     const [, planet, moon] = layout.objects;
     expect(Math.hypot(planet?.x ?? 0, planet?.y ?? 0)).toBeCloseTo(60);
@@ -347,6 +516,20 @@ describe('the system map layout', () => {
     ).toBeCloseTo(16);
     expect(angleOf('b1')).toBe(angleOf('b1'));
     expect(layout.bounds.maxX).toBeGreaterThan(60);
+  });
+
+  it('puts the vessel by the body it orbits, or near the star', () => {
+    const system = knowledge([body('b1', 'X b', { orbit: 4 })]).systems[0];
+    if (system === undefined) throw new Error('no system');
+    const at = systemLayout(system, { bodyId: 'b1' }).objects;
+    const planet = at.find((o) => o.id === 'b1');
+    const vessel = at.find((o) => o.id === 'vessel');
+    expect(
+      Math.hypot((vessel?.x ?? 0) - (planet?.x ?? 0), (vessel?.y ?? 0) - (planet?.y ?? 0)),
+    ).toBeLessThan(30);
+    const near = systemLayout(system, { bodyId: null }).objects.find((o) => o.id === 'vessel');
+    expect(near?.x).toBe(0);
+    expect(systemLayout(system, null).objects.some((o) => o.id === 'vessel')).toBe(false);
   });
 
   it('shows a name beside its designation', () => {

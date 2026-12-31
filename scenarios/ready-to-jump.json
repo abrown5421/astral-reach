@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "generatorVersion": 1,
+  "name": "ready-to-jump",
+  "description": "Commander a with a repaired jump drive (dev action), the Local Star Chart (milestone 2, dev action) and NT-8 and NT-9 in stock, plus 7 kg of NT-4 against 5 kg of containment so 2 kg sits outside, decaying (AR-0146 to AR-0152). Open the System panel to plot a course to a body, the Local Star Chart to jump or cancel a jump, and the Nutrillium panel to vent the overflow.",
+  "seed": "ready-to-jump",
+  "steps": [
+    { "step": "add-commander", "label": "a" },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": { "type": "grant-dev-milestone", "commanderId": "commander-a", "number": 2 }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": { "type": "repair-dev-jump-drive", "commanderId": "commander-a" }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "grant-dev-nutrillium",
+        "commanderId": "commander-a",
+        "behavior": "nt-8",
+        "amount": 5
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "grant-dev-nutrillium",
+        "commanderId": "commander-a",
+        "behavior": "nt-9",
+        "amount": 3
+      }
+    },
+    { "step": "command", "as": "a", "command": { "type": "set-vent-order", "order": "keep" } },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "grant-dev-nutrillium",
+        "commanderId": "commander-a",
+        "behavior": "nt-4",
+        "amount": 7
+      }
+    },
+    {
+      "step": "expect",
+      "as": "a",
+      "view": {
+        "parts": {
+          "jumpDrive": { "stage": 1, "repaired": true, "damaged": [] },
+          "nutrillium": { "capacity": 5, "ventOrder": "keep" },
+          "travel": { "jumping": null, "stranded": null }
+        }
+      }
+    }
+  ]
+}

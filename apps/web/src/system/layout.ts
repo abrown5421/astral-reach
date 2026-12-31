@@ -58,8 +58,16 @@ function sizeOf(body: KnownBody): number {
   return Math.min(14, 3 + 2.5 * Math.sqrt(body.radius));
 }
 
-/** The map's objects for one system: the star, every known body, and the vessel if it's here. */
-export function systemLayout(system: KnownSystem, vesselHere: boolean): SystemLayout {
+/** Where the vessel is in a system: at a body, or holding near the star (null). */
+export interface VesselSpot {
+  readonly bodyId: string | null;
+}
+
+/**
+ * The map's objects for one system: the star, every known body, and the vessel if it's here (at
+ * its body, or near the star while holding there or under way).
+ */
+export function systemLayout(system: KnownSystem, vessel: VesselSpot | null): SystemLayout {
   const star = system.stars[0];
   const objects: SystemObject[] = [
     {
@@ -123,14 +131,14 @@ export function systemLayout(system: KnownSystem, vesselHere: boolean): SystemLa
       orbitRadius: null,
     });
   }
-  if (vesselHere) {
-    // The vessel holds station near the star until in-system travel (E14) moves it to a body.
+  if (vessel !== null) {
+    const at = vessel.bodyId === null ? undefined : objects.find((o) => o.bodyId === vessel.bodyId);
     objects.push({
       id: 'vessel',
       kind: 'vessel',
       bodyId: null,
-      x: 0,
-      y: -(STAR_RADIUS + 22),
+      x: at === undefined ? 0 : at.x + at.radius + 10,
+      y: at === undefined ? -(STAR_RADIUS + 22) : at.y - at.radius - 10,
       radius: 6,
       label: 'Your vessel',
       tag: 'Vessel',
