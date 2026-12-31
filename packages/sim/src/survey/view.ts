@@ -6,9 +6,10 @@ import { z } from 'zod';
 import type { GalaxyState } from '../galaxy/index.js';
 import { GameDurationSchema } from '../time/index.js';
 import { viewPart } from '../views/index.js';
-import { estimateAmount, placement } from './estimates.js';
+import { estimateAmount, groupThousands, placement } from './estimates.js';
 import { galaxyOf, surveyedSystem } from './generation.js';
-import { scanView, ScanViewSchema } from './scans.js';
+import { samplesOf, struckDeposits } from './samples.js';
+import { scanView, ScanViewSchema } from './scan-view.js';
 import { bodyKind, knownSystemIds, systemView } from './knowledge.js';
 import type { LocationProvider } from './location.js';
 import {
@@ -94,14 +95,27 @@ function revealed(
   const regions = detail?.regions.regions ?? [];
   const biosphere = biosphereOf(state, system, body, physics);
   const key = { systemId: system.system.id, bodyId: body.id };
-  const detailed = detailedFacts(biosphere, regions, detail?.deposits ?? [], (deposit) =>
-    estimateAmount(
+  // A deposit struck on its core is known exactly (AR-0139); the rest are estimates.
+  const struck =
+    samplesOf(state, commanderId, key.systemId, body.id).length === 0
+      ? []
+      : struckDeposits(state, commanderId, system, body);
+  const detailed = detailedFacts(biosphere, regions, detail?.deposits ?? [], (deposit) => {
+    const exact = struck.find((d) => d.id === deposit.id);
+    if (exact !== undefined) {
+      return {
+        low: exact.amount,
+        high: exact.amount,
+        text: `exactly ${groupThousands(exact.amount)} kg`,
+      };
+    }
+    return estimateAmount(
       deposit.amount,
       level === 2 ? 2 : 3,
       capability,
       placement(state, commanderId, { ...key, depositId: deposit.id }),
-    ),
-  );
+    );
+  });
   if (level === 2) return { orbital, detailed, ground: null };
   return {
     orbital,

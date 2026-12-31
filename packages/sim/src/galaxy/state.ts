@@ -9,7 +9,7 @@
 import { z } from 'zod';
 import { ArtifactIdSchema, ArtifactSchema } from '../artifacts/schema.js';
 import { ChangeIndexSchema } from '../changes/schema.js';
-import { CommanderScansSchema } from '../survey/scan-schema.js';
+import { CommanderScansSchema, CommanderScansV1Schema } from '../survey/scan-schema.js';
 import { GameEventSchema } from '../commands/events.js';
 import { CommanderDepartmentsSchema, CommanderDepartmentsV1Schema } from '../departments/schema.js';
 import { CommanderTasksSchema } from '../departments/tasks-schema.js';
@@ -353,11 +353,21 @@ export const GalaxyStateV22Schema = GalaxyStateV21Schema.extend({
 export const GalaxyStateV23Schema = GalaxyStateV22Schema.extend({
   schemaVersion: z.literal(23),
   /** Each Commander's scan boards, keyed `<systemId>/<bodyId>`. */
+  scans: z.record(CommanderIdSchema, CommanderScansV1Schema),
+});
+
+/**
+ * Version 24 (AR-0139): each scan board also keeps its Core Samples (0100 S4). Otherwise the same
+ * as version 23.
+ */
+export const GalaxyStateV24Schema = GalaxyStateV23Schema.extend({
+  schemaVersion: z.literal(24),
+  /** Each Commander's scan boards, keyed `<systemId>/<bodyId>`. */
   scans: z.record(CommanderIdSchema, CommanderScansSchema),
 });
 
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV23Schema;
+export const GalaxyStateSchema = GalaxyStateV24Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -394,7 +404,7 @@ export function createGalaxyState(
     enrollment = { status: 'closed', windowEndsAt: now, closedAt: now },
   } = options;
   return GalaxyStateSchema.parse({
-    schemaVersion: 23,
+    schemaVersion: 24,
     generatorVersion,
     templateVersion,
     galaxyId,

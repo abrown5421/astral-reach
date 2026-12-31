@@ -253,6 +253,7 @@ describe('the dev task kinds and the view (AR-0102)', () => {
       'detailed-survey',
       'ground-survey',
       'place-scan',
+      'core-sample',
     ]);
     const dev = gameRules({ dev: true });
     expect(Object.keys(dev.tasks.kinds)).toContain('dev-drill-engineering');
@@ -294,6 +295,7 @@ describe('the dev task kinds and the view (AR-0102)', () => {
     expect(science?.taskKinds).toEqual([
       { id: 'detailed-survey', name: 'Detailed survey', support: 'telemetry' },
       { id: 'ground-survey', name: 'Ground survey', support: 'tactical' },
+      { id: 'core-sample', name: 'Core Sample', support: null },
       { id: 'dev-drill-science', name: 'Drill (dev)', support: null },
       { id: 'dev-joint-sweep', name: 'Joint sweep (dev)', support: 'tactical' },
     ]);

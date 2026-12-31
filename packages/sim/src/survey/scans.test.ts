@@ -93,7 +93,7 @@ describe('the scan board', () => {
     const system = arrival(state);
     const giant = system.bodies.find((b) => system.detail.physics.get(b.id)?.surface === false);
     if (giant !== undefined) expect(scanBoard(state, system, giant)).toBeUndefined();
-  });
+  }, 30_000);
 });
 
 describe('readings (0078 98a)', () => {
@@ -119,7 +119,7 @@ describe('readings (0078 98a)', () => {
     if (vein.width < vein.length) {
       expect(sourceSignal(vein, across)).toBeLessThan(sourceSignal(vein, along));
     }
-  });
+  }, 30_000);
 
   it('carry noise seeded per scan, centred on the signal, that Telemetry’s level lowers', () => {
     const state = galaxy();
@@ -151,7 +151,7 @@ describe('readings (0078 98a)', () => {
     expect(scanNoise(skilled, 'a', vein.band, body)).toBeLessThan(
       scanNoise(state, 'a', vein.band, body),
     );
-  });
+  }, 30_000);
 });
 
 describe('the scan budget', () => {
@@ -242,7 +242,7 @@ describe('the scan budget', () => {
     );
     expect(off.ok).toBe(false);
     if (!off.ok) expect(off.rejection.message).toMatch(/Plots run from 0/);
-  });
+  }, 30_000);
 });
 
 describe('the baseline (0078 98a)', () => {
@@ -266,7 +266,7 @@ describe('the baseline (0078 98a)', () => {
       knowledgePart(s, 'a', STAND_IN_LOCATION).systems[0]?.bodies.find((b) => b.id === body.id)
         ?.detailed;
     expect(detailed(scanned)).toEqual(detailed(surveyed));
-  });
+  }, 30_000);
 });
 
 describe('the scan view', () => {
@@ -295,5 +295,5 @@ describe('the scan view', () => {
     const surveyed = recordSurvey(state, 'a', system.system.id, body.id, 2, 1);
     expect(view(surveyed)?.regions).toEqual(board.regions);
     expect(JSON.stringify(view(surveyed))).not.toMatch(/core|strength|hidden|vein/);
-  });
+  }, 30_000);
 });

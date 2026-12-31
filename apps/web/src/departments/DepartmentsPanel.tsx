@@ -37,6 +37,7 @@ const STARTED_ELSEWHERE: ReadonlySet<string> = new Set([
   'detailed-survey',
   'ground-survey',
   'place-scan',
+  'core-sample',
 ]);
 
 function departmentsPart(loaded: LoadedView): DepartmentsPart | null {

@@ -9966,6 +9966,135 @@
               "response": []
             },
             {
+              "name": "Take a Core Sample",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: the Core Sample is queued or starts', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const kinds = pm.response.json().events.map((e) => e.kind);",
+                      "  pm.expect(kinds.includes('task-started') || kinds.includes('task-queued')).to.eql(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{survGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{survGalaxyId}}", "commands"]
+                },
+                "description": "AR-0139: spends a scan point at a plot. On a deposit's core: the exact amount and the best plot; else \"vein edge\" or \"off vein\". Science, about 30–60 minutes.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"core-sample\",\n  \"params\": {\n    \"bodyId\": \"{{survBodyId}}\",\n    \"x\": 3,\n    \"y\": 2\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Skip 3 hours",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/clock/skip",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock", "skip"]
+                },
+                "description": "Local and test only.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"real\": {\n    \"hours\": 3\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "The Core Sample is on the board",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: one sample, two points spent', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const body = pm.response.json().view.parts.knowledge.systems[0].bodies.find((b) => b.id === pm.environment.get('survBodyId'));",
+                      "  pm.expect(body.scan.samples).to.have.length(1);",
+                      "  pm.expect(['core', 'vein-edge', 'off-vein']).to.include(body.scan.samples[0].result);",
+                      "  pm.expect(body.scan.remaining).to.eql(body.scan.budget - 2);",
+                      "  pm.expect(body.scan.struck.length).to.eql(body.scan.samples[0].result === 'core' ? 1 : 0);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{survGalaxyId}}/view",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{survGalaxyId}}", "view"]
+                },
+                "description": "AR-0139: the board lists each Core Sample's result, and any deposit struck on its core with its exact amount and best plot."
+              },
+              "response": []
+            },
+            {
               "name": "Land on a giant (403)",
               "event": [
                 {
