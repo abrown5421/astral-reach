@@ -58,6 +58,13 @@ export interface HuntHooks {
     poisoning: { readonly speciesId: string; readonly count: number },
     now: number,
   ) => { readonly state: GalaxyState; readonly events: readonly EventInput[] };
+  /** The prey hurt `count` of the hunting party. */
+  readonly wounded: (
+    state: GalaxyState,
+    commanderId: CommanderId,
+    wounding: { readonly speciesId: string; readonly count: number },
+    now: number,
+  ) => { readonly state: GalaxyState; readonly events: readonly EventInput[] };
   /** The hunt exposed the crew to the species' diseases. */
   readonly exposed: (
     state: GalaxyState,
@@ -75,7 +82,11 @@ export interface HuntHooks {
 const unchanged = (state: GalaxyState) => ({ state, events: [] });
 
 /** No injuries or disease yet: poisonings are reported, exposures pass. */
-export const NO_HUNT_HOOKS: HuntHooks = Object.freeze({ poisoned: unchanged, exposed: unchanged });
+export const NO_HUNT_HOOKS: HuntHooks = Object.freeze({
+  poisoned: unchanged,
+  wounded: unchanged,
+  exposed: unchanged,
+});
 
 const round3 = (n: number) => Math.round(n * 1000) / 1000;
 
@@ -214,7 +225,7 @@ export function huntKind(location: LocationProvider, hooks: HuntHooks): TaskKind
     params: HuntParamsSchema,
     baseDuration: () => tuning.survival.hunting.value.time,
     check: (state, commanderId, params) => huntProblem(state, commanderId, params, location),
-    complete: (state, commanderId, task, { now }) => {
+    complete: (state, commanderId, task, { now, rng }) => {
       const found = quarry(state, commanderId, task.params, location);
       if (typeof found === 'string') {
         return { state, readouts: { foodKg: 0, harvestKg: 0, reason: found } };
@@ -234,6 +245,21 @@ export function huntKind(location: LocationProvider, hooks: HuntHooks): TaskKind
       );
       let next = loaded.state;
       const events: EventInput[] = [];
+      // Dangerous prey fights back (AR-0167): the odds scale with its threat.
+      const threat = (species.unclassified?.threat ?? 0) / 100;
+      const wounded = rng.chance(Math.min(1, threat * tuning.survival.injuries.value.hunting))
+        ? rng.nextInt(1, 2)
+        : 0;
+      if (wounded > 0) {
+        const outcome = hooks.wounded(
+          next,
+          commanderId,
+          { speciesId: species.id, count: wounded },
+          now,
+        );
+        next = outcome.state;
+        events.push(...outcome.events);
+      }
       const isToxic = toxic(next, systemId, species);
       const forewarned = knownToxic(next, commanderId, systemId, species);
       // Meat is eaten only if it's edible and not known to be toxic.
@@ -278,6 +304,7 @@ export function huntKind(location: LocationProvider, hooks: HuntHooks): TaskKind
           foodKg,
           harvestKg: loaded.added,
           poisoned,
+          wounded,
           /** Known once Science surveyed the species; null if it's still a gamble. */
           nutrition: surveyed ? species.harvest.nutrition : null,
           toxic: surveyed || forewarned || poisoned > 0 ? isToxic : null,

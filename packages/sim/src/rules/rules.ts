@@ -47,11 +47,19 @@ import {
   cryoTimerKinds,
   FOOD_COMMANDS,
   FOOD_TIMER_KINDS,
+  HUNT_INJURY_HOOKS,
   huntKind,
+  INCIDENT_INJURY_HOOKS,
+  INJURY_TIMER_KINDS,
+  landedInjuries,
   manifestViewPart,
   NO_FOUNDING,
   NO_HUNT_HOOKS,
+  REFINING_INJURY_HOOKS,
+  STORES_INPUT,
+  STORES_INPUT_KIND,
   surveySpeciesKind,
+  treatInjuriesKind,
 } from '../survival/index.js';
 import {
   CREW_COMMANDS,
@@ -94,7 +102,6 @@ import {
 } from '../milestones/index.js';
 import {
   lineContainmentKind,
-  NO_NUTRILLIUM_HOOKS,
   NUTRILLIUM_COMMANDS,
   NUTRILLIUM_INPUT,
   NUTRILLIUM_INPUT_KIND,
@@ -179,7 +186,12 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       // Surveying (E13): the System Sweep finds moons, belts and small bodies (AR-0133).
       systemSweepKind(location),
       // The three survey levels (AR-0134); landing parties come back unharmed until E16.
-      ...surveyLevelKinds(location, { ...NO_SURVEY_HOOKS, surveyed: chartAfterSurvey(location) }),
+      ...surveyLevelKinds(location, {
+        ...NO_SURVEY_HOOKS,
+        // Hazardous worlds can hurt a landing party (AR-0167).
+        landed: landedInjuries,
+        surveyed: chartAfterSurvey(location),
+      }),
       // The scan-point puzzle during detailed and ground surveys (AR-0138).
       placeScanKind(location, signatureNoiseFactor),
       // The puzzle's check on the ground (AR-0139).
@@ -197,15 +209,17 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       // Mining known deposits from orbit into the cargo hold (AR-0155).
       mineDepositKind(location),
       // Refining test batches and Science's analysis (AR-0158); injuries wait for E16.
-      testBatchKind(NO_NUTRILLIUM_HOOKS),
+      testBatchKind(REFINING_INJURY_HOOKS),
       analyzeResultsKind(),
       // Production runs of Processes and the Standard Protocols (AR-0159).
-      runProcessKind(NO_NUTRILLIUM_HOOKS),
+      runProcessKind(REFINING_INJURY_HOOKS),
       // Recipes: refining materials and building components (AR-0160).
       refineMaterialKind(),
       buildComponentKind(),
       // Hunting and Science's species surveys (AR-0166); injuries and disease wait for E16.
-      huntKind(location, NO_HUNT_HOOKS),
+      huntKind(location, { ...NO_HUNT_HOOKS, ...HUNT_INJURY_HOOKS }),
+      // Medical treats injuries with Medpacs (AR-0167).
+      treatInjuriesKind(),
       surveySpeciesKind(location),
       ...(dev ? DEV_TASK_KINDS : []),
     ],
@@ -215,6 +229,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       [NUTRILLIUM_INPUT_KIND]: NUTRILLIUM_INPUT,
       [MATERIAL_INPUT_KIND]: MATERIAL_INPUT,
       [RESIDUAL_ORE_INPUT_KIND]: RESIDUAL_ORE_INPUT,
+      // Medpacs from the ship stores (AR-0167).
+      [STORES_INPUT_KIND]: STORES_INPUT,
     },
   });
   // Systems that later epics build register their measure sources here; dev tools add stand-in
@@ -262,8 +278,10 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
         ...favorYearTimerKinds(NO_NEEDS),
         // A fall makes the civilization a Successor State (AR-0128).
         ...collapseTimerKinds(peopleFavor, formSuccessorState),
-        // Containment incidents (AR-0146); injuries do nothing until the medical system (E16).
-        ...nutrilliumTimerKinds(NO_NUTRILLIUM_HOOKS),
+        // Containment incidents (AR-0146), which injure Engineering crew (AR-0167).
+        ...nutrilliumTimerKinds(INCIDENT_INJURY_HOOKS),
+        // Injuries heal, worsen or kill (AR-0167).
+        ...INJURY_TIMER_KINDS,
         // The food clock, starvation and rationing (AR-0164).
         ...FOOD_TIMER_KINDS,
         // The cryo bay's NT-7 upkeep; sleepers grow restless after founding (E20).

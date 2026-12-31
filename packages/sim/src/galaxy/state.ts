@@ -36,6 +36,7 @@ import { JumpDriveSchema } from '../travel/drive-schema.js';
 import { DepositFaceSchema } from '../materials/face-schema.js';
 import { CommanderRefinerySchema } from '../refining/refinery-schema.js';
 import { CommanderHuntingSchema } from '../survival/hunting-schema.js';
+import { CommanderInjuriesSchema } from '../survival/injuries-schema.js';
 import { CommanderPassengersSchema } from '../survival/passengers-schema.js';
 import { CommanderStoresSchema, CommanderStoresV1Schema } from '../survival/stores-schema.js';
 import { CommanderStockpilesSchema } from '../materials/stockpile-schema.js';
@@ -501,8 +502,18 @@ export const GalaxyStateV35Schema = z.strictObject({
   hunting: z.record(CommanderIdSchema, CommanderHuntingSchema),
 });
 
+/**
+ * Version 36 (AR-0167): each Commander's injured crew. Otherwise the same as version 35.
+ */
+export const GalaxyStateV36Schema = z.strictObject({
+  ...GalaxyStateV35Schema.shape,
+  schemaVersion: z.literal(36),
+  /** Injured crew by Commander; one with no entry has no one injured (injuriesOf). */
+  injuries: z.record(CommanderIdSchema, CommanderInjuriesSchema),
+});
+
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV35Schema;
+export const GalaxyStateSchema = GalaxyStateV36Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -539,7 +550,7 @@ export function createGalaxyState(
     enrollment = { status: 'closed', windowEndsAt: now, closedAt: now },
   } = options;
   return GalaxyStateSchema.parse({
-    schemaVersion: 35,
+    schemaVersion: 36,
     generatorVersion,
     templateVersion,
     galaxyId,
@@ -572,6 +583,7 @@ export function createGalaxyState(
     stores: {},
     passengers: {},
     hunting: {},
+    injuries: {},
   });
 }
 

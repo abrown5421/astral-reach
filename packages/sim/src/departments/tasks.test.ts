@@ -274,6 +274,7 @@ describe('the dev task kinds and the view (AR-0102)', () => {
       'refine-material',
       'build-component',
       'hunt',
+      'treat-injuries',
       'survey-species',
     ]);
     const dev = gameRules({ dev: true });

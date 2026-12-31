@@ -224,10 +224,15 @@ describe('incidents (0060 40h)', () => {
     expect(out.readouts['incident']).toMatch(/lost/);
     expect(out.readouts['injuries']).toBe(1);
     expect((out.readouts['spectrum'] as { kg: number }[]).every((l) => l.kg === 0)).toBe(true);
-    // Nothing gained, nothing else lost: the stock, the hold and the departments are as they were.
+    // Nothing gained, nothing else lost: the stock and the hold are as they were, and the one hurt
+    // is out of Mining and Refining until they heal (AR-0167).
     expect(nutrilliumOf(out.state, 'a')).toEqual(nutrilliumOf(started, 'a'));
     expect(out.state.stockpiles).toEqual(started.stockpiles);
-    expect(out.state.departments).toEqual(started.departments);
+    const crew = (s: typeof started) => s.departments['a']?.['mining-and-refining'].crew ?? 0;
+    expect(crew(out.state)).toBe(crew(started) - 1);
+    expect(out.state.injuries['a']?.list).toEqual([
+      expect.objectContaining({ department: 'mining-and-refining', cause: 'refining-accident' }),
+    ]);
     expect(refineryOf(out.state, 'a').tests[0]?.incident).toBe(true);
   });
 });

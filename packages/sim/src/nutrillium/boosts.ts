@@ -132,7 +132,7 @@ export const BOOSTS: readonly Boost[] = Object.freeze([
     behavior: 'nt-3',
     systems: ['medicine'],
     epic: 'E16',
-    taskKinds: [],
+    taskKinds: ['treat-injuries'],
     effect: 'Faster healing of injuries; a better Medpac.',
     risk: 'Side effects (mutation); the Remembrance dislikes Bloom used on people.',
   },
