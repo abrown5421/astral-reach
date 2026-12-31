@@ -12,7 +12,6 @@
 // with how the run's time scales and how wild the settings are (for incident odds, AR-0158). Grade
 // only changes how much ore is needed (R6).
 
-import { z } from 'zod';
 import {
   NUTRILLIUM_IDS,
   UNSTABLE_IDS,
@@ -24,10 +23,19 @@ import type { GenerationTools } from '../space/shape.js';
 import type { OreGrade } from '../space/index.js';
 import { fingerprintHash } from '../space/fingerprint.js';
 import { tuning } from '../tuning/index.js';
-import { STEPS, type RefinerySetting, type Settings } from './refinery-schema.js';
+import {
+  PROCESS_VARIANTS,
+  STEPS,
+  type ProcessVariant,
+  type RefinerySetting,
+  type Settings,
+} from './refinery-schema.js';
 
 export {
+  PROCESS_VARIANTS,
+  ProcessVariantSchema,
   REFINERY_SETTINGS,
+  type ProcessVariant,
   SettingsSchema,
   STEPS,
   type RefinerySetting,
@@ -39,10 +47,6 @@ export const SETTING_NAMES: Readonly<Record<RefinerySetting, string>> = {
   fieldStrength: 'Field Strength',
   gravityGradient: 'Gravity Gradient',
 };
-
-export const PROCESS_VARIANTS = ['high-yield', 'fast', 'clean', 'dirty'] as const;
-export const ProcessVariantSchema = z.enum(PROCESS_VARIANTS);
-export type ProcessVariant = z.infer<typeof ProcessVariantSchema>;
 
 export interface Peak {
   readonly behavior: NutrilliumId;

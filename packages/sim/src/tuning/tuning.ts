@@ -3043,6 +3043,56 @@ export const tuning = defineTuning({
         "Science's analyze results task (0060 R5): how long it takes (about 40 real minutes), how many test batches it needs, and by Science level how many steps either side of a peak its window reaches (5 steps wide at levels 1–2, 3 from level 3; never a single point, so it narrows the search without solving it).",
       source: { question: 'Q91' },
     }),
+    production: entry({
+      schema: z.strictObject({
+        batch: z.number().positive(),
+        perLevel: z.number().min(0),
+        time: z.strictObject({
+          'nt-7': GameDurationSchema,
+          'nt-8': GameDurationSchema,
+          'nt-9': GameDurationSchema,
+          unstable: GameDurationSchema,
+        }),
+        incidentShare: z.number().min(0).max(1),
+      }),
+      value: {
+        batch: 40,
+        perLevel: 0.25,
+        time: {
+          'nt-7': gameDays(15),
+          'nt-8': gameDays(23),
+          'nt-9': gameDays(46),
+          unstable: gameDays(15),
+        },
+        incidentShare: 0.5,
+      },
+      unit: 'amount',
+      description:
+        "Production runs on the vessel's onboard refinery (0060 40e, 40f): kg of ore a run takes at most (40, a quarter more each department level above 1), how long a run takes before department factors and the Process's variant (about 1, 1.5 and 3 real hours for NT-7, NT-8 and NT-9; unstable behaviors as NT-7), and how much of a test batch's incident chance a known Process keeps.",
+      source: { question: 'Q91' },
+    }),
+    standard: entry({
+      schema: z.strictObject({
+        orePer: z.strictObject({
+          'nt-7': z.number().positive(),
+          'nt-8': z.number().positive(),
+          'nt-9': z.number().positive(),
+        }),
+        timeFactor: z.strictObject({
+          'nt-7': z.number().positive(),
+          'nt-8': z.number().positive(),
+          'nt-9': z.number().positive(),
+        }),
+      }),
+      value: {
+        orePer: { 'nt-7': 6, 'nt-8': 12, 'nt-9': 120 },
+        timeFactor: { 'nt-7': 1, 'nt-8': 1, 'nt-9': 1.5 },
+      },
+      unit: 'amount',
+      description:
+        "The A.R.I. Standard Protocols (0060 R3): kg of standard ore per kg made (decent for NT-7 and NT-8, a little worse than a good Process's 5 and 10; crude for NT-9, 3× a good Process's 40, the same ratio as the stranding protocol on residual ore) and how much slower than a production run they are.",
+      source: { question: 'Q91' },
+    }),
   },
   favor: {
     restPoints: entry({

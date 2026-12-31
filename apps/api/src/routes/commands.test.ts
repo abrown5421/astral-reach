@@ -148,6 +148,7 @@ describe('outside local and test', () => {
         'name-body',
         'vent-nutrillium',
         'set-vent-order',
+        'save-process',
         'retire-command',
       ]);
       expect(Object.keys(rules.timerKinds)).toEqual([
@@ -177,6 +178,7 @@ describe('outside local and test', () => {
         'mine-deposit',
         'test-batch',
         'analyze-results',
+        'run-process',
       ]);
       expect(Object.keys(rules.views.parts).sort()).toEqual([
         'artifacts',
@@ -219,6 +221,7 @@ describe('outside local and test', () => {
         'remove-queued-task',
         'reorder-queue',
         'retire-command',
+        'save-process',
         'send-relief',
         'set-vent-order',
         'start-task',

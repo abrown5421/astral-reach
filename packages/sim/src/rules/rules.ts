@@ -32,7 +32,13 @@ import {
   miningViewPart,
   stockpilesViewPart,
 } from '../materials/index.js';
-import { analyzeResultsKind, refineryViewPart, testBatchKind } from '../refining/index.js';
+import {
+  analyzeResultsKind,
+  refineryViewPart,
+  runProcessKind,
+  saveProcess,
+  testBatchKind,
+} from '../refining/index.js';
 import {
   CREW_COMMANDS,
   HEAD_COMMANDS,
@@ -179,6 +185,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       // Refining test batches and Science's analysis (AR-0158); injuries wait for E16.
       testBatchKind(NO_NUTRILLIUM_HOOKS),
       analyzeResultsKind(),
+      // Production runs of Processes and the Standard Protocols (AR-0159).
+      runProcessKind(NO_NUTRILLIUM_HOOKS),
       ...(dev ? DEV_TASK_KINDS : []),
     ],
     // Tasks take NT by behavior (AR-0146), a system's residual ore (AR-0151) and materials from
@@ -210,6 +218,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
           nameBody,
           // Nutrillium (E14): venting and the vent order (AR-0146).
           ...NUTRILLIUM_COMMANDS,
+          // Refining (E15): saving test-batched settings as a Process (AR-0159).
+          saveProcess,
           retireCommand,
           ...(dev ? DEV_COMMAND_DEFINITIONS : []),
         ]),

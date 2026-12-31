@@ -21,6 +21,11 @@ export const SettingsSchema = z.strictObject({
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 
+/** The kinds of Process (0060 40a): each peak is one. */
+export const PROCESS_VARIANTS = ['high-yield', 'fast', 'clean', 'dirty'] as const;
+export const ProcessVariantSchema = z.enum(PROCESS_VARIANTS);
+export type ProcessVariant = z.infer<typeof ProcessVariantSchema>;
+
 /** Ore grades, as space/deposits.ts's ORE_GRADES (a test keeps them the same). */
 export const RefineryGradeSchema = z.enum(['residual', 'poor', 'standard', 'rich']);
 
