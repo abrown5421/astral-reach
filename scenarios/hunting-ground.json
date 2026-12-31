@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "generatorVersion": 1,
+  "name": "hunting-ground",
+  "description": "One Commander (label a) in orbit of b2 in their arrival system, which a System Sweep found and Science has ground-surveyed: its species are known, and the Hunting department can hunt them while Science can survey a species to learn its nutrition and toxicity (AR-0166).",
+  "seed": "hunt-5",
+  "steps": [
+    { "step": "add-commander", "label": "a" },
+    {
+      "step": "command",
+      "as": "a",
+      "command": { "type": "start-task", "kind": "system-sweep", "params": {} }
+    },
+    { "step": "skip", "by": { "real": { "hours": 4 } } },
+    {
+      "step": "command",
+      "as": "a",
+      "command": { "type": "start-task", "kind": "orbital-scan", "params": { "bodyId": "b2" } }
+    },
+    { "step": "skip", "by": { "real": { "hours": 3 } } },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "plot-course",
+        "params": { "bodyId": "b2", "drive": "nt-8" }
+      }
+    },
+    { "step": "skip", "by": { "real": { "hours": 2 } } },
+    {
+      "step": "command",
+      "as": "a",
+      "command": { "type": "start-task", "kind": "detailed-survey", "params": { "bodyId": "b2" } }
+    },
+    { "step": "skip", "by": { "real": { "hours": 4 } } },
+    {
+      "step": "command",
+      "as": "a",
+      "command": { "type": "start-task", "kind": "ground-survey", "params": { "bodyId": "b2" } }
+    },
+    { "step": "skip", "by": { "real": { "hours": 14 } } }
+  ]
+}

@@ -273,6 +273,8 @@ describe('the dev task kinds and the view (AR-0102)', () => {
       'run-process',
       'refine-material',
       'build-component',
+      'hunt',
+      'survey-species',
     ]);
     const dev = gameRules({ dev: true });
     expect(Object.keys(dev.tasks.kinds)).toContain('dev-drill-engineering');
@@ -316,6 +318,7 @@ describe('the dev task kinds and the view (AR-0102)', () => {
       { id: 'ground-survey', name: 'Ground Survey', support: 'tactical' },
       { id: 'core-sample', name: 'Core Sample', support: null },
       { id: 'analyze-results', name: 'Analyze Results', support: null },
+      { id: 'survey-species', name: 'Species Survey', support: null },
       { id: 'dev-drill-science', name: 'Drill (dev)', support: null },
       { id: 'dev-joint-sweep', name: 'Joint sweep (dev)', support: 'tactical' },
     ]);

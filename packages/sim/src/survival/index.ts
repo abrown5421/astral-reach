@@ -63,3 +63,26 @@ export {
 } from './cryo.js';
 export { passengersOf, withPassengers } from './passengers.js';
 export { CommanderPassengersSchema, type CommanderPassengers } from './passengers-schema.js';
+export {
+  biochemicalSimilarity,
+  edible,
+  FAUNA_HARVEST,
+  HUNT,
+  HuntParamsSchema,
+  huntKind,
+  huntingOf,
+  huntProblem,
+  huntTake,
+  knownToxic,
+  NO_HUNT_HOOKS,
+  POISONED_EVENT,
+  speciesKey,
+  speciesKnown,
+  speciesSurveyProblem,
+  SURVEY_SPECIES,
+  surveySpeciesKind,
+  toxic,
+  type HuntHooks,
+  type HuntParams,
+} from './hunting.js';
+export { CommanderHuntingSchema, type CommanderHunting } from './hunting-schema.js';

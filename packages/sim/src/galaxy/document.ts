@@ -48,12 +48,13 @@ import {
   GalaxyStateV32Schema,
   GalaxyStateV33Schema,
   GalaxyStateV34Schema,
+  GalaxyStateV35Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 34,
+  currentVersion: 35,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -90,6 +91,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     32: GalaxyStateV32Schema,
     33: GalaxyStateV33Schema,
     34: GalaxyStateV34Schema,
+    35: GalaxyStateV35Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -377,6 +379,13 @@ export const GALAXY_DOCUMENT = defineDocumentType({
       ...doc,
       schemaVersion: 34 as const,
       passengers: {},
+    })),
+    // 34 → 35 (AR-0166): Commanders gain hunting knowledge. No entry means no species known, which
+    // is how every Commander still was (no one could hunt or survey a species before).
+    34: migration(GalaxyStateV34Schema, GalaxyStateV35Schema, (doc) => ({
+      ...doc,
+      schemaVersion: 35 as const,
+      hunting: {},
     })),
   },
 });

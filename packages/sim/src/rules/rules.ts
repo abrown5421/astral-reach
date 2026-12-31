@@ -47,8 +47,11 @@ import {
   cryoTimerKinds,
   FOOD_COMMANDS,
   FOOD_TIMER_KINDS,
+  huntKind,
   manifestViewPart,
   NO_FOUNDING,
+  NO_HUNT_HOOKS,
+  surveySpeciesKind,
 } from '../survival/index.js';
 import {
   CREW_COMMANDS,
@@ -201,6 +204,9 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       // Recipes: refining materials and building components (AR-0160).
       refineMaterialKind(),
       buildComponentKind(),
+      // Hunting and Science's species surveys (AR-0166); injuries and disease wait for E16.
+      huntKind(location, NO_HUNT_HOOKS),
+      surveySpeciesKind(location),
       ...(dev ? DEV_TASK_KINDS : []),
     ],
     // Tasks take NT by behavior (AR-0146), a system's residual ore (AR-0151) and materials from
