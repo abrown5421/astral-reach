@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generatorVersion": 1,
   "name": "survey-ready",
-  "description": "One Commander (label a) two real hours in, in the arrival system BNP-0728, which no one has swept: the map shows the star and six large planets. Telemetry has finished an Orbital Scan of BNP-0728 b (signs of the derelict turned up), so its body panel shows its orbital facts and a Detailed Survey is ready to start; once it finishes, the scan board opens with its Scan Points (AR-0138 to AR-0144). Start a System Sweep from the System panel to find the moons, belts and small bodies (AR-0133).",
+  "description": "One Commander (label a) three real hours in, in the arrival system BNP-0728, which no one has swept: the map shows the star and six large planets. Telemetry finished an Orbital Scan of BNP-0728 b and the vessel flew there on NT-8 (AR-0148), so a Detailed Survey is ready to start; once it finishes, the scan board opens with its Scan Points (AR-0138 to AR-0144). A System Sweep finds the moons, belts and small bodies (AR-0133).",
   "seed": "survey-ready",
   "steps": [
     {
@@ -25,6 +25,26 @@
       "by": {
         "real": {
           "hours": 2
+        }
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "plot-course",
+        "params": {
+          "bodyId": "b1",
+          "drive": "nt-8"
+        }
+      }
+    },
+    {
+      "step": "skip",
+      "by": {
+        "real": {
+          "hours": 1
         }
       }
     },
@@ -85,6 +105,11 @@
                 ]
               }
             ]
+          },
+          "travel": {
+            "systemId": "s-4-10:12-6:1",
+            "bodyId": "b1",
+            "underWay": null
           }
         }
       }

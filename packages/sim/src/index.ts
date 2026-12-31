@@ -34,4 +34,5 @@ export * from './space/index.js';
 export * from './life/index.js';
 export * from './survey/index.js';
 export * from './nutrillium/index.js';
+export * from './travel/index.js';
 export * from './artifacts/index.js';

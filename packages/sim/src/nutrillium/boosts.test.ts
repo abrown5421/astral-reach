@@ -2,6 +2,7 @@
 // their NT and apply their effect; every task runs without one.
 import { describe, expect, it } from 'vitest';
 import type { GalaxyState } from '../galaxy/index.js';
+import { withVessel } from '../travel/index.js';
 import { gameRules } from '../rules/index.js';
 import { bandSignal, scanBoard } from '../survey/board.js';
 import { galaxyOf, surveyedSystem, type SurveyedSystem } from '../survey/generation.js';
@@ -69,6 +70,7 @@ function scanReady(seed: string) {
   });
   if (body === undefined) throw new Error('no scannable planet');
   state = recordSurvey(state, 'a', system.system.id, body.id, 2, 1);
+  state = withVessel(state, 'a', { systemId: system.system.id, bodyId: body.id });
   return {
     state,
     system,

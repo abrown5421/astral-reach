@@ -251,6 +251,7 @@ describe('the debug panel', () => {
       artifacts: {},
       scans: {},
       nutrillium: {},
+      vessels: {},
     };
     const api = fakeFetch(
       routes({
