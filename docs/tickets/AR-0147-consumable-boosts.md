@@ -6,7 +6,7 @@
 | Epic | E14 Travel and Nutrillium |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0146](AR-0146-nutrillium-stock-and-containment.md) |
+| Depends on | [AR-0146](done/AR-0146-nutrillium-stock-and-containment.md) |
 | Canon | [0102](../lore/decisions/0102-the-nutrillium-ladder.md) |
 | Branch | `feat-ar-0147-consumable-boosts` |
 | PR | |

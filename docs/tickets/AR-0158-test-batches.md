@@ -6,7 +6,7 @@
 | Epic | E15 Mining, refining and materials |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0157](AR-0157-refining-landscape.md), [AR-0146](AR-0146-nutrillium-stock-and-containment.md) |
+| Depends on | [AR-0157](AR-0157-refining-landscape.md), [AR-0146](done/AR-0146-nutrillium-stock-and-containment.md) |
 | Canon | [0060](../lore/decisions/0060-refining.md), [0067](../lore/decisions/0067-hands-on-play.md) |
 | Branch | `feat-ar-0158-test-batches` |
 | PR | |

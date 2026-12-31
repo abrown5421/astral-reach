@@ -6,7 +6,7 @@
 | Epic | E16 Crew survival |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0164](AR-0164-food.md), [AR-0146](AR-0146-nutrillium-stock-and-containment.md) |
+| Depends on | [AR-0164](AR-0164-food.md), [AR-0146](done/AR-0146-nutrillium-stock-and-containment.md) |
 | Canon | [0049](../lore/decisions/0049-nt7-clock-and-offline-safeguard.md), [0065](../lore/decisions/0065-the-home-world.md), [0062](../lore/decisions/0062-no-win-audit-floors.md) |
 | Branch | `feat-ar-0165-cryo-and-waking` |
 | PR | |
