@@ -133,6 +133,10 @@ export function surveyProblem(
   const found = surveyTarget(state, commanderId, params, location);
   if (typeof found === 'string') return found;
   const designation = found.system.designations.bodies.get(found.body.id) ?? found.body.id;
+  if (level === 3 && found.system.detail.physics.get(found.body.id)?.surface !== true) {
+    return `There is nowhere to land on ${designation}.`;
+  }
+  // Detailed and ground surveys need the vessel orbiting the body (0054 8c, AR-0148).
   if (level >= 2) {
     const problem = location.reachProblem(
       state,
@@ -141,9 +145,6 @@ export function surveyProblem(
       found.body.id,
     );
     if (problem !== undefined) return problem;
-  }
-  if (level === 3 && found.system.detail.physics.get(found.body.id)?.surface !== true) {
-    return `There is nowhere to land on ${designation}.`;
   }
   return undefined;
 }

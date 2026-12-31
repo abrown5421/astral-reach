@@ -170,6 +170,7 @@ describe('outside local and test', () => {
         'place-scan',
         'core-sample',
         'line-containment',
+        'plot-course',
       ]);
       expect(Object.keys(rules.views.parts).sort()).toEqual([
         'artifacts',
@@ -187,6 +188,7 @@ describe('outside local and test', () => {
         'report',
         'self',
         'starChart',
+        'travel',
         'unlocks',
       ]);
       expect(rules.views.parts['interface']).toBe(BASE_VIEW_PARTS.interface);

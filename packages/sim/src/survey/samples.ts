@@ -190,8 +190,6 @@ export function coreSampleKind(
       if (typeof found === 'string') return found;
       const { system, body } = found;
       const designation = system.designations.bodies.get(body.id) ?? body.id;
-      const problem = location.reachProblem(state, commanderId, system.system.id, body.id);
-      if (problem !== undefined) return problem;
       const board = scanBoard(state, system, body);
       if (board === undefined) return `${designation} has no surface to sample.`;
       if (!onBoard(board, params)) {
@@ -200,6 +198,9 @@ export function coreSampleKind(
       const { budget, remaining } = scanBudget(state, commanderId, system, body, board, location);
       if (budget === 0) return `A detailed or ground survey of ${designation} grants scan points.`;
       if (remaining === 0) return `No scan points left on ${designation}.`;
+      // Where the vessel is comes last: the body's own facts first (AR-0148).
+      const reach = location.reachProblem(state, commanderId, system.system.id, body.id);
+      if (reach !== undefined) return reach;
       return undefined;
     },
     complete: (state, commanderId, task, { now }) => {

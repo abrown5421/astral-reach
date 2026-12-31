@@ -55,6 +55,7 @@ describe('a new galaxy state', () => {
       artifacts: {},
       scans: {},
       nutrillium: {},
+      vessels: {},
     });
   });
 
@@ -114,6 +115,7 @@ describe('what is stored', () => {
         'artifacts',
         'scans',
         'nutrillium',
+        'vessels',
       ].sort(),
     );
   });
@@ -208,6 +210,16 @@ describe('the galaxy document type', () => {
       ok: true,
       fromVersion: 24,
       value: { ...v24, schemaVersion: GALAXY_DOCUMENT.currentVersion, nutrillium: {} },
+    });
+  });
+
+  it('migrates a version 25 galaxy to version 26, every vessel where it arrived (AR-0148)', () => {
+    const v25 = withoutKey(createGalaxyState(seed, 1, NOW), 'vessels');
+    const migrated = migrate(GALAXY_DOCUMENT, { ...v25, schemaVersion: 25 });
+    expect(migrated).toEqual({
+      ok: true,
+      fromVersion: 25,
+      value: { ...v25, schemaVersion: GALAXY_DOCUMENT.currentVersion, vessels: {} },
     });
   });
 

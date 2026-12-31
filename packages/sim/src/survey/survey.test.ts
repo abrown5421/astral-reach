@@ -3,6 +3,7 @@
 // can always be solved with the smallest budget it grants.
 import { describe, expect, it } from 'vitest';
 import type { GalaxyState } from '../galaxy/index.js';
+import { withVessel } from '../travel/index.js';
 import { gameRules } from '../rules/index.js';
 import {
   advance,
@@ -196,6 +197,8 @@ describe('catch-up across long gaps (0002)', () => {
       (b) => b.parentId === null && b.type !== 'asteroid-belt',
     );
     if (first === undefined || second === undefined) throw new Error('too few planets');
+    // Setup: the vessel orbits the planet it surveys in detail (AR-0148).
+    state = withVessel(state, 'a', { systemId: system.system.id, bodyId: second.id });
     for (const command of [
       { type: 'start-task', kind: 'system-sweep', params: {} },
       { type: 'start-task', kind: 'orbital-scan', params: { bodyId: first.id } },
@@ -241,6 +244,8 @@ describe('the scan puzzle is solvable (0061, 0100 S4)', () => {
       body.id,
       ...(body.parentId === null ? [] : [body.parentId]),
     ]);
+    // The vessel orbits it (AR-0148).
+    state = withVessel(state, 'a', { systemId: system.system.id, bodyId: body.id });
     let now = T0;
     state = must(
       world,

@@ -9970,6 +9970,139 @@
               "response": []
             },
             {
+              "name": "Detailed survey from afar (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403: plot a course first', () => {",
+                      "  pm.response.to.have.status(403);",
+                      "  pm.expect(pm.response.json().error.message).to.include('plot a course there');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{survGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{survGalaxyId}}", "commands"]
+                },
+                "description": "AR-0148: a detailed or ground survey needs the vessel orbiting the body (0054 8c); it arrives holding near the stars.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"detailed-survey\",\n  \"params\": {\n    \"bodyId\": \"{{survBodyId}}\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Plot a course to the rocky planet",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: under way', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().view.parts.travel.underWay.bodyId).to.eql(pm.environment.get('survBodyId'));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{survGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{survGalaxyId}}", "commands"]
+                },
+                "description": "AR-0148: Engineering flies, Telemetry plots; NT-8 from the AU table, a minute or so of real time.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"plot-course\",\n  \"params\": {\n    \"bodyId\": \"{{survBodyId}}\",\n    \"drive\": \"nt-8\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Skip 1 hour",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/clock/skip",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock", "skip"]
+                },
+                "description": "Local and test only.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"real\": {\n    \"hours\": 1\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
               "name": "Start a detailed survey",
               "event": [
                 {
@@ -10974,6 +11107,269 @@
                   "path": ["api", "galaxies", "{{travGalaxyId}}", "view"]
                 },
                 "description": "AR-0147: the lining adds 2 kg of containment until it wears out."
+              },
+              "response": []
+            },
+            {
+              "name": "Where the vessel is, and where it could go",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: near the stars, with destinations', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const t = pm.response.json().view.parts.travel;",
+                      "  pm.expect(t.bodyId).to.eql(null);",
+                      "  pm.expect(t.underWay).to.eql(null);",
+                      "  pm.expect(t.destinations.length).to.be.above(1);",
+                      "  const sorted = [...t.destinations].sort((a, b) => a.au - b.au);",
+                      "  for (const d of sorted) pm.expect(d.thrusterTime).to.be.above(d.nt8Time);",
+                      "  pm.environment.set('travBodyId', sorted[0].bodyId);",
+                      "  pm.environment.set('travFarId', sorted.at(-1).bodyId);",
+                      "  pm.environment.set('travNt8', String(pm.response.json().view.parts.nutrillium.behaviors.find((b) => b.id === 'nt-8').amount));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/view",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "view"]
+                },
+                "description": "AR-0148: the vessel arrives holding near the stars; every found body is a destination with its NT-8 (the AU table) and the Conventional Thrusters’ time. Saves `{{travBodyId}}` (the nearest) and `{{travFarId}}` (the farthest)."
+              },
+              "response": []
+            },
+            {
+              "name": "Plot a course on NT-8",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: under way, NT-8 spent', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const parts = pm.response.json().view.parts;",
+                      "  pm.expect(parts.travel.underWay.bodyId).to.eql(pm.environment.get('travBodyId'));",
+                      "  const now = parts.nutrillium.behaviors.find((b) => b.id === 'nt-8').amount;",
+                      "  pm.expect(now).to.be.below(Number(pm.environment.get('travNt8')));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "commands"]
+                },
+                "description": "AR-0148: Engineering executes, Telemetry plots (0101). The NT-8 is taken now and given back if the course is cancelled.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"plot-course\",\n  \"params\": {\n    \"bodyId\": \"{{travBodyId}}\",\n    \"drive\": \"nt-8\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "A second course while under way (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('403', () => pm.response.to.have.status(403));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "commands"]
+                },
+                "description": "AR-0148: one course at a time.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"plot-course\",\n  \"params\": {\n    \"bodyId\": \"{{travFarId}}\",\n    \"drive\": \"conventional-thrusters\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Skip 1 real hour",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/clock/skip",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock", "skip"]
+                },
+                "description": "Local and test only.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"real\": {\n    \"hours\": 1\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Arrived",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: orbiting it', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const t = pm.response.json().view.parts.travel;",
+                      "  pm.expect(t.bodyId).to.eql(pm.environment.get('travBodyId'));",
+                      "  pm.expect(t.underWay).to.eql(null);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/view",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "view"]
+                },
+                "description": "AR-0148: the vessel orbits the body once the course ends."
+              },
+              "response": []
+            },
+            {
+              "name": "Crawl on the Conventional Thrusters",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: under way, no NT-8 spent', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const parts = pm.response.json().view.parts;",
+                      "  pm.expect(parts.travel.underWay.drive).to.eql('conventional-thrusters');",
+                      "  pm.expect(parts.travel.underWay.endsAt - Date.now()).to.be.above(60 * 60 * 1000);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "commands"]
+                },
+                "description": "AR-0148: no NT-8 at all, hours to days instead of minutes (0062 92c): no Commander is ever stuck at a body.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"plot-course\",\n  \"params\": {\n    \"bodyId\": \"{{travFarId}}\",\n    \"drive\": \"conventional-thrusters\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
               },
               "response": []
             },

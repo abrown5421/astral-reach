@@ -4,7 +4,7 @@
 // description, and the numbers question it belongs to until a decision settles it. Values that
 // change generation belong to the generator version (AR-0006).
 
-import { gameDays, gameYears, GameDurationSchema } from '../time/index.js';
+import { gameDays, gameHours, gameMinutes, gameYears, GameDurationSchema } from '../time/index.js';
 import { z } from 'zod';
 import { ARCHETYPE_VALUES, ArchetypeTableSchema } from './archetypes.js';
 import { defineTuning, entry } from './define.js';
@@ -2625,6 +2625,43 @@ export const tuning = defineTuning({
       description:
         "The vessel's starting NT-8 and NT-9, in kg, rolled from the seed to two decimals (travel.md, 0036). NT-7 arrives with cryostasis (AR-0163, AR-0165).",
       source: { settled: '0036' },
+    }),
+  },
+  travel: {
+    nt8Table: entry({
+      schema: z.array(z.tuple([z.number().positive(), z.number().positive()])).min(1),
+      value: [
+        [0.01, 0.5],
+        [1, 1],
+        [5, 2],
+        [15, 4],
+        [40, 8],
+        [100, 20],
+      ],
+      unit: 'amount',
+      description:
+        "NT-8 per in-system trip (travel.md, A.R.I. Standard Navigation): each row is a trip distance in AU it's shorter than and the kg it costs. Longer trips than the last row cost its price.",
+      source: { settled: '0017' },
+    }),
+    nt8Speed: entry({
+      schema: z.strictObject({ perAu: GameDurationSchema, underWay: GameDurationSchema }),
+      value: { perAu: gameMinutes(11), underWay: gameHours(1) },
+      unit: 'gameDuration',
+      description:
+        'How long an NT-8 trip takes (travel.md): getting under way, then 1 AU every 11 game minutes (about 75% of light speed). A trip across a system is a minute or two of real time.',
+      source: { question: 'Q97' },
+    }),
+    thrusters: entry({
+      schema: z.strictObject({
+        perAu: GameDurationSchema,
+        least: GameDurationSchema,
+        most: GameDurationSchema,
+      }),
+      value: { perAu: gameDays(60), least: gameDays(30), most: gameYears(3) },
+      unit: 'gameDuration',
+      description:
+        'How long a Conventional Thrusters trip takes, with no NT-8 (0062 92c): game days per AU (about 4 real hours per AU), at least about 2 real hours and at most 3 real days, so about 1–3 real days across a system.',
+      source: { question: 'Q97' },
     }),
   },
   favor: {

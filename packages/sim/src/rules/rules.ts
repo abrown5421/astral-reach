@@ -72,13 +72,13 @@ import {
   nutrilliumTimerKinds,
   nutrilliumViewPart,
 } from '../nutrillium/index.js';
+import { plotCourseKind, travelViewPart, VESSEL_LOCATION } from '../travel/index.js';
 import { galaxyNameTexts } from '../space/galaxy-name.js';
 import { ARTIFACT_REGISTRY, artifactsViewPart } from '../artifacts/index.js';
 import {
   knowledgeViewPart,
   nameBody,
   NO_SURVEY_HOOKS,
-  STAND_IN_LOCATION,
   afterCoreHit,
   chartAfterSurvey,
   coreSampleKind,
@@ -123,8 +123,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
   const { dev } = options;
   // Milestones cap department levels (AR-0113); in dev, `grant-dev-milestone` reaches a cap.
   const levels = MILESTONE_LEVEL_HOOKS;
-  // Where the vessel is: the stand-in keeps it in its arrival system until travel (E14) arrives.
-  const location = STAND_IN_LOCATION;
+  // Where the vessel is (AR-0148): the system it's in and the body it orbits.
+  const location = VESSEL_LOCATION;
   // Real task kinds arrive with their epics; the dev drills stand in until then (local and test).
   const tasks = defineTaskSystem({
     kinds: [
@@ -139,6 +139,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       coreSampleKind(location, { struck: afterCoreHit(location) }),
       // Containment Lining with Anchor (AR-0147).
       lineContainmentKind(),
+      // Courses within a system, on NT-8 or the Conventional Thrusters (AR-0148).
+      plotCourseKind(location),
       ...(dev ? DEV_TASK_KINDS : []),
     ],
     // Tasks take NT by behavior (AR-0146).
@@ -212,6 +214,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       artifacts: artifactsViewPart(ARTIFACT_REGISTRY),
       // Nutrillium stock, containment and the vent order (AR-0146).
       nutrillium: nutrilliumViewPart,
+      // Where the vessel is and the trips it could make (AR-0148).
+      travel: travelViewPart(location),
       ...(dev ? DEV_VIEW_PARTS : {}),
     }),
     eventVisibility: defineEventVisibility({}),
