@@ -5,6 +5,8 @@
 
 import type { GalaxyState } from '../galaxy/index.js';
 import { allBodies } from '../space/index.js';
+import { distance } from '../space/shape.js';
+import { tuning } from '../tuning/index.js';
 import { galaxyOf } from './generation.js';
 
 export interface VesselLocation {
@@ -35,20 +37,25 @@ const PLACED_SEARCH = 30;
 /**
  * The stand-in arrival system for Commanders placed by dev tools and scenarios (no region): near
  * starting region 1's center, the first star with a large planet, a moon or belt and a small body
- * to find, so surveying has something to do. Working out the real arrival systems takes seconds;
- * this takes milliseconds.
+ * to find, so surveying has something to do, and, like a real arrival, another star within the
+ * stage-one jump range, so the local star chart has something on it (AR-0142). Working out the real
+ * arrival systems takes seconds; this takes milliseconds.
  */
 function placedArrivalSystem(state: GalaxyState): string {
   const galaxy = galaxyOf(state);
   const center = galaxy.shape.startCenters[0];
   if (center === undefined) throw new Error('The galaxy has no starting regions.');
   const nearby = galaxy.field.nearest(center, PLACED_SEARCH);
+  const range = tuning.generation.stageOneRange.value;
   const fit = nearby.find((system) => {
     const bodies = allBodies(galaxy.system(system).planets);
     return (
       bodies.some((b) => b.knownOnArrival) &&
       bodies.some((b) => b.parentId !== null || b.type === 'asteroid-belt') &&
-      bodies.some((b) => b.parentId === null && !b.knownOnArrival && b.type !== 'asteroid-belt')
+      bodies.some((b) => b.parentId === null && !b.knownOnArrival && b.type !== 'asteroid-belt') &&
+      galaxy.field
+        .systemsWithin(system.position, range)
+        .some((s) => s.id !== system.id && distance(s.position, system.position) <= range)
     );
   });
   const chosen = fit ?? nearby[0];

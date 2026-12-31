@@ -9403,6 +9403,43 @@
               "response": []
             },
             {
+              "name": "No star chart before milestone 2",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: starChart is null', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().view.parts.starChart).to.eql(null);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{survGalaxyId}}/view",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{survGalaxyId}}", "view"]
+                },
+                "description": "AR-0142: the local star chart comes with milestone 2 (Survey)."
+              },
+              "response": []
+            },
+            {
               "name": "Start a System Sweep",
               "event": [
                 {
@@ -10322,6 +10359,91 @@
                     }
                   }
                 }
+              },
+              "response": []
+            },
+            {
+              "name": "Grant milestone 2 (dev action)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/galaxies/{{survGalaxyId}}/actions",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{survGalaxyId}}", "actions"]
+                },
+                "description": "Local and test only: awards milestones up to Survey, which unlocks the local star chart.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"grant-dev-milestone\",\n  \"commanderId\": \"{{survCommanderId}}\",\n  \"number\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "The local star chart",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: stars in range, nearest first', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const parts = pm.response.json().view.parts;",
+                      "  const chart = parts.starChart;",
+                      "  pm.expect(chart.fromSystemId).to.eql(parts.knowledge.currentSystemId);",
+                      "  pm.expect(chart.stars.length).to.be.above(0);",
+                      "  pm.expect(chart.stars.every((s) => s.distance <= chart.range)).to.eql(true);",
+                      "  const d = chart.stars.map((s) => s.distance);",
+                      "  pm.expect(d).to.eql([...d].sort((a, b) => a - b));",
+                      "  pm.expect(chart.stars[0]).to.have.keys(['systemId', 'code', 'starClass', 'color', 'companions', 'distance', 'visited', 'charted']);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{survGalaxyId}}/view",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{survGalaxyId}}", "view"]
+                },
+                "description": "AR-0142: the stars within jump range (the stage-one 15 ly until E14), nearest first, with star type and distance; no planets."
               },
               "response": []
             },
