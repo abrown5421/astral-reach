@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E16 Crew survival |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0092](done/AR-0092-commander-and-starting-state.md), [AR-0154](done/AR-0154-materials-catalog.md) |
-| Canon | [0047](../lore/decisions/0047-starting-inventory.md), [0048](../lore/decisions/0048-food-guarantee.md), [0049](../lore/decisions/0049-nt7-clock-and-offline-safeguard.md) |
+| Depends on | [AR-0092](AR-0092-commander-and-starting-state.md), [AR-0154](AR-0154-materials-catalog.md) |
+| Canon | [0047](../../lore/decisions/0047-starting-inventory.md), [0048](../../lore/decisions/0048-food-guarantee.md), [0049](../../lore/decisions/0049-nt7-clock-and-offline-safeguard.md) |
 | Branch | `feat-ar-0163-starting-manifest` |
-| PR | |
+| PR | [#221](https://github.com/abrown5421/astral-reach/pull/221) |
 
 ## Context
 
@@ -21,7 +21,7 @@ Every vessel starts with a seeded kit of the same total value; only the mix vari
 2. Equal total value within a galaxy; the lowest food roll covers the opening arc without hunting (0048).
 3. A visible manifest view.
 4. Numbers are provisional entries in the tuning module tagged **Q95** (AR-0004).
-5. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+5. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
