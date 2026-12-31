@@ -6,6 +6,7 @@ import { z } from 'zod';
 import type { GalaxyState } from '../galaxy/index.js';
 import { GameDurationSchema } from '../time/index.js';
 import { viewPart } from '../views/index.js';
+import { estimateAmount, placement } from './estimates.js';
 import { galaxyOf, surveyedSystem } from './generation.js';
 import { bodyKind, knownSystemIds, systemView } from './knowledge.js';
 import type { LocationProvider } from './location.js';
@@ -77,9 +78,10 @@ export type KnowledgePart = z.infer<typeof KnowledgePartSchema>;
 /** The facts a body's survey level reveals: each level includes those below it. */
 function revealed(
   state: GalaxyState,
+  commanderId: string,
   system: SurveyedSystem,
   body: Body,
-  level: SurveyLevel,
+  { level, capability }: { readonly level: SurveyLevel; readonly capability: number },
 ): Pick<KnownBody, 'orbital' | 'detailed' | 'ground'> {
   const physics = system.detail.physics.get(body.id);
   if (level === 0 || physics === undefined) return { orbital: null, detailed: null, ground: null };
@@ -88,7 +90,15 @@ function revealed(
   const detail = system.bodyDetail(body.id);
   const regions = detail?.regions.regions ?? [];
   const biosphere = biosphereOf(state, system, body, physics);
-  const detailed = detailedFacts(biosphere, regions, detail?.deposits ?? []);
+  const key = { systemId: system.system.id, bodyId: body.id };
+  const detailed = detailedFacts(biosphere, regions, detail?.deposits ?? [], (deposit) =>
+    estimateAmount(
+      deposit.amount,
+      level === 2 ? 2 : 3,
+      capability,
+      placement(state, commanderId, { ...key, depositId: deposit.id }),
+    ),
+  );
   if (level === 2) return { orbital, detailed, ground: null };
   return {
     orbital,
@@ -135,7 +145,7 @@ export function knowledgePart(
             radius: round(body.radius, 1),
             level: knowledge.level,
             capability: knowledge.capability,
-            ...revealed(state, system, body, knowledge.level),
+            ...revealed(state, commanderId, system, body, knowledge),
           },
         ];
       }),

@@ -2368,6 +2368,32 @@ export const tuning = defineTuning({
         'The body radii (Earth radii) that take the shortest and the longest survey times; sizes between scale by their logarithm.',
       source: { question: 'Q105' },
     }),
+    scienceCapabilityBonus: entry({
+      schema: z.tuple([
+        z.number().int().min(0),
+        z.number().int().min(0),
+        z.number().int().min(0),
+        z.number().int().min(0),
+        z.number().int().min(0),
+      ]),
+      value: [0, 0, 1, 1, 2],
+      unit: 'count',
+      description:
+        "The survey capability tiers Science's level adds at levels 1 to 5, on top of the tier from milestones (0054 8g, 0100 S3).",
+      source: { question: 'Q105' },
+    }),
+    estimateSpread: entry({
+      schema: z.strictObject({
+        detailed: z.number().gt(1),
+        ground: z.number().gt(1),
+        narrowingPerTier: z.number().gt(0).lt(1),
+      }),
+      value: { detailed: 3, ground: 1.25, narrowingPerTier: 0.75 },
+      unit: 'multiplier',
+      description:
+        "An estimate's spread (high ÷ low) after a detailed and a ground survey at capability tier 1, and how much of the part above 1 each further tier keeps (0100 S3). Ranges are rounded outward to two significant figures.",
+      source: { question: 'Q105' },
+    }),
   },
   favor: {
     restPoints: entry({

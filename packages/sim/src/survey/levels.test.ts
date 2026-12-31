@@ -78,7 +78,11 @@ describe('what each level reveals (0054 8b–8d)', () => {
     expect(two.ground).toBeNull();
 
     const three = bodyIn(recordSurvey(state, 'a', id, surface.id, 3, 1), surface.id);
-    expect(three.detailed).toEqual(two.detailed);
+    // A ground survey keeps what the detailed survey mapped, with narrower estimates (AR-0135).
+    expect(three.detailed?.regions).toEqual(two.detailed?.regions);
+    expect(three.detailed?.deposits.map((d) => d.id)).toEqual(
+      two.detailed?.deposits.map((d) => d.id),
+    );
     expect(three.ground?.landingSites).toEqual(landingSites(detail?.regions.regions ?? []));
     expect(three.ground?.landingSites.length).toBeGreaterThan(0);
     // The first use generates the galaxy and its life, which is slow on CI runners.
