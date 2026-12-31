@@ -6,7 +6,7 @@
 | Epic | E27 Enclaves and uplift |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0268](AR-0268-enclave-runtime-state.md), [AR-0146](AR-0146-nutrillium-stock-and-containment.md) |
+| Depends on | [AR-0268](AR-0268-enclave-runtime-state.md), [AR-0146](done/AR-0146-nutrillium-stock-and-containment.md) |
 | Canon | [0085](../lore/decisions/0085-uplift.md) |
 | Branch | `feat-ar-0273-uplift-program` |
 | PR | |

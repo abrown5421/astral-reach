@@ -10491,6 +10491,282 @@
           ]
         },
         {
+          "name": "Travel and Nutrillium",
+          "description": "E14: Nutrillium stock and containment, travel and jumps, run against a fresh dev galaxy.",
+          "item": [
+            {
+              "name": "Load fresh-start",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const body = pm.response.json();",
+                      "  pm.environment.set('travGalaxyId', body.galaxyId);",
+                      "  pm.environment.set('travCommanderId', body.commanders[0].commanderId);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Requested-With",
+                    "value": "astral-reach"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "http://localhost:5173"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/scenarios/fresh-start/load",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "scenarios", "fresh-start", "load"]
+                },
+                "description": "Local and test only: a fresh galaxy with one Commander. Saves `{{travGalaxyId}}` and `{{travCommanderId}}`.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Nutrillium on arrival",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: NT-8 and NT-9 in their ranges, nothing else', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const n = pm.response.json().view.parts.nutrillium;",
+                      "  pm.expect(n.behaviors.map((b) => b.name)).to.eql(['Flash', 'Static', 'Bloom', 'Echo', 'Rift', 'Anchor', 'Slow', 'Burn', 'Fold']);",
+                      "  const kg = (id) => n.behaviors.find((b) => b.id === id).amount;",
+                      "  pm.expect(kg('nt-8')).to.be.within(20, 30);",
+                      "  pm.expect(kg('nt-9')).to.be.within(1, 3);",
+                      "  pm.expect(n.behaviors.filter((b) => b.amount > 0).length).to.eql(2);",
+                      "  pm.expect(n.used).to.eql(0);",
+                      "  pm.expect(n.ventOrder).to.eql('vent-overflow');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/view",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "view"]
+                },
+                "description": "AR-0146: the nine behaviors; the vessel arrives with 20–30 kg NT-8 and 1–3 kg NT-9 (travel.md), empty containment and the default vent order."
+              },
+              "response": []
+            },
+            {
+              "name": "Vent with nothing held (422)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('422', () => {",
+                      "  pm.response.to.have.status(422);",
+                      "  pm.expect(pm.response.json().error.message).to.include('NT-1 (Flash)');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "commands"]
+                },
+                "description": "AR-0146: venting is free and instant (0060 40d), but there must be something to vent.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"vent-nutrillium\",\n  \"behavior\": \"nt-1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Vent NT-9 (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('400', () => pm.response.to.have.status(400));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "commands"]
+                },
+                "description": "AR-0146: only the unstable behaviors (NT-1 to NT-6) can be vented.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"vent-nutrillium\",\n  \"behavior\": \"nt-9\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Keep every byproduct",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: the order is set', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().view.parts.nutrillium.ventOrder).to.eql('keep');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "commands"]
+                },
+                "description": "AR-0146: the vent order is a standing order for byproducts as they arrive: keep, vent-overflow (the default) or vent-all.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"set-vent-order\",\n  \"order\": \"keep\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Reset the clock",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/clock/reset",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock", "reset"]
+                },
+                "description": "Local and test only.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
           "name": "Texts",
           "description": "Text (AR-0066), local only. Run in order: it loads the fresh-start scenario and signs in, so nothing needs filling in by hand. Short text arrives inline in `view.texts`; long text is fetched on open. Without AI every text is its template (`source: template`), and the first fetch records the first read, which never moves.",
           "item": [

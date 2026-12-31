@@ -2501,6 +2501,81 @@ export const tuning = defineTuning({
       source: { question: 'Q105' },
     }),
   },
+  nutrillium: {
+    halfLives: entry({
+      schema: z.strictObject({
+        'nt-1': GameDurationSchema,
+        'nt-2': GameDurationSchema,
+        'nt-3': GameDurationSchema,
+        'nt-4': GameDurationSchema,
+        'nt-6': GameDurationSchema,
+      }),
+      value: {
+        'nt-1': gameDays(30),
+        'nt-2': gameDays(60),
+        'nt-3': gameDays(120),
+        'nt-4': gameDays(240),
+        'nt-6': gameYears(1),
+      },
+      unit: 'gameDuration',
+      description:
+        'How long it takes half of an unstable behavior held outside containment to decay (0102 N2: fastest at the bottom of the ladder). Contained stock keeps; NT-5 and NT-7 to NT-9 never decay.',
+      source: { question: 'Q119' },
+    }),
+    containmentCapacity: entry({
+      schema: z.number().min(0),
+      value: 5,
+      unit: 'amount',
+      description:
+        "The vessel's containment for unstable behaviors (NT-1 to NT-6), in kg (0060 40d). Structures (E21) and Anchor lining (AR-0147) add more.",
+      source: { question: 'Q91' },
+    }),
+    incidents: entry({
+      schema: z.strictObject({
+        interval: z.tuple([GameDurationSchema, GameDurationSchema]),
+        minimum: z.number().positive(),
+        lostShare: shareRange,
+        injuryChance: z.number().min(0).max(1),
+        maxInjuries: z.number().int().min(1),
+        proneness: z.strictObject({
+          'nt-1': weight,
+          'nt-2': weight,
+          'nt-3': weight,
+          'nt-4': weight,
+          'nt-5': weight,
+          'nt-6': weight,
+        }),
+      }),
+      value: {
+        interval: [gameDays(60), gameDays(180)],
+        minimum: 0.1,
+        lostShare: [0.2, 0.5],
+        injuryChance: 0.3,
+        maxInjuries: 2,
+        proneness: { 'nt-1': 3, 'nt-2': 2, 'nt-3': 1, 'nt-4': 1, 'nt-5': 2, 'nt-6': 1 },
+      },
+      unit: 'amount',
+      description:
+        "Incidents while unstable behaviors sit beyond containment (0060 40d, 0102 N2): the time between them (game time, about 4 to 12 real hours), the least of a behavior beyond containment that risks one (kg), the share of one behavior's uncontained stock each loses, the chance of injuries and their most, and how prone each behavior is (Flash the most). Never anything catastrophic: contained stock and NT-7 to NT-9 are never touched.",
+      source: { question: 'Q91' },
+    }),
+    smallest: entry({
+      schema: z.number().positive(),
+      value: 0.001,
+      unit: 'amount',
+      description:
+        'The smallest amount of a behavior tracked, in kg (a gram): uncontained stock decayed below it is gone.',
+      source: { engine: 'AR-0146' },
+    }),
+    starting: entry({
+      schema: z.strictObject({ 'nt-8': range, 'nt-9': range }),
+      value: { 'nt-8': [20, 30], 'nt-9': [1, 3] },
+      unit: 'amount',
+      description:
+        "The vessel's starting NT-8 and NT-9, in kg, rolled from the seed to two decimals (travel.md, 0036). NT-7 arrives with cryostasis (AR-0163, AR-0165).",
+      source: { settled: '0036' },
+    }),
+  },
   favor: {
     restPoints: entry({
       schema: z.strictObject({

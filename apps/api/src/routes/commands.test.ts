@@ -146,6 +146,8 @@ describe('outside local and test', () => {
         'send-relief',
         'abdicate',
         'name-body',
+        'vent-nutrillium',
+        'set-vent-order',
         'retire-command',
       ]);
       expect(Object.keys(rules.timerKinds)).toEqual([
@@ -156,6 +158,7 @@ describe('outside local and test', () => {
         'faction-trouble-check',
         'favor-year',
         'collapse-crisis',
+        'nutrillium-incident',
       ]);
       expect(Object.keys(rules.tasks.kinds)).toEqual([
         'raise-department-level',
@@ -178,6 +181,7 @@ describe('outside local and test', () => {
         'knownMilestones',
         'milestoneEvents',
         'milestones',
+        'nutrillium',
         'report',
         'self',
         'starChart',
@@ -202,9 +206,11 @@ describe('outside local and test', () => {
         'reorder-queue',
         'retire-command',
         'send-relief',
+        'set-vent-order',
         'start-task',
         'suppress-underground',
         'transfer-crew',
+        'vent-nutrillium',
       ]);
     }
   });

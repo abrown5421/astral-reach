@@ -6,7 +6,7 @@
 | Epic | E18 Combat |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0182](AR-0182-hulls-modules-and-designs.md), [AR-0146](AR-0146-nutrillium-stock-and-containment.md) |
+| Depends on | [AR-0182](AR-0182-hulls-modules-and-designs.md), [AR-0146](done/AR-0146-nutrillium-stock-and-containment.md) |
 | Canon | [0102](../lore/decisions/0102-the-nutrillium-ladder.md), [0089](../lore/decisions/0089-forces-and-battle-log.md) |
 | Branch | `feat-ar-0183-rift-emp-and-dampers` |
 | PR | |

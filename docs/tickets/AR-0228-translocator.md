@@ -6,7 +6,7 @@
 | Epic | E22 Logistics |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0212](AR-0212-construction.md), [AR-0222](AR-0222-cargo-and-transfers.md), [AR-0113](done/AR-0113-unlock-registry.md), [AR-0146](AR-0146-nutrillium-stock-and-containment.md) |
+| Depends on | [AR-0212](AR-0212-construction.md), [AR-0222](AR-0222-cargo-and-transfers.md), [AR-0113](done/AR-0113-unlock-registry.md), [AR-0146](done/AR-0146-nutrillium-stock-and-containment.md) |
 | Canon | [0098](../lore/decisions/0098-milestone-numbers-and-the-translocator.md), [0102](../lore/decisions/0102-the-nutrillium-ladder.md) |
 | Branch | `feat-ar-0228-translocator` |
 | PR | |

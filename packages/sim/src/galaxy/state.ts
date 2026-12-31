@@ -31,6 +31,7 @@ import {
 } from '../civilizations/schema.js';
 import { CommanderIdSchema, type CommanderId } from './ids.js';
 import { CommanderKnowledgeSchema } from '../survey/schema.js';
+import { CommanderNutrilliumSchema } from '../nutrillium/schema.js';
 import { SeedSchema, seedToHex } from '../seed/index.js';
 import { TimerSchema } from '../timers/schema.js';
 import type { Seed } from '../rng/index.js';
@@ -366,8 +367,21 @@ export const GalaxyStateV24Schema = GalaxyStateV23Schema.extend({
   scans: z.record(CommanderIdSchema, CommanderScansSchema),
 });
 
+/**
+ * Version 25 (AR-0146): each Commander's Nutrillium (0102): stock per behavior, settled at a time,
+ * containment linings and the vent order. Otherwise the same as version 24.
+ */
+export const GalaxyStateV25Schema = GalaxyStateV24Schema.extend({
+  schemaVersion: z.literal(25),
+  /**
+   * Each Commander's Nutrillium; a Commander with no entry has their starting stock, rolled from
+   * their seed, as of when they joined.
+   */
+  nutrillium: z.record(CommanderIdSchema, CommanderNutrilliumSchema),
+});
+
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV24Schema;
+export const GalaxyStateSchema = GalaxyStateV25Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -404,7 +418,7 @@ export function createGalaxyState(
     enrollment = { status: 'closed', windowEndsAt: now, closedAt: now },
   } = options;
   return GalaxyStateSchema.parse({
-    schemaVersion: 24,
+    schemaVersion: 25,
     generatorVersion,
     templateVersion,
     galaxyId,
@@ -427,6 +441,7 @@ export function createGalaxyState(
     knowledge: {},
     artifacts: {},
     scans: {},
+    nutrillium: {},
   });
 }
 

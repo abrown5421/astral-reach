@@ -63,6 +63,14 @@ import {
   withProviders,
   type MeasureProviders,
 } from '../milestones/index.js';
+import {
+  NO_NUTRILLIUM_HOOKS,
+  NUTRILLIUM_COMMANDS,
+  NUTRILLIUM_INPUT,
+  NUTRILLIUM_INPUT_KIND,
+  nutrilliumTimerKinds,
+  nutrilliumViewPart,
+} from '../nutrillium/index.js';
 import { galaxyNameTexts } from '../space/galaxy-name.js';
 import { ARTIFACT_REGISTRY, artifactsViewPart } from '../artifacts/index.js';
 import {
@@ -130,6 +138,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       coreSampleKind(location, { struck: afterCoreHit(location) }),
       ...(dev ? DEV_TASK_KINDS : []),
     ],
+    // Tasks take NT by behavior (AR-0146).
+    inputs: { [NUTRILLIUM_INPUT_KIND]: NUTRILLIUM_INPUT },
   });
   // Systems that later epics build register their measure sources here; dev tools add stand-in
   // facts (AR-0117) so milestones can be earned before those systems exist.
@@ -150,6 +160,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
           ...recoveryCommands(tasks.inputs),
           // Surveying (E13): the first surveyor names a body (AR-0141).
           nameBody,
+          // Nutrillium (E14): venting and the vent order (AR-0146).
+          ...NUTRILLIUM_COMMANDS,
           retireCommand,
           ...(dev ? DEV_COMMAND_DEFINITIONS : []),
         ]),
@@ -168,6 +180,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
         ...favorYearTimerKinds(NO_NEEDS),
         // A fall makes the civilization a Successor State (AR-0128).
         ...collapseTimerKinds(peopleFavor, formSuccessorState),
+        // Containment incidents (AR-0146); injuries do nothing until the medical system (E16).
+        ...nutrilliumTimerKinds(NO_NUTRILLIUM_HOOKS),
         ...(dev ? DEV_TIMER_KINDS : {}),
       }),
       measures,
@@ -193,6 +207,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       starChart: starChartViewPart(location),
       // The civilization's artifacts: saved, tradeable knowledge (AR-0137).
       artifacts: artifactsViewPart(ARTIFACT_REGISTRY),
+      // Nutrillium stock, containment and the vent order (AR-0146).
+      nutrillium: nutrilliumViewPart,
       ...(dev ? DEV_VIEW_PARTS : {}),
     }),
     eventVisibility: defineEventVisibility({}),
