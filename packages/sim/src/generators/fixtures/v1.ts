@@ -1,7 +1,8 @@
 // Generator version 1 output for FINGERPRINT_SEEDS. NEVER edit once a real galaxy uses version 1:
 // a change in output then needs a new generator version with its own fixture (registry.ts). AR-0079
 // added the spatial summary (`space`), AR-0082 native life (biospheres) and AR-0090 galaxy-level
-// life (`life`: Enclaves, history, Nutrillium-Bonded Species) while no real galaxy existed.
+// life (`life`: Enclaves, history, Nutrillium-Bonded Species) and AR-0157 the refining landscape
+// (`refining`) while no real galaxy existed.
 
 export const GENERATOR_V1_FIXTURE = {
   'astral-reach': {
@@ -101,6 +102,18 @@ export const GENERATOR_V1_FIXTURE = {
         hash: 'a20e96746d47690afd69d2a9d6a1a951',
       },
     },
+    refining: {
+      peaks: 14,
+      nt9: 2,
+      first: {
+        behavior: 'nt-7',
+        variant: 'dirty',
+        at: { temperature: 6, fieldStrength: 6, gravityGradient: 2 },
+        width: 1.6,
+        byproduct: 'nt-2',
+      },
+      hash: 'd95fda8f0bee8f246277be050a08c50e',
+    },
   },
   'galaxy-0001': {
     galaxy: '41d5e6732ff58ef585f34b686cbc1d1f',
@@ -199,6 +212,18 @@ export const GENERATOR_V1_FIXTURE = {
         hash: 'a8cfe69009b9c39c21634edd7d87c54f',
       },
     },
+    refining: {
+      peaks: 14,
+      nt9: 2,
+      first: {
+        behavior: 'nt-7',
+        variant: 'dirty',
+        at: { temperature: 5, fieldStrength: 3, gravityGradient: 4 },
+        width: 1.6,
+        byproduct: 'nt-3',
+      },
+      hash: '969958e0964c29260a31670f283999d9',
+    },
   },
   'Sol ☉': {
     galaxy: '71265b64bbcd60eadd6910dec1323d91',
@@ -293,6 +318,18 @@ export const GENERATOR_V1_FIXTURE = {
         count: 5,
         hash: '5bcec9b4a96bb997365815ce4973368a',
       },
+    },
+    refining: {
+      peaks: 14,
+      nt9: 2,
+      first: {
+        behavior: 'nt-7',
+        variant: 'clean',
+        at: { temperature: 2, fieldStrength: 5, gravityGradient: 2 },
+        width: 1.6,
+        byproduct: null,
+      },
+      hash: 'a2218fca2de35da6411d07256b8038d5',
     },
   },
 };

@@ -30,6 +30,11 @@ import {
   systemSeed,
 } from '../seed/index.js';
 import { createGalaxyLife, lifeFingerprint, type GalaxyLife } from '../life/galaxy-life.js';
+import {
+  generateRefiningLandscape,
+  refiningFingerprint,
+  type RefiningLandscape,
+} from '../refining/landscape.js';
 import { createGalaxyGeneration, spaceFingerprint, type GalaxyGeneration } from '../space/index.js';
 import { GeneratorVersionSchema, type GeneratorVersion } from '../storage/index.js';
 
@@ -65,6 +70,10 @@ export interface Generator {
   /** Galaxy-level life (E08): Enclaves, their history and Nutrillium-Bonded Species. */
   readonly life: {
     readonly galaxy: (galaxySeed: Seed, galaxy: GalaxyGeneration) => GalaxyLife;
+  };
+  /** The refining landscape (E15): refinery settings to output, the same across a galaxy. */
+  readonly refining: {
+    readonly landscape: (galaxySeed: Seed) => RefiningLandscape;
   };
 }
 
@@ -181,7 +190,7 @@ const v1SeedAndRng = seedAndRngFingerprint(V1_SEEDS, createRng);
  * Generator version 1: sfc32 (AR-0001), the cyrb128 seed hierarchy (AR-0002), spatial generation
  * (E07: shape, stars, bodies, physics, regions, deposits, designations, starting regions, arrival
  * guarantees and sites) and galaxy-level life (E08: Enclaves, seeded history, Nutrillium-Bonded
- * Species; body life is generated per body on demand).
+ * Species; body life is generated per body on demand) and the refining landscape (E15).
  */
 export const GENERATOR_V1: Generator = {
   version: 1,
@@ -194,10 +203,12 @@ export const GENERATOR_V1: Generator = {
       ...v1SeedAndRng(rootText),
       space: spaceFingerprint(galaxy),
       life: lifeFingerprint(createGalaxyLife(seed, V1_TOOLS, galaxy)),
+      refining: refiningFingerprint(generateRefiningLandscape(seed, V1_TOOLS)),
     };
   }),
   space: { galaxy: v1Galaxy },
   life: { galaxy: (galaxySeed, galaxy) => createGalaxyLife(galaxySeed, V1_TOOLS, galaxy) },
+  refining: { landscape: (galaxySeed) => generateRefiningLandscape(galaxySeed, V1_TOOLS) },
 };
 
 /** Every generator version the game can run. Never remove a version a galaxy may still use. */
