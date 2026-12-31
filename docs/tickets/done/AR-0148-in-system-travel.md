@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E14 Travel and Nutrillium |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0146](done/AR-0146-nutrillium-stock-and-containment.md) |
-| Canon | [0017](../lore/decisions/0017-travel-and-jump-drive.md), [0062](../lore/decisions/0062-no-win-audit-floors.md), [0068](../lore/decisions/0068-logistics.md) |
+| Depends on | [AR-0146](AR-0146-nutrillium-stock-and-containment.md) |
+| Canon | [0017](../../lore/decisions/0017-travel-and-jump-drive.md), [0062](../../lore/decisions/0062-no-win-audit-floors.md), [0068](../../lore/decisions/0068-logistics.md) |
 | Branch | `feat-ar-0148-in-system-travel` |
-| PR | |
+| PR | [#204](https://github.com/abrown5421/astral-reach/pull/204) |
 
 ## Context
 
@@ -22,7 +22,7 @@ NT-8 moves the vessel within a system; without it the vessel can still crawl any
 3. **Conventional thrusters:** any body is reachable with no NT-8, very slowly (about 1–3 real days across the system) (0062 92c).
 4. A Route hook for in-system gravity assists (E22) that can only lower the table cost.
 5. Numbers are provisional entries in the tuning module tagged **Q97** (AR-0004).
-6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
