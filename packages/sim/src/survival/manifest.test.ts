@@ -111,6 +111,7 @@ describe('the manifest starting part', () => {
       medpacs: kit.medpacs,
       credits: kit.credits,
       asOf: T0,
+      rationing: false,
     });
     const { stock } = nutrilliumOf(state, 'a');
     expect(stock['nt-7']).toBe(kit.nt7);
@@ -171,5 +172,6 @@ describe('the manifest starting part', () => {
     expect(part.starting.passengers).toBe(2500);
     expect(part.starting.cargo.map((c) => c.name)).toContain('Steel');
     expect(part.stores.food).toBe(state.stores['a']?.food);
+    expect(part.food).toMatchObject({ awake: 90, perYear: 22_500, rationing: false });
   });
 });

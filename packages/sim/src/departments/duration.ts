@@ -10,6 +10,7 @@
 // - Level: the department level's factor.
 // - Morale: crew morale, which is favor with the Crew faction (AR-0121): neutral at 50 (Neutral, the
 //   rest point), down to the fast bound at 100 and up to the slow bound at 0, in straight lines.
+//   Rationing's hunger multiplies it (AR-0164).
 
 // The change module alone: the favor index reaches back here through the starting state.
 import { favorWith } from '../favor/change.js';
@@ -68,7 +69,11 @@ export function taskDuration(
   const crew = crewFactor(department.crew);
   const head = headFactor(department);
   const level = levelFactor(department.level);
-  const morale = moraleFactor(favorWith(state, commanderId, 'crew', now));
+  // Short rations slow everyone down: rationing's cost in output (AR-0164).
+  const hungry = state.stores[commanderId]?.rationing === true;
+  const morale =
+    moraleFactor(favorWith(state, commanderId, 'crew', now)) *
+    (hungry ? tuning.survival.rationing.value.slowdown : 1);
   return {
     base,
     crew,

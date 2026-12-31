@@ -58,7 +58,8 @@ const EVERY_STEP: Scenario = scenario([
 /** The pending timers' kinds and owners, leaving out the heads' departures (AR-0106). */
 const pendingBesidesHeads = (timers: readonly { kind: string; owner: string | null }[]) =>
   timers
-    .filter((timer) => timer.kind !== 'head-departure')
+    // Head departures (AR-0106) and the food clock (AR-0164) run for every Commander.
+    .filter((timer) => timer.kind !== 'head-departure' && timer.kind !== 'food-runs-out')
     .map(({ kind, owner }) => ({ kind, owner }));
 
 describe('runScenario', () => {

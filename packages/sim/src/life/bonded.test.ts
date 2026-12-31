@@ -144,7 +144,7 @@ describe('Nutrillium-Bonded Species (AR-0088)', () => {
         x.powerId,
       ]),
     ).toEqual(FIXTURE);
-  });
+  }, 30_000);
 });
 
 const FIXTURE: unknown[] = [

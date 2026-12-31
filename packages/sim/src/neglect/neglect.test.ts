@@ -3,6 +3,7 @@
 // cancelling pending steps, ownerless Commanders decaying the same, and the same result however
 // time is sliced, across gaps of days and weeks (the catch-up harness, AR-0011).
 
+import { withoutFoodClock } from '../testing/departments-kit.js';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { changeKind, changesFor, defineChangeKinds, recordChange } from '../changes/index.js';
@@ -108,7 +109,9 @@ const commands = defineCommandRegistry([
 
 /** A galaxy with Commanders A and B placed at T0 (so their decay chains run), A with a tick. */
 function galaxy(options: { ownerlessA?: boolean } = {}): GalaxyState {
-  let state = placeCommanders(createGalaxyState(rootSeed('neglect'), 1, T0), [A, B], T0);
+  let state = withoutFoodClock(
+    placeCommanders(createGalaxyState(rootSeed('neglect'), 1, T0), [A, B], T0),
+  );
   if (options.ownerlessA === true) {
     const a = state.commanders[A];
     if (a === undefined) throw new Error('no A');

@@ -149,6 +149,7 @@ describe('outside local and test', () => {
         'vent-nutrillium',
         'set-vent-order',
         'save-process',
+        'set-rationing',
         'retire-command',
       ]);
       expect(Object.keys(rules.timerKinds)).toEqual([
@@ -161,6 +162,9 @@ describe('outside local and test', () => {
         'collapse-crisis',
         'nutrillium-incident',
         'containment-lining-worn',
+        'food-runs-out',
+        'starvation',
+        'rationing',
       ]);
       expect(Object.keys(rules.tasks.kinds)).toEqual([
         'raise-department-level',
@@ -227,6 +231,7 @@ describe('outside local and test', () => {
         'retire-command',
         'save-process',
         'send-relief',
+        'set-rationing',
         'set-vent-order',
         'start-task',
         'suppress-underground',

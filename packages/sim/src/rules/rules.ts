@@ -42,7 +42,7 @@ import {
   saveProcess,
   testBatchKind,
 } from '../refining/index.js';
-import { manifestViewPart } from '../survival/index.js';
+import { FOOD_COMMANDS, FOOD_TIMER_KINDS, manifestViewPart } from '../survival/index.js';
 import {
   CREW_COMMANDS,
   HEAD_COMMANDS,
@@ -227,6 +227,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
           ...NUTRILLIUM_COMMANDS,
           // Refining (E15): saving test-batched settings as a Process (AR-0159).
           saveProcess,
+          // Survival (E16): rationing (AR-0164).
+          ...FOOD_COMMANDS,
           retireCommand,
           ...(dev ? DEV_COMMAND_DEFINITIONS : []),
         ]),
@@ -247,6 +249,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
         ...collapseTimerKinds(peopleFavor, formSuccessorState),
         // Containment incidents (AR-0146); injuries do nothing until the medical system (E16).
         ...nutrilliumTimerKinds(NO_NUTRILLIUM_HOOKS),
+        // The food clock, starvation and rationing (AR-0164).
+        ...FOOD_TIMER_KINDS,
         ...(dev ? DEV_TIMER_KINDS : {}),
       }),
       measures,

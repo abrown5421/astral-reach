@@ -5,6 +5,7 @@ import { z } from 'zod';
 import type { GalaxyState } from '../galaxy/index.js';
 import { materialName } from '../materials/index.js';
 import { viewPart } from '../views/index.js';
+import { awakeHeadcount, foodAt, foodRate, foodRunsOutAt } from './food.js';
 import { manifestValue, startingManifest, storesOf } from './manifest.js';
 
 const StoresSchema = z.strictObject({
@@ -31,6 +32,16 @@ export const ManifestPartSchema = z.strictObject({
   }),
   /** The ship stores now. */
   stores: StoresSchema,
+  /** The food clock (AR-0164). */
+  food: z.strictObject({
+    /** Everyone awake, eating. */
+    awake: z.number().int().min(0),
+    /** kg eaten per game year at the current headcount and policy. */
+    perYear: z.number().min(0),
+    /** When the food runs out at this rate (epoch ms); null if no one is eating. */
+    runsOutAt: z.number().int().nullable(),
+    rationing: z.boolean(),
+  }),
 });
 export type ManifestPart = z.infer<typeof ManifestPartSchema>;
 
@@ -38,7 +49,10 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 
 export function manifestPart(state: GalaxyState, commanderId: string): ManifestPart {
   const kit = startingManifest(state, commanderId);
-  const { food, water, oxygen, nitrogen, medpacs, credits } = storesOf(state, commanderId);
+  const now = state.advancedTo;
+  const { water, oxygen, nitrogen, medpacs, credits, rationing } = storesOf(state, commanderId);
+  const food = Math.round(foodAt(state, commanderId, now) * 100) / 100;
+  const runsOut = foodRunsOutAt(state, commanderId);
   return {
     starting: {
       crew: kit.crew,
@@ -58,6 +72,12 @@ export function manifestPart(state: GalaxyState, commanderId: string): ManifestP
       value: round2(manifestValue(kit)),
     },
     stores: { food, water, oxygen, nitrogen, medpacs, credits },
+    food: {
+      awake: awakeHeadcount(state, commanderId),
+      perYear: foodRate(state, commanderId),
+      runsOutAt: runsOut === null ? null : Math.max(runsOut, now),
+      rationing,
+    },
   };
 }
 

@@ -180,6 +180,7 @@ export function startingStores(m: Manifest, at: number): CommanderStores {
     medpacs: m.medpacs,
     credits: m.credits,
     asOf: at,
+    rationing: false,
   };
 }
 

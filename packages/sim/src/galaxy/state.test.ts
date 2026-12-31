@@ -275,6 +275,29 @@ describe('the galaxy document type', () => {
     });
   });
 
+  it('migrates a version 32 galaxy to version 33, rationing off (AR-0164)', () => {
+    const v33 = createGalaxyState(seed, 1, NOW);
+    const stores = {
+      food: 1000,
+      water: 1,
+      oxygen: 1,
+      nitrogen: 1,
+      medpacs: 2,
+      credits: 3,
+      asOf: NOW,
+    };
+    const migrated = migrate(GALAXY_DOCUMENT, {
+      ...v33,
+      schemaVersion: 32,
+      stores: { 'commander-0': stores },
+    });
+    expect(migrated).toEqual({
+      ok: true,
+      fromVersion: 32,
+      value: { ...v33, stores: { 'commander-0': { ...stores, rationing: false } } },
+    });
+  });
+
   it('migrates a version 29 galaxy to version 30, every deposit full (AR-0155)', () => {
     const v29 = withoutKey(createGalaxyState(seed, 1, NOW), 'faces');
     const migrated = migrate(GALAXY_DOCUMENT, { ...v29, schemaVersion: 29 });

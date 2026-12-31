@@ -3606,6 +3606,31 @@ export const tuning = defineTuning({
         'How long the opening arc runs in game years (repairing the jump drive takes 3–5 real days, 0056, Q38; most Commanders found around real day 5–8, 0049), and the margin the food guarantee keeps over it: the lowest food roll must feed the awake crew that long and the margin more, with no hunting (0048).',
       source: { question: 'Q95' },
     }),
+    rationing: entry({
+      schema: z.strictObject({
+        share: z.number().positive().max(1),
+        slowdown: z.number().min(1),
+        favor: z.number().min(0),
+        interval: GameDurationSchema,
+      }),
+      value: { share: 0.6, slowdown: 1.2, favor: 1, interval: gameMonths(1) },
+      unit: 'amount',
+      description:
+        "Rationing (AR-0164; 0062 92e): the share of a full ration everyone eats; how much slower every department's tasks run on short rations (a multiplier on the morale factor); the ambient favor it costs each game month with every internal faction, twice that with factions that object to shortages; and that month (about 2 real hours).",
+      source: { question: 'Q95' },
+    }),
+    starvation: entry({
+      schema: z.strictObject({
+        interval: GameDurationSchema,
+        share: z.number().positive().max(1),
+        perDeath: z.number().min(0),
+      }),
+      value: { interval: gameMonths(1), share: 0.02, perDeath: 0.5 },
+      unit: 'amount',
+      description:
+        'Starvation (AR-0164; 0047 77c): with the food gone, every game month (about 2 real hours) this share of those awake die (at least one), and each death costs this much ambient favor with every internal faction, twice that with factions that object to shortages. Ambient, so the offline floor holds it back while the Commander is away (0049).',
+      source: { question: 'Q95' },
+    }),
     cryoBurn: entry({
       schema: z.number().positive(),
       value: 0.01,

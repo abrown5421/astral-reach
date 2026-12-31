@@ -35,7 +35,7 @@ import { CommanderNutrilliumSchema } from '../nutrillium/schema.js';
 import { JumpDriveSchema } from '../travel/drive-schema.js';
 import { DepositFaceSchema } from '../materials/face-schema.js';
 import { CommanderRefinerySchema } from '../refining/refinery-schema.js';
-import { CommanderStoresSchema } from '../survival/stores-schema.js';
+import { CommanderStoresSchema, CommanderStoresV1Schema } from '../survival/stores-schema.js';
 import { CommanderStockpilesSchema } from '../materials/stockpile-schema.js';
 import { ResidualOreSchema } from '../travel/residual-schema.js';
 import { VesselSchema } from '../travel/schema.js';
@@ -464,11 +464,21 @@ export const GalaxyStateV32Schema = z.strictObject({
   ...GalaxyStateV31Schema.shape,
   schemaVersion: z.literal(32),
   /** Ship stores by Commander; one with no entry has the stores their manifest rolled (storesOf). */
+  stores: z.record(CommanderIdSchema, CommanderStoresV1Schema),
+});
+
+/**
+ * Version 33 (AR-0164): ship stores carry the rationing policy. Otherwise the same as version 32.
+ */
+export const GalaxyStateV33Schema = z.strictObject({
+  ...GalaxyStateV32Schema.shape,
+  schemaVersion: z.literal(33),
+  /** Ship stores by Commander; one with no entry has the stores their manifest rolled (storesOf). */
   stores: z.record(CommanderIdSchema, CommanderStoresSchema),
 });
 
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV32Schema;
+export const GalaxyStateSchema = GalaxyStateV33Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -505,7 +515,7 @@ export function createGalaxyState(
     enrollment = { status: 'closed', windowEndsAt: now, closedAt: now },
   } = options;
   return GalaxyStateSchema.parse({
-    schemaVersion: 32,
+    schemaVersion: 33,
     generatorVersion,
     templateVersion,
     galaxyId,
