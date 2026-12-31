@@ -19,7 +19,8 @@ import {
   STEPS,
 } from './landscape.js';
 import { batchLimit, processesOf, runOutput } from './processes.js';
-import { refineryOf } from './test-batch.js';
+import { hintsFor, readoutLevel, refineryOf } from './test-batch.js';
+import { landscapeOf } from './galaxy-landscape.js';
 
 export const RefineryPartSchema = z.strictObject({
   settings: z.array(z.strictObject({ id: z.enum(REFINERY_SETTINGS), name: z.string() })),
@@ -51,6 +52,8 @@ export const RefineryPartSchema = z.strictObject({
       grade: z.enum(ORE_GRADES),
       ore: z.number().positive(),
       spectrum: z.array(z.strictObject({ behavior: NutrilliumIdSchema, share: z.number() })),
+      /** The readout's hints toward the target, as sharp as the department levels now allow. */
+      hints: z.array(z.string()),
       incident: z.boolean(),
       at: z.number().int(),
     }),
@@ -59,6 +62,7 @@ export const RefineryPartSchema = z.strictObject({
 export type RefineryPart = z.infer<typeof RefineryPartSchema>;
 
 export function refineryPart(state: GalaxyState, commanderId: string): RefineryPart {
+  const level = readoutLevel(state, commanderId);
   return {
     settings: REFINERY_SETTINGS.map((id) => ({ id, name: SETTING_NAMES[id] })),
     steps: STEPS,
@@ -86,6 +90,7 @@ export function refineryPart(state: GalaxyState, commanderId: string): RefineryP
       grade: t.grade,
       ore: t.ore,
       spectrum: NUTRILLIUM_IDS.map((behavior, i) => ({ behavior, share: t.shares[i] ?? 0 })),
+      hints: hintsFor(landscapeOf(state), t.settings, t.target, level),
       incident: t.incident,
       at: t.at,
     })),

@@ -1,0 +1,58 @@
+/* The Refinery and Cargo panels (AR-0161). */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 64rem;
+}
+
+.lead {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.dials,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: flex-end;
+  margin-bottom: var(--space-3);
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+.plainList {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.spectrum {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.bar {
+  fill: var(--color-accent-muted);
+}
+
+.barTarget {
+  fill: var(--color-accent-bright);
+}
+
+.barLabel {
+  fill: var(--color-text-muted);
+  font-size: 0.5rem;
+  text-anchor: middle;
+}
+
+.spectrumText {
+  font-variant-numeric: tabular-nums;
+}
+
+.meter {
+  margin: 0 0 var(--space-3);
+}
