@@ -4,6 +4,7 @@
 // 2 real days) say. Ownerless Commanders decay the same; a returning player stops it. Each case is
 // one advance across the whole gap, so the catch-up path is what's tested.
 
+import { withoutFoodClock } from '../testing/departments-kit.js';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { changeKind, changesFor, defineChangeKinds, recordChange } from '../changes/index.js';
@@ -61,7 +62,9 @@ const STAND_IN: NeglectHook = {
 const kinds = defineTimerKinds({ ...neglectTimerKinds(STAND_IN), ...HEAD_TIMER_KINDS });
 
 function galaxy(ownerless = false): GalaxyState {
-  const state = placeCommanders(createGalaxyState(rootSeed('neglect-pace'), 1, T0), [A], T0);
+  const state = withoutFoodClock(
+    placeCommanders(createGalaxyState(rootSeed('neglect-pace'), 1, T0), [A], T0),
+  );
   const a = state.commanders[A];
   if (!ownerless || a === undefined) return state;
   return {

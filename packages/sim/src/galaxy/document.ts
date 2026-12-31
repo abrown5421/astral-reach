@@ -46,12 +46,13 @@ import {
   GalaxyStateV30Schema,
   GalaxyStateV31Schema,
   GalaxyStateV32Schema,
+  GalaxyStateV33Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 32,
+  currentVersion: 33,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -86,6 +87,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     30: GalaxyStateV30Schema,
     31: GalaxyStateV31Schema,
     32: GalaxyStateV32Schema,
+    33: GalaxyStateV33Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -358,6 +360,14 @@ export const GALAXY_DOCUMENT = defineDocumentType({
       ...doc,
       schemaVersion: 32 as const,
       stores: {},
+    })),
+    // 32 → 33 (AR-0164): ship stores gain the rationing policy, off (no one could ration before).
+    32: migration(GalaxyStateV32Schema, GalaxyStateV33Schema, (doc) => ({
+      ...doc,
+      schemaVersion: 33 as const,
+      stores: Object.fromEntries(
+        Object.entries(doc.stores).map(([id, stores]) => [id, { ...stores, rationing: false }]),
+      ),
     })),
   },
 });

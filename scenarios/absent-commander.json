@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generatorVersion": 1,
   "name": "absent-commander",
-  "description": "Commanders a and b in one galaxy (AR-0100). b set a dev timer (Deep-space watch, about 4 real days) and then stayed away for a week, while a stayed on the bridge, leaving a dev note each day. Sign in as b and open the galaxy: the \"while you were away\" report (AR-0098) lists the watch finishing and three heads lost while away (Deputies now run their departments); a has nothing to report. b's neglect decay (AR-0097) ran out its 3-day grace period but had no holdings to lose yet (E21).",
+  "description": "Commanders a and b in one galaxy (AR-0100). b set a dev timer (Deep-space watch, about 4 real days) and then stayed away for a week, while a stayed on the bridge, leaving a dev note each day. Sign in as b and open the galaxy: the \"while you were away\" report (AR-0098) lists the watch finishing and four heads lost while away (Deputies now run their departments); a has nothing to report. b's neglect decay (AR-0097) ran out its 3-day grace period but had no holdings to lose yet (E21).",
   "seed": "absent-commander",
   "steps": [
     {
@@ -158,12 +158,19 @@
               {
                 "kind": "head-died",
                 "data": {
-                  "department": "mining-and-refining"
+                  "department": "engineering"
                 },
                 "commanderId": "commander-b"
               },
               {
                 "kind": "head-died",
+                "data": {
+                  "department": "communications"
+                },
+                "commanderId": "commander-b"
+              },
+              {
+                "kind": "head-retired",
                 "data": {
                   "department": "admin"
                 },

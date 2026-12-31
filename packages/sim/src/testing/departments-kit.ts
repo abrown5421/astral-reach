@@ -38,6 +38,7 @@ import { rootSeed } from '../seed/index.js';
 import { gameDays } from '../time/index.js';
 import { neglectTimerKinds, NO_HOLDINGS } from '../neglect/index.js';
 import { advanceTo, defineTimerKinds, type TimerKinds } from '../timers/index.js';
+import { FOOD_RUNS_OUT_TIMER, STARVATION_TIMER } from '../survival/food.js';
 import { tuning } from '../tuning/index.js';
 
 export const T0 = 1_767_225_600_000;
@@ -173,21 +174,40 @@ export function standInWorld(
 }
 
 /**
+ * The galaxy without the food clock's timers (AR-0164): for tests about something else that skip
+ * days or weeks, or register only their own timer kinds. The food's own tests keep the clock.
+ */
+export function withoutFoodClock(state: GalaxyState): GalaxyState {
+  return {
+    ...state,
+    timers: state.timers.filter(
+      (t) => t.kind !== FOOD_RUNS_OUT_TIMER && t.kind !== STARVATION_TIMER,
+    ),
+  };
+}
+
+/**
  * A galaxy with Commanders placed at T0 through every starting part. By default each starting
  * department gets the crew reference (10, still 90 in all), so the crew factor is 1, and every head
  * is Conventional (no effect on speed) and stays: no departures. So durations equal their base.
- * `seededCrew` keeps the seeded split; `seededHeads` keeps the seeded traits and departures.
+ * `seededCrew` keeps the seeded split; `seededHeads` keeps the seeded traits and departures;
+ * `foodClock` keeps the food clock's timers (AR-0164).
  */
 export function departmentsGalaxy(
   text = 'departments-kit',
   commanderIds: readonly string[] = ['a'],
-  options: { readonly seededCrew?: boolean; readonly seededHeads?: boolean } = {},
+  options: {
+    readonly seededCrew?: boolean;
+    readonly seededHeads?: boolean;
+    readonly foodClock?: boolean;
+  } = {},
 ): GalaxyState {
   let state = placeCommanders(
     createGalaxyState(rootSeed(text), CURRENT_GENERATOR_VERSION, T0),
     commanderIds,
     T0,
   );
+  if (options.foodClock !== true) state = withoutFoodClock(state);
   if (options.seededHeads !== true) {
     state = { ...state, timers: state.timers.filter((t) => t.kind !== HEAD_DEPARTURE_TIMER) };
     for (const id of commanderIds) {

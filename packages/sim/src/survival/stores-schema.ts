@@ -7,7 +7,8 @@
 
 import { z } from 'zod';
 
-export const CommanderStoresSchema = z.strictObject({
+/** Galaxy schema version 32 (AR-0163): no rationing policy yet. */
+export const CommanderStoresV1Schema = z.strictObject({
   /** kg of food at `asOf`. */
   food: z.number().min(0),
   /** kg in each tank. */
@@ -19,5 +20,12 @@ export const CommanderStoresSchema = z.strictObject({
   credits: z.number().min(0),
   /** When food was last settled (epoch ms). */
   asOf: z.number().int(),
+});
+export type CommanderStoresV1 = z.infer<typeof CommanderStoresV1Schema>;
+
+export const CommanderStoresSchema = z.strictObject({
+  ...CommanderStoresV1Schema.shape,
+  /** Whether rationing stretches the food, at a cost in favor and output (AR-0164; 0062 92e). */
+  rationing: z.boolean(),
 });
 export type CommanderStores = z.infer<typeof CommanderStoresSchema>;
