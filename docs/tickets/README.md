@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0147](AR-0147-consumable-boosts.md) — Consumable boosts from the lower behaviors (E14)
+*(none)*
 
 ### In review
 *(none)*
@@ -319,6 +319,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0147](done/AR-0147-consumable-boosts.md) — Consumable boosts from the lower behaviors (E14)
 - [AR-0146](done/AR-0146-nutrillium-stock-and-containment.md) — Nutrillium stock and containment (E14)
 - [AR-0145](done/AR-0145-survey-tests-and-scenario.md) — Survey tests and scenario (E13)
 - [AR-0144](done/AR-0144-scan-map-ui.md) — Scan map UI (E13)

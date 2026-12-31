@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E14 Travel and Nutrillium |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0146](done/AR-0146-nutrillium-stock-and-containment.md) |
-| Canon | [0102](../lore/decisions/0102-the-nutrillium-ladder.md) |
+| Depends on | [AR-0146](AR-0146-nutrillium-stock-and-containment.md) |
+| Canon | [0102](../../lore/decisions/0102-the-nutrillium-ladder.md) |
 | Branch | `feat-ar-0147-consumable-boosts` |
-| PR | |
+| PR | [#203](https://github.com/abrown5421/astral-reach/pull/203) |
 
 ## Context
 
@@ -22,7 +22,7 @@ NT-1 to NT-4 and NT-6 give small bonuses woven into other systems, always over a
 3. No boost is ever required: every task runs without one (design rule 11).
 4. Faction hooks as data for AR-0121: Bloom on people displeases the Remembrance; Flash for mining pleases the Guilds; Rift stockpiles please the Guard; Echo research pleases the Academy.
 5. Numbers are provisional entries in the tuning module tagged **Q119** (AR-0004).
-6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
