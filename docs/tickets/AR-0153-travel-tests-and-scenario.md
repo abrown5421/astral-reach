@@ -6,7 +6,7 @@
 | Epic | E14 Travel and Nutrillium |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0146](done/AR-0146-nutrillium-stock-and-containment.md), [AR-0147](done/AR-0147-consumable-boosts.md), [AR-0148](done/AR-0148-in-system-travel.md), [AR-0149](done/AR-0149-jump-drive-stages.md), [AR-0150](AR-0150-jumps.md), [AR-0151](AR-0151-stranding-and-residual-ore.md) |
+| Depends on | [AR-0146](done/AR-0146-nutrillium-stock-and-containment.md), [AR-0147](done/AR-0147-consumable-boosts.md), [AR-0148](done/AR-0148-in-system-travel.md), [AR-0149](done/AR-0149-jump-drive-stages.md), [AR-0150](done/AR-0150-jumps.md), [AR-0151](AR-0151-stranding-and-residual-ore.md) |
 | Canon | [0022](../lore/decisions/0022-stranding-recovery.md), [0062](../lore/decisions/0062-no-win-audit-floors.md), [0102](../lore/decisions/0102-the-nutrillium-ladder.md), [0061](../lore/decisions/0061-no-unwinnable-states.md) |
 | Branch | `test-ar-0153-travel-tests-and-scenario` |
 | PR | |

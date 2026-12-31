@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E14 Travel and Nutrillium |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0149](done/AR-0149-jump-drive-stages.md), [AR-0148](done/AR-0148-in-system-travel.md) |
-| Canon | [0017](../lore/decisions/0017-travel-and-jump-drive.md), [0101](../lore/decisions/0101-finishing-the-tickets-and-defaults.md), [0068](../lore/decisions/0068-logistics.md), [0102](../lore/decisions/0102-the-nutrillium-ladder.md) |
+| Depends on | [AR-0149](AR-0149-jump-drive-stages.md), [AR-0148](AR-0148-in-system-travel.md) |
+| Canon | [0017](../../lore/decisions/0017-travel-and-jump-drive.md), [0101](../../lore/decisions/0101-finishing-the-tickets-and-defaults.md), [0068](../../lore/decisions/0068-logistics.md), [0102](../../lore/decisions/0102-the-nutrillium-ladder.md) |
 | Branch | `feat-ar-0150-jumps` |
-| PR | |
+| PR | [#206](https://github.com/abrown5421/astral-reach/pull/206) |
 
 ## Context
 
@@ -24,7 +24,7 @@ A jump is a joint task: Telemetry plots, Engineering executes. It takes 1–3 re
 5. A risk hook (Route risk, Anchor stabilizer) that is zero with A.R.I. Standard Navigation.
 6. All damaged parts must be repaired before the first jump (no partial jumps).
 7. Numbers are provisional entries in the tuning module tagged **Q97** (AR-0004).
-8. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+8. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 

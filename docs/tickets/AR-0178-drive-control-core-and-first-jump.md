@@ -6,7 +6,7 @@
 | Epic | E17 The opening arc |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0177](AR-0177-hacking-puzzle-engine.md), [AR-0175](AR-0175-core-repairs.md), [AR-0176](AR-0176-pool-repairs.md), [AR-0150](AR-0150-jumps.md) |
+| Depends on | [AR-0177](AR-0177-hacking-puzzle-engine.md), [AR-0175](AR-0175-core-repairs.md), [AR-0176](AR-0176-pool-repairs.md), [AR-0150](done/AR-0150-jumps.md) |
 | Canon | [0088](../lore/decisions/0088-repair-pool.md), [0056](../lore/decisions/0056-jump-drive-repair.md), [0101](../lore/decisions/0101-finishing-the-tickets-and-defaults.md) |
 | Branch | `feat-ar-0178-drive-control-core-and-first-jump` |
 | PR | |
