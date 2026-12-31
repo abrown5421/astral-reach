@@ -25,7 +25,7 @@ import { z } from 'zod';
 import type { EventInput } from '../commands/index.js';
 import { taskKind, type TaskKind } from '../departments/tasks.js';
 import { applyFavorChanges, favorOf } from '../favor/change.js';
-import { offlineFloorApplies } from '../favor/offline.js';
+import { awayAt, offlineFloorApplies } from '../favor/offline.js';
 import type { CommanderId, GalaxyState } from '../galaxy/index.js';
 import { currentMilestone } from '../milestones/engine.js';
 import { surveyRng } from '../survey/index.js';
@@ -40,6 +40,16 @@ import {
 import { tuning } from '../tuning/index.js';
 import { awakeHeadcount, killAwake, rescheduleFood, settleFood } from './food.js';
 import { MEDPACS, STORES_INPUT_KIND } from './injuries.js';
+import {
+  MEDICINE_INPUT_KIND,
+  medicineOf,
+  noteSeen,
+  resistanceReduction,
+  standingOrders,
+  TREATMENT_FOR,
+  TREATMENT_NAMES,
+  TreatmentSchema,
+} from './medicine.js';
 import type { CommanderOutbreaks, ExposureSource, Outbreak } from './outbreaks-schema.js';
 import { galaxyPathogens, pathogenOf, type InfectionType, type Pathogen } from './pathogens.js';
 
@@ -159,7 +169,7 @@ export function exposureChance(
   commanderId: CommanderId,
   exposure: Pick<Exposure, 'source' | 'similarity'>,
   type: InfectionType,
-  resistance: ResistanceOf = NO_RESISTANCE,
+  resistance: ResistanceOf = resistanceReduction,
 ): number {
   const base = tuning.survival.outbreaks.value.base[exposure.source];
   return base * exposure.similarity * (1 - resistance(state, commanderId, type));
@@ -174,7 +184,7 @@ export function expose(
   commanderId: CommanderId,
   exposure: Exposure,
   now: number,
-  resistance: ResistanceOf = NO_RESISTANCE,
+  resistance: ResistanceOf = resistanceReduction,
 ): Outcome {
   if (!(exposure.similarity > 0)) return { state, events: [] };
   const tier = threatTier(state, commanderId);
@@ -204,9 +214,16 @@ export function startOutbreak(
 ): Outcome {
   const own = outbreaksOf(state, commanderId);
   const id = `outbreak-${String(own.nextId)}`;
-  const step = Math.min(OFFLINE_CAP_STEP, pathogen.virulence + threatTier(state, commanderId));
+  // Resistance lowers the starting severity too (0042 80f): up to two half-steps at level 5.
+  const softened = Math.round(resistanceReduction(state, commanderId, pathogen.type) * 2);
+  const step = Math.max(
+    1,
+    Math.min(OFFLINE_CAP_STEP, pathogen.virulence + threatTier(state, commanderId) - softened),
+  );
+  // Medical has samples of this infection type now: research can start (AR-0169).
+  const sampled = noteSeen(state, commanderId, pathogen.type);
   const next = place(
-    withOutbreaks(state, commanderId, { ...own, nextId: own.nextId + 1 }),
+    withOutbreaks(sampled, commanderId, { ...own, nextId: own.nextId + 1 }),
     commanderId,
     {
       id,
@@ -225,7 +242,7 @@ export function startOutbreak(
     events: [
       {
         kind: OUTBREAK_STARTED_EVENT,
-        data: { outbreakId: id, source, level: levelOf(step), step },
+        data: { outbreakId: id, source, level: levelOf(step), step, type: pathogen.type },
       },
     ],
   };
@@ -293,6 +310,45 @@ function runCourse(
   const lost = outbreakLoss(next, commanderId, o.favor[level], now);
   next = lost.state;
   events.push(...lost.events);
+  // Standing medical orders treat it from stock while the Commander is away (0041 79i, AR-0169).
+  if (pathogen !== undefined && awayAt(next, commanderId, now)) {
+    const doses = outbreakDoses(next, commanderId);
+    const ordered = standingOrders(next, commanderId, pathogen.type, doses);
+    if (ordered.kind === 'cured') {
+      events.push({
+        kind: OUTBREAK_TREATED_EVENT,
+        data: {
+          outbreakId: current.id,
+          step: 0,
+          cured: true,
+          orders: true,
+          treatment: ordered.treatment,
+        },
+      });
+      return { state: end(ordered.state, commanderId, current), events };
+    }
+    if (ordered.kind === 'eased') {
+      const eased = easeOutbreak(
+        withOutbreaks(ordered.state, commanderId, {
+          ...outbreaksOf(ordered.state, commanderId),
+          list: outbreaksOf(ordered.state, commanderId).list.map((x) =>
+            x.id === current.id ? current : x,
+          ),
+        }),
+        commanderId,
+        current.id,
+        1,
+        now,
+      );
+      events.push(
+        ...eased.events.map((e) => ({
+          ...e,
+          data: { ...(e.data as object), orders: true, crafted: ordered.crafted },
+        })),
+      );
+      return { state: eased.state, events };
+    }
+  }
   // Then it clears, rises, or holds at Serious while the Commander is away.
   if (current.step <= 2 && rng.chance(pathogen?.clearChance ?? 0)) {
     events.push({ kind: OUTBREAK_CLEARED_EVENT, data: { outbreakId: current.id } });
@@ -336,7 +392,11 @@ export const OUTBREAK_TIMER_KINDS: TimerKinds = OUTBREAK_TIMER_KINDS_BASE;
 // ---------------------------------------------------------------------------------------------
 // Treatment with Medpacs (0042 80e)
 
-export const TreatOutbreakParamsSchema = z.strictObject({ outbreakId: z.string().min(1) });
+export const TreatOutbreakParamsSchema = z.strictObject({
+  outbreakId: z.string().min(1),
+  /** The matching treatment, once researched (AR-0169): a cure at any level. Medpacs otherwise. */
+  treatment: TreatmentSchema.optional(),
+});
 
 /** Medpacs one course of treatment takes: doses scale with those awake. */
 export function outbreakDoses(state: GalaxyState, commanderId: CommanderId): number {
@@ -383,8 +443,14 @@ export function treatOutbreakKind(): TaskKind {
     lead: 'medical',
     params: TreatOutbreakParamsSchema,
     baseDuration: () => tuning.survival.outbreaks.value.treatTime,
-    inputs: (state, commanderId) => [
-      { kind: STORES_INPUT_KIND, id: MEDPACS, amount: outbreakDoses(state, commanderId) },
+    inputs: (state, commanderId, params) => [
+      params.treatment === undefined
+        ? { kind: STORES_INPUT_KIND, id: MEDPACS, amount: outbreakDoses(state, commanderId) }
+        : {
+            kind: MEDICINE_INPUT_KIND,
+            id: params.treatment,
+            amount: outbreakDoses(state, commanderId),
+          },
     ],
     check: (state, commanderId, params) => {
       if (!outbreaksOf(state, commanderId).list.some((o) => o.id === params.outbreakId)) {
@@ -396,10 +462,30 @@ export function treatOutbreakKind(): TaskKind {
           t.kind === TREAT_OUTBREAK &&
           (t.params as { outbreakId?: unknown }).outbreakId === params.outbreakId,
       );
-      return busy ? 'Medical is treating it already.' : undefined;
+      if (busy) return 'Medical is treating it already.';
+      const t = params.treatment;
+      if (
+        t !== undefined &&
+        !medicineOf(state, commanderId).researched.some((x) => TREATMENT_FOR[x] === t)
+      ) {
+        return `${TREATMENT_NAMES[t]} aren't researched yet.`;
+      }
+      return undefined;
     },
     complete: (state, commanderId, task, { now }) => {
-      const eased = easeOutbreak(state, commanderId, task.params.outbreakId, 1, now);
+      const t = task.params.treatment;
+      const outbreak = outbreaksOf(state, commanderId).list.find(
+        (o) => o.id === task.params.outbreakId,
+      );
+      const type =
+        outbreak === undefined ? undefined : pathogenOf(state, outbreak.pathogenId)?.type;
+      // The matching treatment cures at any level; the wrong one does nothing (0042 80e).
+      const matched = t === undefined ? null : type !== undefined && TREATMENT_FOR[type] === t;
+      const steps = t === undefined ? 1 : matched === true ? MAX_STEP : 0;
+      const eased =
+        steps === 0
+          ? { state, events: [], cured: outbreak === undefined }
+          : easeOutbreak(state, commanderId, task.params.outbreakId, steps, now);
       const left = outbreaksOf(eased.state, commanderId).list.find(
         (o) => o.id === task.params.outbreakId,
       );
@@ -410,6 +496,8 @@ export function treatOutbreakKind(): TaskKind {
           cured: eased.cured,
           step: left?.step ?? 0,
           level: left === undefined ? null : levelOf(left.step),
+          treatment: t ?? 'medpacs',
+          matched,
         },
         events: eased.events,
       };
