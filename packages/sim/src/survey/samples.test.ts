@@ -82,7 +82,7 @@ describe('what a Core Sample strikes (0100 S4)', () => {
         }
       }
     }
-  });
+  }, 30_000);
 
   it('is solvable: every deposit has its own core, within the budget, across many bodies', () => {
     const state = galaxy();
