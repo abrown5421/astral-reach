@@ -23,8 +23,8 @@ import { nt8Time, tableCost, thrusterTime, tripAu } from './distance.js';
 import { DriveSchema } from './schema.js';
 import {
   AT_BODY_TASK_KINDS,
-  courseUnderWay,
   PLOT_COURSE,
+  underWay,
   VESSEL_LOCATION,
   vesselOf,
   withVessel,
@@ -97,7 +97,7 @@ export function courseProblem(
   course: Course | string,
 ): string | undefined {
   if (typeof course === 'string') return course;
-  if (courseUnderWay(state, commanderId) !== undefined) return 'The vessel is already under way.';
+  if (underWay(state, commanderId) !== undefined) return 'The vessel is already under way.';
   if (course.from === course.body.id)
     return `The vessel is already orbiting ${course.designation}.`;
   const working = tasksOf(state, commanderId).running.some((t) =>

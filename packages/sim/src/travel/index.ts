@@ -6,7 +6,9 @@ export { nt8Time, tableCost, thrusterTime, tripAu } from './distance.js';
 export {
   AT_BODY_TASK_KINDS,
   courseUnderWay,
+  JUMP,
   PLOT_COURSE,
+  underWay,
   VESSEL_LOCATION,
   vesselOf,
   withVessel,
@@ -53,7 +55,21 @@ export {
   type JumpDriveView,
 } from './drive-view.js';
 export {
+  cheapestJump,
+  jumpKind,
+  JumpParamsSchema,
+  jumpProblem,
+  jumpTableCost,
+  jumpTime,
+  jumpTo,
+  NO_JUMP_HOOKS,
+  type JumpHooks,
+  type JumpPlan,
+  type JumpTrip,
+} from './jump.js';
+export {
   DestinationSchema,
+  JumpPreviewSchema,
   travelPart,
   TravelPartSchema,
   travelViewPart,
