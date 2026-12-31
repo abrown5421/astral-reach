@@ -50,7 +50,7 @@ Built with: Each Commander's knowledge (`packages/sim/src/survey/`), galaxy stat
 
 - **Stored:** per system, whether it was visited or charted, how many System Sweeps finished, and per body the highest survey level (0 = found only) with the survey capability at the time. Nothing else; estimates and revealed facts are recomputed from the seed.
 - **Worked out when read:** the system the vessel is in counts as visited, and a visited or charted system's star and large planets (the generator's `knownOnArrival` bodies) are known. A new Commander has no stored record at all.
-- **Vessel location:** a provider. The stand-in until E14 keeps the vessel in its arrival system; Commanders placed by dev tools and scenarios (no region) arrive in starting region 1's arrival system.
+- **Vessel location:** a provider. The stand-in until E14 keeps the vessel in its arrival system. Commanders placed by dev tools and scenarios (no region) arrive in a stand-in system near starting region 1's center (the first nearby star with a large planet, a moon or belt and a small body): working out the real arrival systems takes over a second, too slow for every view.
 - **`knowledge` view part:** the vessel's system first, then every stored one, with stars and only the found bodies: designation, kind (planet, moon, belt or comet), orbit, period, size to a tenth of an Earth radius, level and capability. Unknown bodies are left out entirely.
 - **`mergeKnowledge`:** the better record per body (higher level, then higher capability), for Survey Charts.
 - Design call: a found body shows its coarse kind and size at level 0 (plain to see); its type waits for an orbital scan.
