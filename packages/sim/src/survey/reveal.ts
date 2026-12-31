@@ -13,6 +13,7 @@ import {
   generateBiosphere,
   generateBodySpecies,
   type Biosphere,
+  type Species,
 } from '../life/index.js';
 import { tuning } from '../tuning/index.js';
 import {
@@ -82,6 +83,8 @@ export const GroundFactsSchema = z.strictObject({
       habitat: z.string(),
       /** An Enclave's people rather than Unclassified Life. */
       sapient: z.boolean(),
+      /** Whether the Hunting department can hunt it (AR-0166). */
+      huntable: z.boolean(),
     }),
   ),
   /** Regions where a landing party can set down safely. */
@@ -178,6 +181,27 @@ function isEnclaveHome(
     .some((p) => p.homeSystemId === system.system.id && p.homeBodyId === body.id);
 }
 
+/** The species of a body, from its seed: what a ground survey finds (none without physics). */
+export function bodySpecies(
+  state: GalaxyState,
+  system: SurveyedSystem,
+  body: Body,
+  physics: BodyPhysics | undefined = system.detail.physics.get(body.id),
+  biosphere: Biosphere | undefined = physics === undefined
+    ? undefined
+    : biosphereOf(state, system, body, physics),
+): Species[] {
+  if (physics === undefined || biosphere === undefined) return [];
+  if (biosphere.surface === null && biosphere.space === null) return [];
+  return generateBodySpecies(system.detail.seed, toolsOf(state), {
+    stars: system.detail.stars,
+    body,
+    conditions: physics,
+    biosphere,
+    enclaveHome: isEnclaveHome(state, system, body, biosphere),
+  });
+}
+
 /** Level 3: what a ground survey finds. */
 export function groundFacts(
   state: GalaxyState,
@@ -187,22 +211,14 @@ export function groundFacts(
   biosphere: Biosphere,
   regions: readonly Region[],
 ): GroundFacts {
-  const species =
-    biosphere.surface === null && biosphere.space === null
-      ? []
-      : generateBodySpecies(system.detail.seed, toolsOf(state), {
-          stars: system.detail.stars,
-          body,
-          conditions: physics,
-          biosphere,
-          enclaveHome: isEnclaveHome(state, system, body, biosphere),
-        });
+  const species = bodySpecies(state, system, body, physics, biosphere);
   return {
     species: species.map((s) => ({
       id: s.id,
       form: s.form,
       habitat: s.habitat,
       sapient: s.unclassified === null,
+      huntable: s.harvest.huntable,
     })),
     landingSites: landingSites(regions),
   };

@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0166](AR-0166-hunting.md) — Hunting (E16)
 
 ### In review
 *(none)*
@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0166](AR-0166-hunting.md) — Hunting (E16)
 - [AR-0167](AR-0167-injuries.md) — Injuries (E16)
 - [AR-0168](AR-0168-disease-and-outbreaks.md) — Disease and outbreaks (E16)
 - [AR-0169](AR-0169-treatments-and-resistance.md) — Treatments and resistance (E16)

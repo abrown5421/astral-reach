@@ -189,6 +189,8 @@ describe('outside local and test', () => {
         'run-process',
         'refine-material',
         'build-component',
+        'hunt',
+        'survey-species',
       ]);
       expect(Object.keys(rules.views.parts).sort()).toEqual([
         'artifacts',

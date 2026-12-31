@@ -35,6 +35,7 @@ import { CommanderNutrilliumSchema } from '../nutrillium/schema.js';
 import { JumpDriveSchema } from '../travel/drive-schema.js';
 import { DepositFaceSchema } from '../materials/face-schema.js';
 import { CommanderRefinerySchema } from '../refining/refinery-schema.js';
+import { CommanderHuntingSchema } from '../survival/hunting-schema.js';
 import { CommanderPassengersSchema } from '../survival/passengers-schema.js';
 import { CommanderStoresSchema, CommanderStoresV1Schema } from '../survival/stores-schema.js';
 import { CommanderStockpilesSchema } from '../materials/stockpile-schema.js';
@@ -489,8 +490,19 @@ export const GalaxyStateV34Schema = z.strictObject({
   passengers: z.record(CommanderIdSchema, CommanderPassengersSchema),
 });
 
+/**
+ * Version 35 (AR-0166): what each Commander knows of the species they hunt. Otherwise the same as
+ * version 34.
+ */
+export const GalaxyStateV35Schema = z.strictObject({
+  ...GalaxyStateV34Schema.shape,
+  schemaVersion: z.literal(35),
+  /** Hunting knowledge by Commander; one with no entry knows no species yet (huntingOf). */
+  hunting: z.record(CommanderIdSchema, CommanderHuntingSchema),
+});
+
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV34Schema;
+export const GalaxyStateSchema = GalaxyStateV35Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -527,7 +539,7 @@ export function createGalaxyState(
     enrollment = { status: 'closed', windowEndsAt: now, closedAt: now },
   } = options;
   return GalaxyStateSchema.parse({
-    schemaVersion: 34,
+    schemaVersion: 35,
     generatorVersion,
     templateVersion,
     galaxyId,
@@ -559,6 +571,7 @@ export function createGalaxyState(
     refinery: {},
     stores: {},
     passengers: {},
+    hunting: {},
   });
 }
 

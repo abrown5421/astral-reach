@@ -203,6 +203,7 @@ export {
   DetailedFactsSchema,
   detailedFacts,
   GroundFactsSchema,
+  bodySpecies,
   groundFacts,
   landingSites,
   OrbitalFactsSchema,
