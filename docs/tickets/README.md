@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0172](AR-0172-survival-tests-and-scenario.md) — Survival tests and scenario (E16)
 
 ### In review
 *(none)*
@@ -95,7 +95,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 
 ### Backlog
 - [AR-0171](AR-0171-survival-ui.md) — Survival UI (E16)
-- [AR-0172](AR-0172-survival-tests-and-scenario.md) — Survival tests and scenario (E16)
 - [AR-0173](AR-0173-awakening-and-the-call.md) — Awakening and the call from Engineering (E17)
 - [AR-0174](AR-0174-diagnosis-and-repair-pool.md) — Diagnosis and the repair pool (E17)
 - [AR-0175](AR-0175-core-repairs.md) — Core part repairs (E17)

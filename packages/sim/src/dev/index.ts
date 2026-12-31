@@ -30,5 +30,6 @@ export {
 } from './dev-favor.js';
 export { fallDevCivilization, formDevBreakaway } from './dev-civilizations.js';
 export { DEV_MATERIALS_GRANTED_EVENT, grantDevMaterials } from './dev-materials.js';
+export { DEV_OUTBREAK_STARTED_EVENT, grantDevOutbreak } from './dev-outbreak.js';
 export { DEV_NUTRILLIUM_GRANTED_EVENT, grantDevNutrillium } from './dev-nutrillium.js';
 export { DEV_JUMP_DRIVE_REPAIRED_EVENT, repairDevJumpDrive } from './dev-travel.js';
