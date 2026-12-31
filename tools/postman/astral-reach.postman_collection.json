@@ -14207,6 +14207,520 @@
                 }
               },
               "response": []
+            },
+            {
+              "name": "Load survey-ready",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const body = pm.response.json();",
+                      "  pm.environment.set('matGalaxyId', body.galaxyId);",
+                      "  pm.environment.set('matCommanderId', body.commanders[0].commanderId);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Requested-With",
+                    "value": "astral-reach"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "http://localhost:5173"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/scenarios/survey-ready/load",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dev",
+                    "scenarios",
+                    "survey-ready",
+                    "load"
+                  ]
+                },
+                "description": "Local and test only: the vessel orbits BNP-0728 b, ready for a Detailed Survey. Saves `{{matGalaxyId}}` and `{{matCommanderId}}`.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Mining before the Detailed Survey: nothing known",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: orbiting b1, no deposits known', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const m = pm.response.json().view.parts.mining;",
+                      "  pm.expect(m.bodyId).to.eql('b1');",
+                      "  pm.expect(m.deposits).to.eql([]);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{matCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{matGalaxyId}}/view",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{matGalaxyId}}",
+                    "view"
+                  ]
+                },
+                "description": "AR-0155: the deposits on the body the vessel orbits show once a Detailed Survey finds them."
+              },
+              "response": []
+            },
+            {
+              "name": "Start the Detailed Survey of b1",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{matCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{matGalaxyId}}/commands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{matGalaxyId}}",
+                    "commands"
+                  ]
+                },
+                "description": "AR-0134: the Detailed Survey finds the body’s deposits.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"detailed-survey\",\n  \"params\": {\n    \"bodyId\": \"b1\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Skip 1 real day",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{matCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/clock/skip",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dev",
+                    "clock",
+                    "skip"
+                  ]
+                },
+                "description": "Local and test only.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"real\": {\n    \"hours\": 24\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Mining: the deposits found, each face full",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: deposits with full faces and both policies', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const m = pm.response.json().view.parts.mining;",
+                      "  pm.expect(m.deposits.length).to.be.above(0);",
+                      "  const d = m.deposits[0];",
+                      "  pm.expect(d.face).to.eql(1);",
+                      "  pm.expect(d.options.map((o) => o.policy)).to.eql(['sustainable', 'strip']);",
+                      "  pm.expect(d.options[1].kg).to.be.closeTo(d.options[0].kg * 1.5, 0.01);",
+                      "  pm.expect(d.options[0].problem).to.eql(null);",
+                      "  pm.environment.set('matDepositId', d.depositId);",
+                      "  pm.environment.set('matMaterial', d.material);",
+                      "  pm.environment.set('matBatchKg', String(d.options[0].kg));",
+                      "  pm.environment.set('matOtherBodyId', pm.response.json().view.parts.travel.destinations[0].bodyId);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{matCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{matGalaxyId}}/view",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{matGalaxyId}}",
+                    "view"
+                  ]
+                },
+                "description": "AR-0155: each known deposit, the share of its accessible face left, and what a batch would load under each extraction policy (strip: 1.5×). Saves the first deposit as `{{matDepositId}}`."
+              },
+              "response": []
+            },
+            {
+              "name": "Mine the first deposit (sustainable)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: a mining task started', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().events.some((e) => e.kind === 'task-started')).to.eql(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{matCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{matGalaxyId}}/commands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{matGalaxyId}}",
+                    "commands"
+                  ]
+                },
+                "description": "AR-0155: Mining and Refining works one batch from orbit; the yield is worked out when it ends.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"mine-deposit\",\n  \"params\": {\n    \"bodyId\": \"b1\",\n    \"depositId\": \"{{matDepositId}}\",\n    \"policy\": \"sustainable\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Plot a course while mining (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403: finish the work here first', () => {",
+                      "  pm.response.to.have.status(403);",
+                      "  pm.expect(pm.response.json().error.message).to.eql('Finish or cancel the work at this body first.');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{matCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{matGalaxyId}}/commands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{matGalaxyId}}",
+                    "commands"
+                  ]
+                },
+                "description": "AR-0155: the vessel stays in orbit while it mines.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"plot-course\",\n  \"params\": {\n    \"bodyId\": \"{{matOtherBodyId}}\",\n    \"drive\": \"nt-8\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Skip 6 real hours",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{matCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/clock/skip",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dev",
+                    "clock",
+                    "skip"
+                  ]
+                },
+                "description": "Local and test only.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"real\": {\n    \"hours\": 6\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Mined: the batch aboard, the face drawn down",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: cargo holds the batch, the face is lower', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const parts = pm.response.json().view.parts;",
+                      "  const item = parts.stockpiles.vessel.items.find((i) => i.id === pm.environment.get('matMaterial'));",
+                      "  pm.expect(item.kg).to.be.closeTo(Number(pm.environment.get('matBatchKg')), 0.01);",
+                      "  const d = parts.mining.deposits.find((x) => x.depositId === pm.environment.get('matDepositId'));",
+                      "  pm.expect(d.face).to.be.below(1);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{matCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{matGalaxyId}}/view",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{matGalaxyId}}",
+                    "view"
+                  ]
+                },
+                "description": "AR-0155: the batch is in the cargo hold, and the deposit’s face shows what was taken, for everyone."
+              },
+              "response": []
+            },
+            {
+              "name": "Reset the clock",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{matCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/clock/reset",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dev",
+                    "clock",
+                    "reset"
+                  ]
+                },
+                "description": "Local and test only.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
             }
           ]
         },

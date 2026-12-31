@@ -33,6 +33,7 @@ import { CommanderIdSchema, type CommanderId } from './ids.js';
 import { CommanderKnowledgeSchema } from '../survey/schema.js';
 import { CommanderNutrilliumSchema } from '../nutrillium/schema.js';
 import { JumpDriveSchema } from '../travel/drive-schema.js';
+import { DepositFaceSchema } from '../materials/face-schema.js';
 import { CommanderStockpilesSchema } from '../materials/stockpile-schema.js';
 import { ResidualOreSchema } from '../travel/residual-schema.js';
 import { VesselSchema } from '../travel/schema.js';
@@ -430,8 +431,20 @@ export const GalaxyStateV29Schema = GalaxyStateV28Schema.extend({
   stockpiles: z.record(CommanderIdSchema, CommanderStockpilesSchema),
 });
 
+/**
+ * Version 30 (AR-0155): deposits' accessible faces where someone mined them. Otherwise the same as
+ * version 29.
+ */
+export const GalaxyStateV30Schema = z.strictObject({
+  // Spread rather than extended: thirty nested extends are too deep for TypeScript (TS2589).
+  ...GalaxyStateV29Schema.shape,
+  schemaVersion: z.literal(30),
+  /** Faces by deposit (`faceKey`), where some was mined; a deposit with no entry is full. */
+  faces: z.record(z.string(), DepositFaceSchema),
+});
+
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV29Schema;
+export const GalaxyStateSchema = GalaxyStateV30Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -468,7 +481,7 @@ export function createGalaxyState(
     enrollment = { status: 'closed', windowEndsAt: now, closedAt: now },
   } = options;
   return GalaxyStateSchema.parse({
-    schemaVersion: 29,
+    schemaVersion: 30,
     generatorVersion,
     templateVersion,
     galaxyId,
@@ -496,6 +509,7 @@ export function createGalaxyState(
     jumpDrives: {},
     residualOre: {},
     stockpiles: {},
+    faces: {},
   });
 }
 

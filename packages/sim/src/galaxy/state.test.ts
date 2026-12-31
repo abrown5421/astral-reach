@@ -59,6 +59,7 @@ describe('a new galaxy state', () => {
       jumpDrives: {},
       residualOre: {},
       stockpiles: {},
+      faces: {},
     });
   });
 
@@ -122,6 +123,7 @@ describe('what is stored', () => {
         'jumpDrives',
         'residualOre',
         'stockpiles',
+        'faces',
       ].sort(),
     );
   });
@@ -246,6 +248,16 @@ describe('the galaxy document type', () => {
       ok: true,
       fromVersion: 27,
       value: { ...v27, schemaVersion: GALAXY_DOCUMENT.currentVersion, residualOre: {} },
+    });
+  });
+
+  it('migrates a version 29 galaxy to version 30, every deposit full (AR-0155)', () => {
+    const v29 = withoutKey(createGalaxyState(seed, 1, NOW), 'faces');
+    const migrated = migrate(GALAXY_DOCUMENT, { ...v29, schemaVersion: 29 });
+    expect(migrated).toEqual({
+      ok: true,
+      fromVersion: 29,
+      value: { ...v29, schemaVersion: GALAXY_DOCUMENT.currentVersion, faces: {} },
     });
   });
 

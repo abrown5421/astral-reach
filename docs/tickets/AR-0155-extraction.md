@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E15 Mining, refining and materials |
-| Status | Backlog |
+| Status | In progress |
 | Size | L |
 | Depends on | [AR-0154](done/AR-0154-materials-catalog.md), [AR-0134](done/AR-0134-survey-levels.md) |
 | Canon | [0038](../lore/decisions/0038-resources-and-materials.md), [0073](../lore/decisions/0073-regrowth.md), [0078](../lore/decisions/0078-puzzle-layers.md), [0100](../lore/decisions/0100-surveying-details.md) |
@@ -26,8 +26,8 @@ Mining takes ore from deposits. Anyone can mine anywhere.
 
 ## Acceptance criteria
 
-- [ ] Yields follow the factors.
-- [ ] Shared deposits deplete for everyone.
+- [x] Yields follow the factors.
+- [x] Shared deposits deplete for everyone.
 
 ## Test plan
 
@@ -44,3 +44,18 @@ Mining takes ore from deposits. Anyone can mine anywhere.
 ## Notes
 
 Follow canon terms exactly.
+
+Built with: `packages/sim/src/materials/` (`faces.ts`, `mining.ts`, `mining-view.ts`).
+
+- **Accessible faces** (state v30, with a migration): only what's been mined is stored, the face left after the last batch and when. A deposit with no entry is full. One face per deposit for everyone (0073 75g).
+  - Residual-grade Nutrillium ore draws on the system's residual stock (AR-0151): one stock for mining and the crude protocol.
+  - The face doesn't regrow yet: AR-0156.
+- **`mine-deposit`** (Mining and Refining): one batch from a known deposit into the cargo hold.
+  - Needs the vessel orbiting the body and a Detailed Survey there; the vessel stays in orbit while it mines.
+  - Yield: a base by rarity (120, 60, 20, 6 kg; Nutrillium ore like Uncommon) × Richness × (1 + 0.2 per level above 1) × 1.25 once a Core Sample struck the core × 1.25 with a Blasting Charge (0.05 kg NT-1) × 1.5 stripping. About 2 real hours a batch (Q103).
+  - **Extraction policy:** sustainable stops while half the face is left; strip works it down to nothing.
+  - The yield is worked out when the batch ends, from the face then, and only what fits loads; the rest stays in the deposit.
+- **`mining` view part:** the body the vessel orbits, its known deposits, each face's share left, and what a batch would load under each policy, with any problem.
+- Ownership consequences wait for territory (E24+).
+
+Walk (Postman, **Materials** folder, local API, `survey-ready`): no deposits before the Detailed Survey; after it, full faces and both policies (strip 1.5×); a sustainable batch started; plotting a course meanwhile was refused; six hours on, the batch was aboard and the face below full. Travel and Surveying folders still pass.

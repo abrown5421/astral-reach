@@ -28,6 +28,8 @@ import {
   MATERIAL_INPUT,
   MATERIAL_INPUT_KIND,
   materialInputs,
+  mineDepositKind,
+  miningViewPart,
   stockpilesViewPart,
 } from '../materials/index.js';
 import {
@@ -171,6 +173,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       jumpKind(),
       // The crude protocol on residual ore: the stranding way out until mining (AR-0151, E15).
       refineResidualOreKind(),
+      // Mining known deposits from orbit into the cargo hold (AR-0155).
+      mineDepositKind(location),
       ...(dev ? DEV_TASK_KINDS : []),
     ],
     // Tasks take NT by behavior (AR-0146), a system's residual ore (AR-0151) and materials from
@@ -255,6 +259,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       jumpDrive: jumpDriveViewPart,
       // The cargo hold: materials aboard, capacity and what's free (AR-0154).
       stockpiles: stockpilesViewPart,
+      // The deposits on the body the vessel orbits and what a batch would bring in (AR-0155).
+      mining: miningViewPart(location),
       ...(dev ? DEV_VIEW_PARTS : {}),
     }),
     eventVisibility: defineEventVisibility({}),
