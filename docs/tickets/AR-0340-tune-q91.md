@@ -6,7 +6,7 @@
 | Epic | E36 Tuning |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0162](AR-0162-materials-tests-and-scenario.md) |
+| Depends on | [AR-0162](done/AR-0162-materials-tests-and-scenario.md) |
 | Canon | [0060](../lore/decisions/0060-refining.md), [0090](../lore/decisions/0090-ticket-writing-process.md), [open questions](../lore/open-questions.md) |
 | Branch | `chore-ar-0340-tune-q91` |
 | PR | |
