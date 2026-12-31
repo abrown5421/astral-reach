@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E15 Mining, refining and materials |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0001](done/AR-0001-seeded-rng.md), [AR-0079](done/AR-0079-generator-version-1.md) |
-| Canon | [0060](../lore/decisions/0060-refining.md) |
+| Depends on | [AR-0001](AR-0001-seeded-rng.md), [AR-0079](AR-0079-generator-version-1.md) |
+| Canon | [0060](../../lore/decisions/0060-refining.md) |
 | Branch | `feat-ar-0157-refining-landscape` |
-| PR | |
+| PR | [#215](https://github.com/abrown5421/astral-reach/pull/215) |
 
 ## Context
 
@@ -21,7 +21,7 @@ A hidden, seeded landscape maps refinery settings to output, the same across a g
 2. A pure function `refine(settings, oreKg, grade)` returning a spectrum with byproducts.
 3. Part of the generator version (AR-0079).
 4. Numbers are provisional entries in the tuning module tagged **Q91** (AR-0004).
-5. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+5. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
