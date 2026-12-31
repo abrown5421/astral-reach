@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "generatorVersion": 1,
+  "name": "survey-ready",
+  "description": "One Commander (label a) two real hours in, in the arrival system BNP-0728, which no one has swept: the map shows the star and six large planets. Telemetry has finished an Orbital Scan of BNP-0728 b (signs of the derelict turned up), so its body panel shows its orbital facts and a Detailed Survey is ready to start; once it finishes, the scan board opens with its Scan Points (AR-0138 to AR-0144). Start a System Sweep from the System panel to find the moons, belts and small bodies (AR-0133).",
+  "seed": "survey-ready",
+  "steps": [
+    {
+      "step": "add-commander",
+      "label": "a"
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "orbital-scan",
+        "params": {
+          "bodyId": "b1"
+        }
+      }
+    },
+    {
+      "step": "skip",
+      "by": {
+        "real": {
+          "hours": 2
+        }
+      }
+    },
+    {
+      "step": "expect",
+      "as": "a",
+      "view": {
+        "parts": {
+          "knowledge": {
+            "currentSystemId": "s-4-10:12-6:1",
+            "systems": [
+              {
+                "id": "s-4-10:12-6:1",
+                "code": "BNP-0728",
+                "visited": true,
+                "sweeps": 0,
+                "bodies": [
+                  {
+                    "id": "b1",
+                    "level": 1,
+                    "designation": "BNP-0728 b",
+                    "kind": "planet",
+                    "detailed": null,
+                    "scan": null,
+                    "surveys": [
+                      {
+                        "kind": "orbital-scan"
+                      },
+                      {
+                        "kind": "detailed-survey",
+                        "problem": null
+                      },
+                      {
+                        "kind": "ground-survey"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "b6",
+                    "level": 0
+                  },
+                  {
+                    "id": "b7",
+                    "level": 0
+                  },
+                  {
+                    "id": "b8",
+                    "level": 0
+                  },
+                  {
+                    "id": "b9",
+                    "level": 0
+                  },
+                  {
+                    "id": "b10",
+                    "level": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

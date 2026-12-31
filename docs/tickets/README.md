@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0145](AR-0145-survey-tests-and-scenario.md) — Survey tests and scenario (E13)
 - [AR-0146](AR-0146-nutrillium-stock-and-containment.md) — Nutrillium stock and containment (E14)
 - [AR-0147](AR-0147-consumable-boosts.md) — Consumable boosts from the lower behaviors (E14)
 - [AR-0148](AR-0148-in-system-travel.md) — In-system travel (E14)
@@ -322,6 +321,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0145](done/AR-0145-survey-tests-and-scenario.md) — Survey tests and scenario (E13)
 - [AR-0144](done/AR-0144-scan-map-ui.md) — Scan map UI (E13)
 - [AR-0143](done/AR-0143-system-map-and-body-panel.md) — System map and body panel (E13)
 - [AR-0142](done/AR-0142-local-star-chart.md) — Local star chart (E13)
