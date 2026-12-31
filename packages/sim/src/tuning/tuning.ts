@@ -3583,6 +3583,102 @@ export const tuning = defineTuning({
       source: { settled: '0099' },
     }),
   },
+  survival: {
+    passengers: entry({
+      schema: z.number().int().min(0),
+      value: 2500,
+      unit: 'count',
+      description: 'Passengers in cryostasis when the vessel arrives (0047 77a).',
+      source: { settled: '0047' },
+    }),
+    foodPerPerson: entry({
+      schema: z.number().positive(),
+      value: 250,
+      unit: 'amount',
+      description: 'kg of food one awake person eats in a game year (0047 77b).',
+      source: { settled: '0047' },
+    }),
+    openingArc: entry({
+      schema: z.strictObject({ years: z.number().positive(), margin: z.number().min(0) }),
+      value: { years: 6, margin: 0.25 },
+      unit: 'amount',
+      description:
+        'How long the opening arc runs in game years (repairing the jump drive takes 3–5 real days, 0056, Q38; most Commanders found around real day 5–8, 0049), and the margin the food guarantee keeps over it: the lowest food roll must feed the awake crew that long and the margin more, with no hunting (0048).',
+      source: { question: 'Q95' },
+    }),
+    cryoBurn: entry({
+      schema: z.number().positive(),
+      value: 0.01,
+      unit: 'amount',
+      description:
+        'kg of NT-7 that keeps one passenger in cryostasis for a game year: 25 kg a game year for all 2,500 (AR-0163, AR-0165).',
+      source: { question: 'Q95' },
+    }),
+    manifest: entry({
+      schema: z.strictObject({
+        foodYears: yearRange,
+        nt7Years: yearRange,
+        medpacs: countRange,
+        credits: range,
+        cargo: z.record(z.string(), range),
+      }),
+      value: {
+        foodYears: [8, 12],
+        nt7Years: [6, 10],
+        medpacs: [20, 40],
+        credits: [501, 1499],
+        // Structural stock too thin for a Structural Frame (20 kg Steel and 10 kg Aluminum a
+        // batch) or a batch of Wiring (5 kg Copper), and spare components the repairs don't use.
+        cargo: {
+          steel: [6, 12],
+          aluminum: [3, 8],
+          polymers: [4, 10],
+          copper: [1, 4],
+          solder: [1, 3],
+          sensors: [1, 3],
+          'power-cells': [1, 3],
+        },
+      },
+      unit: 'amount',
+      description:
+        "The starting manifest's rolled ranges (0047, 0049): food in game years of the awake crew's eating; NT-7 in game years of every passenger in cryostasis; Medpacs; A.R.I. Credits (a credit inside 500–1,500 at each end, for the rounding the credits absorb); and kg of each structural material and spare component in the hold. NT-8 and NT-9 are rolled with the Nutrillium stock (`nutrillium.starting`). Food and NT-7 split what the other rolls leave of the fixed total value.",
+      source: { question: 'Q95' },
+    }),
+    tanks: entry({
+      schema: z.strictObject({
+        water: z.number().min(0),
+        oxygen: z.number().min(0),
+        nitrogen: z.number().min(0),
+      }),
+      value: { water: 4000, oxygen: 1500, nitrogen: 1500 },
+      unit: 'amount',
+      description:
+        "kg in the vessel's water, oxygen and nitrogen tanks at the start, the same for every kit (0047: moderate tanks; the ship recycles most).",
+      source: { question: 'Q95' },
+    }),
+    values: entry({
+      schema: z.record(z.string(), z.number().positive()),
+      value: {
+        food: 0.05,
+        'nt-7': 40,
+        'nt-8': 60,
+        'nt-9': 400,
+        medpac: 10,
+        credit: 1,
+        steel: 4,
+        aluminum: 5,
+        polymers: 3,
+        copper: 6,
+        solder: 8,
+        sensors: 30,
+        'power-cells': 25,
+      },
+      unit: 'amount',
+      description:
+        "Each starting item's value in A.R.I. Credits (per kg; per Medpac; per credit), for balancing every kit to the same total value (0047 77d). Not a trade price: each Enclave sets its own (0039).",
+      source: { question: 'Q95' },
+    }),
+  },
 });
 
 export type Tuning = typeof tuning;

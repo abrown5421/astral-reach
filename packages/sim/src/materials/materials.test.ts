@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { applyAction } from '../actions/index.js';
 import { DEV_ACTIONS } from '../dev/index.js';
 import type { GalaxyState } from '../galaxy/index.js';
+import { tuning } from '../tuning/index.js';
 import { NUTRILLIUM_IDS } from '../nutrillium/index.js';
 import { gameRules } from '../rules/index.js';
 import { MATERIAL_RULES, NOT_GENERATED, NUTRILLIUM_ORE, ORE_GRADES } from '../space/index.js';
@@ -104,10 +105,15 @@ describe('the master material list (0043, 0044, 0074)', () => {
   });
 });
 
+/** The galaxy with every hold emptied of the starting manifest's stock (AR-0163). */
+const emptyHold = (state: GalaxyState): GalaxyState => ({ ...state, stockpiles: {} });
+
 describe('the cargo hold (0038 67h)', () => {
-  it('starts empty, with the first cargo tier’s capacity, and more from milestone 2', () => {
+  it('starts with the manifest’s structural stock, the first cargo tier’s capacity, and more from milestone 2', () => {
     let state = departmentsGalaxy('cargo-tiers', ['a']);
-    expect(cargoOf(state, 'a')).toEqual({});
+    expect(Object.keys(cargoOf(state, 'a')).sort()).toEqual(
+      Object.keys(tuning.survival.manifest.value.cargo).sort(),
+    );
     expect(cargoCapacity(state, 'a')).toBe(2000);
     const granted = dev(state, { type: 'grant-dev-milestone', number: 2 });
     if (!granted.ok) throw new Error(granted.rejection.message);
@@ -116,7 +122,7 @@ describe('the cargo hold (0038 67h)', () => {
   }, 30_000);
 
   it('loads only what fits, refuses more when full, and always takes refunds back', () => {
-    let state = departmentsGalaxy('cargo-limit', ['a']);
+    let state = emptyHold(departmentsGalaxy('cargo-limit', ['a']));
     let loaded = loadCargo(state, 'a', 'iron-ore', 1500);
     expect(loaded.added).toBe(1500);
     loaded = loadCargo(loaded.state, 'a', 'basalt', 800);
@@ -149,7 +155,7 @@ describe('the cargo hold (0038 67h)', () => {
   }, 30_000);
 
   it('is a task input: taken at the start, given back in full on cancel', () => {
-    let state = departmentsGalaxy('cargo-input', ['a']);
+    let state = emptyHold(departmentsGalaxy('cargo-input', ['a']));
     state = withJumpDrive(state, 'a', { stage: 1, damaged: [] });
     for (const action of [
       { type: 'grant-dev-milestone', number: 5 },
@@ -184,7 +190,7 @@ describe('the cargo hold (0038 67h)', () => {
   }, 30_000);
 
   it('takes dev grants only for listed materials, and only what fits', () => {
-    const state = departmentsGalaxy('cargo-dev', ['a']);
+    const state = emptyHold(departmentsGalaxy('cargo-dev', ['a']));
     const unknown = dev(state, { type: 'grant-dev-materials', material: 'unobtainium', amount: 5 });
     expect(unknown.ok).toBe(false);
     const big = dev(state, { type: 'grant-dev-materials', material: 'regolith', amount: 9000 });

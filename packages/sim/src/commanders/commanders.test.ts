@@ -2,6 +2,7 @@
 // seeded per Commander, and a used region is refused.
 
 import { z } from 'zod';
+import { MANIFEST_PART } from '../survival/part.js';
 import { describe, expect, it } from 'vitest';
 import { changesFor, defineChangeKinds, changeKind, recordChange } from '../changes/index.js';
 import { DEPARTMENTS_PART } from '../departments/index.js';
@@ -138,6 +139,7 @@ describe('addCommander (AR-0092)', () => {
       DEPARTMENTS_PART,
       FAVOR_PART,
       NUTRILLIUM_PART,
+      MANIFEST_PART,
     ]);
     expect(gameRules({ dev: false }).startingParts).toBe(STARTING_PARTS);
     expect(() => defineStartingParts([rollPart('commander-record')])).toThrow(/twice/);

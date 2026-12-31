@@ -121,7 +121,11 @@ describe('fabrication tasks', () => {
     expect(started.state.tasks['a']?.running[0]?.lead).toBe('engineering');
     const done = finish(started.state);
     expect(cargoAmount(done.state, 'a', 'structural-frame')).toBeCloseTo(25, 6);
-    expect(cargoAmount(done.state, 'a', 'steel')).toBe(0);
+    // Only the starting manifest's structural stock is left (AR-0163).
+    expect(cargoAmount(done.state, 'a', 'steel')).toBeCloseTo(
+      cargoAmount(state, 'a', 'steel') - 20,
+      6,
+    );
   });
 
   it('refuse what can’t run: missing inputs, the wrong department, a holding’s facility', () => {

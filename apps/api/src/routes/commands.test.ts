@@ -194,6 +194,7 @@ describe('outside local and test', () => {
         'jumpDrive',
         'knowledge',
         'knownMilestones',
+        'manifest',
         'milestoneEvents',
         'milestones',
         'mining',

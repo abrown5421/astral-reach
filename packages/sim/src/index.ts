@@ -37,4 +37,5 @@ export * from './nutrillium/index.js';
 export * from './travel/index.js';
 export * from './materials/index.js';
 export * from './refining/index.js';
+export * from './survival/index.js';
 export * from './artifacts/index.js';
