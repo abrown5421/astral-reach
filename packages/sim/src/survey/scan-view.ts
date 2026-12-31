@@ -8,7 +8,8 @@ import type { Body } from '../space/index.js';
 import { scanBoard } from './board.js';
 import type { SurveyedSystem } from './generation.js';
 import type { LocationProvider } from './location.js';
-import { samplesOf, struckDeposits } from './samples.js';
+import { knownStruck } from './charts.js';
+import { samplesOf } from './samples.js';
 import { SampleResultSchema, ScanBandSchema } from './scan-schema.js';
 import { grantedLevels, scanBudget, scansOf } from './scans.js';
 
@@ -31,7 +32,7 @@ export const ScanViewSchema = z.strictObject({
   ),
   /** The Core Samples taken: core, vein edge or off vein. */
   samples: z.array(PlotSchema.extend({ result: SampleResultSchema })),
-  /** Deposits struck on their cores: exact amounts and the best plot for an extractor. */
+  /** Deposits struck on their cores (by the Commander or from a chart they hold): exact amounts and best plots. */
   struck: z.array(
     z.strictObject({
       /** A deposit's ID (`d3`), or a hidden deposit's (`hidden-1`) the baseline missed. */
@@ -76,7 +77,7 @@ export function scanView(
     remaining,
     scans: scans.map(({ n, x, y, band, reading }) => ({ n, x, y, band, reading })),
     samples: samples.map(({ x, y, result }) => ({ x, y, result })),
-    struck: struckDeposits(state, commanderId, system, body, board).map((d) => ({
+    struck: knownStruck(state, commanderId, system, body).map((d) => ({
       ...d,
       bestPlot: { ...d.bestPlot },
     })),

@@ -164,7 +164,7 @@ export type ProfileNoiseFactor = (
   body: Body,
 ) => number;
 
-/** No Signature Profiles yet: they arrive with AR-0140. */
+/** No Signature Profiles: the rules pass `signatureNoiseFactor` (charts.ts). */
 export const profileNoiseFactor: ProfileNoiseFactor = () => 1;
 
 /** The spread of a scan's noise: Telemetry's level and Signature Profiles lower it. */
@@ -173,13 +173,14 @@ export function scanNoise(
   commanderId: string,
   band: ScanBand,
   body: Body,
+  profiles: ProfileNoiseFactor = profileNoiseFactor,
 ): number {
   const n = tuning.surveying.scanNoise.value;
   const telemetry = departmentsOf(state, commanderId)?.telemetry.level ?? 1;
   return (
     n.base *
     n.perTelemetryLevel ** (Math.max(telemetry, 1) - 1) *
-    profileNoiseFactor(state, commanderId, band, body)
+    profiles(state, commanderId, band, body)
   );
 }
 
@@ -191,13 +192,14 @@ export function scanReading(
   body: Body,
   board: ScanBoard,
   scan: { readonly n: number; readonly band: ScanBand } & Plot,
+  profiles: ProfileNoiseFactor = profileNoiseFactor,
 ): number {
   const rng = surveyRng(
     state,
     'scan-noise',
     `${commanderId}/${system.system.id}/${body.id}/${String(scan.n)}`,
   );
-  const noise = normal(rng) * scanNoise(state, commanderId, scan.band, body);
+  const noise = normal(rng) * scanNoise(state, commanderId, scan.band, body, profiles);
   const value = bandSignal(board, scan.band, scan) + noise;
   return Math.max(0, Math.round(value * 10) / 10);
 }
@@ -218,7 +220,10 @@ const PlaceScanParamsSchema = z.strictObject({
 });
 
 /** The `place-scan` task kind: one scan point on a body's board, read by Telemetry alone. */
-export function placeScanKind(location: LocationProvider): TaskKind {
+export function placeScanKind(
+  location: LocationProvider,
+  profiles: ProfileNoiseFactor = profileNoiseFactor,
+): TaskKind {
   return taskKind({
     id: PLACE_SCAN,
     name: 'Scan point',
@@ -256,7 +261,15 @@ export function placeScanKind(location: LocationProvider): TaskKind {
       const systemId = system.system.id;
       const { x, y, band } = task.params;
       const n = scansOf(state, commanderId, systemId, body.id).length;
-      const reading = scanReading(state, commanderId, system, body, board, { n, x, y, band });
+      const reading = scanReading(
+        state,
+        commanderId,
+        system,
+        body,
+        board,
+        { n, x, y, band },
+        profiles,
+      );
       const next = withScan(state, commanderId, systemId, body.id, {
         n,
         x,

@@ -152,8 +152,30 @@ const CoreSampleParamsSchema = z.strictObject({
 
 const where = (plot: Plot) => `(${String(plot.x)}, ${String(plot.y)})`;
 
+/** What a Core Sample calls out to. */
+export interface SampleHooks {
+  /** A hit on a deposit's core: Signature Profiles and the Survey Chart (AR-0140). */
+  readonly struck: (
+    state: GalaxyState,
+    commanderId: string,
+    hit: {
+      readonly system: SurveyedSystem;
+      readonly body: Body;
+      readonly source: ScanSource;
+      readonly now: number;
+    },
+  ) => GalaxyState;
+}
+
+export const NO_SAMPLE_HOOKS: SampleHooks = Object.freeze({
+  struck: (state: GalaxyState) => state,
+});
+
 /** The `core-sample` task kind: drills one plot and Science reads the core (0100 S4). */
-export function coreSampleKind(location: LocationProvider): TaskKind {
+export function coreSampleKind(
+  location: LocationProvider,
+  hooks: SampleHooks = NO_SAMPLE_HOOKS,
+): TaskKind {
   return taskKind({
     id: CORE_SAMPLE,
     name: 'Core Sample',
@@ -191,7 +213,7 @@ export function coreSampleKind(location: LocationProvider): TaskKind {
       const systemId = system.system.id;
       const plot = { x: task.params.x, y: task.params.y };
       const { result, source } = sampleAt(board, plot);
-      const next = withSample(state, commanderId, systemId, body.id, {
+      const sampled = withSample(state, commanderId, systemId, body.id, {
         x: plot.x,
         y: plot.y,
         result,
@@ -199,6 +221,10 @@ export function coreSampleKind(location: LocationProvider): TaskKind {
         at: now,
       });
       const struck = result === 'core' && source !== null ? source : null;
+      const next =
+        struck === null
+          ? sampled
+          : hooks.struck(sampled, commanderId, { system, body, source: struck, now });
       const line =
         struck !== null
           ? `Core Sample at ${where(plot)}: the core of a ${struck.material ?? 'mineral'} ${

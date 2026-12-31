@@ -121,15 +121,30 @@ export {
 } from './scans.js';
 export { scanView, ScanViewSchema, type ScanView } from './scan-view.js';
 export {
+  afterCoreHit,
+  chartAfterSurvey,
+  chartBody,
+  chartsFor,
+  knownBestPlot,
+  knownStruck,
+  profileFactor,
+  signatureNoiseFactor,
+  signatureProfileKind,
+  SURVEY_ARTIFACT_KINDS,
+  surveyChartKind,
+} from './charts.js';
+export {
   bestPlotOf,
   CORE_SAMPLE,
   coreSampleKind,
   isDepositSource,
+  NO_SAMPLE_HOOKS,
   sampleAt,
   samplesOf,
   sampleTime,
   struckDeposits,
   veinDistance,
+  type SampleHooks,
   type StruckDeposit,
 } from './samples.js';
 export {

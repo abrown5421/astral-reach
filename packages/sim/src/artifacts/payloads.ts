@@ -1,11 +1,50 @@
 // Each artifact kind's payload schema (AR-0137). A kind's epic adds its entry here, and its
-// behavior to the registry (`registry.ts`): Survey Charts and Signature Profiles (AR-0140),
-// Processes (E15), Routes (E14), and so on. A kind without an entry can't be made yet.
+// behavior to the registry: Survey Charts and Signature Profiles (AR-0140), Processes (E15),
+// Routes (E14), and so on. A kind without an entry can't be made yet.
 //
 // Pure Zod and nothing else, so the galaxy state schema can check stored payloads without
 // importing the rules that use them.
 
-import type { z } from 'zod';
+import { z } from 'zod';
 import type { ArtifactKind } from './schema.js';
 
-export const ARTIFACT_PAYLOADS: Partial<Record<ArtifactKind, z.ZodType>> = {};
+const PlotSchema = z.strictObject({ x: z.number().int().min(0), y: z.number().int().min(0) });
+
+/** A Survey Chart (0100 S6): what its owner knew about a body when it was made. */
+export const SurveyChartPayloadSchema = z.strictObject({
+  /** Revised in place when its owner learns more; copies keep the version they were given. */
+  version: z.number().int().min(1),
+  systemId: z.string().min(1),
+  bodyId: z.string().min(1),
+  /** The body's catalog designation, for lists. */
+  designation: z.string().min(1),
+  level: z.number().int().min(0).max(3),
+  capability: z.number().int().min(1),
+  /** Deposits struck on their cores: exact amounts and best plots. */
+  struck: z.array(
+    z.strictObject({
+      id: z.string().min(1),
+      kind: z.enum(['vein', 'hidden-seam', 'trace-deposit']),
+      material: z.string().min(1),
+      amount: z.number().nonnegative(),
+      regionId: z.string().min(1),
+      bestPlot: PlotSchema,
+    }),
+  ),
+});
+export type SurveyChartPayload = z.infer<typeof SurveyChartPayloadSchema>;
+
+/** A Signature Profile (0100 S5): how a material reads on a type of world. */
+export const SignatureProfilePayloadSchema = z.strictObject({
+  material: z.string().min(1),
+  /** A body type (`ice-world`, …). */
+  worldType: z.string().min(1),
+  /** Core Sample hits on that pair so far, up to the cap. */
+  hits: z.number().int().min(1),
+});
+export type SignatureProfilePayload = z.infer<typeof SignatureProfilePayloadSchema>;
+
+export const ARTIFACT_PAYLOADS: Partial<Record<ArtifactKind, z.ZodType>> = {
+  'survey-chart': SurveyChartPayloadSchema,
+  'signature-profile': SignatureProfilePayloadSchema,
+};
