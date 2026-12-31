@@ -6,7 +6,7 @@
 | Epic | E13 Exploring and surveying |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0134](AR-0134-survey-levels.md), [AR-0078](done/AR-0078-sites.md) |
+| Depends on | [AR-0134](done/AR-0134-survey-levels.md), [AR-0078](done/AR-0078-sites.md) |
 | Canon | [0054](../lore/decisions/0054-exploring-a-system.md) (8h), [0100](../lore/decisions/0100-surveying-details.md) (S9) |
 | Branch | `feat-ar-0136-survey-events` |
 | PR | |

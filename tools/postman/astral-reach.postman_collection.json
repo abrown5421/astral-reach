@@ -9575,6 +9575,261 @@
               "response": []
             },
             {
+              "name": "Pick a rocky and a giant planet",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const planets = pm.response.json().view.parts.knowledge.systems[0].bodies.filter((b) => b.kind === 'planet');",
+                      "  const bySize = [...planets].sort((a, b) => a.radius - b.radius);",
+                      "  pm.environment.set('survBodyId', bySize[0].id);",
+                      "  pm.environment.set('survGiantId', bySize.at(-1).id);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{survGalaxyId}}/view",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{survGalaxyId}}", "view"]
+                },
+                "description": "Saves `{{survBodyId}}` (the smallest large planet) and `{{survGiantId}}` (the largest)."
+              },
+              "response": []
+            },
+            {
+              "name": "Start an orbital scan",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: the scan starts', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().events.map((e) => e.kind)).to.include('task-started');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{survGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{survGalaxyId}}", "commands"]
+                },
+                "description": "AR-0134: level 1, Telemetry with Science, from anywhere in the system (0054 8b): about 1–2 hours.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"orbital-scan\",\n  \"params\": {\n    \"bodyId\": \"{{survBodyId}}\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Skip 3 hours",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/clock/skip",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock", "skip"]
+                },
+                "description": "Local and test only.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"real\": {\n    \"hours\": 3\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "The scan read type, gravity, temperature and air",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: level 1 facts only', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const body = pm.response.json().view.parts.knowledge.systems[0].bodies.find((b) => b.id === pm.environment.get('survBodyId'));",
+                      "  pm.expect(body.level).to.eql(1);",
+                      "  pm.expect(body.orbital).to.have.keys(['type', 'gravity', 'temperature', 'atmosphere']);",
+                      "  pm.expect(body.detailed).to.eql(null);",
+                      "  pm.expect(body.ground).to.eql(null);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{survGalaxyId}}/view",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{survGalaxyId}}", "view"]
+                },
+                "description": "AR-0134: level 1 facts, and nothing from the deeper levels."
+              },
+              "response": []
+            },
+            {
+              "name": "Land on a giant (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403', () => {",
+                      "  pm.response.to.have.status(403);",
+                      "  pm.expect(pm.response.json().error.message).to.include('nowhere to land');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{survGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{survGalaxyId}}", "commands"]
+                },
+                "description": "AR-0134: a ground survey needs somewhere to land.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"ground-survey\",\n  \"params\": {\n    \"bodyId\": \"{{survGiantId}}\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Survey a body not yet found (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('403', () => {", "  pm.response.to.have.status(403);", "});"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{survGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{survGalaxyId}}", "commands"]
+                },
+                "description": "AR-0134: only found bodies can be surveyed.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"orbital-scan\",\n  \"params\": {\n    \"bodyId\": \"b1-m99\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
               "name": "Reset the clock",
               "event": [
                 {

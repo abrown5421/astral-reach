@@ -6,7 +6,7 @@
 | Epic | E20 Founding and the home world |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0201](AR-0201-habitability-tiers.md), [AR-0134](AR-0134-survey-levels.md), [AR-0112](done/AR-0112-milestone-engine.md) |
+| Depends on | [AR-0201](AR-0201-habitability-tiers.md), [AR-0134](done/AR-0134-survey-levels.md), [AR-0112](done/AR-0112-milestone-engine.md) |
 | Canon | [0014](../lore/decisions/0014-founding-the-home-world.md), [0020](../lore/decisions/0020-early-founding.md), [0065](../lore/decisions/0065-the-home-world.md), [0066](../lore/decisions/0066-milestones.md), [0011](../lore/decisions/0011-home-world-and-hold-strength.md) |
 | Branch | `feat-ar-0202-founding` |
 | PR | |

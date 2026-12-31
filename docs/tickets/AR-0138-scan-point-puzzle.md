@@ -6,7 +6,7 @@
 | Epic | E13 Exploring and surveying |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0134](AR-0134-survey-levels.md) |
+| Depends on | [AR-0134](done/AR-0134-survey-levels.md) |
 | Canon | [0078](../lore/decisions/0078-puzzle-layers.md) (98a), [0100](../lore/decisions/0100-surveying-details.md) (S4), [0067](../lore/decisions/0067-hands-on-play.md) |
 | Branch | `feat-ar-0138-scan-point-puzzle` |
 | PR | |

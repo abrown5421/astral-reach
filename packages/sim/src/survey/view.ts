@@ -9,7 +9,18 @@ import { viewPart } from '../views/index.js';
 import { galaxyOf, surveyedSystem } from './generation.js';
 import { bodyKind, knownSystemIds, systemView } from './knowledge.js';
 import type { LocationProvider } from './location.js';
-import { SurveyLevelSchema } from './schema.js';
+import {
+  biosphereOf,
+  DetailedFactsSchema,
+  detailedFacts,
+  GroundFactsSchema,
+  groundFacts,
+  OrbitalFactsSchema,
+  orbitalFacts,
+} from './reveal.js';
+import { SurveyLevelSchema, type SurveyLevel } from './schema.js';
+import type { SurveyedSystem } from './generation.js';
+import type { Body } from '../space/index.js';
 
 const round = (value: number, places: number): number => {
   const f = 10 ** places;
@@ -32,6 +43,12 @@ export const KnownBodySchema = z.strictObject({
   level: SurveyLevelSchema,
   /** The survey capability tier the level was done with (1 while level is 0). */
   capability: z.number().int().min(1),
+  /** Level 1 and up: what an orbital scan reads (0054 8b). */
+  orbital: OrbitalFactsSchema.nullable(),
+  /** Level 2 and up: what a detailed survey maps (0054 8c). */
+  detailed: DetailedFactsSchema.nullable(),
+  /** Level 3: what a ground survey finds (0054 8d). */
+  ground: GroundFactsSchema.nullable(),
 });
 export type KnownBody = z.infer<typeof KnownBodySchema>;
 
@@ -56,6 +73,29 @@ export const KnowledgePartSchema = z.strictObject({
   systems: z.array(KnownSystemSchema),
 });
 export type KnowledgePart = z.infer<typeof KnowledgePartSchema>;
+
+/** The facts a body's survey level reveals: each level includes those below it. */
+function revealed(
+  state: GalaxyState,
+  system: SurveyedSystem,
+  body: Body,
+  level: SurveyLevel,
+): Pick<KnownBody, 'orbital' | 'detailed' | 'ground'> {
+  const physics = system.detail.physics.get(body.id);
+  if (level === 0 || physics === undefined) return { orbital: null, detailed: null, ground: null };
+  const orbital = orbitalFacts(body, physics);
+  if (level === 1) return { orbital, detailed: null, ground: null };
+  const detail = system.bodyDetail(body.id);
+  const regions = detail?.regions.regions ?? [];
+  const biosphere = biosphereOf(state, system, body, physics);
+  const detailed = detailedFacts(biosphere, regions, detail?.deposits ?? []);
+  if (level === 2) return { orbital, detailed, ground: null };
+  return {
+    orbital,
+    detailed,
+    ground: groundFacts(state, system, body, physics, biosphere, regions),
+  };
+}
 
 /** Builds the `knowledge` part for a Commander. */
 export function knowledgePart(
@@ -95,6 +135,7 @@ export function knowledgePart(
             radius: round(body.radius, 1),
             level: knowledge.level,
             capability: knowledge.capability,
+            ...revealed(state, system, body, knowledge.level),
           },
         ];
       }),

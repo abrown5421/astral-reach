@@ -2348,6 +2348,26 @@ export const tuning = defineTuning({
         'The chance a System Sweep finds each small body not yet found, at Telemetry levels 1 to 5 (0100 S2). A sweep that finds none finds the next one in its seeded order.',
       source: { question: 'Q105' },
     }),
+    surveyHours: entry({
+      schema: z.tuple([range, range, range]),
+      value: [
+        [1, 2],
+        [4, 6],
+        [8, 12],
+      ],
+      unit: 'count',
+      description:
+        'Real hours for an orbital scan, a detailed survey and a ground survey (0054 8b–8d): the smallest bodies take the low end, the largest the high end, before the department factors.',
+      source: { question: 'Q105' },
+    }),
+    surveySizeRange: entry({
+      schema: range,
+      value: [0.05, 12],
+      unit: 'distance',
+      description:
+        'The body radii (Earth radii) that take the shortest and the longest survey times; sizes between scale by their logarithm.',
+      source: { question: 'Q105' },
+    }),
   },
   favor: {
     restPoints: entry({

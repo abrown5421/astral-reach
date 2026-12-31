@@ -7,6 +7,7 @@
 
 import type { GalaxyState } from '../galaxy/index.js';
 import { GENERATORS } from '../generators/index.js';
+import type { GalaxyLife } from '../life/galaxy-life.js';
 import type { Rng } from '../rng/index.js';
 import { seedToHex } from '../seed/index.js';
 import {
@@ -21,6 +22,7 @@ import {
 
 const CACHE_SIZE = 4;
 const cache = new Map<string, GalaxyGeneration>();
+const lives = new Map<string, GalaxyLife>();
 
 /** The galaxy's generation, from its seed and pinned generator version. */
 export function galaxyOf(state: Pick<GalaxyState, 'seed' | 'generatorVersion'>): GalaxyGeneration {
@@ -39,8 +41,26 @@ export function galaxyOf(state: Pick<GalaxyState, 'seed' | 'generatorVersion'>):
   while (cache.size > CACHE_SIZE) {
     const oldest = cache.keys().next().value as string;
     cache.delete(oldest);
+    lives.delete(oldest);
   }
   return galaxy;
+}
+
+/**
+ * The galaxy's life (E08: Enclave placements and more). Slow to work out (it needs the starting
+ * regions), so read it only when a rule needs it, such as an Enclave home world's people.
+ */
+export function lifeOf(state: Pick<GalaxyState, 'seed' | 'generatorVersion'>): GalaxyLife {
+  const galaxy = galaxyOf(state);
+  const key = `${String(state.generatorVersion)}:${seedToHex(state.seed)}`;
+  let life = lives.get(key);
+  if (life === undefined) {
+    const found = GENERATORS.generatorFor(state.generatorVersion);
+    if (!found.ok) throw new Error(found.error.message);
+    life = found.generator.life.galaxy(state.seed, galaxy);
+    lives.set(key, life);
+  }
+  return life;
 }
 
 const SYSTEM_ID = /^(s-\d+-\d+):(\d+-\d+):(\d+)$/;

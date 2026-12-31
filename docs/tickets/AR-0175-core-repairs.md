@@ -6,7 +6,7 @@
 | Epic | E17 The opening arc |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0174](AR-0174-diagnosis-and-repair-pool.md), [AR-0160](AR-0160-recipes-and-fabrication.md), [AR-0134](AR-0134-survey-levels.md) |
+| Depends on | [AR-0174](AR-0174-diagnosis-and-repair-pool.md), [AR-0160](AR-0160-recipes-and-fabrication.md), [AR-0134](done/AR-0134-survey-levels.md) |
 | Canon | [0056](../lore/decisions/0056-jump-drive-repair.md) |
 | Branch | `feat-ar-0175-core-repairs` |
 | PR | |

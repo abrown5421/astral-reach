@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0134](AR-0134-survey-levels.md) — Survey levels (E13)
 - [AR-0135](AR-0135-estimates-and-capability.md) — Estimates and survey capability (E13)
 - [AR-0136](AR-0136-survey-events.md) — Survey events (E13)
 - [AR-0137](AR-0137-artifact-framework.md) — Artifact framework (E13)
@@ -333,6 +332,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0134](done/AR-0134-survey-levels.md) — Survey levels (E13)
 - [AR-0133](done/AR-0133-system-sweep.md) — System Sweep (E13)
 - [AR-0132](done/AR-0132-knowledge-model.md) — Knowledge model (E13)
 - [AR-0131](done/AR-0131-favor-tests-and-scenario.md) — Favor tests and scenario (E12)

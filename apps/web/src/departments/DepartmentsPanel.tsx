@@ -27,6 +27,16 @@ import styles from './DepartmentsPanel.module.css';
 
 /** The task kind with its own control (the level-up section), not the task list. */
 const RAISE_LEVEL_TASK = 'raise-department-level';
+/**
+ * Task kinds this panel doesn't start: raising a level has its own button, and surveys are aimed at
+ * a body, so they start from the system map (AR-0143).
+ */
+const STARTED_ELSEWHERE: ReadonlySet<string> = new Set([
+  RAISE_LEVEL_TASK,
+  'orbital-scan',
+  'detailed-survey',
+  'ground-survey',
+]);
 
 function departmentsPart(loaded: LoadedView): DepartmentsPart | null {
   const parsed = DepartmentsPartSchema.safeParse(loaded.view.parts['departments']);
@@ -399,7 +409,7 @@ function StartTask({
   readonly onStart: (command: CommandInput) => void;
   readonly busy: boolean;
 }) {
-  const kinds = d.taskKinds.filter((k) => k.id !== RAISE_LEVEL_TASK);
+  const kinds = d.taskKinds.filter((k) => !STARTED_ELSEWHERE.has(k.id));
   const [kind, setKind] = useState(kinds[0]?.id ?? '');
   if (kinds.length === 0) return null;
   const full = free <= 0 && d.queue.length >= d.queueLength;

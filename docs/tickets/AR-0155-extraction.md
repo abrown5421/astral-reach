@@ -6,7 +6,7 @@
 | Epic | E15 Mining, refining and materials |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0154](AR-0154-materials-catalog.md), [AR-0134](AR-0134-survey-levels.md) |
+| Depends on | [AR-0154](AR-0154-materials-catalog.md), [AR-0134](done/AR-0134-survey-levels.md) |
 | Canon | [0038](../lore/decisions/0038-resources-and-materials.md), [0073](../lore/decisions/0073-regrowth.md), [0078](../lore/decisions/0078-puzzle-layers.md), [0100](../lore/decisions/0100-surveying-details.md) |
 | Branch | `feat-ar-0155-extraction` |
 | PR | |
