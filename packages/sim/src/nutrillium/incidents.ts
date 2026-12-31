@@ -17,6 +17,9 @@ import { nutrilliumOf, settle, uncontainedAt, withNutrillium } from './stock.js'
 
 export const NUTRILLIUM_INCIDENT_TIMER = 'nutrillium-incident';
 
+/** A containment lining wears out (AR-0147): capacity drops, so the incident watch may start. */
+export const LINING_WORN_TIMER = 'containment-lining-worn';
+
 /** What incidents do beyond lost stock. Injuries wait for the medical system (E16). */
 export interface NutrilliumHooks {
   readonly injured: (
@@ -105,6 +108,14 @@ export function nutrilliumTimerKinds(hooks: NutrilliumHooks = NO_NUTRILLIUM_HOOK
         },
       ];
       return { state: next, events };
+    }),
+    [LINING_WORN_TIMER]: timerKind(IncidentPayloadSchema, (state, timer, { now }) => {
+      const commanderId = timer.owner;
+      if (commanderId === null) return { state, events: [] };
+      return {
+        state: ensureIncidentWatch(state, commanderId, now),
+        events: [{ kind: 'containment-lining-worn', data: {} }],
+      };
     }),
   });
 }

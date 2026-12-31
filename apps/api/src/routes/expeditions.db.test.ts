@@ -291,9 +291,11 @@ describe('the 25 cap under a race', () => {
   it('places 30 simultaneous players: 25 fill one galaxy, the rest open the next', async () => {
     await noGalaxies();
     const players = await Promise.all(Array.from({ length: 30 }, () => signedIn()));
-    const responses = await Promise.all(players.map(({ auth }) => begin(auth)));
+    // Read each body as soon as its response arrives: an unread body left waiting while the other
+    // players finish can outlast the server's keep-alive timeout and lose its socket.
     const bodies = await Promise.all(
-      responses.map(async (response) => {
+      players.map(async ({ auth }) => {
+        const response = await begin(auth);
         const body: unknown = await response.json();
         expect(response.status, JSON.stringify(body)).toBe(201);
         return BeginExpeditionResponseSchema.parse(body);

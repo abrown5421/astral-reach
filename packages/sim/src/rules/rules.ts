@@ -64,6 +64,7 @@ import {
   type MeasureProviders,
 } from '../milestones/index.js';
 import {
+  lineContainmentKind,
   NO_NUTRILLIUM_HOOKS,
   NUTRILLIUM_COMMANDS,
   NUTRILLIUM_INPUT,
@@ -136,6 +137,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       placeScanKind(location, signatureNoiseFactor),
       // The puzzle's check on the ground (AR-0139).
       coreSampleKind(location, { struck: afterCoreHit(location) }),
+      // Containment Lining with Anchor (AR-0147).
+      lineContainmentKind(),
       ...(dev ? DEV_TASK_KINDS : []),
     ],
     // Tasks take NT by behavior (AR-0146).

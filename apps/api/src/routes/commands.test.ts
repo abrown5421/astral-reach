@@ -159,6 +159,7 @@ describe('outside local and test', () => {
         'favor-year',
         'collapse-crisis',
         'nutrillium-incident',
+        'containment-lining-worn',
       ]);
       expect(Object.keys(rules.tasks.kinds)).toEqual([
         'raise-department-level',
@@ -168,6 +169,7 @@ describe('outside local and test', () => {
         'ground-survey',
         'place-scan',
         'core-sample',
+        'line-containment',
       ]);
       expect(Object.keys(rules.views.parts).sort()).toEqual([
         'artifacts',

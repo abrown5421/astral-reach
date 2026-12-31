@@ -29,3 +29,4 @@ export {
   startDevUnderground,
 } from './dev-favor.js';
 export { fallDevCivilization, formDevBreakaway } from './dev-civilizations.js';
+export { DEV_NUTRILLIUM_GRANTED_EVENT, grantDevNutrillium } from './dev-nutrillium.js';
