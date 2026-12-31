@@ -303,11 +303,17 @@ export function scanView(
   level: number,
   location: LocationProvider,
 ): ScanView | null {
+  // Cheap checks first: building a board reads the body's deposits, slow to generate.
+  const scans = scansOf(state, commanderId, system.system.id, body.id);
+  if (
+    scans.length === 0 &&
+    grantedLevels(state, commanderId, system, body, location).length === 0
+  ) {
+    return null;
+  }
   const board = scanBoard(state, system, body);
   if (board === undefined) return null;
   const { budget, remaining } = scanBudget(state, commanderId, system, body, board, location);
-  const scans = scansOf(state, commanderId, system.system.id, body.id);
-  if (budget === 0 && scans.length === 0) return null;
   return {
     columns: board.columns,
     rows: board.rows,

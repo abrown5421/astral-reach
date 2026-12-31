@@ -57,7 +57,7 @@ Built with: The scan-point puzzle (`packages/sim/src/survey/board.ts`, `scans.ts
 - **`place-scan` task:** Telemetry alone, 15–30 minutes by body size; needs the body found, reachable, with a board, a plot on it and a point left.
 - **Budget:** each survey level started or reached on the body (detailed, ground) grants 2 per covered vein + 2, within 5–8: always enough for a scan and a Core Sample per vein (S4). Running and queued scans count.
 - **View:** each known body's `scan` shows the grid, the regions once mapped (level 2), budget, points left and readings; never the sources.
-- The puzzle is optional: estimates and the rest of the survey don't change with it.
+- The puzzle is optional: estimates and the rest of the survey don't change with it. A body's board is only built once a survey grants points or scans exist: building one reads the body's deposits, which need the starting regions (slow); CI timed out the view tests until this.
 - Design calls: the grid stand-in and its size; covering the three largest region deposits; the hidden-source and life rules; Telemetry runs scans alone (joint tasks hold both departments' slots, so a Science-led scan would wait out every survey); budget per survey level; noise numbers (all Q105).
 
 Walk (local API, `fresh-start`): a detailed survey of PMG-5228 k granted 8 points and mapped its 8 regions on the grid; four volatiles scans along row 4 read 0, 28.5, 40.7 and 19.2, leaving 4; a plot off the board was refused. The Postman folder Galaxy / Surveying (18 requests) passed, including a scan refused before any survey and a reading on the board.
