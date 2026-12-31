@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0404](AR-0404-shorter-nt8-under-way.md) — Shorter NT-8 time to get under way (E14)
 - [AR-0154](AR-0154-materials-catalog.md) — Materials catalog, cargo and storage (E15)
 - [AR-0155](AR-0155-extraction.md) — Extraction (E15)
 - [AR-0156](AR-0156-regrowth.md) — Regrowth (E15)
@@ -314,6 +313,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0404](done/AR-0404-shorter-nt8-under-way.md) — Shorter NT-8 time to get under way (E14)
 - [AR-0153](done/AR-0153-travel-tests-and-scenario.md) — Travel tests and scenario (E14)
 - [AR-0152](done/AR-0152-travel-ui.md) — Travel UI (E14)
 - [AR-0151](done/AR-0151-stranding-and-residual-ore.md) — Stranding and residual ore (E14)
