@@ -14,6 +14,8 @@ import { DepartmentsPanel, departmentsOverview } from '../departments/Department
 import { FavorPanel, favorOverview } from '../favor/FavorPanel';
 import { MilestonesPanel, milestonesOverview } from '../milestones/MilestonesPanel';
 import { NutrilliumPanel, nutrilliumOverview } from '../nutrillium/NutrilliumPanel';
+import { CargoPanel, cargoOverview } from '../refinery/CargoPanel';
+import { RefineryPanel, refineryOverview } from '../refinery/RefineryPanel';
 import { StarChartView, SystemPanel, systemOverview } from '../system/SystemPanel';
 import { BridgePanel, bridgeOverview, GalaxyRecord } from './BridgePanel';
 
@@ -156,6 +158,26 @@ const GAME_PANELS: readonly PanelDefinition[] = [
       'The Nutrillium aboard: each behavior, containment and what spills past it, venting, and the boosts.',
     render: (context) => <NutrilliumPanel {...context} />,
     overview: nutrilliumOverview,
+  },
+  {
+    id: 'refinery',
+    name: 'Refinery',
+    stage: 'vessel',
+    unlock: null,
+    intro:
+      'The refinery board: set the dials, run test batches, read the spectrum, save Processes and run them.',
+    render: (context) => <RefineryPanel {...context} />,
+    overview: refineryOverview,
+  },
+  {
+    id: 'cargo',
+    name: 'Cargo',
+    stage: 'vessel',
+    unlock: null,
+    intro:
+      'The cargo hold by category, and the recipes that refine materials and build components.',
+    render: (context) => <CargoPanel {...context} />,
+    overview: cargoOverview,
   },
 ];
 

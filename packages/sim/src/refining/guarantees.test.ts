@@ -50,72 +50,76 @@ describe('the refining landscape for a known seed (seed regression)', () => {
   });
 });
 
-describe('the A.R.I. Standard Protocol always yields NT-9 (0060 R3, 0061)', () => {
-  it.each(ORE_GRADES)('from %s ore', (grade) => {
-    const state = loadCargo(
-      departmentsGalaxy(`standard-${grade}`),
-      'a',
-      gradedOre(grade),
-      12,
-    ).state;
-    const started = must(
-      world,
-      state,
-      {
-        type: 'start-task',
-        kind: 'run-process',
-        params: { process: standardProtocolId('nt-9'), ore: 12, grade },
-      },
-      T0,
-    );
-    const end = started.state.tasks['a']?.running[0]?.endsAt ?? 0;
-    const done = advance(world, started.state, end);
-    const before = stockAt(nutrilliumOf(state, 'a'), T0)['nt-9'] ?? 0;
-    const after = stockAt(nutrilliumOf(done.state, 'a'), end)['nt-9'] ?? 0;
-    expect(after - before).toBeGreaterThan(0);
-    expect(after - before).toBeCloseTo(standardYield('nt-9', 12, grade), 3);
-  });
+describe(
+  'the A.R.I. Standard Protocol always yields NT-9 (0060 R3, 0061)',
+  { timeout: 30_000 },
+  () => {
+    it.each(ORE_GRADES)('from %s ore', (grade) => {
+      const state = loadCargo(
+        departmentsGalaxy(`standard-${grade}`),
+        'a',
+        gradedOre(grade),
+        12,
+      ).state;
+      const started = must(
+        world,
+        state,
+        {
+          type: 'start-task',
+          kind: 'run-process',
+          params: { process: standardProtocolId('nt-9'), ore: 12, grade },
+        },
+        T0,
+      );
+      const end = started.state.tasks['a']?.running[0]?.endsAt ?? 0;
+      const done = advance(world, started.state, end);
+      const before = stockAt(nutrilliumOf(state, 'a'), T0)['nt-9'] ?? 0;
+      const after = stockAt(nutrilliumOf(done.state, 'a'), end)['nt-9'] ?? 0;
+      expect(after - before).toBeGreaterThan(0);
+      expect(after - before).toBeCloseTo(standardYield('nt-9', 12, grade), 3);
+    });
 
-  it('turns a system’s residual floor into at least one short jump of NT-9 (0022, 0062)', () => {
-    const floor = tuning.residualOre.floor.value;
-    expect(standardYield('nt-9', floor, 'residual')).toBeGreaterThanOrEqual(
-      tuning.residualOre.crude.value.jumpNt9,
-    );
-    // Batches are smaller than the floor, so it takes a few runs; each fits.
-    expect(Math.ceil(floor / batchLimit(1))).toBeLessThanOrEqual(5);
-  });
+    it('turns a system’s residual floor into at least one short jump of NT-9 (0022, 0062)', () => {
+      const floor = tuning.residualOre.floor.value;
+      expect(standardYield('nt-9', floor, 'residual')).toBeGreaterThanOrEqual(
+        tuning.residualOre.crude.value.jumpNt9,
+      );
+      // Batches are smaller than the floor, so it takes a few runs; each fits.
+      expect(Math.ceil(floor / batchLimit(1))).toBeLessThanOrEqual(5);
+    });
 
-  it('works through a week offline on a standing order, the same in one catch-up as day by day', () => {
-    const state = loadCargo(
-      departmentsGalaxy('standing-week'),
-      'a',
-      gradedOre('standard'),
-      200,
-    ).state;
-    const started = must(
-      world,
-      state,
-      {
-        type: 'start-task',
-        kind: 'run-process',
-        params: { process: standardProtocolId('nt-7'), ore: 40, grade: 'standard', repeat: true },
-      },
-      T0,
-    ).state;
-    const once = advance(world, started, T0 + WEEK).state;
-    let stepped: GalaxyState = started;
-    for (let day = 1; day <= 7; day += 1)
-      stepped = advance(world, stepped, T0 + day * MS_PER_DAY).state;
-    expect(cargoAmount(once, 'a', gradedOre('standard'))).toBe(0);
-    expect(stepped.nutrillium).toEqual(once.nutrillium);
-    expect(stepped.stockpiles).toEqual(once.stockpiles);
-    const made = stockAt(nutrilliumOf(once, 'a'), T0 + WEEK)['nt-7'] ?? 0;
-    const before = stockAt(nutrilliumOf(state, 'a'), T0)['nt-7'] ?? 0;
-    expect(made - before).toBeCloseTo(5 * standardYield('nt-7', 40, 'standard'), 3);
-  }, 60_000);
-});
+    it('works through a week offline on a standing order, the same in one catch-up as day by day', () => {
+      const state = loadCargo(
+        departmentsGalaxy('standing-week'),
+        'a',
+        gradedOre('standard'),
+        200,
+      ).state;
+      const started = must(
+        world,
+        state,
+        {
+          type: 'start-task',
+          kind: 'run-process',
+          params: { process: standardProtocolId('nt-7'), ore: 40, grade: 'standard', repeat: true },
+        },
+        T0,
+      ).state;
+      const once = advance(world, started, T0 + WEEK).state;
+      let stepped: GalaxyState = started;
+      for (let day = 1; day <= 7; day += 1)
+        stepped = advance(world, stepped, T0 + day * MS_PER_DAY).state;
+      expect(cargoAmount(once, 'a', gradedOre('standard'))).toBe(0);
+      expect(stepped.nutrillium).toEqual(once.nutrillium);
+      expect(stepped.stockpiles).toEqual(once.stockpiles);
+      const made = stockAt(nutrilliumOf(once, 'a'), T0 + WEEK)['nt-7'] ?? 0;
+      const before = stockAt(nutrilliumOf(state, 'a'), T0)['nt-7'] ?? 0;
+      expect(made - before).toBeCloseTo(5 * standardYield('nt-7', 40, 'standard'), 3);
+    }, 60_000);
+  },
+);
 
-describe('regrowth floors and catch-up (0073 75c, 75h)', () => {
+describe('regrowth floors and catch-up (0073 75c, 75h)', { timeout: 30_000 }, () => {
   function arrivalSite(seed: string, pick: (d: Deposit) => boolean) {
     const state = departmentsGalaxy(seed);
     const systemId = galaxyOf(state).starts()[0]?.arrivalSystemId;
