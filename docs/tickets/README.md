@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0164](AR-0164-food.md) — Food (E16)
+*(none)*
 
 ### In review
 *(none)*
@@ -302,6 +302,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0164](done/AR-0164-food.md) — Food (E16)
 - [AR-0163](done/AR-0163-starting-manifest.md) — Starting manifest (E16)
 - [AR-0161](done/AR-0161-refinery-and-materials-ui.md) — Refinery and materials UI (E15)
 - [AR-0162](done/AR-0162-materials-tests-and-scenario.md) — Materials tests and scenario (E15)
