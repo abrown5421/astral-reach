@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0149](AR-0149-jump-drive-stages.md) — Jump drive stages (E14)
+*(none)*
 
 ### In review
 *(none)*
@@ -317,6 +317,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0149](done/AR-0149-jump-drive-stages.md) — Jump drive stages (E14)
 - [AR-0148](done/AR-0148-in-system-travel.md) — In-system travel (E14)
 - [AR-0147](done/AR-0147-consumable-boosts.md) — Consumable boosts from the lower behaviors (E14)
 - [AR-0146](done/AR-0146-nutrillium-stock-and-containment.md) — Nutrillium stock and containment (E14)
