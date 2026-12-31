@@ -15141,6 +15141,267 @@
               "response": []
             },
             {
+              "name": "Save untested settings as a Process (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403: test first', () => {",
+                      "  pm.response.to.have.status(403);",
+                      "  pm.expect(JSON.stringify(pm.response.json())).to.include('Run a test batch at these settings first.');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{matCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{matGalaxyId}}/commands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{matGalaxyId}}",
+                    "commands"
+                  ]
+                },
+                "description": "AR-0159: a Process is settings the Commander has test-batched.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"save-process\",\n  \"settings\": {\n    \"temperature\": 1,\n    \"fieldStrength\": 1,\n    \"gravityGradient\": 1\n  },\n  \"behavior\": \"nt-9\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Save 4/4/4 as an NT-7 Process",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: a fourth Process after the three Standard Protocols', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const p = pm.response.json().view.parts.refinery.processes;",
+                      "  pm.expect(p.map((x) => x.standard)).to.eql([true, true, true, false]);",
+                      "  pm.expect(p[0].name).to.include('A.R.I. Standard Protocol');",
+                      "  pm.expect(p[3].name).to.match(/NT-7 .* Process$/);",
+                      "  pm.expect(p[3].settings).to.eql({ temperature: 4, fieldStrength: 4, gravityGradient: 4 });",
+                      "  pm.expect(p[2].orePerKg).to.eql(120);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{matCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{matGalaxyId}}/commands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{matGalaxyId}}",
+                    "commands"
+                  ]
+                },
+                "description": "AR-0159: the tested settings become a Process artifact, named with the variant of the peak they sit on (or Rough on none).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"save-process\",\n  \"settings\": {\n    \"temperature\": 4,\n    \"fieldStrength\": 4,\n    \"gravityGradient\": 4\n  },\n  \"behavior\": \"nt-7\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Run the Standard NT-9 Protocol on 12 kg",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: 12 kg taken', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const parts = pm.response.json().view.parts;",
+                      "  pm.expect(parts.stockpiles.vessel.items.find((i) => i.id === 'nutrillium-ore-standard').kg).to.eql(4);",
+                      "  pm.environment.set('matNt9Before', parts.nutrillium.behaviors.find((b) => b.id === 'nt-9').amount);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{matCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{matGalaxyId}}/commands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{matGalaxyId}}",
+                    "commands"
+                  ]
+                },
+                "description": "AR-0159: A.R.I.’s crude NT-9 protocol always works, at about 120 kg of standard ore per kg (3× a good Process).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"run-process\",\n  \"params\": {\n    \"process\": \"standard-nt-9\",\n    \"ore\": 12,\n    \"grade\": \"standard\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Skip 1 real day",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{matCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/clock/skip",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dev",
+                    "clock",
+                    "skip"
+                  ]
+                },
+                "description": "Local and test only.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"real\": {\n    \"hours\": 24\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "The run made 0.1 kg of NT-9",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: +0.1 kg NT-9', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const nt9 = pm.response.json().view.parts.nutrillium.behaviors.find((b) => b.id === 'nt-9').amount;",
+                      "  pm.expect(Math.abs(nt9 - Number(pm.environment.get('matNt9Before')) - 0.1)).to.be.below(0.002);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{matCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{matGalaxyId}}/view",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{matGalaxyId}}",
+                    "view"
+                  ]
+                },
+                "description": "AR-0159: 12 kg / 120 = 0.1 kg of NT-9, and nothing else."
+              },
+              "response": []
+            },
+            {
               "name": "Reset the clock",
               "event": [
                 {

@@ -247,6 +247,7 @@ describe('the dev task kinds and the view (AR-0102)', () => {
       'name-body',
       'vent-nutrillium',
       'set-vent-order',
+      'save-process',
       'retire-command',
     ]);
     expect(Object.keys(gameRules({ dev: false }).tasks.kinds)).toEqual([
@@ -265,6 +266,7 @@ describe('the dev task kinds and the view (AR-0102)', () => {
       'mine-deposit',
       'test-batch',
       'analyze-results',
+      'run-process',
     ]);
     const dev = gameRules({ dev: true });
     expect(Object.keys(dev.tasks.kinds)).toContain('dev-drill-engineering');

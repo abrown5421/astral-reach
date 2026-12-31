@@ -2,10 +2,12 @@
 // behavior to the registry: Survey Charts and Signature Profiles (AR-0140), Processes (E15),
 // Routes (E14), and so on. A kind without an entry can't be made yet.
 //
-// Pure Zod and nothing else, so the galaxy state schema can check stored payloads without
+// Pure Zod and leaf schemas, so the galaxy state schema can check stored payloads without
 // importing the rules that use them.
 
 import { z } from 'zod';
+import { NutrilliumIdSchema } from '../nutrillium/behaviors.js';
+import { ProcessVariantSchema, SettingsSchema } from '../refining/refinery-schema.js';
 import type { ArtifactKind } from './schema.js';
 
 const PlotSchema = z.strictObject({ x: z.number().int().min(0), y: z.number().int().min(0) });
@@ -44,7 +46,17 @@ export const SignatureProfilePayloadSchema = z.strictObject({
 });
 export type SignatureProfilePayload = z.infer<typeof SignatureProfilePayloadSchema>;
 
+/** A Process (0060 40a): refinery settings for a behavior, named with the variant of its peak. */
+export const ProcessPayloadSchema = z.strictObject({
+  behavior: NutrilliumIdSchema,
+  /** The kind of peak the settings sit on for the behavior, or null on none (a rough Process). */
+  variant: ProcessVariantSchema.nullable(),
+  settings: SettingsSchema,
+});
+export type ProcessPayload = z.infer<typeof ProcessPayloadSchema>;
+
 export const ARTIFACT_PAYLOADS: Partial<Record<ArtifactKind, z.ZodType>> = {
   'survey-chart': SurveyChartPayloadSchema,
   'signature-profile': SignatureProfilePayloadSchema,
+  process: ProcessPayloadSchema,
 };
