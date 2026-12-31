@@ -59,6 +59,7 @@ import {
 import { viewPart } from '../views/index.js';
 import { setDevMilestoneFacts } from './dev-milestone-facts.js';
 import { grantDevMaterials } from './dev-materials.js';
+import { grantDevOutbreak } from './dev-outbreak.js';
 import { grantDevNutrillium } from './dev-nutrillium.js';
 import { repairDevJumpDrive } from './dev-travel.js';
 
@@ -285,6 +286,7 @@ export const DEV_ACTIONS = defineActionRegistry('dev', [
   grantDevNutrillium,
   repairDevJumpDrive,
   grantDevMaterials,
+  grantDevOutbreak,
 ]);
 
 export const DevNotesPartSchema = z.strictObject({
