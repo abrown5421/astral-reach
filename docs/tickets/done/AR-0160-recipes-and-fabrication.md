@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E15 Mining, refining and materials |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0154](done/AR-0154-materials-catalog.md) |
-| Canon | [0038](../lore/decisions/0038-resources-and-materials.md), [0074](../lore/decisions/0074-master-material-list.md) |
+| Depends on | [AR-0154](AR-0154-materials-catalog.md) |
+| Canon | [0038](../../lore/decisions/0038-resources-and-materials.md), [0074](../../lore/decisions/0074-master-material-list.md) |
 | Branch | `feat-ar-0160-recipes-and-fabrication` |
-| PR | |
+| PR | [#218](https://github.com/abrown5421/astral-reach/pull/218) |
 
 ## Context
 
@@ -21,7 +21,7 @@ Raw materials become refined materials and components through recipes.
 2. Fabrication task kinds for refining non-NT materials and building components.
 3. Recipes for the jump drive repair parts (used by AR-0175, AR-0176).
 4. Numbers are provisional entries in the tuning module tagged **Q99** (AR-0004).
-5. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+5. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
