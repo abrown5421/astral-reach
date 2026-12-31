@@ -18,15 +18,16 @@ import {
 } from '@astral-reach/sim';
 import { useCallback, useId, useMemo, useState, type FormEvent } from 'react';
 import { useSelector } from 'react-redux';
-import { asApiError } from '../auth/form-errors';
 import { selectFeed } from '../galaxy/feed';
-import { useSendCommandMutation, type CommandInput, type LoadedView } from '../galaxy/view-api';
+import type { LoadedView } from '../galaxy/view-api';
 import type { PanelContext, PanelOverview } from '../hud/panels';
 import { readoutLines } from '../hud/event-text';
 import { MapView, type DrawObject, type DrawUnderlay } from '../map';
 import { Button, Panel, Table, TextField } from '../ui';
 import { formatGameDuration } from '../widgets';
 import { bodyTitle, systemLayout, type SystemObject } from './layout';
+import { ScanBoard } from './ScanBoard';
+import { useSystemCommand } from './use-command';
 import styles from './SystemPanel.module.css';
 
 const SURVEY_KINDS: ReadonlySet<string> = new Set([
@@ -74,22 +75,6 @@ export function systemOverview({ loaded }: PanelContext): PanelOverview {
             },
           ],
   };
-}
-
-/** Sends a command and keeps its refusal to show beside the control that sent it. */
-function useSystemCommand(galaxyId: string) {
-  const [send, { isLoading }] = useSendCommandMutation();
-  const [error, setError] = useState<string | undefined>();
-  async function run(command: CommandInput): Promise<boolean> {
-    const result = await send({ galaxyId, command });
-    if ('error' in result) {
-      setError(asApiError(result.error).message);
-      return false;
-    }
-    setError(undefined);
-    return true;
-  }
-  return { run, busy: isLoading, error };
 }
 
 /**
@@ -443,9 +428,7 @@ function BodyPanel({
         </div>
       )}
       {body.scan !== null && (
-        <p className={styles.section}>
-          {`Scan Points: ${body.scan.remaining} of ${body.scan.budget} left to place.`}
-        </p>
+        <ScanBoard galaxyId={galaxyId} systemId={systemId} body={body} scan={body.scan} />
       )}
       <SurveyActions galaxyId={galaxyId} systemId={systemId} body={body} />
       {body.canName && <NameForm galaxyId={galaxyId} systemId={systemId} body={body} />}

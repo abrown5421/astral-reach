@@ -8,10 +8,16 @@ import type { Body } from '../space/index.js';
 import { scanBoard } from './board.js';
 import type { SurveyedSystem } from './generation.js';
 import type { LocationProvider } from './location.js';
-import { knownStruck } from './charts.js';
-import { samplesOf } from './samples.js';
-import { SampleResultSchema, ScanBandSchema } from './scan-schema.js';
-import { grantedLevels, scanBudget, scansOf } from './scans.js';
+import { GameDurationSchema, toGameDuration } from '../time/index.js';
+import { knownStruck, signatureNoiseFactor } from './charts.js';
+import { samplesOf, sampleTime } from './samples.js';
+import { SampleResultSchema, SCAN_BANDS, ScanBandSchema } from './scan-schema.js';
+import { grantedLevels, scanBudget, scanNoise, scansOf, scanTime } from './scans.js';
+
+const round = (value: number, places: number): number => {
+  const f = 10 ** places;
+  return Math.round(value * f) / f;
+};
 
 const PlotSchema = z.strictObject({ x: z.number().int().min(0), y: z.number().int().min(0) });
 
@@ -44,6 +50,20 @@ export const ScanViewSchema = z.strictObject({
       bestPlot: PlotSchema,
     }),
   ),
+  /**
+   * Each band's reading noise (the typical spread of a reading) and how much the Commander's
+   * Signature Profiles cut it on this world type (1 when none apply), so the board can say so (AR-0144).
+   */
+  bands: z.array(
+    z.strictObject({
+      band: ScanBandSchema,
+      noise: z.number().nonnegative(),
+      profileFactor: z.number().positive().max(1),
+    }),
+  ),
+  /** The base times of a Scan Point and a Core Sample on this body. */
+  scanDuration: GameDurationSchema,
+  sampleDuration: GameDurationSchema,
 });
 export type ScanView = z.infer<typeof ScanViewSchema>;
 
@@ -81,5 +101,12 @@ export function scanView(
       ...d,
       bestPlot: { ...d.bestPlot },
     })),
+    bands: SCAN_BANDS.map((band) => ({
+      band,
+      noise: round(scanNoise(state, commanderId, band, body, signatureNoiseFactor), 1),
+      profileFactor: round(signatureNoiseFactor(state, commanderId, band, body), 2),
+    })),
+    scanDuration: toGameDuration(scanTime(body.radius)),
+    sampleDuration: toGameDuration(sampleTime(body.radius)),
   };
 }
