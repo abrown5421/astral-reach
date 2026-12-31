@@ -22,11 +22,35 @@ export const ScanSchema = z.strictObject({
 });
 export type Scan = z.infer<typeof ScanSchema>;
 
-/** One body's scan board for one Commander: the scans placed on it. */
-export const ScanBoardStateSchema = z.strictObject({
+/** What a Core Sample struck (0100 S4). */
+export const SAMPLE_RESULTS = ['core', 'vein-edge', 'off-vein'] as const;
+export const SampleResultSchema = z.enum(SAMPLE_RESULTS);
+export type SampleResult = z.infer<typeof SampleResultSchema>;
+
+export const CoreSampleSchema = z.strictObject({
+  x: z.number().int().min(0),
+  y: z.number().int().min(0),
+  result: SampleResultSchema,
+  /** The deposit struck on its core (`d3`, `hidden-1`); null otherwise. */
+  sourceId: z.string().nullable(),
+  at: RealTimestampSchema,
+});
+export type CoreSample = z.infer<typeof CoreSampleSchema>;
+
+/** Version 1 (galaxy state 23): a board's scans. */
+export const ScanBoardStateV1Schema = z.strictObject({
   scans: z.array(ScanSchema),
 });
+
+/** One body's scan board for one Commander: the scans and Core Samples placed on it. */
+export const ScanBoardStateSchema = ScanBoardStateV1Schema.extend({
+  samples: z.array(CoreSampleSchema),
+});
 export type ScanBoardState = z.infer<typeof ScanBoardStateSchema>;
+
+/** Version 1 (galaxy state 23). */
+export const CommanderScansV1Schema = z.record(z.string(), ScanBoardStateV1Schema);
+export type CommanderScansV1 = z.infer<typeof CommanderScansV1Schema>;
 
 /** A Commander's scan boards, keyed `<systemId>/<bodyId>`. */
 export const CommanderScansSchema = z.record(z.string(), ScanBoardStateSchema);

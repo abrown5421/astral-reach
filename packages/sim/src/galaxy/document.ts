@@ -37,12 +37,13 @@ import {
   GalaxyStateV21Schema,
   GalaxyStateV22Schema,
   GalaxyStateV23Schema,
+  GalaxyStateV24Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 23,
+  currentVersion: 24,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -68,6 +69,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     21: GalaxyStateV21Schema,
     22: GalaxyStateV22Schema,
     23: GalaxyStateV23Schema,
+    24: GalaxyStateV24Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -271,6 +273,19 @@ export const GALAXY_DOCUMENT = defineDocumentType({
       ...doc,
       schemaVersion: 23 as const,
       scans: {},
+    })),
+    // 23 → 24 (AR-0139): scan boards keep their Core Samples. None has been taken yet.
+    23: migration(GalaxyStateV23Schema, GalaxyStateV24Schema, (doc) => ({
+      ...doc,
+      schemaVersion: 24 as const,
+      scans: Object.fromEntries(
+        Object.entries(doc.scans).map(([commanderId, boards]) => [
+          commanderId,
+          Object.fromEntries(
+            Object.entries(boards).map(([key, board]) => [key, { ...board, samples: [] }]),
+          ),
+        ]),
+      ),
     })),
   },
 });

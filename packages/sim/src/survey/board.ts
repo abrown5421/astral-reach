@@ -53,6 +53,9 @@ export function bandOf(material: string): Exclude<ScanBand, 'biological'> {
 }
 
 export const HIDDEN_SOURCE_KINDS = ['hidden-seam', 'trace-deposit', 'anomaly'] as const;
+
+/** What a small rare deposit the baseline misses can be (the invented materials). */
+const TRACE_MATERIALS = ['lumenite', 'hadalite', 'nullstone', 'phase-ice', 'zephyrium'] as const;
 export type HiddenSourceKind = (typeof HIDDEN_SOURCE_KINDS)[number];
 
 export interface Plot {
@@ -67,6 +70,9 @@ export interface ScanSource {
   readonly band: ScanBand;
   /** A vein's deposit; null for the rest. */
   readonly deposit: Deposit | null;
+  /** What a deposit source holds and how much (kg); null for anomalies and life. */
+  readonly material: string | null;
+  readonly amount: number | null;
   readonly regionId: string;
   readonly core: Plot;
   /** How far the signal reaches along its direction and across it, in plots. */
@@ -148,11 +154,34 @@ export function scanBoard(
     regions.flatMap((r, i) =>
       r === regionId ? [{ x: i % columns, y: Math.floor(i / columns) }] : [],
     );
+  // Each deposit source gets a core plot of its own, so every core can be sampled (0100 S4): a
+  // free plot in its region, else the free plot nearest a seeded one there.
+  const taken = new Set<number>();
+  const coreFor = (regionId: string, own: boolean): Plot => {
+    const picked = rng.pick(plotsOf(regionId));
+    if (!own) return picked;
+    const free = plotsOf(regionId).filter((p) => !taken.has(p.y * columns + p.x));
+    const core =
+      free.length > 0
+        ? (free[Math.floor(rng.nextFloat() * free.length)] as Plot)
+        : ([...Array(plotCount).keys()]
+            .filter((i) => !taken.has(i))
+            .map((i) => ({ x: i % columns, y: Math.floor(i / columns) }))
+            .sort(
+              (a, b) =>
+                (a.x - picked.x) ** 2 +
+                (a.y - picked.y) ** 2 -
+                (b.x - picked.x) ** 2 -
+                (b.y - picked.y) ** 2,
+            )[0] ?? picked);
+    taken.add(core.y * columns + core.x);
+    return core;
+  };
   const source = (
     fields: Omit<ScanSource, 'core' | 'length' | 'width' | 'angle'>,
     size: { readonly length: readonly [number, number]; readonly width: readonly [number, number] },
   ): ScanSource => {
-    const core = rng.pick(plotsOf(fields.regionId));
+    const core = coreFor(fields.regionId, fields.material !== null);
     return {
       ...fields,
       core,
@@ -175,6 +204,8 @@ export function scanBoard(
         kind: 'vein',
         band: bandOf(d.material),
         deposit: d,
+        material: d.material,
+        amount: d.amount,
         regionId: d.place.kind === 'region' ? d.place.regionId : (regionList[0]?.id ?? ''),
         strength: Math.max(t.minimumVeinStrength, 100 * Math.sqrt(d.amount / largest)),
       },
@@ -182,13 +213,24 @@ export function scanBoard(
     ),
   );
 
-  // Hidden sources the baseline misses.
+  // Hidden sources the baseline misses. A hidden seam is fresh face on one of the body's metal
+  // deposits (0073), a share of its size; with none to extend, it is a small rare deposit instead.
+  const metals = detail.deposits.filter(
+    (d) => d.place.kind === 'region' && bandOf(d.material) === 'metals',
+  );
   const hidden: ScanSource[] = [];
   for (let n = 0; n < t.hiddenSources.slots; n += 1) {
     const roll = rng.nextFloat();
-    const kind = rng.pick(HIDDEN_SOURCE_KINDS);
+    const drawn = rng.pick(HIDDEN_SOURCE_KINDS);
     const region = rng.pick(regionList);
+    const parent = metals.length === 0 ? undefined : rng.pick(metals);
+    const share = range(rng, t.hiddenSources.seamShare);
+    const trace = rng.pick(TRACE_MATERIALS);
+    const traceAmount = range(rng, t.hiddenSources.traceAmount);
+    const strength = range(rng, t.hiddenSources.strength);
     if (roll >= t.hiddenSources.chance) continue;
+    const kind = drawn === 'hidden-seam' && parent === undefined ? 'trace-deposit' : drawn;
+    const seam = kind === 'hidden-seam' && parent !== undefined;
     hidden.push(
       source(
         {
@@ -196,8 +238,14 @@ export function scanBoard(
           kind,
           band: kind === 'hidden-seam' ? 'metals' : 'exotic',
           deposit: null,
-          regionId: region.id,
-          strength: range(rng, t.hiddenSources.strength),
+          material: seam ? parent.material : kind === 'trace-deposit' ? trace : null,
+          amount: seam
+            ? Math.round(parent.amount * share)
+            : kind === 'trace-deposit'
+              ? Math.round(traceAmount)
+              : null,
+          regionId: seam && parent.place.kind === 'region' ? parent.place.regionId : region.id,
+          strength,
         },
         t.hiddenSources.size,
       ),
@@ -221,6 +269,8 @@ export function scanBoard(
             kind: 'life',
             band: 'biological',
             deposit: null,
+            material: null,
+            amount: null,
             regionId: region.id,
             strength,
           },

@@ -69,6 +69,7 @@ import {
   knowledgeViewPart,
   NO_SURVEY_HOOKS,
   STAND_IN_LOCATION,
+  coreSampleKind,
   placeScanKind,
   surveyLevelKinds,
   systemSweepKind,
@@ -120,6 +121,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       ...surveyLevelKinds(location, NO_SURVEY_HOOKS),
       // The scan-point puzzle during detailed and ground surveys (AR-0138).
       placeScanKind(location),
+      // The puzzle's check on the ground (AR-0139).
+      coreSampleKind(location),
       ...(dev ? DEV_TASK_KINDS : []),
     ],
   });

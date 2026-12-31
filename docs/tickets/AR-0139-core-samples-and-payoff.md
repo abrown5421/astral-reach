@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E13 Exploring and surveying |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0138](done/AR-0138-scan-point-puzzle.md), [AR-0074](done/AR-0074-deposits.md) |
 | Canon | [0078](../lore/decisions/0078-puzzle-layers.md) (98a), [0100](../lore/decisions/0100-surveying-details.md) (S4), [0073](../lore/decisions/0073-regrowth.md) |
@@ -26,9 +26,9 @@ The puzzle ends with a Core Sample: a guess checked on the ground.
 
 ## Acceptance criteria
 
-- [ ] Core Samples report hit, edge or miss correctly.
-- [ ] A hit reveals the exact amount and best plot.
-- [ ] The solvability check passes across many seeds.
+- [x] Core Samples report hit, edge or miss correctly.
+- [x] A hit reveals the exact amount and best plot.
+- [x] The solvability check passes across many seeds.
 
 ## Test plan
 
@@ -45,3 +45,16 @@ The puzzle ends with a Core Sample: a guess checked on the ground.
 ## Notes
 
 Rule 11: puzzles never gate survival; the baseline is always enough to mine.
+
+Built with: Core Samples (`packages/sim/src/survey/samples.ts`):
+
+- **`core-sample` task:** Science alone, 30–60 minutes by body size; spends a scan point from the same budget as scans (running and queued ones count); needs what a scan needs.
+- **Result:** the nearest deposit source by its own length and width: within 0.5 of the core, **core** (exact amount to the kilogram, best plot = the core plot); within 2, **vein edge**; else **off vein** (Q105).
+- **Deposit sources:** the covered veins, plus hidden seams (fresh face on one of the body's metal deposits, 10–30% of it, 0073) and small rare deposits (an invented material, 20–200 kg). Anomalies and life don't count.
+- **Knowledge:** samples are stored on the board (galaxy state v24, migration adds empty `samples`); deposits struck on their cores (hidden ones included) are derived from them: the scan view lists them (`struck`) and the samples, and a struck deposit's estimate becomes "exactly N kg".
+- **E15 hook:** `bestPlotOf(state, commanderId, system, body, depositId)`.
+- **Solvability:** every deposit source gets its own core plot, so a Core Sample on each core strikes it; the budget covers a scan and a sample per covered vein. Tested across 60 systems near a start.
+- The board view moved to `scan-view.ts`.
+- Design calls: the zones; Science runs samples alone with no landing needed (a drill probe); hidden seam and small rare deposit sizes; exact amounts to the kilogram.
+
+Walk (local API, `fresh-start`): after a detailed survey of PMG-5228 k, five volatiles scans peaked at 86.1 at (9,6); Core Samples at (9,6) and (10,6) hit the vein edge, (8,6) the core of a water-ice vein, "exactly 12,597 kg", best plot (8,5); the deposit's estimate in the view read the same. Found while walking: generated amounts are fractional, so exact amounts are rounded to the kilogram. The Postman folder Galaxy / Surveying (21 requests) passed.

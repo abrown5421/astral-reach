@@ -2394,6 +2394,8 @@ export const tuning = defineTuning({
           chance: z.number().min(0).max(1),
           strength: range,
           size: z.strictObject({ length: range, width: range }),
+          seamShare: range,
+          traceAmount: range,
         }),
         lifeHotspots: z.number().int().min(0),
       }),
@@ -2408,12 +2410,14 @@ export const tuning = defineTuning({
           chance: 0.35,
           strength: [15, 35],
           size: { length: [0.7, 1.3], width: [0.6, 1] },
+          seamShare: [0.1, 0.3],
+          traceAmount: [20, 200],
         },
         lifeHotspots: 2,
       },
       unit: 'count',
       description:
-        "The scan board (0078 98a): a grid of plots (columns × rows) until plots arrive (E21); the region deposits the puzzle covers (the largest), their weakest signal at the core (the largest reads 100) and their size in plots along and across their direction; each body's chances of hidden sources the baseline misses (hidden seams, small rare deposits, anomalies), their strength and size; and the life hotspots on a world with surface life.",
+        "The scan board (0078 98a): a grid of plots (columns × rows) until plots arrive (E21); the region deposits the puzzle covers (the largest), their weakest signal at the core (the largest reads 100) and their size in plots along and across their direction; each body's chances of hidden sources the baseline misses (hidden seams, small rare deposits, anomalies), their strength and size, a hidden seam's share of the metal deposit it extends and a small rare deposit's amount (kg); and the life hotspots on a world with surface life.",
       source: { question: 'Q105' },
     }),
     scanBudget: entry({
@@ -2427,6 +2431,18 @@ export const tuning = defineTuning({
       unit: 'count',
       description:
         'Scan points each survey level (detailed, ground) grants on a body (0078 98a: about 5–8): `perVein` per covered vein plus `extra`, within min and max. `perVein` is at least 2, a scan and a Core Sample, so the budget always suffices (0100 S4).',
+      source: { question: 'Q105' },
+    }),
+    coreSample: entry({
+      schema: z.strictObject({
+        coreZone: z.number().positive(),
+        edgeZone: z.number().positive(),
+        minutes: range,
+      }),
+      value: { coreZone: 0.5, edgeZone: 2, minutes: [30, 60] },
+      unit: 'count',
+      description:
+        "A Core Sample (0100 S4): how close to a deposit's core it must strike to hit the core, and to strike the vein's edge (in the deposit's own length and width: 1 is one length along it or one width across), and its real minutes, the smallest bodies the low end, before the department factors.",
       source: { question: 'Q105' },
     }),
     scanNoise: entry({

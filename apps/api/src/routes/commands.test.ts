@@ -163,6 +163,7 @@ describe('outside local and test', () => {
         'detailed-survey',
         'ground-survey',
         'place-scan',
+        'core-sample',
       ]);
       expect(Object.keys(rules.views.parts).sort()).toEqual([
         'artifacts',

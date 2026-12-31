@@ -91,6 +91,13 @@ export {
 } from './board.js';
 export {
   CommanderScansSchema,
+  CommanderScansV1Schema,
+  CoreSampleSchema,
+  SAMPLE_RESULTS,
+  SampleResultSchema,
+  ScanBoardStateV1Schema,
+  type CoreSample,
+  type SampleResult,
   ScanBandSchema,
   ScanBoardStateSchema,
   ScanSchema,
@@ -109,12 +116,22 @@ export {
   scanReading,
   scansOf,
   scanTime,
-  scanView,
-  ScanViewSchema,
   type ProfileNoiseFactor,
   type ScanBudget,
-  type ScanView,
 } from './scans.js';
+export { scanView, ScanViewSchema, type ScanView } from './scan-view.js';
+export {
+  bestPlotOf,
+  CORE_SAMPLE,
+  coreSampleKind,
+  isDepositSource,
+  sampleAt,
+  samplesOf,
+  sampleTime,
+  struckDeposits,
+  veinDistance,
+  type StruckDeposit,
+} from './samples.js';
 export {
   anomalyWitness,
   applyFinds,

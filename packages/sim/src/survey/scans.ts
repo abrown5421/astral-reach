@@ -62,7 +62,8 @@ function withScan(
 ): GalaxyState {
   const mine = state.scans[commanderId] ?? {};
   const key = boardKey(systemId, bodyId);
-  const board: ScanBoardState = { scans: [...(mine[key]?.scans ?? []), scan] };
+  const before = mine[key] ?? { scans: [], samples: [] };
+  const board: ScanBoardState = { ...before, scans: [...before.scans, scan] };
   return { ...state, scans: { ...state.scans, [commanderId]: { ...mine, [key]: board } } };
 }
 
@@ -116,7 +117,7 @@ export function grantedLevels(
 export interface ScanBudget {
   /** Points granted on the body. */
   readonly budget: number;
-  /** Points placed, running or queued. */
+  /** Points spent on scans and Core Samples, placed, running or queued. */
   readonly spent: number;
   readonly remaining: number;
 }
@@ -132,9 +133,19 @@ export function scanBudget(
 ): ScanBudget {
   const granted = grantedLevels(state, commanderId, system, body, location).length;
   const budget = granted * budgetPerSurvey(board.veins.length);
+  const placed = state.scans[commanderId]?.[boardKey(system.system.id, body.id)];
   const spent =
-    scansOf(state, commanderId, system.system.id, body.id).length +
-    tasksAt(state, commanderId, [PLACE_SCAN], system.system.id, body.id, location, true).length;
+    (placed?.scans.length ?? 0) +
+    (placed?.samples.length ?? 0) +
+    tasksAt(
+      state,
+      commanderId,
+      [PLACE_SCAN, 'core-sample'],
+      system.system.id,
+      body.id,
+      location,
+      true,
+    ).length;
   return { budget, spent, remaining: Math.max(0, budget - spent) };
 }
 
@@ -269,57 +280,4 @@ export function placeScanKind(location: LocationProvider): TaskKind {
       };
     },
   });
-}
-
-export const ScanViewSchema = z.strictObject({
-  columns: z.number().int().min(1),
-  rows: z.number().int().min(1),
-  /** Each plot's region ID, row by row; null until a detailed survey maps the regions. */
-  regions: z.array(z.string()).nullable(),
-  budget: z.number().int().min(0),
-  remaining: z.number().int().min(0),
-  /** The scans placed so far, with their readings. */
-  scans: z.array(
-    z.strictObject({
-      n: z.number().int().min(0),
-      x: z.number().int().min(0),
-      y: z.number().int().min(0),
-      band: z.enum(SCAN_BANDS),
-      reading: z.number().min(0),
-    }),
-  ),
-});
-export type ScanView = z.infer<typeof ScanViewSchema>;
-
-/**
- * A body's scan board as its Commander sees it: the grid, the regions once mapped, the points
- * left and the readings. The sources stay hidden. Null until a survey grants points.
- */
-export function scanView(
-  state: GalaxyState,
-  commanderId: string,
-  system: SurveyedSystem,
-  body: Body,
-  level: number,
-  location: LocationProvider,
-): ScanView | null {
-  // Cheap checks first: building a board reads the body's deposits, slow to generate.
-  const scans = scansOf(state, commanderId, system.system.id, body.id);
-  if (
-    scans.length === 0 &&
-    grantedLevels(state, commanderId, system, body, location).length === 0
-  ) {
-    return null;
-  }
-  const board = scanBoard(state, system, body);
-  if (board === undefined) return null;
-  const { budget, remaining } = scanBudget(state, commanderId, system, body, board, location);
-  return {
-    columns: board.columns,
-    rows: board.rows,
-    regions: level >= 2 ? [...board.regions] : null,
-    budget,
-    remaining,
-    scans: scans.map(({ n, x, y, band, reading }) => ({ n, x, y, band, reading })),
-  };
 }
