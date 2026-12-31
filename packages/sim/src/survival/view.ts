@@ -7,6 +7,8 @@ import { materialName } from '../materials/index.js';
 import { viewPart } from '../views/index.js';
 import { cryoPerMonth, nextUpkeepAt, nt7RunsOutAt } from './cryo.js';
 import { awakeHeadcount, foodAt, foodRate, foodRunsOutAt } from './food.js';
+import { injuriesOf } from './injuries.js';
+import { InjurySchema } from './injuries-schema.js';
 import { passengersOf } from './passengers.js';
 import { manifestValue, startingManifest, storesOf } from './manifest.js';
 
@@ -44,6 +46,8 @@ export const ManifestPartSchema = z.strictObject({
     runsOutAt: z.number().int().nullable(),
     rationing: z.boolean(),
   }),
+  /** Injured crew, out of their departments until they heal (AR-0167). */
+  injuries: z.array(InjurySchema.omit({ timerId: true })),
   /** The passengers and the NT-7 clock (AR-0165). */
   passengers: z.strictObject({
     cryo: z.number().int().min(0),
@@ -94,6 +98,17 @@ export function manifestPart(state: GalaxyState, commanderId: string): ManifestP
       runsOutAt: runsOut === null ? null : Math.max(runsOut, now),
       rationing,
     },
+    injuries: injuriesOf(state, commanderId).list.map(
+      ({ id, department, count, severity, cause, treated, changesAt }) => ({
+        id,
+        department,
+        count,
+        severity,
+        cause,
+        treated,
+        changesAt,
+      }),
+    ),
     passengers: {
       ...passengers,
       nt7PerMonth: Math.round(passengers.cryo * cryoPerMonth() * 1e4) / 1e4,

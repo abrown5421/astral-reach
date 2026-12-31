@@ -86,3 +86,42 @@ export {
   type HuntParams,
 } from './hunting.js';
 export { CommanderHuntingSchema, type CommanderHunting } from './hunting-schema.js';
+export {
+  CREW_INJURED_EVENT,
+  FIELD_MEDICINE,
+  INJURIES_HEALED_EVENT,
+  INJURIES_WORSENED_EVENT,
+  INJURY_DEATHS_EVENT,
+  INJURY_TIMER,
+  INJURY_TIMER_KINDS,
+  injure,
+  injuredBy,
+  injuredCount,
+  injuriesOf,
+  MEDPACS,
+  medpacsFor,
+  STORES_INPUT,
+  STORES_INPUT_KIND,
+  TREAT_INJURIES,
+  TreatInjuriesParamsSchema,
+  treatInjuriesKind,
+  type Injuring,
+  type TreatInjuriesParams,
+} from './injuries.js';
+export {
+  CommanderInjuriesSchema,
+  INJURY_CAUSES,
+  INJURY_SEVERITIES,
+  InjurySchema,
+  type CommanderInjuries,
+  type Injury,
+  type InjuryCause,
+  type InjurySeverity,
+} from './injuries-schema.js';
+export {
+  HUNT_INJURY_HOOKS,
+  INCIDENT_INJURY_HOOKS,
+  landedInjuries,
+  landingHazards,
+  REFINING_INJURY_HOOKS,
+} from './injury-hooks.js';

@@ -56,7 +56,9 @@ export function awakeHeadcount(state: GalaxyState, commanderId: CommanderId): nu
   const own = departmentsOf(state, commanderId);
   const crew = own === undefined ? 0 : Object.values(own).reduce((sum, d) => sum + d.crew, 0);
   const moving = transfersOf(state, commanderId).reduce((sum, t) => sum + t.count, 0);
-  return crew + moving + passengersOf(state, commanderId).awake;
+  // Injured crew are out of their departments but still eat (AR-0167).
+  const injured = (state.injuries[commanderId]?.list ?? []).reduce((sum, i) => sum + i.count, 0);
+  return crew + moving + injured + passengersOf(state, commanderId).awake;
 }
 
 /** kg of food eaten per game year at the current headcount and policy. */

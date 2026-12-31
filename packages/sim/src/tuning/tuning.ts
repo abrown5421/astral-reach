@@ -9,6 +9,9 @@ import { z } from 'zod';
 import { ARCHETYPE_VALUES, ArchetypeTableSchema } from './archetypes.js';
 import { defineTuning, entry } from './define.js';
 
+/** Injury severities, as a tuning value (AR-0167). */
+const InjurySeverityTuning = z.enum(['minor', 'serious', 'critical']);
+
 const range = z.tuple([z.number().positive(), z.number().positive()]);
 const shareRange = z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]);
 
@@ -3684,6 +3687,41 @@ export const tuning = defineTuning({
       unit: 'amount',
       description:
         "Hunting (AR-0166; 0046 83, 0042 80a): a hunt's base time (a game month, about 2 real hours) and a species survey's; the kg one hunt carries back, plus this share per Hunting level above 1; the share of it that is meat and the share that is Fauna Harvest for the cargo hold; Biochemical Similarity by chemistry (edible carbon-and-water life uses its own nutrition instead, 0.4–0.9; this value is for carbon-and-water life that can't be eaten); the chance scale for toxic meat (chance = scale × (1 − similarity)); and the share of those awake that toxic meat poisons (at least one). Meat feeds by similarity: 1 kg of meat is `similarity` kg of food.",
+      source: { question: 'Q95' },
+    }),
+    injuries: entry({
+      schema: z.strictObject({
+        untreated: z.strictObject({
+          minor: GameDurationSchema,
+          serious: GameDurationSchema,
+          critical: GameDurationSchema,
+        }),
+        criticalDeaths: z.number().min(0).max(1),
+        treatTime: GameDurationSchema,
+        treatedHeal: GameDurationSchema,
+        medpacsPerPerson: z.number().positive(),
+        fieldMedicine: z.strictObject({
+          time: z.number().positive(),
+          medpacs: z.number().positive(),
+        }),
+        landing: z.strictObject({ perHazard: z.number().min(0).max(1), heavyGravity: z.number() }),
+        hunting: z.number().min(0).max(1),
+        incidentSeverity: InjurySeverityTuning,
+      }),
+      value: {
+        untreated: { minor: gameMonths(2), serious: gameMonths(3), critical: gameMonths(3) },
+        criticalDeaths: 0.5,
+        treatTime: gameDays(10),
+        treatedHeal: gameMonths(1),
+        medpacsPerPerson: 1,
+        fieldMedicine: { time: 0.5, medpacs: 0.5 },
+        landing: { perHazard: 0.15, heavyGravity: 1.5 },
+        hunting: 0.3,
+        incidentSeverity: 'serious',
+      },
+      unit: 'amount',
+      description:
+        "Injuries (AR-0167; 0041 79c, 0042 80i): how long an untreated injury stays at each severity (minor ones then heal, serious ones worsen to critical, critical ones kill this share, at least one, and the rest pull through as minor); a treatment's base time and how long treated crew take to heal after it; Medpacs a person; Field Medicine's (Bloom) factors on healing time and Medpacs; a landing party's injury chance per dangerous hazard where it sets down, with gravity above `heavyGravity` g counting as one; the chance scale for prey hurting a hunting party (× the species' threat, 0–1); and the severity of incident and accident injuries. A game month is about 2 real hours.",
       source: { question: 'Q95' },
     }),
     cryoBurn: entry({
