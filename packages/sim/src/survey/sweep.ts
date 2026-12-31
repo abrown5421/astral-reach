@@ -77,9 +77,14 @@ export function sweepSystem(
   const caught = new Set(remaining.filter(() => rng.chance(odds)).map((b) => b.id));
   const [first] = remaining;
   if (caught.size === 0 && first !== undefined) caught.add(first.id);
-  const found = system.bodies.filter(
-    (b) => !known.has(b.id) && (isMoonOrBelt(b) || caught.has(b.id)),
+  // A moon's orbit gives its planet away: finding a moon finds the planet too (AR-0145).
+  const parents = new Set(
+    system.bodies.filter((b) => !known.has(b.id) && b.parentId !== null).map((b) => b.parentId),
   );
+  const found = system.bodies.filter(
+    (b) => !known.has(b.id) && (isMoonOrBelt(b) || caught.has(b.id) || parents.has(b.id)),
+  );
+  const foundIds = new Set(found.map((b) => b.id));
   let next = recordFound(
     state,
     commanderId,
@@ -87,7 +92,7 @@ export function sweepSystem(
     found.map((b) => b.id),
   );
   next = updateSystem(next, commanderId, systemId, (s) => ({ ...s, sweeps: s.sweeps + 1 }));
-  return { state: next, found, moreMayRemain: remaining.length > caught.size };
+  return { state: next, found, moreMayRemain: remaining.some((b) => !foundIds.has(b.id)) };
 }
 
 const SweepParamsSchema = z.strictObject({
