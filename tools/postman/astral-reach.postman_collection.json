@@ -11338,7 +11338,8 @@
                       "  const parts = pm.response.json().view.parts;",
                       "  pm.expect(parts.travel.underWay.drive).to.eql('conventional-thrusters');",
                       "  pm.expect(parts.travel.underWay.endsAt - Date.now()).to.be.above(60 * 60 * 1000);",
-                      "});"
+                      "});",
+                      "pm.environment.set('travCourseTaskId', pm.response.json().events.find((e) => e.kind === 'task-started').data.taskId);"
                     ]
                   }
                 }
@@ -11545,6 +11546,353 @@
                     }
                   }
                 }
+              },
+              "response": []
+            },
+            {
+              "name": "Cancel the thruster course",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "commands"]
+                },
+                "description": "AR-0148: a cancelled course turns back; the vessel stays where it was.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"cancel-task\",\n  \"taskId\": \"{{travCourseTaskId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Grant milestone 2 (dev action)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/galaxies/{{travGalaxyId}}/actions",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{travGalaxyId}}", "actions"]
+                },
+                "description": "Local and test only: the local star chart (milestone 2) lets Telemetry plot jumps.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"grant-dev-milestone\",\n  \"commanderId\": \"{{travCommanderId}}\",\n  \"number\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Jump previews",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: stars in range with previews', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const jumps = pm.response.json().view.parts.travel.jumps;",
+                      "  pm.expect(jumps.length).to.be.above(0);",
+                      "  for (const j of jumps) {",
+                      "    pm.expect(j.ly).to.be.at.most(15);",
+                      "    pm.expect(j.risk).to.eql(0);",
+                      "  }",
+                      "  pm.environment.set('travStarId', jumps[0].systemId);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/view",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "view"]
+                },
+                "description": "AR-0150: every star within range, nearest first, with its NT-9 (the jump table), what would be left, the risk (0 with A.R.I. Standard Navigation) and a stranding warning when less than any jump would be left. Saves `{{travStarId}}` (the nearest)."
+              },
+              "response": []
+            },
+            {
+              "name": "Jump to the nearest star",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: jumping', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const t = pm.response.json().view.parts.travel;",
+                      "  pm.expect(t.jumping.systemId).to.eql(pm.environment.get('travStarId'));",
+                      "  pm.environment.set('travJumpTaskId', pm.response.json().events.find((e) => e.kind === 'task-started').data.taskId);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "commands"]
+                },
+                "description": "AR-0150: Engineering executes, Telemetry plots; NT-9 is taken now and the jump fires in 1–3 real minutes.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"jump\",\n  \"params\": {\n    \"systemId\": \"{{travStarId}}\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Cancel the jump before it fires",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: no jump under way', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().view.parts.travel.jumping).to.eql(null);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "commands"]
+                },
+                "description": "AR-0150: cancelled before it fires, a jump spends nothing (0101).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"cancel-task\",\n  \"taskId\": \"{{travJumpTaskId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Jump to the nearest star",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: jumping', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const t = pm.response.json().view.parts.travel;",
+                      "  pm.expect(t.jumping.systemId).to.eql(pm.environment.get('travStarId'));",
+                      "  pm.environment.set('travJumpTaskId', pm.response.json().events.find((e) => e.kind === 'task-started').data.taskId);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "commands"]
+                },
+                "description": "AR-0150: Engineering executes, Telemetry plots; NT-9 is taken now and the jump fires in 1–3 real minutes.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"jump\",\n  \"params\": {\n    \"systemId\": \"{{travStarId}}\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Skip 1 real hour",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/clock/skip",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock", "skip"]
+                },
+                "description": "Local and test only.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"real\": {\n    \"hours\": 1\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Arrived in the new system",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: in the new system', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const parts = pm.response.json().view.parts;",
+                      "  pm.expect(parts.travel.systemId).to.eql(pm.environment.get('travStarId'));",
+                      "  pm.expect(parts.knowledge.currentSystemId).to.eql(pm.environment.get('travStarId'));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/view",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "view"]
+                },
+                "description": "AR-0150: the vessel holds near the new system’s stars, and the Commander knows its stars and large planets."
               },
               "response": []
             },

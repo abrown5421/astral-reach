@@ -74,6 +74,7 @@ import {
 } from '../nutrillium/index.js';
 import {
   JUMP_DRIVE_RANGE,
+  jumpKind,
   jumpDriveViewPart,
   plotCourseKind,
   travelViewPart,
@@ -150,6 +151,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       plotCourseKind(location),
       // Jump drive stages (AR-0149); materials are taken from E15.
       upgradeJumpDriveKind(),
+      // Jumps between systems on NT-9 (AR-0150).
+      jumpKind(),
       ...(dev ? DEV_TASK_KINDS : []),
     ],
     // Tasks take NT by behavior (AR-0146).

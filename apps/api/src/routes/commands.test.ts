@@ -172,6 +172,7 @@ describe('outside local and test', () => {
         'line-containment',
         'plot-course',
         'upgrade-jump-drive',
+        'jump',
       ]);
       expect(Object.keys(rules.views.parts).sort()).toEqual([
         'artifacts',

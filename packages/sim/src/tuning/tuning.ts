@@ -2710,6 +2710,37 @@ export const tuning = defineTuning({
       source: { question: 'Q99' },
     }),
   },
+  jumps: {
+    nt9Table: entry({
+      schema: z.array(z.tuple([z.number().positive(), z.number().positive()])).min(1),
+      value: [
+        [5, 0.5],
+        [15, 1],
+        [30, 2],
+        [50, 4],
+        [100, 8],
+        [250, 20],
+        [500, 50],
+        [1000, 125],
+      ],
+      unit: 'amount',
+      description:
+        'NT-9 per jump (travel.md, A.R.I. Standard Navigation): each row is a jump distance in light-years it is at most and the kg it costs. Jumps under a light-year cost the first row.',
+      source: { settled: '0017' },
+    }),
+    time: entry({
+      schema: z.strictObject({
+        least: z.number().positive(),
+        most: z.number().positive(),
+        farthest: z.number().positive(),
+      }),
+      value: { least: 60_000, most: 180_000, farthest: 1000 },
+      unit: 'realDuration',
+      description:
+        'How long a jump takes (0101): 1–3 real minutes (in real ms), rising with the log of the distance up to `farthest` light-years; the cost is NT-9, not waiting.',
+      source: { question: 'Q97' },
+    }),
+  },
   favor: {
     restPoints: entry({
       schema: z.strictObject({

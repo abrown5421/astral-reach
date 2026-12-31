@@ -6,7 +6,7 @@
 | Epic | E14 Travel and Nutrillium |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0150](AR-0150-jumps.md), [AR-0074](done/AR-0074-deposits.md) |
+| Depends on | [AR-0150](done/AR-0150-jumps.md), [AR-0074](done/AR-0074-deposits.md) |
 | Canon | [0022](../lore/decisions/0022-stranding-recovery.md), [0062](../lore/decisions/0062-no-win-audit-floors.md), [0016](../lore/decisions/0016-nutrillium-and-travel.md) |
 | Branch | `feat-ar-0151-stranding-and-residual-ore` |
 | PR | |

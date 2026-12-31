@@ -260,6 +260,7 @@ describe('the dev task kinds and the view (AR-0102)', () => {
       'line-containment',
       'plot-course',
       'upgrade-jump-drive',
+      'jump',
     ]);
     const dev = gameRules({ dev: true });
     expect(Object.keys(dev.tasks.kinds)).toContain('dev-drill-engineering');
