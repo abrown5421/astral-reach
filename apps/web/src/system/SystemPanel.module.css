@@ -1,0 +1,97 @@
+/* The System panel (AR-0143): the system map above, the chosen body's panel below. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 64rem;
+}
+
+.summary {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.map {
+  height: 28rem;
+  display: flex;
+}
+
+.map > * {
+  flex: 1;
+}
+
+.sweep {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--color-text-muted);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.section {
+  margin-top: var(--space-4);
+}
+
+.subhead {
+  margin: var(--space-3) 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.readouts {
+  margin-top: var(--space-4);
+}
+
+.plainList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.actions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.actions li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.meta {
+  color: var(--color-text-muted);
+}
+
+.problem {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.error {
+  color: var(--color-danger);
+}

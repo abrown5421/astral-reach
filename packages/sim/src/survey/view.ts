@@ -4,7 +4,9 @@
 
 import { z } from 'zod';
 import type { GalaxyState } from '../galaxy/index.js';
-import { GameDurationSchema } from '../time/index.js';
+import { GameDurationSchema, toGameDuration } from '../time/index.js';
+import { tuning } from '../tuning/index.js';
+import { SurveyActionSchema, surveyActions } from './levels.js';
 import { viewPart } from '../views/index.js';
 import { estimateAmount, groupThousands, placement } from './estimates.js';
 import { galaxyOf, surveyedSystem } from './generation.js';
@@ -60,6 +62,8 @@ export const KnownBodySchema = z.strictObject({
   ground: GroundFactsSchema.nullable(),
   /** The scan-point puzzle's board, once a detailed or ground survey grants points (0078 98a). */
   scan: ScanViewSchema.nullable(),
+  /** The survey levels, with their base times and what stops each starting now (AR-0143). */
+  surveys: z.array(SurveyActionSchema),
 });
 export type KnownBody = z.infer<typeof KnownBodySchema>;
 
@@ -82,6 +86,8 @@ export const KnowledgePartSchema = z.strictObject({
   currentSystemId: z.string(),
   /** The vessel's system first, then every other known one. */
   systems: z.array(KnownSystemSchema),
+  /** A System Sweep's base time (0100 S2), before crew, heads and morale. */
+  sweepDuration: GameDurationSchema,
 });
 export type KnowledgePart = z.infer<typeof KnowledgePartSchema>;
 
@@ -174,12 +180,17 @@ export function knowledgePart(
             capability: knowledge.capability,
             ...revealed(state, commanderId, system, body, knowledge),
             scan: scanView(state, commanderId, system, body, knowledge.level, location),
+            surveys: surveyActions(state, commanderId, systemId, body, location),
           },
         ];
       }),
     });
   }
-  return { currentSystemId: location.locate(state, commanderId).systemId, systems };
+  return {
+    currentSystemId: location.locate(state, commanderId).systemId,
+    systems,
+    sweepDuration: toGameDuration(tuning.surveying.sweepTime.value),
+  };
 }
 
 /** The `knowledge` view part, reading the vessel's location from `location`. */

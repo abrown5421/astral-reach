@@ -64,7 +64,8 @@ const KINDS: Readonly<Record<string, DescribeEvent>> = {
   'task-started': (d) => ({
     text: `${dept(d['lead'])}: ${taskName(d)} started.`,
     tone: 'info',
-    cue: null,
+    // 0122: an orbital scan starting has its own cue.
+    cue: d['kind'] === 'orbital-scan' ? 'explore-scan' : null,
   }),
   'task-queued': (d) => ({
     text: `${dept(d['lead'])}: ${taskName(d)} queued (${num(d['position'])} in line).`,
@@ -72,9 +73,26 @@ const KINDS: Readonly<Record<string, DescribeEvent>> = {
     cue: null,
   }),
   'task-completed': (d) => ({
-    text: `${dept(d['lead'])}: ${taskName(d)} done.`,
+    text: [`${dept(d['lead'])}: ${taskName(d)} done.`, ...readoutLines(d['readouts'])].join(' '),
     tone: 'success',
-    cue: 'notify-timer-complete',
+    // 0122: a ground survey's landing has its own cue.
+    cue: d['kind'] === 'ground-survey' ? 'explore-survey-landing' : 'notify-timer-complete',
+  }),
+  // Surveying (AR-0133 – AR-0141): finds, the naming right and names.
+  'survey-find': (d) => ({
+    text: str(d['line']) || 'The survey found something.',
+    tone: d['kind'] === 'ul-attack' ? 'warning' : 'info',
+    cue: d['kind'] === 'ul-attack' ? 'notify-warning' : 'explore-discovery',
+  }),
+  'naming-right-earned': (d) => ({
+    text: `You surveyed ${str(d['designation'])} first, so you may name it.`,
+    tone: 'info',
+    cue: null,
+  }),
+  'body-named': (d) => ({
+    text: `${str(d['designation'])} is now named ${str(d['name'])}.`,
+    tone: 'success',
+    cue: null,
   }),
   'task-cancelled': (d) => ({
     text: `${dept(d['lead'])}: ${taskName(d)} cancelled. Its inputs came back.`,
@@ -324,6 +342,31 @@ function rises(d: Record<string, unknown>): boolean {
 }
 
 /** `dev-note-added` → "Dev note added". */
+/**
+ * What a finished task's readouts say, in plain sentences: a System Sweep's finds, a survey's hint
+ * for the next level, a Core Sample's line. Readouts of other kinds add nothing.
+ */
+export function readoutLines(readouts: unknown): string[] {
+  if (typeof readouts !== 'object' || readouts === null) return [];
+  const r = readouts as Record<string, unknown>;
+  const lines: string[] = [];
+  if (Array.isArray(r['found'])) {
+    const found = r['found']
+      .map((f: unknown) =>
+        typeof f === 'object' && f !== null
+          ? str((f as Record<string, unknown>)['designation'])
+          : '',
+      )
+      .filter((name) => name !== '');
+    lines.push(found.length === 0 ? 'Nothing new found.' : `Found ${found.join(', ')}.`);
+    if (r['moreMayRemain'] === true) lines.push('More may remain.');
+  }
+  if (typeof r['hint'] === 'string') lines.push(r['hint']);
+  if (typeof r['line'] === 'string') lines.push(r['line']);
+  if (typeof r['problem'] === 'string') lines.push(r['problem']);
+  return lines;
+}
+
 function fallback(kind: string): string {
   const words = kind.split('-').join(' ');
   return words.charAt(0).toUpperCase() + words.slice(1);

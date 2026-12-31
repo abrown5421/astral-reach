@@ -17,7 +17,12 @@ import type { DepartmentId } from '../departments/schema.js';
 import { taskKind, type TaskKind } from '../departments/tasks.js';
 import type { GalaxyState } from '../galaxy/index.js';
 import type { Body } from '../space/index.js';
-import { toGameDuration, type GameDuration, MS_PER_HOUR } from '../time/index.js';
+import {
+  GameDurationSchema,
+  toGameDuration,
+  type GameDuration,
+  MS_PER_HOUR,
+} from '../time/index.js';
 import { tuning } from '../tuning/index.js';
 import { galaxyOf, surveyedSystem, type SurveyedSystem } from './generation.js';
 import { applyFinds, NO_FIND_HOOKS, surveyFinds, type FindHooks } from './finds.js';
@@ -37,9 +42,9 @@ export const LEVEL_OF: Readonly<Record<SurveyLevelKind, 1 | 2 | 3>> = {
 };
 
 const NAMES: Readonly<Record<SurveyLevelKind, string>> = {
-  'orbital-scan': 'Orbital scan',
-  'detailed-survey': 'Detailed survey',
-  'ground-survey': 'Ground survey',
+  'orbital-scan': 'Orbital Scan',
+  'detailed-survey': 'Detailed Survey',
+  'ground-survey': 'Ground Survey',
 };
 
 const DEPARTMENTS: Readonly<Record<SurveyLevelKind, readonly [DepartmentId, DepartmentId]>> = {
@@ -117,6 +122,77 @@ export function surveyTarget(
   return { system, body };
 }
 
+/** Why a survey level can't start on a body now, or undefined if it can (the task kind's check). */
+export function surveyProblem(
+  state: GalaxyState,
+  commanderId: string,
+  level: 1 | 2 | 3,
+  params: SurveyParams,
+  location: LocationProvider,
+): string | undefined {
+  const found = surveyTarget(state, commanderId, params, location);
+  if (typeof found === 'string') return found;
+  const designation = found.system.designations.bodies.get(found.body.id) ?? found.body.id;
+  if (level >= 2) {
+    const problem = location.reachProblem(
+      state,
+      commanderId,
+      found.system.system.id,
+      found.body.id,
+    );
+    if (problem !== undefined) return problem;
+  }
+  if (level === 3 && found.system.detail.physics.get(found.body.id)?.surface !== true) {
+    return `There is nowhere to land on ${designation}.`;
+  }
+  return undefined;
+}
+
+/** A survey the Commander could start on a body, as the system map offers it (AR-0143). */
+export const SurveyActionSchema = z.strictObject({
+  kind: z.enum(SURVEY_LEVEL_KINDS),
+  name: z.string(),
+  level: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  /** The department that leads it and the one that supports it. */
+  lead: z.string(),
+  support: z.string(),
+  /** Its base time, before crew, heads and morale (0102). */
+  baseDuration: GameDurationSchema,
+  /** Why it can't start now, or null. */
+  problem: z.string().nullable(),
+});
+export type SurveyAction = z.infer<typeof SurveyActionSchema>;
+
+/** Every survey level of a body, with its base time and whatever stops it starting now. */
+export function surveyActions(
+  state: GalaxyState,
+  commanderId: string,
+  systemId: string,
+  body: Body,
+  location: LocationProvider,
+): SurveyAction[] {
+  return SURVEY_LEVEL_KINDS.map((kind) => {
+    const level = LEVEL_OF[kind];
+    const [lead, support] = DEPARTMENTS[kind];
+    const problem = surveyProblem(
+      state,
+      commanderId,
+      level,
+      { systemId, bodyId: body.id },
+      location,
+    );
+    return {
+      kind,
+      name: NAMES[kind],
+      level,
+      lead,
+      support,
+      baseDuration: toGameDuration(surveyTime(level, body.radius)),
+      problem: problem ?? null,
+    };
+  });
+}
+
 /** One survey level's task kind. */
 export function surveyLevelKind(
   kind: SurveyLevelKind,
@@ -136,24 +212,8 @@ export function surveyLevelKind(
       const radius = typeof found === 'string' ? 1 : found.body.radius;
       return toGameDuration(surveyTime(level, radius));
     },
-    check: (state, commanderId, params) => {
-      const found = surveyTarget(state, commanderId, params, location);
-      if (typeof found === 'string') return found;
-      const designation = found.system.designations.bodies.get(found.body.id) ?? found.body.id;
-      if (level >= 2) {
-        const problem = location.reachProblem(
-          state,
-          commanderId,
-          found.system.system.id,
-          found.body.id,
-        );
-        if (problem !== undefined) return problem;
-      }
-      if (level === 3 && found.system.detail.physics.get(found.body.id)?.surface !== true) {
-        return `There is nowhere to land on ${designation}.`;
-      }
-      return undefined;
-    },
+    check: (state, commanderId, params) =>
+      surveyProblem(state, commanderId, level, params, location),
     complete: (state, commanderId, task, { now }) => {
       const found = surveyTarget(state, commanderId, task.params, location);
       if (typeof found === 'string') return { state, readouts: { problem: found } };

@@ -13,6 +13,7 @@ import { InviteCodes } from '../galaxies/InviteCodes';
 import { DepartmentsPanel, departmentsOverview } from '../departments/DepartmentsPanel';
 import { FavorPanel, favorOverview } from '../favor/FavorPanel';
 import { MilestonesPanel, milestonesOverview } from '../milestones/MilestonesPanel';
+import { StarChartView, SystemPanel, systemOverview } from '../system/SystemPanel';
 import { BridgePanel, bridgeOverview, GalaxyRecord } from './BridgePanel';
 
 export interface PanelContext {
@@ -96,6 +97,23 @@ const GAME_PANELS: readonly PanelDefinition[] = [
         id: 'invite-codes',
         name: 'Invite codes',
         render: ({ galaxyId }) => <InviteCodes galaxyId={galaxyId} />,
+      },
+    ],
+  },
+  {
+    id: 'system',
+    name: 'System',
+    stage: 'vessel',
+    unlock: null,
+    intro:
+      'The system map: the star, the bodies you know, their orbits and your vessel. Sweep the system and survey its bodies from here.',
+    render: (context) => <SystemPanel {...context} />,
+    overview: systemOverview,
+    details: [
+      {
+        id: 'star-chart',
+        name: 'Local Star Chart',
+        render: (context) => <StarChartView {...context} />,
       },
     ],
   },

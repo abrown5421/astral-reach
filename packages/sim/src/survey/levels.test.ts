@@ -10,7 +10,7 @@ import {
   standInWorld,
   T0,
 } from '../testing/departments-kit.js';
-import { MS_PER_HOUR } from '../time/index.js';
+import { MS_PER_HOUR, toGameDuration } from '../time/index.js';
 import { galaxyOf, surveyedSystem, type SurveyedSystem } from './generation.js';
 import { knowledgeOf, recordFound, recordSurvey } from './knowledge.js';
 import { surveyLevelKinds, surveyTime, NO_SURVEY_HOOKS, type SurveyHooks } from './levels.js';
@@ -279,5 +279,25 @@ describe('survey times (0054: bigger bodies take longer)', () => {
     };
     expect(big.radius).toBeGreaterThan(small.radius);
     expect(base(big.id)).toBeGreaterThan(base(small.id));
+  });
+});
+
+describe('survey actions in the view (AR-0143)', () => {
+  it('list each level with its base time and what stops it', () => {
+    const state = galaxy();
+    const system = arrival(state);
+    const { surface, giant } = targets(system);
+    const actions = bodyIn(state, surface.id).surveys;
+    expect(actions.map((a) => [a.kind, a.level, a.lead, a.support])).toEqual([
+      ['orbital-scan', 1, 'telemetry', 'science'],
+      ['detailed-survey', 2, 'science', 'telemetry'],
+      ['ground-survey', 3, 'science', 'tactical'],
+    ]);
+    expect(actions.every((a) => a.problem === null)).toBe(true);
+    expect(actions[0]?.baseDuration).toBe(toGameDuration(surveyTime(1, surface.radius)));
+    if (giant !== undefined) {
+      const ground = bodyIn(state, giant.id).surveys.find((a) => a.level === 3);
+      expect(ground?.problem).toMatch(/nowhere to land/);
+    }
   });
 });
