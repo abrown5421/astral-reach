@@ -28,6 +28,7 @@ import {
   NpcCivilizationSchema,
 } from '../civilizations/schema.js';
 import { CommanderIdSchema, type CommanderId } from './ids.js';
+import { CommanderKnowledgeSchema } from '../survey/schema.js';
 import { SeedSchema, seedToHex } from '../seed/index.js';
 import { TimerSchema } from '../timers/schema.js';
 import type { Seed } from '../rng/index.js';
@@ -323,8 +324,18 @@ export const GalaxyStateV20Schema = GalaxyStateV19Schema.extend({
   history: z.array(HistoryEntrySchema),
 });
 
+/**
+ * Version 21 (AR-0132): each Commander's knowledge (0100 S1): systems visited or charted, bodies
+ * found and the survey level done on each. Otherwise the same as version 20.
+ */
+export const GalaxyStateV21Schema = GalaxyStateV20Schema.extend({
+  schemaVersion: z.literal(21),
+  /** Each Commander's knowledge; a Commander with no entry knows only what arrival shows. */
+  knowledge: z.record(CommanderIdSchema, CommanderKnowledgeSchema),
+});
+
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV20Schema;
+export const GalaxyStateSchema = GalaxyStateV21Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -361,7 +372,7 @@ export function createGalaxyState(
     enrollment = { status: 'closed', windowEndsAt: now, closedAt: now },
   } = options;
   return GalaxyStateSchema.parse({
-    schemaVersion: 20,
+    schemaVersion: 21,
     generatorVersion,
     templateVersion,
     galaxyId,
@@ -381,6 +392,7 @@ export function createGalaxyState(
     favor: {},
     civilizations: {},
     history: [],
+    knowledge: {},
   });
 }
 

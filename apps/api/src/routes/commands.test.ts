@@ -164,6 +164,7 @@ describe('outside local and test', () => {
         'favor',
         'galaxy',
         'interface',
+        'knowledge',
         'knownMilestones',
         'milestoneEvents',
         'milestones',

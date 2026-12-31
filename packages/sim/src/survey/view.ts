@@ -1,0 +1,111 @@
+// The `knowledge` view part (AR-0132; 0100 S1): for each system the Commander knows, its stars and
+// the bodies they have found, with only the facts their survey level reveals. Generated facts the
+// Commander doesn't know never leave the API: unknown bodies are left out, not hidden.
+
+import { z } from 'zod';
+import type { GalaxyState } from '../galaxy/index.js';
+import { GameDurationSchema } from '../time/index.js';
+import { viewPart } from '../views/index.js';
+import { galaxyOf, surveyedSystem } from './generation.js';
+import { bodyKind, knownSystemIds, systemView } from './knowledge.js';
+import type { LocationProvider } from './location.js';
+import { SurveyLevelSchema } from './schema.js';
+
+const round = (value: number, places: number): number => {
+  const f = 10 ** places;
+  return Math.round(value * f) / f;
+};
+
+/** A known body: what can be seen of it once found (level 0), and its survey level. */
+export const KnownBodySchema = z.strictObject({
+  id: z.string(),
+  /** The catalog designation (0054), always shown. */
+  designation: z.string(),
+  /** The planet a moon circles; null for planets, belts and comets. */
+  parentId: z.string().nullable(),
+  kind: z.enum(['planet', 'moon', 'belt', 'comet']),
+  /** Distance from the star (AU), or from its planet for a moon. */
+  orbit: z.number().nonnegative(),
+  orbitalPeriod: GameDurationSchema,
+  /** Size in Earth radii, to one decimal: plain to see. */
+  radius: z.number().nonnegative(),
+  level: SurveyLevelSchema,
+  /** The survey capability tier the level was done with (1 while level is 0). */
+  capability: z.number().int().min(1),
+});
+export type KnownBody = z.infer<typeof KnownBodySchema>;
+
+export const KnownSystemSchema = z.strictObject({
+  id: z.string(),
+  /** The star code (ARC-4471). */
+  code: z.string(),
+  visited: z.boolean(),
+  charted: z.boolean(),
+  sweeps: z.number().int().min(0),
+  stars: z.array(
+    z.strictObject({ designation: z.string(), starClass: z.string(), color: z.string() }),
+  ),
+  bodies: z.array(KnownBodySchema),
+});
+export type KnownSystem = z.infer<typeof KnownSystemSchema>;
+
+export const KnowledgePartSchema = z.strictObject({
+  /** The system the vessel is in. */
+  currentSystemId: z.string(),
+  /** The vessel's system first, then every other known one. */
+  systems: z.array(KnownSystemSchema),
+});
+export type KnowledgePart = z.infer<typeof KnowledgePartSchema>;
+
+/** Builds the `knowledge` part for a Commander. */
+export function knowledgePart(
+  state: GalaxyState,
+  commanderId: string,
+  location: LocationProvider,
+): KnowledgePart {
+  const galaxy = galaxyOf(state);
+  const systems: KnownSystem[] = [];
+  for (const systemId of knownSystemIds(state, commanderId, location)) {
+    const system = surveyedSystem(galaxy, systemId);
+    if (system === undefined) continue;
+    const known = systemView(state, commanderId, system, location);
+    const { primary, companions } = system.detail.stars;
+    systems.push({
+      id: systemId,
+      code: system.designations.code,
+      visited: known.visited,
+      charted: known.charted,
+      sweeps: known.sweeps,
+      stars: [primary, ...companions].map((star, i) => ({
+        designation: system.designations.stars[i] ?? system.designations.code,
+        starClass: star.starClass,
+        color: star.color,
+      })),
+      bodies: system.bodies.flatMap((body) => {
+        const knowledge = known.bodies.get(body.id);
+        if (knowledge === undefined) return [];
+        return [
+          {
+            id: body.id,
+            designation: system.designations.bodies.get(body.id) ?? body.id,
+            parentId: body.parentId,
+            kind: bodyKind(body),
+            orbit: round(body.orbit, 3),
+            orbitalPeriod: body.orbitalPeriod,
+            radius: round(body.radius, 1),
+            level: knowledge.level,
+            capability: knowledge.capability,
+          },
+        ];
+      }),
+    });
+  }
+  return { currentSystemId: location.locate(state, commanderId).systemId, systems };
+}
+
+/** The `knowledge` view part, reading the vessel's location from `location`. */
+export function knowledgeViewPart(location: LocationProvider) {
+  return viewPart(KnowledgePartSchema, (state, commanderId) =>
+    knowledgePart(state, commanderId, location),
+  );
+}
