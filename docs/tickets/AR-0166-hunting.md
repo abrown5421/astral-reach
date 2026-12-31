@@ -6,7 +6,7 @@
 | Epic | E16 Crew survival |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0134](AR-0134-survey-levels.md) |
+| Depends on | [AR-0134](done/AR-0134-survey-levels.md) |
 | Canon | [0040](../lore/decisions/0040-food-medicine-logistics.md), [0046](../lore/decisions/0046-logistics-timing-and-alien-nutrition.md), [0041](../lore/decisions/0041-disease-and-medicine.md) |
 | Branch | `feat-ar-0166-hunting` |
 | PR | |

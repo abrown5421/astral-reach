@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E13 Exploring and surveying |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0132](done/AR-0132-knowledge-model.md), [AR-0102](done/AR-0102-task-framework.md) |
-| Canon | [0054](../lore/decisions/0054-exploring-a-system.md) (8b–8d), [0100](../lore/decisions/0100-surveying-details.md) (S1) |
+| Depends on | [AR-0132](AR-0132-knowledge-model.md), [AR-0102](AR-0102-task-framework.md) |
+| Canon | [0054](../../lore/decisions/0054-exploring-a-system.md) (8b–8d), [0100](../../lore/decisions/0100-surveying-details.md) (S1) |
 | Branch | `feat-ar-0134-survey-levels` |
-| PR | |
+| PR | [#190](https://github.com/abrown5421/astral-reach/pull/190) |
 
 ## Context
 
@@ -23,7 +23,7 @@ Three survey levels reveal more about a body for more time, fuel and risk.
 4. What each level reveals: 1, type, gravity, temperature, atmosphere; 2, deposits (as estimates), signs of life, hazards; 3, exact deposit estimates, species, landing sites.
 5. Completion updates knowledge and emits readouts.
 6. Numbers are provisional entries in the tuning module tagged **Q105** (AR-0004).
-7. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+7. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 

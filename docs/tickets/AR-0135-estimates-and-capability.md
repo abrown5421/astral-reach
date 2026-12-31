@@ -6,7 +6,7 @@
 | Epic | E13 Exploring and surveying |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0134](AR-0134-survey-levels.md), [AR-0113](done/AR-0113-unlock-registry.md) |
+| Depends on | [AR-0134](done/AR-0134-survey-levels.md), [AR-0113](done/AR-0113-unlock-registry.md) |
 | Canon | [0054](../lore/decisions/0054-exploring-a-system.md) (8g), [0100](../lore/decisions/0100-surveying-details.md) (S3) |
 | Branch | `feat-ar-0135-estimates-and-capability` |
 | PR | |
