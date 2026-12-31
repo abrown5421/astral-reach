@@ -9586,6 +9586,7 @@
                       "  pm.response.to.have.status(200);",
                       "  const planets = pm.response.json().view.parts.knowledge.systems[0].bodies.filter((b) => b.kind === 'planet');",
                       "  const bySize = [...planets].sort((a, b) => a.radius - b.radius);",
+                      "  pm.environment.set('survSystemId', pm.response.json().view.parts.knowledge.systems[0].id);",
                       "  pm.environment.set('survBodyId', bySize[0].id);",
                       "  pm.environment.set('survGiantId', bySize.at(-1).id);",
                       "});"
@@ -9610,7 +9611,7 @@
                   "host": ["{{baseUrl}}"],
                   "path": ["api", "galaxies", "{{survGalaxyId}}", "view"]
                 },
-                "description": "Saves `{{survBodyId}}` (the smallest large planet) and `{{survGiantId}}` (the largest)."
+                "description": "Saves `{{survSystemId}}`, `{{survBodyId}}` (the smallest large planet) and `{{survGiantId}}` (the largest)."
               },
               "response": []
             },
@@ -9739,6 +9740,149 @@
                   "path": ["api", "galaxies", "{{survGalaxyId}}", "view"]
                 },
                 "description": "AR-0134: level 1 facts, and nothing from the deeper levels."
+              },
+              "response": []
+            },
+            {
+              "name": "Name a body with nothing left after cleaning (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('400', () => {",
+                      "  pm.response.to.have.status(400);",
+                      "  pm.expect(pm.response.json().error.message).to.include('Write something first');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{survGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{survGalaxyId}}", "commands"]
+                },
+                "description": "AR-0141: names are player text: cleaned, then checked by the name filter (AR-0034).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"name-body\",\n  \"systemId\": \"{{survSystemId}}\",\n  \"bodyId\": \"{{survBodyId}}\",\n  \"name\": \"<b></b> \"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Name the surveyed body",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: named, beside its designation', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const res = pm.response.json();",
+                      "  pm.expect(res.events.map((e) => e.kind)).to.include('body-named');",
+                      "  const body = res.view.parts.knowledge.systems[0].bodies.find((b) => b.id === pm.environment.get('survBodyId'));",
+                      "  pm.expect(body.name).to.eql('Halcyon');",
+                      "  pm.expect(body.designation).to.be.a('string');",
+                      "  pm.expect(body.canName).to.eql(false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{survGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{survGalaxyId}}", "commands"]
+                },
+                "description": "AR-0141: the first Commander to complete a survey of a body may name it (0054 8f). The name is public and shows beside the designation.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"name-body\",\n  \"systemId\": \"{{survSystemId}}\",\n  \"bodyId\": \"{{survBodyId}}\",\n  \"name\": \"Halcyon\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Rename it (422)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('422: already named', () => {",
+                      "  pm.response.to.have.status(422);",
+                      "  pm.expect(pm.response.json().error.message).to.include('already named Halcyon');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{survGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{survGalaxyId}}", "commands"]
+                },
+                "description": "AR-0141: a body keeps the name it was given.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"name-body\",\n  \"systemId\": \"{{survSystemId}}\",\n  \"bodyId\": \"{{survBodyId}}\",\n  \"name\": \"Other\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
               },
               "response": []
             },

@@ -42,6 +42,19 @@ export {
   type SystemKnowledge,
 } from './schema.js';
 export {
+  BODY_NAME_MAX_LENGTH,
+  BODY_NAME_MIN_LENGTH,
+  BodyNameDataSchema,
+  bodyNaming,
+  canName,
+  grantNamingRight,
+  hasNativeName,
+  nameBody,
+  NAMING_CHANGE_KINDS,
+  NamingRightDataSchema,
+  type BodyNamingState,
+} from './naming.js';
+export {
   KnowledgePartSchema,
   knowledgePart,
   knowledgeViewPart,

@@ -9,6 +9,7 @@ import { viewPart } from '../views/index.js';
 import { estimateAmount, groupThousands, placement } from './estimates.js';
 import { galaxyOf, surveyedSystem } from './generation.js';
 import { chartsFor, knownStruck } from './charts.js';
+import { bodyNaming, canName } from './naming.js';
 import { samplesOf } from './samples.js';
 import { scanView, ScanViewSchema } from './scan-view.js';
 import { bodyKind, knownSystemIds, systemView } from './knowledge.js';
@@ -34,8 +35,12 @@ const round = (value: number, places: number): number => {
 /** A known body: what can be seen of it once found (level 0), and its survey level. */
 export const KnownBodySchema = z.strictObject({
   id: z.string(),
-  /** The catalog designation (0054), always shown. */
+  /** The catalog designation (0054), always shown, beside any name. */
   designation: z.string(),
+  /** The public name its first surveyor gave it (AR-0141), or null. */
+  name: z.string().nullable(),
+  /** Whether the viewer holds the naming right and it has no name yet. */
+  canName: z.boolean(),
   /** The planet a moon circles; null for planets, belts and comets. */
   parentId: z.string().nullable(),
   kind: z.enum(['planet', 'moon', 'belt', 'comet']),
@@ -153,10 +158,13 @@ export function knowledgePart(
       bodies: system.bodies.flatMap((body) => {
         const knowledge = known.bodies.get(body.id);
         if (knowledge === undefined) return [];
+        const naming = bodyNaming(state, systemId, body.id);
         return [
           {
             id: body.id,
             designation: system.designations.bodies.get(body.id) ?? body.id,
+            name: naming.name,
+            canName: canName(naming, commanderId),
             parentId: body.parentId,
             kind: bodyKind(body),
             orbit: round(body.orbit, 3),
