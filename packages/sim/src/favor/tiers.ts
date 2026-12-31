@@ -34,11 +34,19 @@ export const FAVOR_MAX = 100;
 /** A favor value, 0 to 100. */
 export const FavorValueSchema = z.number().min(FAVOR_MIN).max(FAVOR_MAX);
 
+/**
+ * How far below a tier's floor a value may sit and still count as that tier: rounding slack only.
+ * Combined favor is an influence-weighted average, so factions held exactly at a floor by the
+ * one-tier cap can average to a hair below it (14.29 − 3 × 10⁻¹⁵); without the slack that reads as
+ * the tier below, and one event would cross two tiers (AR-0131).
+ */
+const TIER_SLACK = 1e-9;
+
 /** The tier a favor value falls in. */
 export function favorTier(value: number): FavorTier {
   for (let i = FAVOR_TIERS.length - 1; i > 0; i--) {
     const tier = FAVOR_TIERS[i] as FavorTier;
-    if (value >= FAVOR_TIER_FLOORS[tier]) return tier;
+    if (value + TIER_SLACK >= FAVOR_TIER_FLOORS[tier]) return tier;
   }
   return 'hated';
 }
