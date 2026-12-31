@@ -6,7 +6,7 @@
 | Epic | E14 Travel and Nutrillium |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0150](AR-0150-jumps.md), [AR-0151](AR-0151-stranding-and-residual-ore.md), [AR-0143](AR-0143-system-map-and-body-panel.md) |
+| Depends on | [AR-0150](AR-0150-jumps.md), [AR-0151](AR-0151-stranding-and-residual-ore.md), [AR-0143](done/AR-0143-system-map-and-body-panel.md) |
 | Canon | [0017](../lore/decisions/0017-travel-and-jump-drive.md), [0101](../lore/decisions/0101-finishing-the-tickets-and-defaults.md) |
 | Branch | `feat-ar-0152-travel-ui` |
 | PR | |

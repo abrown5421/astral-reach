@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E13 Exploring and surveying |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0133](done/AR-0133-system-sweep.md), [AR-0134](done/AR-0134-survey-levels.md), [AR-0135](done/AR-0135-estimates-and-capability.md), [AR-0136](done/AR-0136-survey-events.md), [AR-0141](done/AR-0141-naming-bodies.md), [AR-0142](done/AR-0142-local-star-chart.md), [AR-0059](done/AR-0059-map-foundation.md) |
-| Canon | [0054](../lore/decisions/0054-exploring-a-system.md), [0100](../lore/decisions/0100-surveying-details.md), [0045](../lore/decisions/0045-ship-to-civilization.md), [0092](../lore/decisions/0092-web-client-conventions.md) |
+| Depends on | [AR-0133](AR-0133-system-sweep.md), [AR-0134](AR-0134-survey-levels.md), [AR-0135](AR-0135-estimates-and-capability.md), [AR-0136](AR-0136-survey-events.md), [AR-0141](AR-0141-naming-bodies.md), [AR-0142](AR-0142-local-star-chart.md), [AR-0059](AR-0059-map-foundation.md) |
+| Canon | [0054](../../lore/decisions/0054-exploring-a-system.md), [0100](../../lore/decisions/0100-surveying-details.md), [0045](../../lore/decisions/0045-ship-to-civilization.md), [0092](../../lore/decisions/0092-web-client-conventions.md) |
 | Branch | `feat-ar-0143-system-map-and-body-panel` |
-| PR | |
+| PR | [#199](https://github.com/abrown5421/astral-reach/pull/199) |
 
 ## Context
 
