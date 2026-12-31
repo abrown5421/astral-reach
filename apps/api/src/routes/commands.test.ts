@@ -180,6 +180,7 @@ describe('outside local and test', () => {
         'milestones',
         'report',
         'self',
+        'starChart',
         'unlocks',
       ]);
       expect(rules.views.parts['interface']).toBe(BASE_VIEW_PARTS.interface);

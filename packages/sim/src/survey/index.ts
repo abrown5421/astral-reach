@@ -55,6 +55,17 @@ export {
   type BodyNamingState,
 } from './naming.js';
 export {
+  ChartedStarSchema,
+  LOCAL_STAR_CHART_UNLOCK,
+  localStarChart,
+  STAND_IN_JUMP_RANGE,
+  StarChartPartSchema,
+  starChartViewPart,
+  type ChartedStar,
+  type JumpRangeProvider,
+  type StarChartPart,
+} from './star-chart.js';
+export {
   KnowledgePartSchema,
   knowledgePart,
   knowledgeViewPart,
