@@ -2,6 +2,7 @@ export {
   bodyEntityPath,
   galaxyOf,
   isSystemId,
+  lifeOf,
   surveyedSystem,
   surveyRng,
   systemById,
@@ -59,3 +60,28 @@ export {
   systemSweepKind,
   type SweepResult,
 } from './sweep.js';
+export {
+  LEVEL_OF,
+  NO_SURVEY_HOOKS,
+  SURVEY_LEVEL_KINDS,
+  sizeShare,
+  surveyLevelKind,
+  surveyLevelKinds,
+  surveyTime,
+  type SurveyHooks,
+  type SurveyLevelKind,
+} from './levels.js';
+export {
+  biosphereOf,
+  DetailedFactsSchema,
+  detailedFacts,
+  GroundFactsSchema,
+  groundFacts,
+  landingSites,
+  OrbitalFactsSchema,
+  orbitalFacts,
+  placeView,
+  type DetailedFacts,
+  type GroundFacts,
+  type OrbitalFacts,
+} from './reveal.js';

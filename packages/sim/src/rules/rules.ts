@@ -64,7 +64,13 @@ import {
   type MeasureProviders,
 } from '../milestones/index.js';
 import { galaxyNameTexts } from '../space/galaxy-name.js';
-import { knowledgeViewPart, STAND_IN_LOCATION, systemSweepKind } from '../survey/index.js';
+import {
+  knowledgeViewPart,
+  NO_SURVEY_HOOKS,
+  STAND_IN_LOCATION,
+  surveyLevelKinds,
+  systemSweepKind,
+} from '../survey/index.js';
 import { defineInlineTexts, type InlineTexts } from '../text/index.js';
 import { neglectTimerKinds, NO_HOLDINGS } from '../neglect/index.js';
 import { defineTimerKinds, type TimerKinds } from '../timers/index.js';
@@ -108,6 +114,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       raiseLevelKind(levels),
       // Surveying (E13): the System Sweep finds moons, belts and small bodies (AR-0133).
       systemSweepKind(location),
+      // The three survey levels (AR-0134); landing parties come back unharmed until E16.
+      ...surveyLevelKinds(location, NO_SURVEY_HOOKS),
       ...(dev ? DEV_TASK_KINDS : []),
     ],
   });

@@ -66,6 +66,8 @@ function department(id: string, name: string, overrides: Record<string, unknown>
       { id: 'survey', name: 'Stand-in survey', support: null },
       { id: 'assay', name: 'Stand-in assay', support: 'mining-and-refining' },
       { id: 'raise-department-level', name: 'Raise department level', support: null },
+      // Surveys are aimed at a body: they start from the system map, not here.
+      { id: 'detailed-survey', name: 'Detailed survey', support: 'telemetry' },
     ],
     ...overrides,
   };

@@ -68,8 +68,12 @@ export interface TaskKind<Params extends z.ZodType = z.ZodType> {
   /** The supporting department of a joint task. */
   readonly support?: DepartmentId;
   readonly params: Params;
-  /** The base time, before the duration factors (AR-0104). */
-  readonly baseDuration: (params: z.output<Params>) => GameDuration;
+  /** The base time, before the duration factors (AR-0104); some depend on the state (a body's size). */
+  readonly baseDuration: (
+    params: z.output<Params>,
+    state: GalaxyState,
+    commanderId: string,
+  ) => GameDuration;
   /** What the task takes when it starts. */
   readonly inputs?: (
     state: GalaxyState,
@@ -291,7 +295,13 @@ export function startTask(
     next = made.state;
     id = made.id;
   }
-  const breakdown = taskDuration(next, commanderId, kind.lead, kind.baseDuration(params), now);
+  const breakdown = taskDuration(
+    next,
+    commanderId,
+    kind.lead,
+    kind.baseDuration(params, next, commanderId),
+    now,
+  );
   const scheduled = scheduleTimer(
     next,
     { kind: TASK_TIMER, duration: breakdown.duration, payload: { taskId: id }, owner: commanderId },

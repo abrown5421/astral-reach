@@ -246,7 +246,13 @@ describe('the dev task kinds and the view (AR-0102)', () => {
       'abdicate',
       'retire-command',
     ]);
-    expect(Object.keys(gameRules({ dev: false }).tasks.kinds)).toEqual(['raise-department-level', 'system-sweep']);
+    expect(Object.keys(gameRules({ dev: false }).tasks.kinds)).toEqual([
+      'raise-department-level',
+      'system-sweep',
+      'orbital-scan',
+      'detailed-survey',
+      'ground-survey',
+    ]);
     const dev = gameRules({ dev: true });
     expect(Object.keys(dev.tasks.kinds)).toContain('dev-drill-engineering');
     expect(Object.keys(dev.tasks.kinds)).toContain('dev-joint-sweep');
@@ -285,6 +291,8 @@ describe('the dev task kinds and the view (AR-0102)', () => {
       expect.objectContaining({ role: 'support', partner: 'science' }),
     ]);
     expect(science?.taskKinds).toEqual([
+      { id: 'detailed-survey', name: 'Detailed survey', support: 'telemetry' },
+      { id: 'ground-survey', name: 'Ground survey', support: 'tactical' },
       { id: 'dev-drill-science', name: 'Drill (dev)', support: null },
       { id: 'dev-joint-sweep', name: 'Joint sweep (dev)', support: 'tactical' },
     ]);
