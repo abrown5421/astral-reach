@@ -6,7 +6,7 @@
 | Epic | E16 Crew survival |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0164](done/AR-0164-food.md), [AR-0165](done/AR-0165-cryo-and-waking.md), [AR-0166](done/AR-0166-hunting.md), [AR-0169](done/AR-0169-treatments-and-resistance.md), [AR-0170](AR-0170-pathogen-puzzle.md), [AR-0056](done/AR-0056-hud-frame.md) |
+| Depends on | [AR-0164](done/AR-0164-food.md), [AR-0165](done/AR-0165-cryo-and-waking.md), [AR-0166](done/AR-0166-hunting.md), [AR-0169](done/AR-0169-treatments-and-resistance.md), [AR-0170](done/AR-0170-pathogen-puzzle.md), [AR-0056](done/AR-0056-hud-frame.md) |
 | Canon | [0047](../lore/decisions/0047-starting-inventory.md), [0041](../lore/decisions/0041-disease-and-medicine.md) |
 | Branch | `feat-ar-0171-survival-ui` |
 | PR | |
