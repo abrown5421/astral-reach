@@ -62,3 +62,4 @@ export {
   miningViewPart,
   type MiningPart,
 } from './mining-view.js';
+export { fullRegrowthTime, recoveryTime, regrownFace, regrowthFloor } from './regrowth.js';

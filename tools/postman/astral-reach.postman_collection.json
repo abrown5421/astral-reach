@@ -14639,6 +14639,7 @@
                       "  pm.expect(item.kg).to.be.closeTo(Number(pm.environment.get('matBatchKg')), 0.01);",
                       "  const d = parts.mining.deposits.find((x) => x.depositId === pm.environment.get('matDepositId'));",
                       "  pm.expect(d.face).to.be.below(1);",
+                      "  pm.environment.set('matFace', String(d.face));",
                       "});"
                     ]
                   }
@@ -14669,6 +14670,103 @@
                   ]
                 },
                 "description": "AR-0155: the batch is in the cargo hold, and the deposit’s face shows what was taken, for everyone."
+              },
+              "response": []
+            },
+            {
+              "name": "Skip 1 real day",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{matCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/clock/skip",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dev",
+                    "clock",
+                    "skip"
+                  ]
+                },
+                "description": "Local and test only.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"real\": {\n    \"hours\": 24\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "A day later: the face has regrown",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: the face is fuller, with recovery times', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const d = pm.response.json().view.parts.mining.deposits.find((x) => x.depositId === pm.environment.get('matDepositId'));",
+                      "  pm.expect(d.face).to.be.above(Number(pm.environment.get('matFace')));",
+                      "  for (const o of d.options) pm.expect(o.recovery).to.be.a('number');",
+                      "  pm.expect(d.options[1].recovery).to.be.at.least(d.options[0].recovery);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{matCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{matGalaxyId}}/view",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{matGalaxyId}}",
+                    "view"
+                  ]
+                },
+                "description": "AR-0156: faces regrow along a curve, fastest when partly full; each policy shows how long the face would take to recover after its next batch."
               },
               "response": []
             },
