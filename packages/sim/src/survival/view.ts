@@ -8,6 +8,9 @@ import { viewPart } from '../views/index.js';
 import { cryoPerMonth, nextUpkeepAt, nt7RunsOutAt } from './cryo.js';
 import { awakeHeadcount, foodAt, foodRate, foodRunsOutAt } from './food.js';
 import { injuriesOf } from './injuries.js';
+import { medicineOf } from './medicine.js';
+import { CommanderMedicineSchema } from './medicine-schema.js';
+import { INFECTION_TYPES, pathogenOf } from './pathogens.js';
 import { levelOf, outbreakOutputLoss, outbreaksOf, SEVERITY_LEVELS } from './outbreaks.js';
 import { InjurySchema } from './injuries-schema.js';
 import { passengersOf } from './passengers.js';
@@ -53,6 +56,8 @@ export const ManifestPartSchema = z.strictObject({
   outbreaks: z.array(
     z.strictObject({
       id: z.string(),
+      /** Its infection type, known once it strikes; the pathogen itself stays unknown (AR-0170). */
+      type: z.enum(INFECTION_TYPES),
       step: z.number().int(),
       level: z.enum(SEVERITY_LEVELS),
       source: z.string(),
@@ -63,6 +68,8 @@ export const ManifestPartSchema = z.strictObject({
   ),
   /** The share of output the worst outbreak costs every department. */
   outputLoss: z.number().min(0).max(1),
+  /** Medicine: researched treatments, resistance and doses in stock (AR-0169). */
+  medicine: CommanderMedicineSchema,
   /** The passengers and the NT-7 clock (AR-0165). */
   passengers: z.strictObject({
     cryo: z.number().int().min(0),
@@ -126,6 +133,7 @@ export function manifestPart(state: GalaxyState, commanderId: string): ManifestP
     ),
     outbreaks: outbreaksOf(state, commanderId).list.map((o) => ({
       id: o.id,
+      type: pathogenOf(state, o.pathogenId)?.type ?? 'viral',
       step: o.step,
       level: levelOf(o.step),
       source: o.source,
@@ -134,6 +142,7 @@ export function manifestPart(state: GalaxyState, commanderId: string): ManifestP
       changesAt: o.changesAt,
     })),
     outputLoss: outbreakOutputLoss(state, commanderId),
+    medicine: medicineOf(state, commanderId),
     passengers: {
       ...passengers,
       nt7PerMonth: Math.round(passengers.cryo * cryoPerMonth() * 1e4) / 1e4,

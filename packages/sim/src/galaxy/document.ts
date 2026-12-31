@@ -51,12 +51,13 @@ import {
   GalaxyStateV35Schema,
   GalaxyStateV36Schema,
   GalaxyStateV37Schema,
+  GalaxyStateV38Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 37,
+  currentVersion: 38,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -96,6 +97,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     35: GalaxyStateV35Schema,
     36: GalaxyStateV36Schema,
     37: GalaxyStateV37Schema,
+    38: GalaxyStateV38Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -404,6 +406,13 @@ export const GALAXY_DOCUMENT = defineDocumentType({
       ...doc,
       schemaVersion: 37 as const,
       outbreaks: {},
+    })),
+    // 37 → 38 (AR-0169): Commanders gain medicine records. No entry means nothing researched or
+    // resisted, which is how every Commander still was.
+    37: migration(GalaxyStateV37Schema, GalaxyStateV38Schema, (doc) => ({
+      ...doc,
+      schemaVersion: 38 as const,
+      medicine: {},
     })),
   },
 });

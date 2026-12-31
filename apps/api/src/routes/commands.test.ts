@@ -194,6 +194,9 @@ describe('outside local and test', () => {
         'hunt',
         'treat-injuries',
         'treat-outbreak',
+        'research-treatment',
+        'build-resistance',
+        'make-medical-supplies',
         'survey-species',
       ]);
       expect(Object.keys(rules.views.parts).sort()).toEqual([

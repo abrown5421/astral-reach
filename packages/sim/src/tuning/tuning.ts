@@ -3179,6 +3179,29 @@ export const tuning = defineTuning({
           15,
         ),
         recipe('coolants', 'Blend Coolant from Ammonia', { ammonia: 6 }, ['coolants', 5], 6),
+        // Medical Extracts, the biological ingredient of treatments (AR-0169, 0074): the A.R.I.
+        // standard from Fauna Harvest or Plant Biomass, or richer from Solace Lichen.
+        recipe(
+          'medical-extracts-from-fauna',
+          'Render Medical Extracts from Fauna Harvest',
+          { 'fauna-harvest': 10 },
+          ['medical-extracts', 1],
+          8,
+        ),
+        recipe(
+          'medical-extracts-from-plants',
+          'Press Medical Extracts from Plant Biomass',
+          { 'plant-biomass': 10 },
+          ['medical-extracts', 1],
+          8,
+        ),
+        recipe(
+          'medical-extracts-from-lichen',
+          'Distill Medical Extracts from Solace Lichen',
+          { 'solace-lichen': 2 },
+          ['medical-extracts', 2],
+          8,
+        ),
         recipe(
           'coolants-from-phase-ice',
           'Blend Coolant from Phase Ice',
@@ -3775,6 +3798,53 @@ export const tuning = defineTuning({
       unit: 'amount',
       description:
         "Outbreaks (AR-0168; 0041, 0042, 0062 92f): base chance per exposure (0042 80a: landing on or surveying a world with life, hunting, eating hunted meat (proposed), Enclave contact, traded goods), times Biochemical Similarity and (1 − resistance); a half-step's length (45 game days, about 3 real hours: a level every ~6, 0042 80c); output lost at each level (0042 80b); deaths per half-step — at Serious the chance of one death, from Severe the share of those awake — times the pathogen's lethality; ambient favor lost with every internal faction per half-step; a Medpac treatment's base time and doses per person awake; favor lost with an Enclave the crew infects; and the galaxy's pathogens: how many of each infection type, and the ranges of their lethality and of a Mild outbreak's chance to clear up each half-step.",
+      source: { question: 'Q95' },
+    }),
+    medicine: entry({
+      schema: z.strictObject({
+        researchMilestone: z.number().int().min(0),
+        researchTime: GameDurationSchema,
+        resistance: z.tuple([
+          z.number().min(0).max(1),
+          z.number().min(0).max(1),
+          z.number().min(0).max(1),
+          z.number().min(0).max(1),
+          z.number().min(0).max(0.99),
+        ]),
+        resistanceTime: GameDurationSchema,
+        resistanceExtracts: z.number().positive(),
+        recipes: z.strictObject({
+          time: GameDurationSchema,
+          medpac: z.strictObject({
+            inputs: z.record(z.string(), z.number().positive()),
+            output: z.number().int().min(1),
+          }),
+          treatment: z.strictObject({
+            inputs: z.record(z.string(), z.number().positive()),
+            output: z.number().int().min(1),
+          }),
+          lichen: z.strictObject({
+            inputs: z.record(z.string(), z.number().positive()),
+            output: z.number().int().min(1),
+          }),
+        }),
+      }),
+      value: {
+        researchMilestone: 1,
+        researchTime: gameMonths(4),
+        resistance: [0.15, 0.3, 0.45, 0.6, 0.75],
+        resistanceTime: gameMonths(3),
+        resistanceExtracts: 2,
+        recipes: {
+          time: gameDays(10),
+          medpac: { inputs: { water: 10, polymers: 4, carbon: 1 }, output: 10 },
+          treatment: { inputs: { water: 5, polymers: 2, 'medical-extracts': 2 }, output: 10 },
+          lichen: { inputs: { water: 5, polymers: 2, 'solace-lichen': 0.5 }, output: 15 },
+        },
+      },
+      unit: 'amount',
+      description:
+        "Medicine (AR-0169; 0041 79f–79h, 0042 80f, 0074): the milestone from which treatment research opens (it also needs samples: an outbreak of that type) and its base time (about 8 real hours); resistance's reductions by level (0042 80f, never full immunity), a level's base time (times the level being reached) and its Medical Extracts (kg, times the level); and one batch of medical supplies (kg of cargo in, Medpacs or doses out, base time a batch): Medpacs from common materials, the A.R.I. standard treatment from Medical Extracts, and the better treatment from Solace Lichen, more doses a batch.",
       source: { question: 'Q95' },
     }),
     cryoBurn: entry({

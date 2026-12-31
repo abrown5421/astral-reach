@@ -63,6 +63,11 @@ import {
   surveySpeciesKind,
   treatInjuriesKind,
   treatOutbreakKind,
+  buildResistanceKind,
+  makeMedicalSuppliesKind,
+  MEDICINE_INPUT,
+  MEDICINE_INPUT_KIND,
+  researchTreatmentKind,
 } from '../survival/index.js';
 import {
   CREW_COMMANDS,
@@ -225,6 +230,10 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       treatInjuriesKind(),
       // Medpacs against outbreaks (AR-0168).
       treatOutbreakKind(),
+      // Treatment research, resistance and medical supplies (AR-0169).
+      researchTreatmentKind(),
+      buildResistanceKind(),
+      makeMedicalSuppliesKind(),
       surveySpeciesKind(location),
       ...(dev ? DEV_TASK_KINDS : []),
     ],
@@ -236,6 +245,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       [RESIDUAL_ORE_INPUT_KIND]: RESIDUAL_ORE_INPUT,
       // Medpacs from the ship stores (AR-0167).
       [STORES_INPUT_KIND]: STORES_INPUT,
+      // Treatment doses in stock (AR-0169).
+      [MEDICINE_INPUT_KIND]: MEDICINE_INPUT,
     },
   });
   // Systems that later epics build register their measure sources here; dev tools add stand-in
