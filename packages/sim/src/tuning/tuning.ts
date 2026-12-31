@@ -2851,6 +2851,82 @@ export const tuning = defineTuning({
       source: { question: 'Q103' },
     }),
   },
+  regrowth: {
+    fullTime: entry({
+      schema: z.strictObject({
+        common: GameDurationSchema,
+        uncommon: GameDurationSchema,
+        rare: GameDurationSchema,
+        'very-rare': GameDurationSchema,
+      }),
+      value: {
+        common: gameMonths(18),
+        uncommon: gameYears(4),
+        rare: gameYears(10.5),
+        'very-rare': gameYears(31.5),
+      },
+      unit: 'gameDuration',
+      description:
+        'How long an accessible face takes to regrow from bare to full (99%), by rarity (0073 75d: about 1.5, 4, 10.5 and 31.5 real days, the middle of each range). Nutrillium ore and other varying materials regrow like Uncommon ones. Category adjusts it (byCategory, invented).',
+      source: { question: 'Q103' },
+    }),
+    byCategory: entry({
+      schema: z.strictObject({
+        volatiles: z.number().positive(),
+        minerals: z.number().positive(),
+        biological: z.number().positive(),
+        nutrillium: z.number().positive(),
+      }),
+      value: { volatiles: 0.6, minerals: 1.25, biological: 1, nutrillium: 1 },
+      unit: 'multiplier',
+      description:
+        'Full regrowth time by category (0073 75a, 75d): volatiles replenish faster, minerals expose new face slower (hydrocarbons and regolith count as minerals), living things grow, and Nutrillium ore regrows for reasons nobody knows.',
+      source: { question: 'Q103' },
+    }),
+    invented: entry({
+      schema: z.strictObject({
+        lumenite: z.number().positive(),
+        hadalite: z.number().positive(),
+        nullstone: z.number().positive(),
+        'phase-ice': z.number().positive(),
+        zephyrium: z.number().positive(),
+        ferasilk: z.number().positive(),
+        'solace-lichen': z.number().positive(),
+      }),
+      value: {
+        lumenite: 1,
+        hadalite: 1.5,
+        nullstone: 1.5,
+        'phase-ice': 1,
+        zephyrium: 0.4,
+        ferasilk: 1,
+        'solace-lichen': 1,
+      },
+      unit: 'multiplier',
+      description:
+        'Full regrowth time for the invented materials, each by its own physics (0073 75a): Lumenite recharges under starlight, Zephyrium forms fast in storms, Hadalite and Nullstone form under extreme conditions (very slow). Relic Alloy never returns.',
+      source: { question: 'Q103' },
+    }),
+    seed: entry({
+      schema: z.strictObject({
+        default: z.number().positive().max(1),
+        biological: z.number().positive().max(1),
+      }),
+      value: { default: 0.02, biological: 0.005 },
+      unit: 'fraction',
+      description:
+        'The share of a full face a stripped-bare face regrows from: regrowth is slowest bare and fastest partly full (0073 75c), and living things harvested too hard take longest to recover.',
+      source: { question: 'Q103' },
+    }),
+    floorTime: entry({
+      schema: GameDurationSchema,
+      value: gameYears(1),
+      unit: 'gameDuration',
+      description:
+        "How long an arrival system's guaranteed deposit takes to regrow from bare to its Regrowth Floor (0073 75h; about a real day). The floor is the material's arrival guarantee, or the whole face if smaller.",
+      source: { question: 'Q103' },
+    }),
+  },
   favor: {
     restPoints: entry({
       schema: z.strictObject({

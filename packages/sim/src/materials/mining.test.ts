@@ -20,6 +20,7 @@ import { tuning } from '../tuning/index.js';
 import { residualOreAt, VESSEL_LOCATION, vesselOf, withVessel } from '../travel/index.js';
 import { material } from './catalog.js';
 import { faceAt, fullFace, takeFromFace, type DepositSite } from './faces.js';
+import { workable } from './mining.js';
 import { miningPart } from './mining-view.js';
 import { cargoAmount, cargoFree, loadCargo } from './stockpile.js';
 
@@ -64,6 +65,13 @@ const mine = (
 });
 
 const batch = tuning.mining.batchTime.value;
+
+/** Advances to when the Commander's last started task ends: faces regrow, so tests read them then. */
+function finish(state: GalaxyState, commanderId = 'a') {
+  const running = state.tasks[commanderId]?.running ?? [];
+  const end = Math.max(...running.map((t) => t.endsAt));
+  return { ...advance(world, state, end), end };
+}
 /** Long enough for any batch to finish (2 real hours base, slower with no crew). */
 const LATER = T0 + 2 * MS_PER_DAY;
 
@@ -71,12 +79,12 @@ describe('mining a deposit (0038 67g)', () => {
   it('loads one batch into the cargo hold and draws down the shared face', () => {
     const { state, site } = atDeposit('mine-basic', (d) => d.material === 'iron-ore');
     const started = must(world, state, mine(site), T0);
-    const done = advance(world, started.state, LATER);
+    const done = finish(started.state);
     const rarity = material('iron-ore').rarity as 'common';
     const expected =
       Math.round(tuning.mining.batch.value[rarity] * site.deposit.richness * 1000) / 1000;
     expect(cargoAmount(done.state, 'a', 'iron-ore')).toBeCloseTo(expected, 3);
-    expect(faceAt(done.state, site, LATER)).toBeCloseTo(fullFace(site) - expected, 3);
+    expect(faceAt(done.state, site, done.end)).toBeCloseTo(fullFace(site) - expected, 3);
     expect(done.events.find((e) => e.kind === 'task-completed')?.data).toMatchObject({
       kind: 'mine-deposit',
       readouts: { material: 'iron-ore', policy: 'sustainable' },
@@ -140,24 +148,29 @@ describe('mining a deposit (0038 67g)', () => {
   it('stops sustainable mining at half the face; strip works it down to nothing', () => {
     const { state, site } = atDeposit('mine-policy', (d) => d.material === 'iron-ore');
     const full = fullFace(site);
-    // Mined down to just above half by someone: sustainable takes only what's above half.
-    const nearHalf = takeFromFace(state, site, full * 0.5 - 10, T0);
-    const sustained = must(world, nearHalf, mine(site), T0);
-    const done = advance(world, sustained.state, LATER);
-    expect(cargoAmount(done.state, 'a', 'iron-ore')).toBeCloseTo(10, 3);
-    const refused = send(world, done.state, mine(site), LATER);
+    // At half the face, sustainable mining is refused.
+    const half = takeFromFace(state, site, full / 2, T0);
+    const refused = send(world, half, mine(site), T0);
     expect(refused.ok || refused.rejection.message).toBe(
       'Mining more Iron Ore here would strip the face. Strip it, or wait for it to recover.',
     );
+    // Just above half, it takes only what's above half when the batch ends (the face regrew a
+    // little meanwhile), at most a batch.
+    const batchKg =
+      miningPart(state, 'a', T0, VESSEL_LOCATION).deposits.find(
+        (d) => d.depositId === site.deposit.id,
+      )?.options[0]?.kg ?? 0;
+    const nearHalf = takeFromFace(state, site, full / 2 - 10, T0);
+    const done = finish(must(world, nearHalf, mine(site), T0).state);
+    const above = workable(nearHalf, site, 'sustainable', done.end);
+    const took = cargoAmount(done.state, 'a', 'iron-ore');
+    expect(took).toBeCloseTo(Math.min(above, batchKg), 3);
+    expect(faceAt(done.state, site, done.end)).toBeGreaterThanOrEqual(full / 2 - 1e-3);
     // Strip mining goes on to the end of the face.
-    const bare = takeFromFace(done.state, site, faceAt(done.state, site, LATER) - 5, LATER);
-    const stripped = advance(
-      world,
-      must(world, bare, mine(site, 'strip'), LATER).state,
-      LATER + 2 * MS_PER_DAY,
-    );
-    expect(faceAt(stripped.state, site, LATER + 2 * MS_PER_DAY)).toBe(0);
-    const worked = send(world, stripped.state, mine(site, 'strip'), LATER + 2 * MS_PER_DAY);
+    const bare = takeFromFace(done.state, site, faceAt(done.state, site, done.end) - 5, done.end);
+    const stripped = finish(must(world, bare, mine(site, 'strip'), done.end).state);
+    expect(faceAt(stripped.state, site, stripped.end)).toBe(0);
+    const worked = send(world, stripped.state, mine(site, 'strip'), stripped.end);
     expect(worked.ok || worked.rejection.message).toBe(
       'The accessible face of this Iron Ore deposit is worked out for now.',
     );
@@ -167,14 +180,14 @@ describe('mining a deposit (0038 67g)', () => {
     const { state, site } = atDeposit('mine-shared', (d) => d.material === 'iron-ore', ['a', 'b']);
     const a = must(world, state, mine(site, 'strip'), T0);
     const both = must(world, a.state, mine(site, 'strip'), T0, 'b');
-    const done = advance(world, both.state, LATER);
+    const done = finish(both.state, 'b');
     const taken =
       cargoAmount(done.state, 'a', 'iron-ore') + cargoAmount(done.state, 'b', 'iron-ore');
     expect(taken).toBeGreaterThan(0);
-    expect(faceAt(done.state, site, LATER)).toBeCloseTo(fullFace(site) - taken, 3);
+    expect(faceAt(done.state, site, done.end)).toBeCloseTo(fullFace(site) - taken, 0);
     // Everyone sees the same face.
     const share = (id: string) =>
-      miningPart(done.state, id, LATER, VESSEL_LOCATION).deposits.find(
+      miningPart(done.state, id, done.end, VESSEL_LOCATION).deposits.find(
         (d) => d.depositId === site.deposit.id,
       )?.face;
     expect(share('a')).toBe(share('b'));
@@ -184,11 +197,11 @@ describe('mining a deposit (0038 67g)', () => {
   it('loads only what fits; refuses to start with the hold full', () => {
     const { state, site } = atDeposit('mine-full', (d) => d.material === 'iron-ore');
     const nearlyFull = loadCargo(state, 'a', 'basalt', 1995).state;
-    const done = advance(world, must(world, nearlyFull, mine(site), T0).state, LATER);
+    const done = finish(must(world, nearlyFull, mine(site), T0).state);
     expect(cargoAmount(done.state, 'a', 'iron-ore')).toBeCloseTo(5, 3);
-    expect(faceAt(done.state, site, LATER)).toBeCloseTo(fullFace(site) - 5, 3);
+    expect(faceAt(done.state, site, done.end)).toBeCloseTo(fullFace(site) - 5, 3);
     expect(cargoFree(done.state, 'a')).toBe(0);
-    const full = send(world, done.state, mine(site), LATER);
+    const full = send(world, done.state, mine(site), done.end);
     expect(full.ok || full.rejection.message).toBe('The cargo hold is full.');
   }, 60_000);
 

@@ -10,6 +10,7 @@ import { viewPart } from '../views/index.js';
 import { materialName } from './catalog.js';
 import { faceAt, fullFace } from './faces.js';
 import { batchYield, EXTRACTION_POLICIES, miningProblem, workable } from './mining.js';
+import { recoveryTime } from './regrowth.js';
 import { cargoFree } from './stockpile.js';
 
 const round3 = (n: number) => Math.round(n * 1000) / 1000;
@@ -20,6 +21,8 @@ export const MiningOptionSchema = z.strictObject({
   kg: z.number().min(0),
   /** Why a batch can't start, or null. */
   problem: z.string().nullable(),
+  /** How long the face would take to recover after that batch (game time), or null for never. */
+  recovery: GameDurationSchema.nullable(),
 });
 
 export const MiningDepositViewSchema = z.strictObject({
@@ -67,16 +70,19 @@ export function miningPart(
         face: round3(faceAt(state, site, now) / fullFace(site)),
         options: EXTRACTION_POLICIES.map((policy) => {
           const params = { bodyId: body.id, depositId: deposit.id, policy, blastingCharge: false };
+          const kg = round3(
+            Math.min(
+              batchYield(state, commanderId, target, params),
+              workable(state, site, policy, now),
+              cargoFree(state, commanderId),
+            ),
+          );
+          const full = fullFace(site);
           return {
             policy,
-            kg: round3(
-              Math.min(
-                batchYield(state, commanderId, target, params),
-                workable(state, site, policy, now),
-                cargoFree(state, commanderId),
-              ),
-            ),
+            kg,
             problem: miningProblem(state, commanderId, params, location) ?? null,
+            recovery: recoveryTime(site, full, Math.max(0, faceAt(state, site, now) - kg)),
           };
         }),
       };
