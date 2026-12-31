@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0138](AR-0138-scan-point-puzzle.md) — Scan point puzzle (E13)
+*(none)*
 
 ### In review
 *(none)*
@@ -328,6 +328,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0138](done/AR-0138-scan-point-puzzle.md) — Scan point puzzle (E13)
 - [AR-0137](done/AR-0137-artifact-framework.md) — Artifact framework (E13)
 - [AR-0136](done/AR-0136-survey-events.md) — Survey events (E13)
 - [AR-0135](done/AR-0135-estimates-and-capability.md) — Estimates and survey capability (E13)

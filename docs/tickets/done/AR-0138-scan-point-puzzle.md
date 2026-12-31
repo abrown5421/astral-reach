@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E13 Exploring and surveying |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0134](done/AR-0134-survey-levels.md) |
-| Canon | [0078](../lore/decisions/0078-puzzle-layers.md) (98a), [0100](../lore/decisions/0100-surveying-details.md) (S4), [0067](../lore/decisions/0067-hands-on-play.md) |
+| Depends on | [AR-0134](AR-0134-survey-levels.md) |
+| Canon | [0078](../../lore/decisions/0078-puzzle-layers.md) (98a), [0100](../../lore/decisions/0100-surveying-details.md) (S4), [0067](../../lore/decisions/0067-hands-on-play.md) |
 | Branch | `feat-ar-0138-scan-point-puzzle` |
-| PR | |
+| PR | [#194](https://github.com/abrown5421/astral-reach/pull/194) |
 
 ## Context
 
@@ -24,7 +24,7 @@ During a detailed or ground survey, the player can triangulate deposits with a b
 5. Readings are stored as results (inputs and value) so the board can be redrawn.
 6. The puzzle is optional; the survey's baseline estimates stand without it.
 7. Numbers are provisional entries in the tuning module tagged **Q105** (AR-0004).
-8. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+8. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
