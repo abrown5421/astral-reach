@@ -6,7 +6,7 @@
 | Epic | E17 The opening arc |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0174](AR-0174-diagnosis-and-repair-pool.md), [AR-0167](AR-0167-injuries.md) |
+| Depends on | [AR-0174](AR-0174-diagnosis-and-repair-pool.md), [AR-0167](done/AR-0167-injuries.md) |
 | Canon | [0088](../lore/decisions/0088-repair-pool.md) |
 | Branch | `feat-ar-0176-pool-repairs` |
 | PR | |

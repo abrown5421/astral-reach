@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0167](AR-0167-injuries.md) — Injuries (E16)
+*(none)*
 
 ### In review
 *(none)*
@@ -299,6 +299,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0167](done/AR-0167-injuries.md) — Injuries (E16)
 - [AR-0166](done/AR-0166-hunting.md) — Hunting (E16)
 - [AR-0165](done/AR-0165-cryo-and-waking.md) — Cryostasis and waking (E16)
 - [AR-0164](done/AR-0164-food.md) — Food (E16)
