@@ -249,6 +249,7 @@ describe('the debug panel', () => {
       history: [],
       knowledge: {},
       artifacts: {},
+      scans: {},
     };
     const api = fakeFetch(
       routes({

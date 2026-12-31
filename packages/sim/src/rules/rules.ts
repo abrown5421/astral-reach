@@ -69,6 +69,7 @@ import {
   knowledgeViewPart,
   NO_SURVEY_HOOKS,
   STAND_IN_LOCATION,
+  placeScanKind,
   surveyLevelKinds,
   systemSweepKind,
 } from '../survey/index.js';
@@ -117,6 +118,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       systemSweepKind(location),
       // The three survey levels (AR-0134); landing parties come back unharmed until E16.
       ...surveyLevelKinds(location, NO_SURVEY_HOOKS),
+      // The scan-point puzzle during detailed and ground surveys (AR-0138).
+      placeScanKind(location),
       ...(dev ? DEV_TASK_KINDS : []),
     ],
   });

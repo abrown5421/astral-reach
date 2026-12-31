@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0138](AR-0138-scan-point-puzzle.md) — Scan point puzzle (E13)
 - [AR-0139](AR-0139-core-samples-and-payoff.md) — Core Samples and payoff (E13)
 - [AR-0140](AR-0140-survey-charts-and-signature-profiles.md) — Survey Charts and Signature Profiles (E13)
 - [AR-0141](AR-0141-naming-bodies.md) — Naming bodies (E13)
@@ -329,6 +328,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0138](done/AR-0138-scan-point-puzzle.md) — Scan point puzzle (E13)
 - [AR-0137](done/AR-0137-artifact-framework.md) — Artifact framework (E13)
 - [AR-0136](done/AR-0136-survey-events.md) — Survey events (E13)
 - [AR-0135](done/AR-0135-estimates-and-capability.md) — Estimates and survey capability (E13)

@@ -2382,6 +2382,72 @@ export const tuning = defineTuning({
         "The survey capability tiers Science's level adds at levels 1 to 5, on top of the tier from milestones (0054 8g, 0100 S3).",
       source: { question: 'Q105' },
     }),
+    scanBoard: entry({
+      schema: z.strictObject({
+        columns: z.number().int().min(2),
+        rows: z.number().int().min(2),
+        coveredVeins: z.number().int().min(1),
+        minimumVeinStrength: z.number().min(0).max(100),
+        veinSize: z.strictObject({ length: range, width: range }),
+        hiddenSources: z.strictObject({
+          slots: z.number().int().min(0),
+          chance: z.number().min(0).max(1),
+          strength: range,
+          size: z.strictObject({ length: range, width: range }),
+        }),
+        lifeHotspots: z.number().int().min(0),
+      }),
+      value: {
+        columns: 12,
+        rows: 8,
+        coveredVeins: 3,
+        minimumVeinStrength: 25,
+        veinSize: { length: [1.5, 3.5], width: [0.8, 1.6] },
+        hiddenSources: {
+          slots: 2,
+          chance: 0.35,
+          strength: [15, 35],
+          size: { length: [0.7, 1.3], width: [0.6, 1] },
+        },
+        lifeHotspots: 2,
+      },
+      unit: 'count',
+      description:
+        "The scan board (0078 98a): a grid of plots (columns × rows) until plots arrive (E21); the region deposits the puzzle covers (the largest), their weakest signal at the core (the largest reads 100) and their size in plots along and across their direction; each body's chances of hidden sources the baseline misses (hidden seams, small rare deposits, anomalies), their strength and size; and the life hotspots on a world with surface life.",
+      source: { question: 'Q105' },
+    }),
+    scanBudget: entry({
+      schema: z.strictObject({
+        min: z.number().int().min(1),
+        max: z.number().int().min(1),
+        perVein: z.number().int().min(2),
+        extra: z.number().int().min(0),
+      }),
+      value: { min: 5, max: 8, perVein: 2, extra: 2 },
+      unit: 'count',
+      description:
+        'Scan points each survey level (detailed, ground) grants on a body (0078 98a: about 5–8): `perVein` per covered vein plus `extra`, within min and max. `perVein` is at least 2, a scan and a Core Sample, so the budget always suffices (0100 S4).',
+      source: { question: 'Q105' },
+    }),
+    scanNoise: entry({
+      schema: z.strictObject({
+        base: z.number().min(0),
+        perTelemetryLevel: z.number().gt(0).max(1),
+      }),
+      value: { base: 10, perTelemetryLevel: 0.85 },
+      unit: 'amount',
+      description:
+        "The spread of a scan reading's noise (the strongest vein reads 100 at its core) at Telemetry level 1, and what each further level keeps of it.",
+      source: { question: 'Q105' },
+    }),
+    scanMinutes: entry({
+      schema: range,
+      value: [15, 30],
+      unit: 'count',
+      description:
+        'Real minutes for a scan point (0078 98a: ~15–30), the smallest bodies the low end and the largest the high end, before the department factors.',
+      source: { question: 'Q105' },
+    }),
     findChances: entry({
       schema: z.strictObject({
         derelictSigns: z.number().min(0).max(1),

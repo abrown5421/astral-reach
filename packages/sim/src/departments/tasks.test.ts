@@ -252,6 +252,7 @@ describe('the dev task kinds and the view (AR-0102)', () => {
       'orbital-scan',
       'detailed-survey',
       'ground-survey',
+      'place-scan',
     ]);
     const dev = gameRules({ dev: true });
     expect(Object.keys(dev.tasks.kinds)).toContain('dev-drill-engineering');
