@@ -8,6 +8,7 @@ import { viewPart } from '../views/index.js';
 import { cryoPerMonth, nextUpkeepAt, nt7RunsOutAt } from './cryo.js';
 import { awakeHeadcount, foodAt, foodRate, foodRunsOutAt } from './food.js';
 import { injuriesOf } from './injuries.js';
+import { levelOf, outbreakOutputLoss, outbreaksOf, SEVERITY_LEVELS } from './outbreaks.js';
 import { InjurySchema } from './injuries-schema.js';
 import { passengersOf } from './passengers.js';
 import { manifestValue, startingManifest, storesOf } from './manifest.js';
@@ -48,6 +49,20 @@ export const ManifestPartSchema = z.strictObject({
   }),
   /** Injured crew, out of their departments until they heal (AR-0167). */
   injuries: z.array(InjurySchema.omit({ timerId: true })),
+  /** Outbreaks among the crew; the pathogen stays unknown until identified (AR-0168, AR-0170). */
+  outbreaks: z.array(
+    z.strictObject({
+      id: z.string(),
+      step: z.number().int(),
+      level: z.enum(SEVERITY_LEVELS),
+      source: z.string(),
+      startedAt: z.number().int(),
+      held: z.boolean(),
+      changesAt: z.number().int(),
+    }),
+  ),
+  /** The share of output the worst outbreak costs every department. */
+  outputLoss: z.number().min(0).max(1),
   /** The passengers and the NT-7 clock (AR-0165). */
   passengers: z.strictObject({
     cryo: z.number().int().min(0),
@@ -109,6 +124,16 @@ export function manifestPart(state: GalaxyState, commanderId: string): ManifestP
         changesAt,
       }),
     ),
+    outbreaks: outbreaksOf(state, commanderId).list.map((o) => ({
+      id: o.id,
+      step: o.step,
+      level: levelOf(o.step),
+      source: o.source,
+      startedAt: o.startedAt,
+      held: o.held,
+      changesAt: o.changesAt,
+    })),
+    outputLoss: outbreakOutputLoss(state, commanderId),
     passengers: {
       ...passengers,
       nt7PerMonth: Math.round(passengers.cryo * cryoPerMonth() * 1e4) / 1e4,

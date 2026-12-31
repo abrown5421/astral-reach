@@ -47,11 +47,13 @@ import {
   cryoTimerKinds,
   FOOD_COMMANDS,
   FOOD_TIMER_KINDS,
+  HUNT_EXPOSURE_HOOKS,
   HUNT_INJURY_HOOKS,
   huntKind,
   INCIDENT_INJURY_HOOKS,
   INJURY_TIMER_KINDS,
-  landedInjuries,
+  landedSurvival,
+  OUTBREAK_TIMER_KINDS,
   manifestViewPart,
   NO_FOUNDING,
   NO_HUNT_HOOKS,
@@ -60,6 +62,7 @@ import {
   STORES_INPUT_KIND,
   surveySpeciesKind,
   treatInjuriesKind,
+  treatOutbreakKind,
 } from '../survival/index.js';
 import {
   CREW_COMMANDS,
@@ -188,8 +191,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       // The three survey levels (AR-0134); landing parties come back unharmed until E16.
       ...surveyLevelKinds(location, {
         ...NO_SURVEY_HOOKS,
-        // Hazardous worlds can hurt a landing party (AR-0167).
-        landed: landedInjuries,
+        // Hazardous worlds can hurt a landing party (AR-0167); life can make it sick (AR-0168).
+        landed: landedSurvival,
         surveyed: chartAfterSurvey(location),
       }),
       // The scan-point puzzle during detailed and ground surveys (AR-0138).
@@ -217,9 +220,11 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       refineMaterialKind(),
       buildComponentKind(),
       // Hunting and Science's species surveys (AR-0166); injuries and disease wait for E16.
-      huntKind(location, { ...NO_HUNT_HOOKS, ...HUNT_INJURY_HOOKS }),
+      huntKind(location, { ...NO_HUNT_HOOKS, ...HUNT_INJURY_HOOKS, ...HUNT_EXPOSURE_HOOKS }),
       // Medical treats injuries with Medpacs (AR-0167).
       treatInjuriesKind(),
+      // Medpacs against outbreaks (AR-0168).
+      treatOutbreakKind(),
       surveySpeciesKind(location),
       ...(dev ? DEV_TASK_KINDS : []),
     ],
@@ -282,6 +287,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
         ...nutrilliumTimerKinds(INCIDENT_INJURY_HOOKS),
         // Injuries heal, worsen or kill (AR-0167).
         ...INJURY_TIMER_KINDS,
+        // Outbreaks rise, hold or clear (AR-0168).
+        ...OUTBREAK_TIMER_KINDS,
         // The food clock, starvation and rationing (AR-0164).
         ...FOOD_TIMER_KINDS,
         // The cryo bay's NT-7 upkeep; sleepers grow restless after founding (E20).

@@ -71,9 +71,17 @@ export function taskDuration(
   const level = levelFactor(department.level);
   // Short rations slow everyone down: rationing's cost in output (AR-0164).
   const hungry = state.stores[commanderId]?.rationing === true;
+  // Sickness slows them too: the worst outbreak's output loss (AR-0168; 0042 80b).
+  const loss = tuning.survival.outbreaks.value.outputLoss;
+  const levels = [loss.mild, loss.serious, loss.severe, loss.critical];
+  const sick = (state.outbreaks[commanderId]?.list ?? []).reduce(
+    (worst, o) => Math.max(worst, levels[Math.min(3, Math.ceil(o.step / 2) - 1)] ?? 0),
+    0,
+  );
   const morale =
-    moraleFactor(favorWith(state, commanderId, 'crew', now)) *
-    (hungry ? tuning.survival.rationing.value.slowdown : 1);
+    (moraleFactor(favorWith(state, commanderId, 'crew', now)) *
+      (hungry ? tuning.survival.rationing.value.slowdown : 1)) /
+    (1 - sick);
   return {
     base,
     crew,

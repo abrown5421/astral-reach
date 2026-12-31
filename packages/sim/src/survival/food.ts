@@ -196,7 +196,7 @@ export function shortageLoss(
  * Takes `count` of those awake: woken passengers first (they have the least to do), then crew
  * from the departments with the most.
  */
-function starve(
+export function killAwake(
   state: GalaxyState,
   commanderId: CommanderId,
   count: number,
@@ -242,7 +242,7 @@ export const FOOD_TIMER_KINDS: TimerKinds = defineTimerKinds({
       return { state: rescheduleFood(settled, owner, now), events: [] };
     const { share, perDeath } = tuning.survival.starvation.value;
     const awake = awakeHeadcount(settled, owner);
-    const starved = starve(settled, owner, Math.max(1, Math.ceil(awake * share)));
+    const starved = killAwake(settled, owner, Math.max(1, Math.ceil(awake * share)));
     const events: EventInput[] = [];
     let next = starved.state;
     if (starved.died > 0) {

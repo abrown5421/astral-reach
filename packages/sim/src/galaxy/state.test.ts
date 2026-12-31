@@ -65,6 +65,7 @@ describe('a new galaxy state', () => {
       passengers: {},
       hunting: {},
       injuries: {},
+      outbreaks: {},
     });
   });
 
@@ -134,6 +135,7 @@ describe('what is stored', () => {
         'passengers',
         'hunting',
         'injuries',
+        'outbreaks',
       ].sort(),
     );
   });
@@ -265,7 +267,10 @@ describe('the galaxy document type', () => {
     const v30 = withoutKey(
       withoutKey(
         withoutKey(
-          withoutKey(withoutKey(createGalaxyState(seed, 1, NOW), 'injuries'), 'hunting'),
+          withoutKey(
+            withoutKey(withoutKey(createGalaxyState(seed, 1, NOW), 'outbreaks'), 'injuries'),
+            'hunting',
+          ),
           'passengers',
         ),
         'stores',
@@ -284,6 +289,7 @@ describe('the galaxy document type', () => {
         passengers: {},
         hunting: {},
         injuries: {},
+        outbreaks: {},
       },
     });
   });
@@ -291,7 +297,10 @@ describe('the galaxy document type', () => {
   it('migrates a version 31 galaxy to version 32, with no ship stores stored (AR-0163)', () => {
     const v31 = withoutKey(
       withoutKey(
-        withoutKey(withoutKey(createGalaxyState(seed, 1, NOW), 'injuries'), 'hunting'),
+        withoutKey(
+          withoutKey(withoutKey(createGalaxyState(seed, 1, NOW), 'outbreaks'), 'injuries'),
+          'hunting',
+        ),
         'passengers',
       ),
       'stores',
@@ -307,33 +316,56 @@ describe('the galaxy document type', () => {
         passengers: {},
         hunting: {},
         injuries: {},
+        outbreaks: {},
       },
     });
   });
 
+  it('migrates a version 36 galaxy to version 37, no outbreaks (AR-0168)', () => {
+    const v36 = withoutKey(createGalaxyState(seed, 1, NOW), 'outbreaks');
+    const migrated = migrate(GALAXY_DOCUMENT, { ...v36, schemaVersion: 36 });
+    expect(migrated).toEqual({
+      ok: true,
+      fromVersion: 36,
+      value: { ...v36, schemaVersion: GALAXY_DOCUMENT.currentVersion, outbreaks: {} },
+    });
+  });
+
   it('migrates a version 35 galaxy to version 36, no one injured (AR-0167)', () => {
-    const v35 = withoutKey(createGalaxyState(seed, 1, NOW), 'injuries');
+    const v35 = withoutKey(withoutKey(createGalaxyState(seed, 1, NOW), 'outbreaks'), 'injuries');
     const migrated = migrate(GALAXY_DOCUMENT, { ...v35, schemaVersion: 35 });
     expect(migrated).toEqual({
       ok: true,
       fromVersion: 35,
-      value: { ...v35, schemaVersion: GALAXY_DOCUMENT.currentVersion, injuries: {} },
+      value: { ...v35, schemaVersion: GALAXY_DOCUMENT.currentVersion, injuries: {}, outbreaks: {} },
     });
   });
 
   it('migrates a version 34 galaxy to version 35, no species known (AR-0166)', () => {
-    const v34 = withoutKey(withoutKey(createGalaxyState(seed, 1, NOW), 'injuries'), 'hunting');
+    const v34 = withoutKey(
+      withoutKey(withoutKey(createGalaxyState(seed, 1, NOW), 'outbreaks'), 'injuries'),
+      'hunting',
+    );
     const migrated = migrate(GALAXY_DOCUMENT, { ...v34, schemaVersion: 34 });
     expect(migrated).toEqual({
       ok: true,
       fromVersion: 34,
-      value: { ...v34, schemaVersion: GALAXY_DOCUMENT.currentVersion, hunting: {}, injuries: {} },
+      value: {
+        ...v34,
+        schemaVersion: GALAXY_DOCUMENT.currentVersion,
+        hunting: {},
+        injuries: {},
+        outbreaks: {},
+      },
     });
   });
 
   it('migrates a version 33 galaxy to version 34, every passenger asleep (AR-0165)', () => {
     const v33 = withoutKey(
-      withoutKey(withoutKey(createGalaxyState(seed, 1, NOW), 'injuries'), 'hunting'),
+      withoutKey(
+        withoutKey(withoutKey(createGalaxyState(seed, 1, NOW), 'outbreaks'), 'injuries'),
+        'hunting',
+      ),
       'passengers',
     );
     const migrated = migrate(GALAXY_DOCUMENT, { ...v33, schemaVersion: 33 });
@@ -346,13 +378,17 @@ describe('the galaxy document type', () => {
         passengers: {},
         hunting: {},
         injuries: {},
+        outbreaks: {},
       },
     });
   });
 
   it('migrates a version 32 galaxy to version 33, rationing off (AR-0164)', () => {
     const v33 = withoutKey(
-      withoutKey(withoutKey(createGalaxyState(seed, 1, NOW), 'injuries'), 'hunting'),
+      withoutKey(
+        withoutKey(withoutKey(createGalaxyState(seed, 1, NOW), 'outbreaks'), 'injuries'),
+        'hunting',
+      ),
       'passengers',
     );
     const stores = {
@@ -379,6 +415,7 @@ describe('the galaxy document type', () => {
         passengers: {},
         hunting: {},
         injuries: {},
+        outbreaks: {},
       },
     });
   });
