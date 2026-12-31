@@ -25,11 +25,14 @@ import {
 import { STARTING_PARTS, type StartingParts } from '../commanders/index.js';
 import { defineCommandRegistry, type CommandRegistry } from '../commands/index.js';
 import {
+  buildComponentKind,
+  fabricationViewPart,
   MATERIAL_INPUT,
   MATERIAL_INPUT_KIND,
   materialInputs,
   mineDepositKind,
   miningViewPart,
+  refineMaterialKind,
   stockpilesViewPart,
 } from '../materials/index.js';
 import {
@@ -187,6 +190,9 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       analyzeResultsKind(),
       // Production runs of Processes and the Standard Protocols (AR-0159).
       runProcessKind(NO_NUTRILLIUM_HOOKS),
+      // Recipes: refining materials and building components (AR-0160).
+      refineMaterialKind(),
+      buildComponentKind(),
       ...(dev ? DEV_TASK_KINDS : []),
     ],
     // Tasks take NT by behavior (AR-0146), a system's residual ore (AR-0151) and materials from
@@ -277,6 +283,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       mining: miningViewPart(location),
       // The refinery: settings, ore by grade, recent test batches (AR-0158).
       refinery: refineryViewPart,
+      // Recipes for refined materials and components, with what the hold covers (AR-0160).
+      fabrication: fabricationViewPart,
       ...(dev ? DEV_VIEW_PARTS : {}),
     }),
     eventVisibility: defineEventVisibility({}),

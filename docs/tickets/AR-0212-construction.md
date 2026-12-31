@@ -6,7 +6,7 @@
 | Epic | E21 Colonies and structures |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0211](AR-0211-structures-catalog.md), [AR-0210](AR-0210-holdings-and-hold-strength.md), [AR-0160](AR-0160-recipes-and-fabrication.md) |
+| Depends on | [AR-0211](AR-0211-structures-catalog.md), [AR-0210](AR-0210-holdings-and-hold-strength.md), [AR-0160](done/AR-0160-recipes-and-fabrication.md) |
 | Canon | [0069](../lore/decisions/0069-structures-and-colony-building.md) |
 | Branch | `feat-ar-0212-construction` |
 | PR | |

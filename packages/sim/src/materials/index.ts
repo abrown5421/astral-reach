@@ -64,3 +64,23 @@ export {
   type MiningPart,
 } from './mining-view.js';
 export { fullRegrowthTime, recoveryTime, regrownFace, regrowthFloor } from './regrowth.js';
+export {
+  BUILD_COMPONENT,
+  buildComponentKind,
+  batchesOnHand,
+  FABRICATION_FACILITIES,
+  fabricationPart,
+  FabricationPartSchema,
+  fabricationProblem,
+  fabricationViewPart,
+  MOST_BATCHES,
+  recipeById,
+  recipeDepartment,
+  recipes,
+  REFINE_MATERIAL,
+  refineMaterialKind,
+  REPAIR_PART_RECIPES,
+  type Facility,
+  type FabricationPart,
+  type Recipe,
+} from './fabrication.js';

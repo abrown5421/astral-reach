@@ -14,6 +14,16 @@ const shareRange = z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)])
 
 const weight = z.number().min(0);
 
+/** One fabrication recipe (Q99): kg in, [output, kg] out, game days a batch takes, facility. */
+const recipe = (
+  id: string,
+  name: string,
+  inputs: Record<string, number>,
+  [output, kg]: [string, number],
+  days: number,
+  facility: 'vessel' | 'fabricator' = 'vessel',
+) => ({ id, name, inputs, output: { id: output, kg }, time: gameDays(days), facility });
+
 /** One consumable boost's numbers (AR-0147). */
 const boost = z.strictObject({
   kg: z.number().positive(),
@@ -3092,6 +3102,146 @@ export const tuning = defineTuning({
       description:
         "The A.R.I. Standard Protocols (0060 R3): kg of standard ore per kg made (decent for NT-7 and NT-8, a little worse than a good Process's 5 and 10; crude for NT-9, 3× a good Process's 40, the same ratio as the stranding protocol on residual ore) and how much slower than a production run they are.",
       source: { question: 'Q91' },
+    }),
+  },
+  fabrication: {
+    recipes: entry({
+      schema: z.array(
+        z.strictObject({
+          id: z.string().regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/),
+          name: z.string().min(1),
+          inputs: z.record(z.string(), z.number().positive()),
+          output: z.strictObject({ id: z.string(), kg: z.number().positive() }),
+          time: GameDurationSchema,
+          facility: z.enum(['vessel', 'fabricator']),
+        }),
+      ),
+      value: [
+        // Refined materials (Mining and Refining).
+        recipe('water', 'Melt and filter Water Ice', { 'water-ice': 10 }, ['water', 9], 4),
+        recipe('iron', 'Smelt Iron Ore', { 'iron-ore': 10 }, ['iron', 6], 8),
+        recipe(
+          'iron-from-regolith',
+          'Extract Iron from Regolith',
+          { regolith: 20 },
+          ['iron', 2],
+          12,
+        ),
+        recipe('steel', 'Make Steel from Iron and Carbon', { iron: 6, carbon: 1 }, ['steel', 6], 8),
+        recipe(
+          'steel-from-ore',
+          'Smelt Steel straight from Iron Ore (crude)',
+          { 'iron-ore': 16 },
+          ['steel', 5],
+          15,
+        ),
+        recipe('aluminum', 'Refine and smelt Bauxite', { bauxite: 10 }, ['aluminum', 4], 15),
+        recipe('copper', 'Smelt Copper Ore', { 'copper-ore': 10 }, ['copper', 5], 8),
+        recipe(
+          'carbon',
+          'Reduce Carbon Dioxide to Carbon',
+          { 'carbon-dioxide': 10 },
+          ['carbon', 2],
+          8,
+        ),
+        recipe('carbon-from-graphite', 'Purify Graphite', { graphite: 5 }, ['carbon', 4], 5),
+        recipe(
+          'silicon',
+          'Reduce Silica Sand with Carbon',
+          { 'silica-sand': 10, carbon: 2 },
+          ['silicon', 4],
+          8,
+        ),
+        recipe(
+          'silicon-from-regolith',
+          'Extract Silicon from Regolith',
+          { regolith: 20 },
+          ['silicon', 3],
+          15,
+        ),
+        recipe('glass', 'Melt Silica Sand into Glass', { 'silica-sand': 10 }, ['glass', 8], 6),
+        recipe('lead', 'Smelt Galena', { galena: 10 }, ['lead', 6], 8),
+        recipe(
+          'sintered-bricks',
+          'Sinter Regolith into bricks',
+          { regolith: 10 },
+          ['sintered-bricks', 8],
+          6,
+        ),
+        recipe(
+          'coolants-from-water',
+          'Blend Coolant from Water',
+          { water: 10 },
+          ['coolants', 5],
+          15,
+        ),
+        recipe('coolants', 'Blend Coolant from Ammonia', { ammonia: 6 }, ['coolants', 5], 6),
+        recipe(
+          'coolants-from-phase-ice',
+          'Blend Coolant from Phase Ice',
+          { 'phase-ice': 3 },
+          ['coolants', 3],
+          4,
+        ),
+        recipe(
+          'stainless-steel',
+          'Alloy Stainless Steel',
+          { iron: 6, chromium: 2, nickel: 1 },
+          ['stainless-steel', 8],
+          10,
+          'fabricator',
+        ),
+        // Components (Engineering).
+        recipe(
+          'structural-frame',
+          'Build a Structural Frame',
+          { steel: 20, aluminum: 10 },
+          ['structural-frame', 25],
+          30,
+        ),
+        recipe('wiring', 'Draw Copper Wiring', { copper: 5 }, ['wiring', 5], 8),
+        recipe(
+          'circuit-boards',
+          'Make Circuit Boards',
+          { copper: 2, silicon: 2, glass: 1 },
+          ['circuit-boards', 4],
+          20,
+        ),
+        recipe(
+          'coolant-systems',
+          'Build Coolant Systems',
+          { coolants: 10, copper: 4 },
+          ['coolant-systems', 12],
+          20,
+        ),
+        recipe('shielding', 'Cast Lead Shielding', { lead: 30 }, ['shielding', 30], 15),
+        recipe(
+          'shielding-from-ice',
+          'Pack Water Ice Shielding',
+          { 'water-ice': 120 },
+          ['shielding', 60],
+          10,
+        ),
+        recipe(
+          'shielding-from-bricks',
+          'Lay Sintered Brick Shielding',
+          { 'sintered-bricks': 60 },
+          ['shielding', 40],
+          30,
+        ),
+        recipe(
+          'machinery',
+          'Build Machinery',
+          { steel: 10, copper: 3, lubricants: 1 },
+          ['machinery', 12],
+          25,
+          'fabricator',
+        ),
+      ],
+      unit: 'amount',
+      description:
+        'Recipes for refined materials and components (0060 40j, materials.md): kg in, kg out, game days a batch takes before department factors (4 to 30, about 15 minutes to 2 real hours), and the facility (the vessel, or a Fabricator at a holding, 0069). Refined materials are made by Mining and Refining, components by Engineering; where a material has more than one product or route the Commander picks the recipe. The jump drive repairs’ materials can all be made on the vessel from what every arrival system guarantees (the crude Steel and the Regolith Silicon routes need no carbon; Coolant blends from water, 0088).',
+      source: { question: 'Q99' },
     }),
   },
   favor: {

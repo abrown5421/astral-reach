@@ -6,7 +6,7 @@
 | Epic | E18 Combat |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0181](AR-0181-forces-model.md), [AR-0160](AR-0160-recipes-and-fabrication.md) |
+| Depends on | [AR-0181](AR-0181-forces-model.md), [AR-0160](done/AR-0160-recipes-and-fabrication.md) |
 | Canon | [0089](../lore/decisions/0089-forces-and-battle-log.md), [0059](../lore/decisions/0059-combat.md) |
 | Branch | `feat-ar-0184-ground-units-and-kits` |
 | PR | |

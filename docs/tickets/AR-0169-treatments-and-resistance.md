@@ -6,7 +6,7 @@
 | Epic | E16 Crew survival |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0168](AR-0168-disease-and-outbreaks.md), [AR-0160](AR-0160-recipes-and-fabrication.md) |
+| Depends on | [AR-0168](AR-0168-disease-and-outbreaks.md), [AR-0160](done/AR-0160-recipes-and-fabrication.md) |
 | Canon | [0040](../lore/decisions/0040-food-medicine-logistics.md), [0041](../lore/decisions/0041-disease-and-medicine.md), [0074](../lore/decisions/0074-master-material-list.md) |
 | Branch | `feat-ar-0169-treatments-and-resistance` |
 | PR | |
