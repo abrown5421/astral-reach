@@ -166,6 +166,7 @@ describe('outside local and test', () => {
         'nutrillium-incident',
         'containment-lining-worn',
         'injury-course',
+        'outbreak-course',
         'food-runs-out',
         'starvation',
         'rationing',
@@ -192,6 +193,7 @@ describe('outside local and test', () => {
         'build-component',
         'hunt',
         'treat-injuries',
+        'treat-outbreak',
         'survey-species',
       ]);
       expect(Object.keys(rules.views.parts).sort()).toEqual([
