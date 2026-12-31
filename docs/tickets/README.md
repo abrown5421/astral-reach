@@ -95,7 +95,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 
 ### Backlog
 - [AR-0161](AR-0161-refinery-and-materials-ui.md) — Refinery and materials UI (E15)
-- [AR-0162](AR-0162-materials-tests-and-scenario.md) — Materials tests and scenario (E15)
 - [AR-0163](AR-0163-starting-manifest.md) — Starting manifest (E16)
 - [AR-0164](AR-0164-food.md) — Food (E16)
 - [AR-0165](AR-0165-cryo-and-waking.md) — Cryostasis and waking (E16)
@@ -306,6 +305,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0162](done/AR-0162-materials-tests-and-scenario.md) — Materials tests and scenario (E15)
 - [AR-0160](done/AR-0160-recipes-and-fabrication.md) — Recipes and fabrication (E15)
 - [AR-0159](done/AR-0159-processes-and-production.md) — Processes and production (E15)
 - [AR-0158](done/AR-0158-test-batches.md) — Test batches (E15)
