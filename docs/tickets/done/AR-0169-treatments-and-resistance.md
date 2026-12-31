@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E16 Crew survival |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0168](done/AR-0168-disease-and-outbreaks.md), [AR-0160](done/AR-0160-recipes-and-fabrication.md) |
-| Canon | [0040](../lore/decisions/0040-food-medicine-logistics.md), [0041](../lore/decisions/0041-disease-and-medicine.md), [0074](../lore/decisions/0074-master-material-list.md) |
+| Depends on | [AR-0168](AR-0168-disease-and-outbreaks.md), [AR-0160](AR-0160-recipes-and-fabrication.md) |
+| Canon | [0040](../../lore/decisions/0040-food-medicine-logistics.md), [0041](../../lore/decisions/0041-disease-and-medicine.md), [0074](../../lore/decisions/0074-master-material-list.md) |
 | Branch | `feat-ar-0169-treatments-and-resistance` |
-| PR | |
+| PR | [#227](https://github.com/abrown5421/astral-reach/pull/227) |
 
 ## Context
 
@@ -22,7 +22,7 @@ Treatments unlock through research; resistance is permanent and civilization-wid
 3. Resistance: five levels per infection type, civilization-wide, permanent.
 4. Standing medical orders craft Medpacs when stock runs out.
 5. Numbers are provisional entries in the tuning module tagged **Q95** (AR-0004).
-6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
