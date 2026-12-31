@@ -13,6 +13,7 @@ import type { CommanderId, CommanderStart, GalaxyState } from '../galaxy/index.j
 import { ensureNeglectWatch } from '../neglect/index.js';
 import { NUTRILLIUM_PART } from '../nutrillium/part.js';
 import type { Rng } from '../rng/index.js';
+import { MANIFEST_PART } from '../survival/part.js';
 
 /** What a starting part is given for the Commander being added. */
 export interface StartingContext {
@@ -88,4 +89,6 @@ export const STARTING_PARTS = defineStartingParts([
   DEPARTMENTS_PART,
   FAVOR_PART,
   NUTRILLIUM_PART,
+  // After the Nutrillium stock: the manifest balances against its NT-8 and NT-9 (AR-0163).
+  MANIFEST_PART,
 ]);

@@ -85,7 +85,8 @@ describe('a test batch (0060 40a, R4)', () => {
     expect(record[0]?.shares).toEqual(expected.spectrum.map((l) => l.share));
     // The target behavior goes to the stock.
     const nt7 = expected.spectrum.find((l) => l.behavior === 'nt-7')?.kg ?? 0;
-    expect(stockAt(nutrilliumOf(done.state, 'a'), done.end)['nt-7']).toBeCloseTo(nt7, 3);
+    const before = stockAt(nutrilliumOf(state, 'a'), T0)['nt-7'];
+    expect(stockAt(nutrilliumOf(done.state, 'a'), done.end)['nt-7']).toBeCloseTo(before + nt7, 3);
   });
 
   it('needs the ore in the hold, 2–5 kg of it', () => {

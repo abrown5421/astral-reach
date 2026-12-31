@@ -42,6 +42,7 @@ import {
   saveProcess,
   testBatchKind,
 } from '../refining/index.js';
+import { manifestViewPart } from '../survival/index.js';
 import {
   CREW_COMMANDS,
   HEAD_COMMANDS,
@@ -285,6 +286,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       refinery: refineryViewPart,
       // Recipes for refined materials and components, with what the hold covers (AR-0160).
       fabrication: fabricationViewPart,
+      // The starting manifest and the ship stores (AR-0163).
+      manifest: manifestViewPart,
       ...(dev ? DEV_VIEW_PARTS : {}),
     }),
     eventVisibility: defineEventVisibility({}),

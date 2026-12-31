@@ -1,5 +1,6 @@
 // Nutrillium stock and containment (AR-0146; 0102 N2, 0060 40d): closed-form decay outside
 // containment, incidents only over capacity, venting by command and by standing order.
+import { withoutKey } from '../testing/without-key.js';
 import { describe, expect, it } from 'vitest';
 import type { GalaxyState } from '../galaxy/index.js';
 import { gameRules } from '../rules/index.js';
@@ -54,7 +55,8 @@ describe('starting stock (travel.md)', () => {
       expect(fold).toBeGreaterThanOrEqual(1);
       expect(fold).toBeLessThanOrEqual(3);
       expect(Math.round(burn * 100) / 100).toBe(burn);
-      expect(Object.keys(n.stock).sort()).toEqual(['nt-8', 'nt-9']);
+      // NT-7 comes aboard with the starting manifest (AR-0163).
+      expect(Object.keys(n.stock).sort()).toEqual(['nt-7', 'nt-8', 'nt-9']);
     }
   });
 
@@ -62,7 +64,11 @@ describe('starting stock (travel.md)', () => {
     const state = departmentsGalaxy('nt-start-1', ['a']);
     const stored = nutrilliumOf(state, 'a');
     const before: GalaxyState = { ...state, nutrillium: {} };
-    expect(nutrilliumOf(before, 'a')).toEqual(stored);
+    // The manifest's NT-7 isn't part of the Nutrillium roll (AR-0163).
+    expect(nutrilliumOf(before, 'a')).toEqual({
+      ...stored,
+      stock: withoutKey(stored.stock, 'nt-7'),
+    });
   });
 });
 

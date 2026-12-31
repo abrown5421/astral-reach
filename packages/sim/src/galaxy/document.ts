@@ -45,12 +45,13 @@ import {
   GalaxyStateV29Schema,
   GalaxyStateV30Schema,
   GalaxyStateV31Schema,
+  GalaxyStateV32Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 31,
+  currentVersion: 32,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -84,6 +85,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     29: GalaxyStateV29Schema,
     30: GalaxyStateV30Schema,
     31: GalaxyStateV31Schema,
+    32: GalaxyStateV32Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -349,6 +351,13 @@ export const GALAXY_DOCUMENT = defineDocumentType({
       ...doc,
       schemaVersion: 31 as const,
       refinery: {},
+    })),
+    // 31 → 32 (AR-0163): Commanders gain ship stores. No entry means the stores their manifest
+    // rolled, as of when they joined (storesOf), so every Commander starts with none stored.
+    31: migration(GalaxyStateV31Schema, GalaxyStateV32Schema, (doc) => ({
+      ...doc,
+      schemaVersion: 32 as const,
+      stores: {},
     })),
   },
 });

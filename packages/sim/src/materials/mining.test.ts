@@ -196,7 +196,7 @@ describe('mining a deposit (0038 67g)', () => {
 
   it('loads only what fits; refuses to start with the hold full', () => {
     const { state, site } = atDeposit('mine-full', (d) => d.material === 'iron-ore');
-    const nearlyFull = loadCargo(state, 'a', 'basalt', 1995).state;
+    const nearlyFull = loadCargo({ ...state, stockpiles: {} }, 'a', 'basalt', 1995).state;
     const done = finish(must(world, nearlyFull, mine(site), T0).state);
     expect(cargoAmount(done.state, 'a', 'iron-ore')).toBeCloseTo(5, 3);
     expect(faceAt(done.state, site, done.end)).toBeCloseTo(fullFace(site) - 5, 3);

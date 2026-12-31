@@ -1,0 +1,15 @@
+// The manifest starting part (AR-0163): the vessel's kit, rolled from the Commander's seed after
+// the Nutrillium stock (whose NT-8 and NT-9 it balances against), then stowed aboard.
+
+import type { StartingPart } from '../commanders/starting-state.js';
+import { nutrilliumOf } from '../nutrillium/index.js';
+import { MANIFEST_PART_ID, rollManifest, stowManifest } from './manifest.js';
+
+export const MANIFEST_PART: StartingPart = {
+  id: MANIFEST_PART_ID,
+  apply: (state, { commanderId, now, rng }) => {
+    const { stock } = nutrilliumOf(state, commanderId);
+    const kit = rollManifest({ nt8: stock['nt-8'] ?? 0, nt9: stock['nt-9'] ?? 0 }, rng);
+    return stowManifest(state, commanderId, kit, now);
+  },
+};

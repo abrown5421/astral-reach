@@ -102,7 +102,8 @@ describe('upgrading the drive (0056 38f, 0066)', () => {
     state = dev(state, { type: 'grant-dev-materials', material: 'cobalt-ore', amount: 50 });
     state = dev(state, { type: 'grant-dev-materials', material: 'nickel-ore', amount: 80 });
     state = must(world, state, upgrade, T0).state;
-    expect(cargoOf(state, 'a')).toEqual({ 'cobalt-ore': 10 });
+    expect(cargoOf(state, 'a')['cobalt-ore']).toBe(10);
+    expect(cargoOf(state, 'a')['nickel-ore']).toBeUndefined();
     const again = send(world, state, upgrade, T0);
     expect(again.ok).toBe(false);
     const done = advance(world, state, T0 + 3 * MS_PER_DAY);
