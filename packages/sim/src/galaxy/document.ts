@@ -38,12 +38,13 @@ import {
   GalaxyStateV22Schema,
   GalaxyStateV23Schema,
   GalaxyStateV24Schema,
+  GalaxyStateV25Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 24,
+  currentVersion: 25,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -70,6 +71,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     22: GalaxyStateV22Schema,
     23: GalaxyStateV23Schema,
     24: GalaxyStateV24Schema,
+    25: GalaxyStateV25Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -286,6 +288,13 @@ export const GALAXY_DOCUMENT = defineDocumentType({
           ),
         ]),
       ),
+    })),
+    // 24 → 25 (AR-0146): galaxies gain each Commander's Nutrillium. Commanders already there keep
+    // their starting stock, rolled from their seed when read, so it starts empty.
+    24: migration(GalaxyStateV24Schema, GalaxyStateV25Schema, (doc) => ({
+      ...doc,
+      schemaVersion: 25 as const,
+      nutrillium: {},
     })),
   },
 });

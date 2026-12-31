@@ -11,6 +11,7 @@ import { DEPARTMENTS_PART } from '../departments/part.js';
 import { FAVOR_PART } from '../favor/part.js';
 import type { CommanderId, CommanderStart, GalaxyState } from '../galaxy/index.js';
 import { ensureNeglectWatch } from '../neglect/index.js';
+import { NUTRILLIUM_PART } from '../nutrillium/part.js';
 import type { Rng } from '../rng/index.js';
 
 /** What a starting part is given for the Commander being added. */
@@ -86,4 +87,5 @@ export const STARTING_PARTS = defineStartingParts([
   NEGLECT_WATCH_PART,
   DEPARTMENTS_PART,
   FAVOR_PART,
+  NUTRILLIUM_PART,
 ]);

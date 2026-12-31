@@ -245,6 +245,8 @@ describe('the dev task kinds and the view (AR-0102)', () => {
       'send-relief',
       'abdicate',
       'name-body',
+      'vent-nutrillium',
+      'set-vent-order',
       'retire-command',
     ]);
     expect(Object.keys(gameRules({ dev: false }).tasks.kinds)).toEqual([

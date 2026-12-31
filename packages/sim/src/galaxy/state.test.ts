@@ -54,6 +54,7 @@ describe('a new galaxy state', () => {
       knowledge: {},
       artifacts: {},
       scans: {},
+      nutrillium: {},
     });
   });
 
@@ -112,6 +113,7 @@ describe('what is stored', () => {
         'knowledge',
         'artifacts',
         'scans',
+        'nutrillium',
       ].sort(),
     );
   });
@@ -196,6 +198,16 @@ describe('the galaxy document type', () => {
         templateVersion: 1,
         enrollment: { status: 'closed', windowEndsAt: NOW, closedAt: NOW },
       },
+    });
+  });
+
+  it('migrates a version 24 galaxy to version 25, with no stored Nutrillium (AR-0146)', () => {
+    const v24 = withoutKey(createGalaxyState(seed, 1, NOW), 'nutrillium');
+    const migrated = migrate(GALAXY_DOCUMENT, { ...v24, schemaVersion: 24 });
+    expect(migrated).toEqual({
+      ok: true,
+      fromVersion: 24,
+      value: { ...v24, schemaVersion: GALAXY_DOCUMENT.currentVersion, nutrillium: {} },
     });
   });
 
