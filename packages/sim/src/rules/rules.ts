@@ -25,6 +25,12 @@ import {
 import { STARTING_PARTS, type StartingParts } from '../commanders/index.js';
 import { defineCommandRegistry, type CommandRegistry } from '../commands/index.js';
 import {
+  MATERIAL_INPUT,
+  MATERIAL_INPUT_KIND,
+  materialInputs,
+  stockpilesViewPart,
+} from '../materials/index.js';
+import {
   CREW_COMMANDS,
   HEAD_COMMANDS,
   HEAD_TIMER_KINDS,
@@ -82,7 +88,9 @@ import {
   plotCourseKind,
   travelViewPart,
   upgradeJumpDriveKind,
+  upgradeNeeds,
   VESSEL_LOCATION,
+  type JumpDriveHooks,
 } from '../travel/index.js';
 import { galaxyNameTexts } from '../space/galaxy-name.js';
 import { ARTIFACT_REGISTRY, artifactsViewPart } from '../artifacts/index.js';
@@ -129,6 +137,11 @@ export interface GameRules {
   readonly measures: MeasureProviders;
 }
 
+/** Jump drive upgrades take their materials from the cargo hold (AR-0154). */
+const MATERIAL_DRIVE_HOOKS: JumpDriveHooks = Object.freeze({
+  materials: (stage: number) => materialInputs(upgradeNeeds(stage).materials),
+});
+
 /** The rules the game plays by; with `dev`, the dev commands, timers, view parts and actions too. */
 export function gameRules(options: { readonly dev: boolean }): GameRules {
   const { dev } = options;
@@ -152,17 +165,19 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       lineContainmentKind(),
       // Courses within a system, on NT-8 or the Conventional Thrusters (AR-0148).
       plotCourseKind(location),
-      // Jump drive stages (AR-0149); materials are taken from E15.
-      upgradeJumpDriveKind(),
+      // Jump drive stages (AR-0149), taking their materials from the cargo hold (AR-0154).
+      upgradeJumpDriveKind(MATERIAL_DRIVE_HOOKS),
       // Jumps between systems on NT-9 (AR-0150).
       jumpKind(),
       // The crude protocol on residual ore: the stranding way out until mining (AR-0151, E15).
       refineResidualOreKind(),
       ...(dev ? DEV_TASK_KINDS : []),
     ],
-    // Tasks take NT by behavior (AR-0146) and a system's residual ore (AR-0151).
+    // Tasks take NT by behavior (AR-0146), a system's residual ore (AR-0151) and materials from
+    // the cargo hold (AR-0154).
     inputs: {
       [NUTRILLIUM_INPUT_KIND]: NUTRILLIUM_INPUT,
+      [MATERIAL_INPUT_KIND]: MATERIAL_INPUT,
       [RESIDUAL_ORE_INPUT_KIND]: RESIDUAL_ORE_INPUT,
     },
   });
@@ -238,6 +253,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       travel: travelViewPart(location),
       // The jump drive: stage, range, damaged parts, the next stage (AR-0149).
       jumpDrive: jumpDriveViewPart,
+      // The cargo hold: materials aboard, capacity and what's free (AR-0154).
+      stockpiles: stockpilesViewPart,
       ...(dev ? DEV_VIEW_PARTS : {}),
     }),
     eventVisibility: defineEventVisibility({}),

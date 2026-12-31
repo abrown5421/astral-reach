@@ -8,8 +8,8 @@
 //
 // Repaired, the drive is at stage 1 (15 ly). Engineering upgrades it to 50, 250 and 1,000 ly, each
 // stage needing a milestone (5, 10, 15), an Engineering level and materials, rarer at each stage
-// and invented ones for stage 4 (Zephyrium, Hadalite). The materials are data until the materials
-// catalog (AR-0154, E15) gives tasks a way to take them.
+// and invented ones for stage 4 (Zephyrium, Hadalite). The game rules take the materials from the
+// cargo hold (AR-0154) through the hooks.
 
 import { z } from 'zod';
 import {
@@ -95,11 +95,11 @@ export function stageMilestone(stage: number): { readonly number: number; readon
 
 /** What later systems supply to the drive. */
 export interface JumpDriveHooks {
-  /** What an upgrade to `stage` takes from stores: the materials catalog wires this (E15). */
+  /** What an upgrade to `stage` takes from stores: the game rules take it from the cargo hold. */
   readonly materials: (stage: number) => readonly TaskInput[];
 }
 
-/** Until materials can be taken (AR-0154, E15), upgrades take none: the needs are data. */
+/** Upgrades that take nothing: for tests of the drive alone. */
 export const NO_JUMP_DRIVE_HOOKS: JumpDriveHooks = Object.freeze({ materials: () => [] });
 
 /** Why the drive can't be upgraded now, or undefined if it can. */

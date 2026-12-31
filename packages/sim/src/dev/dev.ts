@@ -58,6 +58,7 @@ import {
 } from '../milestones/index.js';
 import { viewPart } from '../views/index.js';
 import { setDevMilestoneFacts } from './dev-milestone-facts.js';
+import { grantDevMaterials } from './dev-materials.js';
 import { grantDevNutrillium } from './dev-nutrillium.js';
 import { repairDevJumpDrive } from './dev-travel.js';
 
@@ -283,6 +284,7 @@ export const DEV_ACTIONS = defineActionRegistry('dev', [
   fallDevCivilization,
   grantDevNutrillium,
   repairDevJumpDrive,
+  grantDevMaterials,
 ]);
 
 export const DevNotesPartSchema = z.strictObject({

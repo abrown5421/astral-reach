@@ -4,13 +4,7 @@
 // description, and the numbers question it belongs to until a decision settles it. Values that
 // change generation belong to the generator version (AR-0006).
 
-import {
-  gameDays,
-  gameMinutes,
-  gameMonths,
-  gameYears,
-  GameDurationSchema,
-} from '../time/index.js';
+import { gameDays, gameMinutes, gameMonths, gameYears, GameDurationSchema } from '../time/index.js';
 import { z } from 'zod';
 import { ARCHETYPE_VALUES, ArchetypeTableSchema } from './archetypes.js';
 import { defineTuning, entry } from './define.js';
@@ -2783,6 +2777,16 @@ export const tuning = defineTuning({
       description:
         'How long one batch of residual ore takes through the crude protocol, before crew, heads and morale (about a real day: the cost of stranding is time, 0022).',
       source: { question: 'Q103' },
+    }),
+  },
+  materials: {
+    cargoCapacity: entry({
+      schema: z.tuple([z.number().positive(), z.number().positive()]),
+      value: [2000, 5000],
+      unit: 'amount',
+      description:
+        "How much the vessel's cargo hold carries, in kg, at cargo tiers 1 and 2 (0038 67h: kept light; milestone 2 brings more cargo, 0066). NT isn't cargo: it's held in containment.",
+      source: { question: 'Q99' },
     }),
   },
   favor: {
