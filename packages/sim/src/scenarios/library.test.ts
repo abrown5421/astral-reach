@@ -36,6 +36,8 @@ describe('the scenario library', () => {
       if (!run.ok) throw new Error(`${name}: ${run.error.message}`);
       expect(run.scenario.name, 'the name matches the file name').toBe(name);
     },
+    // Scenarios that survey generate whole systems: slow when every project tests at once.
+    30_000,
   );
 
   it('gives every scenario its own seed (the galaxy ID comes from the seed)', () => {

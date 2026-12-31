@@ -6,7 +6,7 @@
 | Epic | E15 Mining, refining and materials |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0154](AR-0154-materials-catalog.md) |
+| Depends on | [AR-0154](done/AR-0154-materials-catalog.md) |
 | Canon | [0038](../lore/decisions/0038-resources-and-materials.md), [0074](../lore/decisions/0074-master-material-list.md) |
 | Branch | `feat-ar-0160-recipes-and-fabrication` |
 | PR | |

@@ -5,6 +5,7 @@ import { applyAction } from '../actions/index.js';
 import { DEV_ACTIONS } from '../dev/index.js';
 import type { GalaxyState } from '../galaxy/index.js';
 import { gameRules } from '../rules/index.js';
+import { cargoOf } from '../materials/index.js';
 import { MATERIAL_IDS } from '../space/materials.js';
 import { localStarChart } from '../survey/star-chart.js';
 import {
@@ -93,7 +94,15 @@ describe('upgrading the drive (0056 38f, 0066)', () => {
     expect(unskilled.ok || unskilled.rejection.message).toBe('Stage 2 needs Engineering level 2.');
 
     state = withEngineering(state, 2);
+    // The upgrade takes its materials from the cargo hold (AR-0154), and gives them back on cancel.
+    const empty = send(world, state, upgrade, T0);
+    expect(empty.ok || empty.rejection.message).toBe(
+      'Not enough Cobalt Ore for Jump Drive Upgrade.',
+    );
+    state = dev(state, { type: 'grant-dev-materials', material: 'cobalt-ore', amount: 50 });
+    state = dev(state, { type: 'grant-dev-materials', material: 'nickel-ore', amount: 80 });
     state = must(world, state, upgrade, T0).state;
+    expect(cargoOf(state, 'a')).toEqual({ 'cobalt-ore': 10 });
     const again = send(world, state, upgrade, T0);
     expect(again.ok).toBe(false);
     const done = advance(world, state, T0 + 3 * MS_PER_DAY);

@@ -192,6 +192,7 @@ describe('outside local and test', () => {
         'report',
         'self',
         'starChart',
+        'stockpiles',
         'travel',
         'unlocks',
       ]);

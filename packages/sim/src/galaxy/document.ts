@@ -42,12 +42,13 @@ import {
   GalaxyStateV26Schema,
   GalaxyStateV27Schema,
   GalaxyStateV28Schema,
+  GalaxyStateV29Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 28,
+  currentVersion: 29,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -78,6 +79,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     26: GalaxyStateV26Schema,
     27: GalaxyStateV27Schema,
     28: GalaxyStateV28Schema,
+    29: GalaxyStateV29Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -322,6 +324,13 @@ export const GALAXY_DOCUMENT = defineDocumentType({
       ...doc,
       schemaVersion: 28 as const,
       residualOre: {},
+    })),
+    // 28 → 29 (AR-0154): Commanders gain stockpiles. Nothing could be stored before, so every
+    // Commander starts with none, which is what no entry means.
+    28: migration(GalaxyStateV28Schema, GalaxyStateV29Schema, (doc) => ({
+      ...doc,
+      schemaVersion: 29 as const,
+      stockpiles: {},
     })),
   },
 });

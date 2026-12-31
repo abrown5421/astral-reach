@@ -33,6 +33,7 @@ import { CommanderIdSchema, type CommanderId } from './ids.js';
 import { CommanderKnowledgeSchema } from '../survey/schema.js';
 import { CommanderNutrilliumSchema } from '../nutrillium/schema.js';
 import { JumpDriveSchema } from '../travel/drive-schema.js';
+import { CommanderStockpilesSchema } from '../materials/stockpile-schema.js';
 import { ResidualOreSchema } from '../travel/residual-schema.js';
 import { VesselSchema } from '../travel/schema.js';
 import { SeedSchema, seedToHex } from '../seed/index.js';
@@ -419,8 +420,18 @@ export const GalaxyStateV28Schema = GalaxyStateV27Schema.extend({
   residualOre: z.record(z.string(), ResidualOreSchema),
 });
 
+/**
+ * Version 29 (AR-0154): each Commander's stockpiles of materials, for now the vessel's cargo hold.
+ * Otherwise the same as version 28.
+ */
+export const GalaxyStateV29Schema = GalaxyStateV28Schema.extend({
+  schemaVersion: z.literal(29),
+  /** Each Commander's stockpiles once something is stored; a Commander with no entry has none. */
+  stockpiles: z.record(CommanderIdSchema, CommanderStockpilesSchema),
+});
+
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV28Schema;
+export const GalaxyStateSchema = GalaxyStateV29Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -457,7 +468,7 @@ export function createGalaxyState(
     enrollment = { status: 'closed', windowEndsAt: now, closedAt: now },
   } = options;
   return GalaxyStateSchema.parse({
-    schemaVersion: 28,
+    schemaVersion: 29,
     generatorVersion,
     templateVersion,
     galaxyId,
@@ -484,6 +495,7 @@ export function createGalaxyState(
     vessels: {},
     jumpDrives: {},
     residualOre: {},
+    stockpiles: {},
   });
 }
 

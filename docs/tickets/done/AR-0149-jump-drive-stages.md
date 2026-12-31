@@ -6,7 +6,7 @@
 | Epic | E14 Travel and Nutrillium |
 | Status | Done |
 | Size | M |
-| Depends on | [AR-0113](AR-0113-unlock-registry.md), [AR-0154](../AR-0154-materials-catalog.md) |
+| Depends on | [AR-0113](AR-0113-unlock-registry.md), [AR-0154](AR-0154-materials-catalog.md) |
 | Canon | [0056](../../lore/decisions/0056-jump-drive-repair.md), [0066](../../lore/decisions/0066-milestones.md) |
 | Branch | `feat-ar-0149-jump-drive-stages` |
 | PR | [#205](https://github.com/abrown5421/astral-reach/pull/205) |

@@ -6,7 +6,7 @@
 | Epic | E21 Colonies and structures |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0154](AR-0154-materials-catalog.md) |
+| Depends on | [AR-0154](done/AR-0154-materials-catalog.md) |
 | Canon | [0069](../lore/decisions/0069-structures-and-colony-building.md) |
 | Branch | `feat-ar-0211-structures-catalog` |
 | PR | |
