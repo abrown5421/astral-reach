@@ -2927,6 +2927,77 @@ export const tuning = defineTuning({
       source: { question: 'Q103' },
     }),
   },
+  refining: {
+    landscape: entry({
+      schema: z.strictObject({
+        peaks: z.strictObject({
+          'nt-7': z.number().int().min(1).max(4),
+          'nt-8': z.number().int().min(1).max(4),
+          'nt-9': z.number().int().min(1).max(4),
+        }),
+        width: z.strictObject({
+          'nt-7': z.number().positive(),
+          'nt-8': z.number().positive(),
+          'nt-9': z.number().positive(),
+          unstable: z.number().positive(),
+        }),
+        background: z.number().min(0),
+        edgeBackground: z.number().min(0),
+        dirtySpill: z.number().min(0),
+        cleanBackground: z.number().min(0).max(1),
+        peakThreshold: z.number().min(0).max(1),
+        offPeak: z.number().min(0).max(1),
+        efficiency: z.strictObject({
+          'high-yield': z.number().positive(),
+          fast: z.number().positive(),
+          clean: z.number().positive(),
+          dirty: z.number().positive(),
+        }),
+        timeFactor: z.strictObject({
+          'high-yield': z.number().positive(),
+          fast: z.number().positive(),
+          clean: z.number().positive(),
+          dirty: z.number().positive(),
+        }),
+        orePer: z.strictObject({
+          'nt-7': z.number().positive(),
+          'nt-8': z.number().positive(),
+          'nt-9': z.number().positive(),
+          unstable: z.number().positive(),
+        }),
+      }),
+      value: {
+        peaks: { 'nt-7': 3, 'nt-8': 3, 'nt-9': 2 },
+        width: { 'nt-7': 1.6, 'nt-8': 1.6, 'nt-9': 0.6, unstable: 1 },
+        background: 0.02,
+        edgeBackground: 0.05,
+        dirtySpill: 0.5,
+        cleanBackground: 0.25,
+        peakThreshold: 0.5,
+        offPeak: 0.2,
+        efficiency: { 'high-yield': 1.15, fast: 0.75, clean: 1, dirty: 1.05 },
+        timeFactor: { 'high-yield': 1.4, fast: 0.6, clean: 1, dirty: 1 },
+        orePer: { 'nt-7': 4, 'nt-8': 8, 'nt-9': 32, unstable: 4 },
+      },
+      unit: 'amount',
+      description:
+        "The refining landscape's shape (0060 40a, R1): peaks per stable behavior (each a different variant), how far each reaches in steps (broad NT-7 and NT-8, narrow NT-9; the unstable behaviors sit at the edges, one each), the background every behavior gets (more for unstable ones at edge settings), how much a dirty peak spills into its byproduct, how a clean peak quiets the background, how strong a peak must be to set the run's variant, how well off-peak settings convert, each variant's ore efficiency and time, and kg of standard ore per kg at a peak before its spectrum share (so a good Process takes about 5, 10 and 40 kg per kg of NT-7, NT-8 and NT-9, 0060 40b).",
+      source: { question: 'Q91' },
+    }),
+    gradeOre: entry({
+      schema: z.strictObject({
+        residual: z.number().positive(),
+        poor: z.number().positive(),
+        standard: z.number().positive(),
+        rich: z.number().positive(),
+      }),
+      value: { residual: 3, poor: 1.5, standard: 1, rich: 0.75 },
+      unit: 'multiplier',
+      description:
+        'How much ore a grade needs compared with standard (0060 40c: residual is about 3×). Grade changes only how much ore is needed (R6).',
+      source: { question: 'Q91' },
+    }),
+  },
   favor: {
     restPoints: entry({
       schema: z.strictObject({

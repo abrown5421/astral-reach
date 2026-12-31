@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0157](AR-0157-refining-landscape.md) — Refining landscape (E15)
 
 ### In review
 *(none)*
@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0157](AR-0157-refining-landscape.md) — Refining landscape (E15)
 - [AR-0158](AR-0158-test-batches.md) — Test batches (E15)
 - [AR-0159](AR-0159-processes-and-production.md) — Processes and production (E15)
 - [AR-0160](AR-0160-recipes-and-fabrication.md) — Recipes and fabrication (E15)
