@@ -23,6 +23,7 @@ import {
   type DepositPlace,
   type Region,
 } from '../space/index.js';
+import { EstimateSchema, type Estimate } from './estimates.js';
 import { lifeOf, toolsOf, type SurveyedSystem } from './generation.js';
 
 /** Hazards that make a region no place to set down a landing party (Q105). */
@@ -60,7 +61,13 @@ export const DetailedFactsSchema = z.strictObject({
     }),
   ),
   deposits: z.array(
-    z.strictObject({ id: z.string(), material: z.string(), place: DepositPlaceViewSchema }),
+    z.strictObject({
+      id: z.string(),
+      material: z.string(),
+      place: DepositPlaceViewSchema,
+      /** How much it holds, as a range that narrows with level and capability (0100 S3). */
+      estimate: EstimateSchema,
+    }),
   ),
   /** Any native life on or around the body. */
   lifeSigns: z.boolean(),
@@ -122,6 +129,7 @@ export function detailedFacts(
   biosphere: Biosphere,
   regions: readonly Region[],
   deposits: readonly Deposit[],
+  estimateOf: (deposit: Deposit) => Estimate,
 ): DetailedFacts {
   return {
     regions: regions.map((r) => ({
@@ -130,7 +138,12 @@ export function detailedFacts(
       climate: r.climate,
       hazards: [...r.hazards],
     })),
-    deposits: deposits.map((d) => ({ id: d.id, material: d.material, place: placeView(d.place) })),
+    deposits: deposits.map((d) => ({
+      id: d.id,
+      material: d.material,
+      place: placeView(d.place),
+      estimate: estimateOf(d),
+    })),
     lifeSigns: biosphere.surface !== null || biosphere.space !== null,
   };
 }

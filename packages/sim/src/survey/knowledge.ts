@@ -5,8 +5,8 @@
 // counts as visited, and a visited or charted system's star and large planets are known.
 
 import type { GalaxyState } from '../galaxy/index.js';
-import { surveyCapabilityTier } from '../milestones/unlocks.js';
 import type { Body } from '../space/index.js';
+import { surveyCapability } from './estimates.js';
 import type { SurveyedSystem } from './generation.js';
 import type { LocationProvider } from './location.js';
 import type { BodyKnowledge, CommanderKnowledge, SurveyLevel, SystemKnowledge } from './schema.js';
@@ -57,9 +57,9 @@ export function updateSystem(
   });
 }
 
-/** The survey capability tier now (0054 8g): from milestones; Science's level adds to it (AR-0135). */
+/** The survey capability tier now (0054 8g): from milestones plus Science's level (AR-0135). */
 export function currentCapability(state: GalaxyState, commanderId: string): number {
-  return surveyCapabilityTier(state, commanderId);
+  return surveyCapability(state, commanderId);
 }
 
 /** The better of two records of one body: the higher level, then the higher capability. */

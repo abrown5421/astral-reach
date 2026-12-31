@@ -72,6 +72,16 @@ export {
   type SurveyLevelKind,
 } from './levels.js';
 export {
+  estimateAmount,
+  EstimateSchema,
+  groupThousands,
+  placement,
+  scienceBonus,
+  spreadFor,
+  surveyCapability,
+  type Estimate,
+} from './estimates.js';
+export {
   biosphereOf,
   DetailedFactsSchema,
   detailedFacts,
