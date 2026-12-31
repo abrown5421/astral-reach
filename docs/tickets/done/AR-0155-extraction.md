@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E15 Mining, refining and materials |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0154](done/AR-0154-materials-catalog.md), [AR-0134](done/AR-0134-survey-levels.md) |
-| Canon | [0038](../lore/decisions/0038-resources-and-materials.md), [0073](../lore/decisions/0073-regrowth.md), [0078](../lore/decisions/0078-puzzle-layers.md), [0100](../lore/decisions/0100-surveying-details.md) |
+| Depends on | [AR-0154](AR-0154-materials-catalog.md), [AR-0134](AR-0134-survey-levels.md) |
+| Canon | [0038](../../lore/decisions/0038-resources-and-materials.md), [0073](../../lore/decisions/0073-regrowth.md), [0078](../../lore/decisions/0078-puzzle-layers.md), [0100](../../lore/decisions/0100-surveying-details.md) |
 | Branch | `feat-ar-0155-extraction` |
-| PR | |
+| PR | [#213](https://github.com/abrown5421/astral-reach/pull/213) |
 
 ## Context
 
@@ -22,7 +22,7 @@ Mining takes ore from deposits. Anyone can mine anywhere.
 3. Shared deposits: other Commanders' mining draws from the same face (a stored change).
 4. Extraction policy: sustainable or strip (feeds regrowth, AR-0156).
 5. Numbers are provisional entries in the tuning module tagged **Q103** (AR-0004).
-6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 

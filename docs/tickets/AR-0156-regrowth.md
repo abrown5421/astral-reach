@@ -6,7 +6,7 @@
 | Epic | E15 Mining, refining and materials |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0155](AR-0155-extraction.md) |
+| Depends on | [AR-0155](done/AR-0155-extraction.md) |
 | Canon | [0073](../lore/decisions/0073-regrowth.md), [0062](../lore/decisions/0062-no-win-audit-floors.md) |
 | Branch | `feat-ar-0156-regrowth` |
 | PR | |
