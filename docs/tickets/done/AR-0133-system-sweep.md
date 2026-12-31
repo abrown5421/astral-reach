@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E13 Exploring and surveying |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0132](done/AR-0132-knowledge-model.md), [AR-0102](done/AR-0102-task-framework.md) |
-| Canon | [0100](../lore/decisions/0100-surveying-details.md) (S2), [0054](../lore/decisions/0054-exploring-a-system.md) (8a) |
+| Depends on | [AR-0132](AR-0132-knowledge-model.md), [AR-0102](AR-0102-task-framework.md) |
+| Canon | [0100](../../lore/decisions/0100-surveying-details.md) (S2), [0054](../../lore/decisions/0054-exploring-a-system.md) (8a) |
 | Branch | `feat-ar-0133-system-sweep` |
-| PR | |
+| PR | [#189](https://github.com/abrown5421/astral-reach/pull/189) |
 
 ## Context
 
@@ -22,7 +22,7 @@ Moons, belts and small bodies aren't known on arrival; they're found by scanning
 3. Detection uses a seeded order per Commander and system, so repeat sweeps find more and results are deterministic.
 4. A readout: what was found, and a hint whether more small bodies may remain.
 5. Numbers are provisional entries in the tuning module tagged **Q105** (AR-0004).
-6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 

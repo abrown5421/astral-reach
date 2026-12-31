@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0133](AR-0133-system-sweep.md) — System Sweep (E13)
+*(none)*
 
 ### In review
 *(none)*
@@ -333,6 +333,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0133](done/AR-0133-system-sweep.md) — System Sweep (E13)
 - [AR-0132](done/AR-0132-knowledge-model.md) — Knowledge model (E13)
 - [AR-0131](done/AR-0131-favor-tests-and-scenario.md) — Favor tests and scenario (E12)
 - [AR-0130](done/AR-0130-favor-and-factions-panel.md) — Favor and factions panel (E12)
