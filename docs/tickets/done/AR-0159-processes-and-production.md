@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E15 Mining, refining and materials |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0158](done/AR-0158-test-batches.md), [AR-0137](done/AR-0137-artifact-framework.md) |
-| Canon | [0060](../lore/decisions/0060-refining.md), [0067](../lore/decisions/0067-hands-on-play.md) |
+| Depends on | [AR-0158](AR-0158-test-batches.md), [AR-0137](AR-0137-artifact-framework.md) |
+| Canon | [0060](../../lore/decisions/0060-refining.md), [0067](../../lore/decisions/0067-hands-on-play.md) |
 | Branch | `feat-ar-0159-processes-and-production` |
-| PR | |
+| PR | [#217](https://github.com/abrown5421/astral-reach/pull/217) |
 
 ## Context
 
@@ -22,7 +22,7 @@ A good set of settings becomes a Process: a tradeable artifact the player just r
 3. A production task runs a Process on ore; standing orders can queue production.
 4. Enclaves that know NT-9 can teach or trade Processes (hook for E27, E28).
 5. Numbers are provisional entries in the tuning module tagged **Q91** (AR-0004).
-6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 

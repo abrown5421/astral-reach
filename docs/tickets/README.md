@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0159](AR-0159-processes-and-production.md) — Processes and production (E15)
+*(none)*
 
 ### In review
 *(none)*
@@ -307,6 +307,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0159](done/AR-0159-processes-and-production.md) — Processes and production (E15)
 - [AR-0158](done/AR-0158-test-batches.md) — Test batches (E15)
 - [AR-0157](done/AR-0157-refining-landscape.md) — Refining landscape (E15)
 - [AR-0156](done/AR-0156-regrowth.md) — Regrowth (E15)
