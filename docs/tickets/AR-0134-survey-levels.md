@@ -6,7 +6,7 @@
 | Epic | E13 Exploring and surveying |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0132](AR-0132-knowledge-model.md), [AR-0102](done/AR-0102-task-framework.md) |
+| Depends on | [AR-0132](done/AR-0132-knowledge-model.md), [AR-0102](done/AR-0102-task-framework.md) |
 | Canon | [0054](../lore/decisions/0054-exploring-a-system.md) (8b–8d), [0100](../lore/decisions/0100-surveying-details.md) (S1) |
 | Branch | `feat-ar-0134-survey-levels` |
 | PR | |

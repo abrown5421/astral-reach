@@ -51,6 +51,7 @@ describe('a new galaxy state', () => {
       favor: {},
       civilizations: {},
       history: [],
+      knowledge: {},
     });
   });
 
@@ -106,6 +107,7 @@ describe('what is stored', () => {
         'favor',
         'civilizations',
         'history',
+        'knowledge',
       ].sort(),
     );
   });

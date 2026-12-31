@@ -6,7 +6,7 @@
 | Epic | E13 Exploring and surveying |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0132](AR-0132-knowledge-model.md), [AR-0113](done/AR-0113-unlock-registry.md) |
+| Depends on | [AR-0132](done/AR-0132-knowledge-model.md), [AR-0113](done/AR-0113-unlock-registry.md) |
 | Canon | [0100](../lore/decisions/0100-surveying-details.md) (S8), [0066](../lore/decisions/0066-milestones.md), [0045](../lore/decisions/0045-ship-to-civilization.md) |
 | Branch | `feat-ar-0142-local-star-chart` |
 | PR | |

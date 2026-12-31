@@ -64,6 +64,7 @@ import {
   type MeasureProviders,
 } from '../milestones/index.js';
 import { galaxyNameTexts } from '../space/galaxy-name.js';
+import { knowledgeViewPart, STAND_IN_LOCATION } from '../survey/index.js';
 import { defineInlineTexts, type InlineTexts } from '../text/index.js';
 import { neglectTimerKinds, NO_HOLDINGS } from '../neglect/index.js';
 import { defineTimerKinds, type TimerKinds } from '../timers/index.js';
@@ -99,6 +100,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
   const { dev } = options;
   // Milestones cap department levels (AR-0113); in dev, `grant-dev-milestone` reaches a cap.
   const levels = MILESTONE_LEVEL_HOOKS;
+  // Where the vessel is: the stand-in keeps it in its arrival system until travel (E14) arrives.
+  const location = STAND_IN_LOCATION;
   // Real task kinds arrive with their epics; the dev drills stand in until then (local and test).
   const tasks = defineTaskSystem({
     kinds: [raiseLevelKind(levels), ...(dev ? DEV_TASK_KINDS : [])],
@@ -157,6 +160,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       favor: FAVOR_VIEW_PART,
       // NPC civilizations from Commanders and the galaxy's history (AR-0128).
       civilizations: CIVILIZATIONS_PART,
+      // What the Commander knows of the systems they've seen: only the facts they've found (AR-0132).
+      knowledge: knowledgeViewPart(location),
       ...(dev ? DEV_VIEW_PARTS : {}),
     }),
     eventVisibility: defineEventVisibility({}),

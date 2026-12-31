@@ -6,7 +6,7 @@
 | Epic | E24 Encounters and diplomacy |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0132](AR-0132-knowledge-model.md), [AR-0150](AR-0150-jumps.md) |
+| Depends on | [AR-0132](done/AR-0132-knowledge-model.md), [AR-0150](AR-0150-jumps.md) |
 | Canon | [0009](../lore/decisions/0009-galaxy-lifecycle-and-encounters.md), [0086](../lore/decisions/0086-distress-beacons.md), [0087](../lore/decisions/0087-chat-safety.md) |
 | Branch | `feat-ar-0240-traces-and-detection` |
 | PR | |
