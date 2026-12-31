@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0171](AR-0171-survival-ui.md) — Survival UI (E16)
+*(none)*
 
 ### In review
 *(none)*
@@ -294,6 +294,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0171](done/AR-0171-survival-ui.md) — Survival UI (E16)
 - [AR-0172](done/AR-0172-survival-tests-and-scenario.md) — Survival tests and scenario (E16)
 - [AR-0170](done/AR-0170-pathogen-puzzle.md) — Pathogen puzzle (E16)
 - [AR-0169](done/AR-0169-treatments-and-resistance.md) — Treatments and resistance (E16)
