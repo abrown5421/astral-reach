@@ -38,6 +38,7 @@ import { rootSeed } from '../seed/index.js';
 import { gameDays } from '../time/index.js';
 import { neglectTimerKinds, NO_HOLDINGS } from '../neglect/index.js';
 import { advanceTo, defineTimerKinds, type TimerKinds } from '../timers/index.js';
+import { CRYO_UPKEEP_TIMER } from '../survival/cryo.js';
 import { FOOD_RUNS_OUT_TIMER, STARVATION_TIMER } from '../survival/food.js';
 import { tuning } from '../tuning/index.js';
 
@@ -174,14 +175,18 @@ export function standInWorld(
 }
 
 /**
- * The galaxy without the food clock's timers (AR-0164): for tests about something else that skip
+ * The galaxy without the food clock's and cryo bay's timers (AR-0164, AR-0165): for tests about
+ * something else that skip
  * days or weeks, or register only their own timer kinds. The food's own tests keep the clock.
  */
 export function withoutFoodClock(state: GalaxyState): GalaxyState {
   return {
     ...state,
     timers: state.timers.filter(
-      (t) => t.kind !== FOOD_RUNS_OUT_TIMER && t.kind !== STARVATION_TIMER,
+      (t) =>
+        t.kind !== FOOD_RUNS_OUT_TIMER &&
+        t.kind !== STARVATION_TIMER &&
+        t.kind !== CRYO_UPKEEP_TIMER,
     ),
   };
 }

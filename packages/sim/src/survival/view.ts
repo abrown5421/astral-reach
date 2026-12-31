@@ -5,7 +5,9 @@ import { z } from 'zod';
 import type { GalaxyState } from '../galaxy/index.js';
 import { materialName } from '../materials/index.js';
 import { viewPart } from '../views/index.js';
+import { cryoPerMonth, nextUpkeepAt, nt7RunsOutAt } from './cryo.js';
 import { awakeHeadcount, foodAt, foodRate, foodRunsOutAt } from './food.js';
+import { passengersOf } from './passengers.js';
 import { manifestValue, startingManifest, storesOf } from './manifest.js';
 
 const StoresSchema = z.strictObject({
@@ -42,6 +44,19 @@ export const ManifestPartSchema = z.strictObject({
     runsOutAt: z.number().int().nullable(),
     rationing: z.boolean(),
   }),
+  /** The passengers and the NT-7 clock (AR-0165). */
+  passengers: z.strictObject({
+    cryo: z.number().int().min(0),
+    awake: z.number().int().min(0),
+    /** The standing wake order: how many to wake each game month when food covers them. */
+    wakeOrder: z.number().int().min(0),
+    /** kg of NT-7 a game month for everyone asleep. */
+    nt7PerMonth: z.number().min(0),
+    /** When the cryo bay next takes its month of NT-7 (epoch ms), or null if no one is asleep. */
+    nextUpkeepAt: z.number().int().nullable(),
+    /** When the NT-7 stops covering everyone asleep (epoch ms), or null if no one is asleep. */
+    nt7RunsOutAt: z.number().int().nullable(),
+  }),
 });
 export type ManifestPart = z.infer<typeof ManifestPartSchema>;
 
@@ -53,6 +68,7 @@ export function manifestPart(state: GalaxyState, commanderId: string): ManifestP
   const { water, oxygen, nitrogen, medpacs, credits, rationing } = storesOf(state, commanderId);
   const food = Math.round(foodAt(state, commanderId, now) * 100) / 100;
   const runsOut = foodRunsOutAt(state, commanderId);
+  const passengers = passengersOf(state, commanderId);
   return {
     starting: {
       crew: kit.crew,
@@ -77,6 +93,12 @@ export function manifestPart(state: GalaxyState, commanderId: string): ManifestP
       perYear: foodRate(state, commanderId),
       runsOutAt: runsOut === null ? null : Math.max(runsOut, now),
       rationing,
+    },
+    passengers: {
+      ...passengers,
+      nt7PerMonth: Math.round(passengers.cryo * cryoPerMonth() * 1e4) / 1e4,
+      nextUpkeepAt: nextUpkeepAt(state, commanderId),
+      nt7RunsOutAt: nt7RunsOutAt(state, commanderId, now),
     },
   };
 }

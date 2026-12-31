@@ -35,6 +35,7 @@ import { CommanderNutrilliumSchema } from '../nutrillium/schema.js';
 import { JumpDriveSchema } from '../travel/drive-schema.js';
 import { DepositFaceSchema } from '../materials/face-schema.js';
 import { CommanderRefinerySchema } from '../refining/refinery-schema.js';
+import { CommanderPassengersSchema } from '../survival/passengers-schema.js';
 import { CommanderStoresSchema, CommanderStoresV1Schema } from '../survival/stores-schema.js';
 import { CommanderStockpilesSchema } from '../materials/stockpile-schema.js';
 import { ResidualOreSchema } from '../travel/residual-schema.js';
@@ -477,8 +478,19 @@ export const GalaxyStateV33Schema = z.strictObject({
   stores: z.record(CommanderIdSchema, CommanderStoresSchema),
 });
 
+/**
+ * Version 34 (AR-0165): each Commander's passengers (asleep, awake, the standing wake order).
+ * Otherwise the same as version 33.
+ */
+export const GalaxyStateV34Schema = z.strictObject({
+  ...GalaxyStateV33Schema.shape,
+  schemaVersion: z.literal(34),
+  /** Passengers by Commander; one with no entry has every passenger asleep (passengersOf). */
+  passengers: z.record(CommanderIdSchema, CommanderPassengersSchema),
+});
+
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV33Schema;
+export const GalaxyStateSchema = GalaxyStateV34Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -515,7 +527,7 @@ export function createGalaxyState(
     enrollment = { status: 'closed', windowEndsAt: now, closedAt: now },
   } = options;
   return GalaxyStateSchema.parse({
-    schemaVersion: 33,
+    schemaVersion: 34,
     generatorVersion,
     templateVersion,
     galaxyId,
@@ -546,6 +558,7 @@ export function createGalaxyState(
     faces: {},
     refinery: {},
     stores: {},
+    passengers: {},
   });
 }
 

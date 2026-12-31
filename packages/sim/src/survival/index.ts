@@ -41,3 +41,25 @@ export {
   STARVATION_EVENT,
   STARVATION_TIMER,
 } from './food.js';
+export {
+  CRYO_COMMANDS,
+  CRYO_UPKEEP_TIMER,
+  cryoPerMonth,
+  cryoTimerKinds,
+  foodCovers,
+  nextUpkeepAt,
+  NO_FOUNDING,
+  nt7RunsOutAt,
+  PASSENGERS_RETURNED_EVENT,
+  PASSENGERS_WOKEN_EVENT,
+  payCryo,
+  returnToCryo,
+  setWakeOrder,
+  startCryo,
+  WAKE_ORDER_HELD_EVENT,
+  wakePassengers,
+  wakePassengersCommand,
+  type CryoHooks,
+} from './cryo.js';
+export { passengersOf, withPassengers } from './passengers.js';
+export { CommanderPassengersSchema, type CommanderPassengers } from './passengers-schema.js';

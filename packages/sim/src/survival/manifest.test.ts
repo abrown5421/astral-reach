@@ -7,6 +7,7 @@ import { nutrilliumOf } from '../nutrillium/index.js';
 import { createRng } from '../rng/index.js';
 import { departmentsGalaxy, T0 } from '../testing/departments-kit.js';
 import { withoutKey } from '../testing/without-key.js';
+import { cryoPerMonth } from './cryo.js';
 import { tuning } from '../tuning/index.js';
 import {
   crewFoodPerYear,
@@ -114,7 +115,8 @@ describe('the manifest starting part', () => {
       rationing: false,
     });
     const { stock } = nutrilliumOf(state, 'a');
-    expect(stock['nt-7']).toBe(kit.nt7);
+    // Less the cryo bay's first month, paid at arrival (AR-0165).
+    expect(stock['nt-7']).toBeCloseTo(kit.nt7 - 2500 * cryoPerMonth(), 6);
     expect(stock['nt-8']).toBe(kit.nt8);
     expect(stock['nt-9']).toBe(kit.nt9);
     for (const [id, kg] of Object.entries(kit.cargo)) {
@@ -173,5 +175,7 @@ describe('the manifest starting part', () => {
     expect(part.starting.cargo.map((c) => c.name)).toContain('Steel');
     expect(part.stores.food).toBe(state.stores['a']?.food);
     expect(part.food).toMatchObject({ awake: 90, perYear: 22_500, rationing: false });
+    expect(part.passengers).toMatchObject({ cryo: 2500, awake: 0, wakeOrder: 0 });
+    expect(part.passengers.nt7PerMonth).toBeCloseTo(25 / 12, 3);
   });
 });

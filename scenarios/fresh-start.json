@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generatorVersion": 1,
   "name": "fresh-start",
-  "description": "A new galaxy with one Commander (label a) at the start of the game: the neglect watch and each of the nine heads' departure (AR-0106) and the food running out (AR-0164) pending. Later epics extend it or add their own scenarios.",
+  "description": "A new galaxy with one Commander (label a) at the start of the game: the neglect watch and each of the nine heads' departure (AR-0106) the food running out (AR-0164) and the cryo bay's next NT-7 upkeep (AR-0165) pending. Later epics extend it or add their own scenarios.",
   "seed": "fresh-start",
   "steps": [
     {
@@ -18,6 +18,10 @@
           }
         },
         "timers": [
+          {
+            "kind": "cryo-upkeep",
+            "owner": "commander-a"
+          },
           {
             "kind": "head-departure",
             "owner": "commander-a"

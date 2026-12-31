@@ -62,6 +62,7 @@ describe('a new galaxy state', () => {
       faces: {},
       refinery: {},
       stores: {},
+      passengers: {},
     });
   });
 
@@ -128,6 +129,7 @@ describe('what is stored', () => {
         'faces',
         'refinery',
         'stores',
+        'passengers',
       ].sort(),
     );
   });
@@ -256,27 +258,46 @@ describe('the galaxy document type', () => {
   });
 
   it('migrates a version 30 galaxy to version 31, with no refinery records (AR-0158)', () => {
-    const v30 = withoutKey(withoutKey(createGalaxyState(seed, 1, NOW), 'stores'), 'refinery');
+    const v30 = withoutKey(
+      withoutKey(withoutKey(createGalaxyState(seed, 1, NOW), 'passengers'), 'stores'),
+      'refinery',
+    );
     const migrated = migrate(GALAXY_DOCUMENT, { ...v30, schemaVersion: 30 });
     expect(migrated).toEqual({
       ok: true,
       fromVersion: 30,
-      value: { ...v30, schemaVersion: GALAXY_DOCUMENT.currentVersion, refinery: {}, stores: {} },
+      value: {
+        ...v30,
+        schemaVersion: GALAXY_DOCUMENT.currentVersion,
+        refinery: {},
+        stores: {},
+        passengers: {},
+      },
     });
   });
 
   it('migrates a version 31 galaxy to version 32, with no ship stores stored (AR-0163)', () => {
-    const v31 = withoutKey(createGalaxyState(seed, 1, NOW), 'stores');
+    const v31 = withoutKey(withoutKey(createGalaxyState(seed, 1, NOW), 'passengers'), 'stores');
     const migrated = migrate(GALAXY_DOCUMENT, { ...v31, schemaVersion: 31 });
     expect(migrated).toEqual({
       ok: true,
       fromVersion: 31,
-      value: { ...v31, schemaVersion: GALAXY_DOCUMENT.currentVersion, stores: {} },
+      value: { ...v31, schemaVersion: GALAXY_DOCUMENT.currentVersion, stores: {}, passengers: {} },
+    });
+  });
+
+  it('migrates a version 33 galaxy to version 34, every passenger asleep (AR-0165)', () => {
+    const v33 = withoutKey(createGalaxyState(seed, 1, NOW), 'passengers');
+    const migrated = migrate(GALAXY_DOCUMENT, { ...v33, schemaVersion: 33 });
+    expect(migrated).toEqual({
+      ok: true,
+      fromVersion: 33,
+      value: { ...v33, schemaVersion: GALAXY_DOCUMENT.currentVersion, passengers: {} },
     });
   });
 
   it('migrates a version 32 galaxy to version 33, rationing off (AR-0164)', () => {
-    const v33 = createGalaxyState(seed, 1, NOW);
+    const v33 = withoutKey(createGalaxyState(seed, 1, NOW), 'passengers');
     const stores = {
       food: 1000,
       water: 1,
@@ -294,7 +315,12 @@ describe('the galaxy document type', () => {
     expect(migrated).toEqual({
       ok: true,
       fromVersion: 32,
-      value: { ...v33, stores: { 'commander-0': { ...stores, rationing: false } } },
+      value: {
+        ...v33,
+        schemaVersion: GALAXY_DOCUMENT.currentVersion,
+        stores: { 'commander-0': { ...stores, rationing: false } },
+        passengers: {},
+      },
     });
   });
 
