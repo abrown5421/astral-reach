@@ -38,7 +38,10 @@ import { CommanderRefinerySchema } from '../refining/refinery-schema.js';
 import { CommanderHuntingSchema } from '../survival/hunting-schema.js';
 import { CommanderInjuriesSchema } from '../survival/injuries-schema.js';
 import { CommanderMedicineSchema } from '../survival/medicine-schema.js';
-import { CommanderOutbreaksSchema } from '../survival/outbreaks-schema.js';
+import {
+  CommanderOutbreaksSchema,
+  CommanderOutbreaksV1Schema,
+} from '../survival/outbreaks-schema.js';
 import { CommanderPassengersSchema } from '../survival/passengers-schema.js';
 import { CommanderStoresSchema, CommanderStoresV1Schema } from '../survival/stores-schema.js';
 import { CommanderStockpilesSchema } from '../materials/stockpile-schema.js';
@@ -521,7 +524,7 @@ export const GalaxyStateV37Schema = z.strictObject({
   ...GalaxyStateV36Schema.shape,
   schemaVersion: z.literal(37),
   /** Outbreaks by Commander; one with no entry has none (outbreaksOf). */
-  outbreaks: z.record(CommanderIdSchema, CommanderOutbreaksSchema),
+  outbreaks: z.record(CommanderIdSchema, CommanderOutbreaksV1Schema),
 });
 
 /**
@@ -536,7 +539,18 @@ export const GalaxyStateV38Schema = z.strictObject({
 });
 
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV38Schema;
+/**
+ * Version 39 (AR-0170): each outbreak carries what the lab knows about its pathogen (test results,
+ * candidates ruled out, identified). Otherwise the same as version 38.
+ */
+export const GalaxyStateV39Schema = z.strictObject({
+  ...GalaxyStateV38Schema.shape,
+  schemaVersion: z.literal(39),
+  /** Outbreaks by Commander; one with no entry has none (outbreaksOf). */
+  outbreaks: z.record(CommanderIdSchema, CommanderOutbreaksSchema),
+});
+
+export const GalaxyStateSchema = GalaxyStateV39Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -573,7 +587,7 @@ export function createGalaxyState(
     enrollment = { status: 'closed', windowEndsAt: now, closedAt: now },
   } = options;
   return GalaxyStateSchema.parse({
-    schemaVersion: 38,
+    schemaVersion: 39,
     generatorVersion,
     templateVersion,
     galaxyId,

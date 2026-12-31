@@ -152,15 +152,24 @@ export {
   TREAT_OUTBREAK,
   TreatOutbreakParamsSchema,
   treatOutbreakKind,
+  treatmentDoses,
+  withOutbreaks,
   type Exposure,
   type ResistanceOf,
   type SeverityLevel,
 } from './outbreaks.js';
 export {
   CommanderOutbreaksSchema,
+  CommanderOutbreaksV1Schema,
   EXPOSURE_SOURCES,
+  LAB_TESTS,
+  LabTestSchema,
+  OutbreakLabSchema,
   OutbreakSchema,
+  OutbreakV1Schema,
   type CommanderOutbreaks,
+  type LabTest,
+  type OutbreakLab,
   type ExposureSource,
   type Outbreak,
 } from './outbreaks-schema.js';
@@ -206,3 +215,37 @@ export {
   type Treatment,
 } from './medicine.js';
 export { CommanderMedicineSchema, type CommanderMedicine } from './medicine-schema.js';
+export {
+  candidates,
+  LAB_TEST,
+  labTestKind,
+  LabTestParamsSchema,
+  PATHOGEN_IDENTIFIED_EVENT,
+  presentingSymptom,
+  remainingCandidates,
+  TREATMENT_TRIAL,
+  trialDoses,
+  treatmentTrialKind,
+  TreatmentTrialParamsSchema,
+} from './lab.js';
+export {
+  holdsProfile,
+  holdsProtocol,
+  identifyOutbreaks,
+  makeProfile,
+  makeProtocol,
+  PATHOGEN_PROFILE,
+  profiledPathogens,
+  SURVIVAL_ARTIFACT_KINDS,
+  TREATMENT_PROTOCOL,
+} from './pathogen-artifacts.js';
+export {
+  galaxyPathogenTraits,
+  LAB_RESULTS,
+  LAB_TEST_NAMES,
+  pathogenTraits,
+  spreadsBy,
+  SYMPTOMS,
+  type PathogenTraits,
+  type Symptom,
+} from './pathogen-traits.js';

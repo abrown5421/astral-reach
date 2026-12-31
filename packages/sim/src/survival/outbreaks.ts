@@ -16,7 +16,11 @@
 //   (an ambient loss, so the offline floor holds it back). Disease alone never ends the game.
 // - **Treatment:** `treat-outbreak` (Medical) spends Medpacs, doses scaling with those awake, and
 //   lowers the outbreak a half-step; below step 1 it's cured (0042 80e). The matching treatment
-//   (AR-0169) cures at any level.
+//   (AR-0169) cures at any level; with a Treatment Protocol for the pathogen (AR-0170), a targeted
+//   one, for fewer doses.
+// - **The pathogen puzzle** (AR-0170, `lab.ts`): each outbreak starts unidentified unless the
+//   Commander holds a Pathogen Profile of its pathogen; the seed only picks pathogens that can come
+//   by the source, so the source narrows the candidates honestly.
 // - **Enclaves:** a Commander whose crew carries an outbreak can infect an Enclave they contact;
 //   their favor with it drops (0041 79a). Contact itself arrives with encounters.
 // Holdings and supply routes (E21) add spread later. Numbers are provisional (Q95).
@@ -51,6 +55,8 @@ import {
   TreatmentSchema,
 } from './medicine.js';
 import type { CommanderOutbreaks, ExposureSource, Outbreak } from './outbreaks-schema.js';
+import { holdsProfile, holdsProtocol } from './pathogen-artifacts.js';
+import { spreadsBy } from './pathogen-traits.js';
 import { galaxyPathogens, pathogenOf, type InfectionType, type Pathogen } from './pathogens.js';
 
 export const OUTBREAK_TIMER = 'outbreak-course';
@@ -83,7 +89,7 @@ export function outbreaksOf(state: GalaxyState, commanderId: CommanderId): Comma
   return state.outbreaks[commanderId] ?? EMPTY;
 }
 
-function withOutbreaks(
+export function withOutbreaks(
   state: GalaxyState,
   commanderId: CommanderId,
   outbreaks: CommanderOutbreaks,
@@ -188,7 +194,10 @@ export function expose(
 ): Outcome {
   if (!(exposure.similarity > 0)) return { state, events: [] };
   const tier = threatTier(state, commanderId);
-  const pool = galaxyPathogens(state).filter((p) => p.tier <= tier);
+  const tiered = galaxyPathogens(state).filter((p) => p.tier <= tier);
+  // Only pathogens that can come by this source (AR-0170), unless none of the tier can.
+  const spread = tiered.filter((p) => spreadsBy(state, p, exposure.source));
+  const pool = spread.length > 0 ? spread : tiered;
   if (pool.length === 0) return { state, events: [] };
   const rng = surveyRng(
     state,
@@ -222,6 +231,8 @@ export function startOutbreak(
   );
   // Medical has samples of this infection type now: research can start (AR-0169).
   const sampled = noteSeen(state, commanderId, pathogen.type);
+  // A Pathogen Profile names it at once (AR-0170).
+  const identified = holdsProfile(state, commanderId, pathogen.id);
   const next = place(
     withOutbreaks(sampled, commanderId, { ...own, nextId: own.nextId + 1 }),
     commanderId,
@@ -234,6 +245,7 @@ export function startOutbreak(
       held: false,
       timerId: null,
       changesAt: now,
+      lab: { results: {}, ruledOut: [], identified },
     },
     now,
   );
@@ -242,7 +254,14 @@ export function startOutbreak(
     events: [
       {
         kind: OUTBREAK_STARTED_EVENT,
-        data: { outbreakId: id, source, level: levelOf(step), step, type: pathogen.type },
+        data: {
+          outbreakId: id,
+          source,
+          level: levelOf(step),
+          step,
+          type: pathogen.type,
+          identified,
+        },
       },
     ],
   };
@@ -313,7 +332,8 @@ function runCourse(
   // Standing medical orders treat it from stock while the Commander is away (0041 79i, AR-0169).
   if (pathogen !== undefined && awayAt(next, commanderId, now)) {
     const doses = outbreakDoses(next, commanderId);
-    const ordered = standingOrders(next, commanderId, pathogen.type, doses);
+    const targeted = treatmentDoses(next, commanderId, pathogen.id).doses;
+    const ordered = standingOrders(next, commanderId, pathogen.type, doses, targeted);
     if (ordered.kind === 'cured') {
       events.push({
         kind: OUTBREAK_TREATED_EVENT,
@@ -404,6 +424,40 @@ export function outbreakDoses(state: GalaxyState, commanderId: CommanderId): num
   return Math.max(1, Math.ceil(awakeHeadcount(state, commanderId) * perPerson));
 }
 
+/**
+ * The doses of the matching treatment an outbreak needs: fewer with a Treatment Protocol for its
+ * pathogen, a targeted treatment (0078 98d).
+ */
+export function treatmentDoses(
+  state: GalaxyState,
+  commanderId: CommanderId,
+  pathogenId: string,
+): { readonly doses: number; readonly targeted: boolean } {
+  const doses = outbreakDoses(state, commanderId);
+  if (!holdsProtocol(state, commanderId, pathogenId)) return { doses, targeted: false };
+  const share = tuning.survival.lab.value.targetedDoses;
+  return { doses: Math.max(1, Math.ceil(doses * share)), targeted: true };
+}
+
+/** Doses for a treat-outbreak task: Medpacs by headcount, or the treatment's (targeted if it fits). */
+function dosesFor(
+  state: GalaxyState,
+  commanderId: CommanderId,
+  outbreakId: string,
+  treatment: string | undefined,
+): { readonly doses: number; readonly targeted: boolean } {
+  const outbreak = outbreaksOf(state, commanderId).list.find((o) => o.id === outbreakId);
+  const pathogen = outbreak === undefined ? undefined : pathogenOf(state, outbreak.pathogenId);
+  if (
+    treatment === undefined ||
+    pathogen === undefined ||
+    TREATMENT_FOR[pathogen.type] !== treatment
+  ) {
+    return { doses: outbreakDoses(state, commanderId), targeted: false };
+  }
+  return treatmentDoses(state, commanderId, pathogen.id);
+}
+
 /** Lowers an outbreak a half-step; below step 1 it's cured. */
 export function easeOutbreak(
   state: GalaxyState,
@@ -449,7 +503,7 @@ export function treatOutbreakKind(): TaskKind {
         : {
             kind: MEDICINE_INPUT_KIND,
             id: params.treatment,
-            amount: outbreakDoses(state, commanderId),
+            amount: dosesFor(state, commanderId, params.outbreakId, params.treatment).doses,
           },
     ],
     check: (state, commanderId, params) => {
@@ -498,6 +552,10 @@ export function treatOutbreakKind(): TaskKind {
           level: left === undefined ? null : levelOf(left.step),
           treatment: t ?? 'medpacs',
           matched,
+          targeted:
+            matched === true &&
+            outbreak !== undefined &&
+            holdsProtocol(state, commanderId, outbreak.pathogenId),
         },
         events: eased.events,
       };

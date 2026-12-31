@@ -331,6 +331,38 @@ describe('the galaxy document type', () => {
     });
   });
 
+  it('migrates a version 38 galaxy to version 39, the lab knowing nothing yet (AR-0170)', () => {
+    const v39 = createGalaxyState(seed, 1, NOW);
+    const outbreak = {
+      id: 'outbreak-1',
+      pathogenId: 'pathogen-1',
+      step: 2,
+      source: 'hunting' as const,
+      startedAt: NOW,
+      held: false,
+      timerId: null,
+      changesAt: NOW,
+    };
+    const migrated = migrate(GALAXY_DOCUMENT, {
+      ...v39,
+      schemaVersion: 38,
+      outbreaks: { 'commander-0': { nextId: 2, list: [outbreak] } },
+    });
+    expect(migrated).toEqual({
+      ok: true,
+      fromVersion: 38,
+      value: {
+        ...v39,
+        outbreaks: {
+          'commander-0': {
+            nextId: 2,
+            list: [{ ...outbreak, lab: { results: {}, ruledOut: [], identified: false } }],
+          },
+        },
+      },
+    });
+  });
+
   it('migrates a version 37 galaxy to version 38, no treatments researched (AR-0169)', () => {
     const v37 = withoutKey(createGalaxyState(seed, 1, NOW), 'medicine');
     const migrated = migrate(GALAXY_DOCUMENT, { ...v37, schemaVersion: 37 });

@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0170](AR-0170-pathogen-puzzle.md) — Pathogen puzzle (E16)
 - [AR-0171](AR-0171-survival-ui.md) — Survival UI (E16)
 - [AR-0172](AR-0172-survival-tests-and-scenario.md) — Survival tests and scenario (E16)
 - [AR-0173](AR-0173-awakening-and-the-call.md) — Awakening and the call from Engineering (E17)
@@ -297,6 +296,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0170](done/AR-0170-pathogen-puzzle.md) — Pathogen puzzle (E16)
 - [AR-0169](done/AR-0169-treatments-and-resistance.md) — Treatments and resistance (E16)
 - [AR-0168](done/AR-0168-disease-and-outbreaks.md) — Disease and outbreaks (E16)
 - [AR-0167](done/AR-0167-injuries.md) — Injuries (E16)

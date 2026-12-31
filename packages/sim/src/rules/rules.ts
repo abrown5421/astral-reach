@@ -65,6 +65,8 @@ import {
   treatOutbreakKind,
   buildResistanceKind,
   makeMedicalSuppliesKind,
+  labTestKind,
+  treatmentTrialKind,
   MEDICINE_INPUT,
   MEDICINE_INPUT_KIND,
   researchTreatmentKind,
@@ -234,6 +236,9 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       researchTreatmentKind(),
       buildResistanceKind(),
       makeMedicalSuppliesKind(),
+      // The pathogen puzzle: lab tests and the treatment trial that names it (AR-0170).
+      labTestKind(),
+      treatmentTrialKind(),
       surveySpeciesKind(location),
       ...(dev ? DEV_TASK_KINDS : []),
     ],

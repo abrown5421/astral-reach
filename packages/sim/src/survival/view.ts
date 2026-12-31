@@ -12,6 +12,8 @@ import { medicineOf } from './medicine.js';
 import { CommanderMedicineSchema } from './medicine-schema.js';
 import { INFECTION_TYPES, pathogenOf } from './pathogens.js';
 import { levelOf, outbreakOutputLoss, outbreaksOf, SEVERITY_LEVELS } from './outbreaks.js';
+import { candidates, presentingSymptom, remainingCandidates } from './lab.js';
+import { LabTestSchema } from './outbreaks-schema.js';
 import { InjurySchema } from './injuries-schema.js';
 import { passengersOf } from './passengers.js';
 import { manifestValue, startingManifest, storesOf } from './manifest.js';
@@ -64,6 +66,24 @@ export const ManifestPartSchema = z.strictObject({
       startedAt: z.number().int(),
       held: z.boolean(),
       changesAt: z.number().int(),
+      /** The symptom it presents: free to see (AR-0170). */
+      symptom: z.string().nullable(),
+      /** The pathogen, once identified (a treatment trial or a Pathogen Profile); null till then. */
+      pathogenId: z.string().nullable(),
+      /** The pathogen puzzle (AR-0170): what the lab has read, and the candidate profiles. */
+      lab: z.strictObject({
+        results: z.partialRecord(LabTestSchema, z.string()),
+        ruledOut: z.array(z.string()),
+        candidates: z.array(
+          z.strictObject({
+            pathogenId: z.string(),
+            symptoms: z.array(z.string()),
+            spreadsBy: z.array(z.string()),
+            signatures: z.record(LabTestSchema, z.string()),
+          }),
+        ),
+        remaining: z.array(z.string()),
+      }),
     }),
   ),
   /** The share of output the worst outbreak costs every department. */
@@ -140,6 +160,19 @@ export function manifestPart(state: GalaxyState, commanderId: string): ManifestP
       startedAt: o.startedAt,
       held: o.held,
       changesAt: o.changesAt,
+      symptom: presentingSymptom(state, commanderId, o),
+      pathogenId: o.lab.identified ? o.pathogenId : null,
+      lab: {
+        results: o.lab.results,
+        ruledOut: o.lab.ruledOut,
+        candidates: candidates(state, commanderId, o).map((t) => ({
+          pathogenId: t.pathogenId,
+          symptoms: [...t.symptoms],
+          spreadsBy: [...t.spreadsBy],
+          signatures: { ...t.signatures },
+        })),
+        remaining: [...remainingCandidates(state, commanderId, o)],
+      },
     })),
     outputLoss: outbreakOutputLoss(state, commanderId),
     medicine: medicineOf(state, commanderId),
