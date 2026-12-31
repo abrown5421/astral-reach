@@ -2382,6 +2382,18 @@ export const tuning = defineTuning({
         "The survey capability tiers Science's level adds at levels 1 to 5, on top of the tier from milestones (0054 8g, 0100 S3).",
       source: { question: 'Q105' },
     }),
+    findChances: entry({
+      schema: z.strictObject({
+        derelictSigns: z.number().min(0).max(1),
+        salvage: z.number().min(0).max(1),
+        ulAttack: z.number().min(0).max(1),
+      }),
+      value: { derelictSigns: 0.3, salvage: 0.1, ulAttack: 0.25 },
+      unit: 'fraction',
+      description:
+        "The chance of a survey find, once per Commander, body and level (0054 8h, 0100 S9): signs of the derelict on an orbital scan in the Commander's arrival system; salvage on a detailed survey of a body without a ruin (a ruin's body always has salvage); Unclassified Life attacking a ground survey's landing party on a body with surface life. An anomaly site is always seen by one seeded body's orbital scan.",
+      source: { question: 'Q105' },
+    }),
     estimateSpread: entry({
       schema: z.strictObject({
         detailed: z.number().gt(1),

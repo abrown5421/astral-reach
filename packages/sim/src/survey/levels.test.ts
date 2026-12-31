@@ -226,6 +226,7 @@ describe('the survey tasks', () => {
         landings.push(`${commanderId}:${landing.bodyId}`);
         return { state: s, events: [] };
       },
+      finds: NO_SURVEY_HOOKS.finds,
     };
     const hookWorld = standInWorld(surveyLevelKinds(STAND_IN_LOCATION, hooks));
     const state = galaxy();
