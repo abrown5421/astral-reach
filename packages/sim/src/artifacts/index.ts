@@ -1,7 +1,13 @@
 export { artifactById, artifactsOf, copyArtifact, makeArtifact } from './artifacts.js';
 export { ARTIFACT_PAYLOADS } from './payloads.js';
+export { ARTIFACT_REGISTRY } from './game.js';
 export {
-  ARTIFACT_REGISTRY,
+  SignatureProfilePayloadSchema,
+  SurveyChartPayloadSchema,
+  type SignatureProfilePayload,
+  type SurveyChartPayload,
+} from './payloads.js';
+export {
   artifactKind,
   createArtifactRegistry,
   type ArtifactKindDefinition,

@@ -44,6 +44,3 @@ export function createArtifactRegistry(
   }
   return { get: (kind) => byKind.get(kind), kinds: [...byKind.keys()] };
 }
-
-/** The game's artifact kinds. Survey Charts and Signature Profiles arrive with AR-0140. */
-export const ARTIFACT_REGISTRY = createArtifactRegistry([]);

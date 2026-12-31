@@ -8,7 +8,8 @@ import { GameDurationSchema } from '../time/index.js';
 import { viewPart } from '../views/index.js';
 import { estimateAmount, groupThousands, placement } from './estimates.js';
 import { galaxyOf, surveyedSystem } from './generation.js';
-import { samplesOf, struckDeposits } from './samples.js';
+import { chartsFor, knownStruck } from './charts.js';
+import { samplesOf } from './samples.js';
 import { scanView, ScanViewSchema } from './scan-view.js';
 import { bodyKind, knownSystemIds, systemView } from './knowledge.js';
 import type { LocationProvider } from './location.js';
@@ -97,9 +98,10 @@ function revealed(
   const key = { systemId: system.system.id, bodyId: body.id };
   // A deposit struck on its core is known exactly (AR-0139); the rest are estimates.
   const struck =
-    samplesOf(state, commanderId, key.systemId, body.id).length === 0
+    samplesOf(state, commanderId, key.systemId, body.id).length === 0 &&
+    chartsFor(state, commanderId, key.systemId, body.id).length === 0
       ? []
-      : struckDeposits(state, commanderId, system, body);
+      : knownStruck(state, commanderId, system, body);
   const detailed = detailedFacts(biosphere, regions, detail?.deposits ?? [], (deposit) => {
     const exact = struck.find((d) => d.id === deposit.id);
     if (exact !== undefined) {

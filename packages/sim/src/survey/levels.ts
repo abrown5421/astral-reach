@@ -57,12 +57,19 @@ export interface SurveyHooks {
   ) => { readonly state: GalaxyState; readonly events: readonly EventInput[] };
   /** What each survey find calls out to (AR-0136). */
   readonly finds: FindHooks;
+  /** After every completed survey: the Commander's Survey Chart of the body (AR-0140). */
+  readonly surveyed: (
+    state: GalaxyState,
+    commanderId: string,
+    done: { readonly systemId: string; readonly bodyId: string; readonly now: number },
+  ) => { readonly state: GalaxyState; readonly events: readonly EventInput[] };
 }
 
 /** No hooks yet: landing parties come back unharmed until crew survival (E16). */
 export const NO_SURVEY_HOOKS: SurveyHooks = Object.freeze({
   landed: (state: GalaxyState) => ({ state, events: [] }),
   finds: NO_FIND_HOOKS,
+  surveyed: (state: GalaxyState) => ({ state, events: [] }),
 });
 
 /** How far between the smallest and the largest body a radius sits (0 to 1, by its logarithm). */
@@ -166,6 +173,9 @@ export function surveyLevelKind(
       const outcome = applyFinds(next, commanderId, finds, hooks.finds, now);
       next = outcome.state;
       events.push(...outcome.events);
+      const charted = hooks.surveyed(next, commanderId, { systemId, bodyId: found.body.id, now });
+      next = charted.state;
+      events.push(...charted.events);
       return {
         state: next,
         readouts: {

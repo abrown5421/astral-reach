@@ -227,6 +227,7 @@ describe('the survey tasks', () => {
         return { state: s, events: [] };
       },
       finds: NO_SURVEY_HOOKS.finds,
+      surveyed: NO_SURVEY_HOOKS.surveyed,
     };
     const hookWorld = standInWorld(surveyLevelKinds(STAND_IN_LOCATION, hooks));
     const state = galaxy();

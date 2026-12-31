@@ -2445,6 +2445,18 @@ export const tuning = defineTuning({
         "A Core Sample (0100 S4): how close to a deposit's core it must strike to hit the core, and to strike the vein's edge (in the deposit's own length and width: 1 is one length along it or one width across), and its real minutes, the smallest bodies the low end, before the department factors.",
       source: { question: 'Q105' },
     }),
+    signatureProfile: entry({
+      schema: z.strictObject({
+        firstHit: z.number().gt(0).max(1),
+        perLaterHit: z.number().gt(0).max(1),
+        maxHits: z.number().int().min(1),
+      }),
+      value: { firstHit: 0.8, perLaterHit: 0.9, maxHits: 5 },
+      unit: 'multiplier',
+      description:
+        "A Signature Profile (0100 S5): what it keeps of a band's scan noise on its world type after its first Core Sample hit, what each later hit keeps of that, and the hits that count (the cap).",
+      source: { question: 'Q105' },
+    }),
     scanNoise: entry({
       schema: z.strictObject({
         base: z.number().min(0),

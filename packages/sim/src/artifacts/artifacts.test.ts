@@ -10,12 +10,8 @@ import {
 } from '../galaxy/index.js';
 import { artifactById, artifactsOf, copyArtifact, makeArtifact } from './artifacts.js';
 import { ARTIFACT_PAYLOADS } from './payloads.js';
-import {
-  ARTIFACT_REGISTRY,
-  artifactKind,
-  createArtifactRegistry,
-  type ArtifactRegistry,
-} from './registry.js';
+import { ARTIFACT_REGISTRY } from './game.js';
+import { artifactKind, createArtifactRegistry, type ArtifactRegistry } from './registry.js';
 import { ArtifactSchema } from './schema.js';
 import { artifactsPart } from './view.js';
 
@@ -88,17 +84,20 @@ describe('artifacts (0100 S6)', () => {
   });
 
   it('are checked per kind when the state is read', () => {
-    // No kind has a payload yet (AR-0140 adds the first), so any stored artifact is refused.
     const artifact = {
       id: 'artifact-0',
-      kind: 'survey-chart',
+      kind: 'signature-profile',
       owner: 'a',
-      payload: {},
+      payload: { material: 'iron-ore', worldType: 'rocky', hits: 1 },
       createdAt: NOW,
-      source: { type: 'made', activity: 'survey' },
+      source: { type: 'made', activity: 'core-sample' },
     };
-    const fits = ARTIFACT_PAYLOADS['survey-chart'] !== undefined;
-    expect(ArtifactSchema.safeParse(artifact).success).toBe(fits);
+    expect(ArtifactSchema.safeParse(artifact).success).toBe(true);
+    expect(
+      ArtifactSchema.safeParse({ ...artifact, payload: { material: 'iron-ore' } }).success,
+    ).toBe(false);
+    // A kind no epic has declared yet is refused.
+    expect(ArtifactSchema.safeParse({ ...artifact, kind: 'ship-design' }).success).toBe(false);
     expect(ArtifactSchema.safeParse({ ...artifact, kind: 'spaceship' }).success).toBe(false);
     expect(GalaxyStateSchema.parse(galaxy()).artifacts).toEqual({});
   });
