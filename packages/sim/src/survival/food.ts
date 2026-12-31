@@ -31,6 +31,7 @@ import {
 import { gameYears, toGameDuration, toRealMs } from '../time/index.js';
 import { tuning } from '../tuning/index.js';
 import { storesOf, withStores } from './manifest.js';
+import { passengersOf, withPassengers } from './passengers.js';
 
 /** The timer that marks the moment the food runs out. */
 export const FOOD_RUNS_OUT_TIMER = 'food-runs-out';
@@ -50,12 +51,12 @@ export const RATIONING_SET_EVENT = 'rationing-set';
 const DUST = 1e-6;
 const YEAR_MS = toRealMs(gameYears(1));
 
-/** Everyone awake aboard: the departments' crew and crew in transfer. */
+/** Everyone awake aboard: the departments' crew, crew in transfer and woken passengers. */
 export function awakeHeadcount(state: GalaxyState, commanderId: CommanderId): number {
   const own = departmentsOf(state, commanderId);
   const crew = own === undefined ? 0 : Object.values(own).reduce((sum, d) => sum + d.crew, 0);
   const moving = transfersOf(state, commanderId).reduce((sum, t) => sum + t.count, 0);
-  return crew + moving;
+  return crew + moving + passengersOf(state, commanderId).awake;
 }
 
 /** kg of food eaten per game year at the current headcount and policy. */
@@ -189,15 +190,23 @@ export function shortageLoss(
   return { state: changed.state, events: changed.events };
 }
 
-/** Takes `count` of those awake: from the departments with the most crew first. */
+/**
+ * Takes `count` of those awake: woken passengers first (they have the least to do), then crew
+ * from the departments with the most.
+ */
 function starve(
   state: GalaxyState,
   commanderId: CommanderId,
   count: number,
 ): { readonly state: GalaxyState; readonly died: number } {
-  let next = state;
-  let died = 0;
-  for (let i = 0; i < count; i++) {
+  const p = passengersOf(state, commanderId);
+  const passengers = Math.min(p.awake, count);
+  let next =
+    passengers > 0
+      ? withPassengers(state, commanderId, { ...p, awake: p.awake - passengers })
+      : state;
+  let died = passengers;
+  for (let i = passengers; i < count; i++) {
     const own = departmentsOf(next, commanderId);
     if (own === undefined) break;
     const largest = STARTING_DEPARTMENT_IDS.reduce((best, id) =>

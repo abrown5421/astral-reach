@@ -42,7 +42,14 @@ import {
   saveProcess,
   testBatchKind,
 } from '../refining/index.js';
-import { FOOD_COMMANDS, FOOD_TIMER_KINDS, manifestViewPart } from '../survival/index.js';
+import {
+  CRYO_COMMANDS,
+  cryoTimerKinds,
+  FOOD_COMMANDS,
+  FOOD_TIMER_KINDS,
+  manifestViewPart,
+  NO_FOUNDING,
+} from '../survival/index.js';
 import {
   CREW_COMMANDS,
   HEAD_COMMANDS,
@@ -229,6 +236,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
           saveProcess,
           // Survival (E16): rationing (AR-0164).
           ...FOOD_COMMANDS,
+          // Cryostasis: waking, returning, the standing wake order (AR-0165).
+          ...CRYO_COMMANDS,
           retireCommand,
           ...(dev ? DEV_COMMAND_DEFINITIONS : []),
         ]),
@@ -251,6 +260,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
         ...nutrilliumTimerKinds(NO_NUTRILLIUM_HOOKS),
         // The food clock, starvation and rationing (AR-0164).
         ...FOOD_TIMER_KINDS,
+        // The cryo bay's NT-7 upkeep; sleepers grow restless after founding (E20).
+        ...cryoTimerKinds(NO_FOUNDING),
         ...(dev ? DEV_TIMER_KINDS : {}),
       }),
       measures,

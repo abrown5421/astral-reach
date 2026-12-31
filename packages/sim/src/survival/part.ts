@@ -3,6 +3,7 @@
 
 import type { StartingPart } from '../commanders/starting-state.js';
 import { nutrilliumOf } from '../nutrillium/index.js';
+import { startCryo } from './cryo.js';
 import { rescheduleFood } from './food.js';
 import { MANIFEST_PART_ID, rollManifest, stowManifest } from './manifest.js';
 
@@ -12,6 +13,8 @@ export const MANIFEST_PART: StartingPart = {
     const { stock } = nutrilliumOf(state, commanderId);
     const kit = rollManifest({ nt8: stock['nt-8'] ?? 0, nt9: stock['nt-9'] ?? 0 }, rng);
     // The crew starts eating: the food clock runs from arrival (AR-0164).
-    return rescheduleFood(stowManifest(state, commanderId, kit, now), commanderId, now);
+    const stowed = rescheduleFood(stowManifest(state, commanderId, kit, now), commanderId, now);
+    // The cryo bay takes its first month of NT-7 (AR-0165).
+    return startCryo(stowed, commanderId, now);
   },
 };

@@ -103,13 +103,13 @@ describe('addCommander (AR-0092)', () => {
     expect(GalaxyStateSchema.safeParse(result.state).success).toBe(true);
     // Pure: the input is unchanged, and the sequence moved on.
     expect(state.commanders).toEqual({});
-    expect(result.state.sequence).toBe(state.sequence + 21); // the Commander, its neglect timer, 9 heads and their departures, its food clock
+    expect(result.state.sequence).toBe(state.sequence + 22); // the Commander, its neglect timer, 9 heads and their departures, its food clock and cryo upkeep
   });
 
   it('skips a default ID a directly placed Commander already has', () => {
     const placed = placeCommanders(galaxy(), ['commander-0', 'commander-1'], T0);
-    // Two Commanders, their neglect timers, 9 heads each with their departure timers, food clocks.
-    expect(placed.sequence).toBe(42);
+    // Two Commanders, their neglect timers, 9 heads each with departure timers, food and cryo timers.
+    expect(placed.sequence).toBe(44);
     const withGap = { ...placed, sequence: 0 };
     expect(nextCommanderId(withGap)).toBe('commander-2');
     const added = addCommander(withGap, { accountId: ACCOUNT_A, start: region(1), now: T0 });

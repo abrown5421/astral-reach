@@ -150,6 +150,9 @@ describe('outside local and test', () => {
         'set-vent-order',
         'save-process',
         'set-rationing',
+        'wake-passengers',
+        'return-to-cryo',
+        'set-wake-order',
         'retire-command',
       ]);
       expect(Object.keys(rules.timerKinds)).toEqual([
@@ -165,6 +168,7 @@ describe('outside local and test', () => {
         'food-runs-out',
         'starvation',
         'rationing',
+        'cryo-upkeep',
       ]);
       expect(Object.keys(rules.tasks.kinds)).toEqual([
         'raise-department-level',
@@ -229,14 +233,17 @@ describe('outside local and test', () => {
         'remove-queued-task',
         'reorder-queue',
         'retire-command',
+        'return-to-cryo',
         'save-process',
         'send-relief',
         'set-rationing',
         'set-vent-order',
+        'set-wake-order',
         'start-task',
         'suppress-underground',
         'transfer-crew',
         'vent-nutrillium',
+        'wake-passengers',
       ]);
     }
   });

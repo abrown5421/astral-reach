@@ -3631,6 +3631,19 @@ export const tuning = defineTuning({
         'Starvation (AR-0164; 0047 77c): with the food gone, every game month (about 2 real hours) this share of those awake die (at least one), and each death costs this much ambient favor with every internal faction, twice that with factions that object to shortages. Ambient, so the offline floor holds it back while the Commander is away (0049).',
       source: { question: 'Q95' },
     }),
+    cryo: entry({
+      schema: z.strictObject({
+        interval: GameDurationSchema,
+        wakeGroup: z.number().int().min(1),
+        coverYears: z.number().min(0),
+        restless: z.number().min(0),
+      }),
+      value: { interval: gameMonths(1), wakeGroup: 50, coverYears: 1, restless: 0.2 },
+      unit: 'amount',
+      description:
+        "Cryostasis (AR-0165; 0047 77c, 0062 92e, 0065 10g): the cryo bay pays its NT-7 this far ahead (a game month, about 2 real hours); passengers the NT-7 can't cover wake in groups this size; the standing wake order wakes a wave only if food then covers everyone awake for this many game years; and after founding, each month anyone is left asleep costs this much ambient favor with every internal faction (twice with factions that object to shortages).",
+      source: { question: 'Q95' },
+    }),
     cryoBurn: entry({
       schema: z.number().positive(),
       value: 0.01,

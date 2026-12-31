@@ -258,6 +258,7 @@ describe('the debug panel', () => {
       faces: {},
       refinery: {},
       stores: {},
+      passengers: {},
     };
     const api = fakeFetch(
       routes({

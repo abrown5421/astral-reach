@@ -203,12 +203,13 @@ describe('POST /api/dev/galaxies/:galaxyId/reset', () => {
       commanders: { 'commander-a': placedCommander('commander-a', now) },
     });
     // Only the Commander's neglect decay timer (AR-0097), their nine heads' departures (AR-0106)
-    // and their food clock (AR-0164).
+    // and their food clock and cryo upkeep (AR-0164, AR-0165).
     const kinds = stored.state.timers.map((t) => t.kind);
     expect(kinds.filter((kind) => kind === 'neglect-decay')).toHaveLength(1);
     expect(kinds.filter((kind) => kind === 'head-departure')).toHaveLength(9);
     expect(kinds.filter((kind) => kind === 'food-runs-out')).toHaveLength(1);
-    expect(kinds).toHaveLength(11);
+    expect(kinds.filter((kind) => kind === 'cryo-upkeep')).toHaveLength(1);
+    expect(kinds).toHaveLength(12);
     expect(await clock()).toMatchObject({ offset: 0 });
   });
 

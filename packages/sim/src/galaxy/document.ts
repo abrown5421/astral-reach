@@ -47,12 +47,13 @@ import {
   GalaxyStateV31Schema,
   GalaxyStateV32Schema,
   GalaxyStateV33Schema,
+  GalaxyStateV34Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 33,
+  currentVersion: 34,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -88,6 +89,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     31: GalaxyStateV31Schema,
     32: GalaxyStateV32Schema,
     33: GalaxyStateV33Schema,
+    34: GalaxyStateV34Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -368,6 +370,13 @@ export const GALAXY_DOCUMENT = defineDocumentType({
       stores: Object.fromEntries(
         Object.entries(doc.stores).map(([id, stores]) => [id, { ...stores, rationing: false }]),
       ),
+    })),
+    // 33 → 34 (AR-0165): Commanders gain passenger records. No entry means every passenger asleep,
+    // which is how every Commander still was (no one could wake them before).
+    33: migration(GalaxyStateV33Schema, GalaxyStateV34Schema, (doc) => ({
+      ...doc,
+      schemaVersion: 34 as const,
+      passengers: {},
     })),
   },
 });
