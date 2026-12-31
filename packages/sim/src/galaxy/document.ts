@@ -40,12 +40,13 @@ import {
   GalaxyStateV24Schema,
   GalaxyStateV25Schema,
   GalaxyStateV26Schema,
+  GalaxyStateV27Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 26,
+  currentVersion: 27,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -74,6 +75,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     24: GalaxyStateV24Schema,
     25: GalaxyStateV25Schema,
     26: GalaxyStateV26Schema,
+    27: GalaxyStateV27Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -304,6 +306,13 @@ export const GALAXY_DOCUMENT = defineDocumentType({
       ...doc,
       schemaVersion: 26 as const,
       vessels: {},
+    })),
+    // 26 → 27 (AR-0149): galaxies gain each Commander's jump drive. Every drive so far is as it
+    // arrived (nothing repaired or upgraded it), which is what no entry means, so it starts empty.
+    26: migration(GalaxyStateV26Schema, GalaxyStateV27Schema, (doc) => ({
+      ...doc,
+      schemaVersion: 27 as const,
+      jumpDrives: {},
     })),
   },
 });

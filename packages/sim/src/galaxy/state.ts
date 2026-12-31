@@ -32,6 +32,7 @@ import {
 import { CommanderIdSchema, type CommanderId } from './ids.js';
 import { CommanderKnowledgeSchema } from '../survey/schema.js';
 import { CommanderNutrilliumSchema } from '../nutrillium/schema.js';
+import { JumpDriveSchema } from '../travel/drive-schema.js';
 import { VesselSchema } from '../travel/schema.js';
 import { SeedSchema, seedToHex } from '../seed/index.js';
 import { TimerSchema } from '../timers/schema.js';
@@ -394,8 +395,21 @@ export const GalaxyStateV26Schema = GalaxyStateV25Schema.extend({
   vessels: z.record(CommanderIdSchema, VesselSchema),
 });
 
+/**
+ * Version 27 (AR-0149): each Commander's jump drive: its stage and the parts still damaged.
+ * Otherwise the same as version 26.
+ */
+export const GalaxyStateV27Schema = GalaxyStateV26Schema.extend({
+  schemaVersion: z.literal(27),
+  /**
+   * Each Commander's jump drive once it has changed; a Commander with no entry has the drive as it
+   * arrived: stage 1, with the parts that are always damaged.
+   */
+  jumpDrives: z.record(CommanderIdSchema, JumpDriveSchema),
+});
+
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV26Schema;
+export const GalaxyStateSchema = GalaxyStateV27Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -432,7 +446,7 @@ export function createGalaxyState(
     enrollment = { status: 'closed', windowEndsAt: now, closedAt: now },
   } = options;
   return GalaxyStateSchema.parse({
-    schemaVersion: 26,
+    schemaVersion: 27,
     generatorVersion,
     templateVersion,
     galaxyId,
@@ -457,6 +471,7 @@ export function createGalaxyState(
     scans: {},
     nutrillium: {},
     vessels: {},
+    jumpDrives: {},
   });
 }
 

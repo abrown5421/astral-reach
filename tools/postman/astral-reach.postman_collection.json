@@ -11374,6 +11374,181 @@
               "response": []
             },
             {
+              "name": "The jump drive as it arrived",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: stage 1, two damaged parts', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const d = pm.response.json().view.parts.jumpDrive;",
+                      "  pm.expect(d.stage).to.eql(1);",
+                      "  pm.expect(d.range).to.eql(15);",
+                      "  pm.expect(d.damaged.map((p) => p.id)).to.eql(['containment-chamber', 'navigation-calibration']);",
+                      "  pm.expect(d.next.milestone).to.eql({ number: 5, name: 'Small Colony' });",
+                      "  pm.expect(d.next.problem).to.eql('Repair the jump drive first.');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/view",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "view"]
+                },
+                "description": "AR-0149: stage 1 (15 ly) with the parts that are always damaged (0056 38b); the seeded picks and the repairs arrive with AR-0174 (E17). The next stage shows its milestone, Engineering level and materials (taken from E15)."
+              },
+              "response": []
+            },
+            {
+              "name": "Upgrade a broken drive (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403', () => {",
+                      "  pm.response.to.have.status(403);",
+                      "  pm.expect(pm.response.json().error.message).to.eql('Repair the jump drive first.');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "commands"]
+                },
+                "description": "AR-0149: the drive must be repaired first.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"upgrade-jump-drive\",\n  \"params\": {}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Repair the jump drive (dev)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/galaxies/{{travGalaxyId}}/actions",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "galaxies", "{{travGalaxyId}}", "actions"]
+                },
+                "description": "Local and test only: `repair-dev-jump-drive` repairs one damaged part (`part`) or all of them, until the repairs arrive (AR-0174, E17).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"repair-dev-jump-drive\",\n  \"commanderId\": \"{{travCommanderId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Upgrade before milestone 5 (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403', () => {",
+                      "  pm.response.to.have.status(403);",
+                      "  pm.expect(pm.response.json().error.message).to.eql('Stage 2 needs milestone 5 (Small Colony).');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "commands"]
+                },
+                "description": "AR-0149: stage 2 needs milestone 5 (Small Colony), then Engineering level 2 (0066).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"upgrade-jump-drive\",\n  \"params\": {}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
               "name": "Reset the clock",
               "event": [
                 {
@@ -12117,7 +12292,7 @@
         },
         {
           "name": "Dev actions",
-          "description": "Dev actions (AR-0041): debug changes with their own channel, never the command path. Run `npm run dev:galaxy` first. The built-in `add-dev-note` adds a note to any Commander, and `grant-dev-unlock` raises a Commander's interface stage or adds an unlock key (AR-0057), `grant-dev-milestone` awards milestones up to a number (AR-0113), `set-dev-milestone-facts` sets stand-in milestone facts (AR-0117), `change-dev-favor` changes favor with one holder (AR-0118), and `grant-dev-nutrillium` adds Nutrillium to a Commander's stock (AR-0147); later epics add real ones (grant materials, reveal the map).",
+          "description": "Dev actions (AR-0041): debug changes with their own channel, never the command path. Run `npm run dev:galaxy` first. The built-in `add-dev-note` adds a note to any Commander, and `grant-dev-unlock` raises a Commander's interface stage or adds an unlock key (AR-0057), `grant-dev-milestone` awards milestones up to a number (AR-0113), `set-dev-milestone-facts` sets stand-in milestone facts (AR-0117), `change-dev-favor` changes favor with one holder (AR-0118), `grant-dev-nutrillium` adds Nutrillium to a Commander's stock (AR-0147), and `repair-dev-jump-drive` repairs damaged jump drive parts (AR-0149); later epics add real ones (grant materials, reveal the map).",
           "item": [
             {
               "name": "Run a dev action",

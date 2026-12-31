@@ -252,6 +252,7 @@ describe('the debug panel', () => {
       scans: {},
       nutrillium: {},
       vessels: {},
+      jumpDrives: {},
     };
     const api = fakeFetch(
       routes({

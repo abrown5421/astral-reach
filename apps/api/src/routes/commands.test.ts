@@ -171,6 +171,7 @@ describe('outside local and test', () => {
         'core-sample',
         'line-containment',
         'plot-course',
+        'upgrade-jump-drive',
       ]);
       expect(Object.keys(rules.views.parts).sort()).toEqual([
         'artifacts',
@@ -180,6 +181,7 @@ describe('outside local and test', () => {
         'favor',
         'galaxy',
         'interface',
+        'jumpDrive',
         'knowledge',
         'knownMilestones',
         'milestoneEvents',
