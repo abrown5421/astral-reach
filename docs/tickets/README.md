@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0160](AR-0160-recipes-and-fabrication.md) — Recipes and fabrication (E15)
 
 ### In review
 *(none)*
@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0160](AR-0160-recipes-and-fabrication.md) — Recipes and fabrication (E15)
 - [AR-0161](AR-0161-refinery-and-materials-ui.md) — Refinery and materials UI (E15)
 - [AR-0162](AR-0162-materials-tests-and-scenario.md) — Materials tests and scenario (E15)
 - [AR-0163](AR-0163-starting-manifest.md) — Starting manifest (E16)

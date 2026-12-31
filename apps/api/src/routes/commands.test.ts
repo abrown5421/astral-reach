@@ -179,12 +179,15 @@ describe('outside local and test', () => {
         'test-batch',
         'analyze-results',
         'run-process',
+        'refine-material',
+        'build-component',
       ]);
       expect(Object.keys(rules.views.parts).sort()).toEqual([
         'artifacts',
         'atrocities',
         'civilizations',
         'departments',
+        'fabrication',
         'favor',
         'galaxy',
         'interface',

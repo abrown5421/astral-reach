@@ -267,6 +267,8 @@ describe('the dev task kinds and the view (AR-0102)', () => {
       'test-batch',
       'analyze-results',
       'run-process',
+      'refine-material',
+      'build-component',
     ]);
     const dev = gameRules({ dev: true });
     expect(Object.keys(dev.tasks.kinds)).toContain('dev-drill-engineering');

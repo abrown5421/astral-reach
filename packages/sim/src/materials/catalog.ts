@@ -254,7 +254,8 @@ const REFINED: readonly Material[] = [
   refined('aramid-fiber', 'Aramid fiber', ['polymers', 'ammonia']),
   refined('basalt-fiber', 'Basalt fiber', ['basalt']),
   refined('lubricants', 'Lubricants', ['hydrocarbon-tar']),
-  refined('coolants', 'Coolants', ['ammonia', 'phase-ice']),
+  // 0088 87a: the Coolant Loop's coolant is refined from water ice; ammonia makes a better blend.
+  refined('coolants', 'Coolants', ['ammonia', 'phase-ice', 'water']),
   refined('industrial-gases', 'Industrial gases', ['argon', 'nitrogen', 'oxygen', 'hydrogen']),
   refined('sulfuric-acid', 'Sulfuric acid', ['sulfur']),
   refined('phosphorus', 'Phosphorus', ['phosphate-rock']),
