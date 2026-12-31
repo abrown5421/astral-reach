@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E13 Exploring and surveying |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0132](done/AR-0132-knowledge-model.md), [AR-0102](done/AR-0102-task-framework.md) |
 | Canon | [0100](../lore/decisions/0100-surveying-details.md) (S2), [0054](../lore/decisions/0054-exploring-a-system.md) (8a) |
@@ -26,9 +26,9 @@ Moons, belts and small bodies aren't known on arrival; they're found by scanning
 
 ## Acceptance criteria
 
-- [ ] A sweep reveals all moons and belts.
-- [ ] Repeat sweeps find more small bodies until none remain.
-- [ ] Results are identical for the same seed.
+- [x] A sweep reveals all moons and belts.
+- [x] Repeat sweeps find more small bodies until none remain.
+- [x] Results are identical for the same seed.
 
 ## Test plan
 
@@ -45,3 +45,13 @@ Moons, belts and small bodies aren't known on arrival; they're found by scanning
 ## Notes
 
 Telemetry level effects come from the department level (AR-0107).
+
+Built with: The System Sweep (`packages/sim/src/survey/sweep.ts`, task kind `system-sweep`):
+
+- **A Telemetry task** of about an hour (tuning `surveying.sweepTime`, Q105), in the system the vessel is in. `systemId` is optional (the department panel's start button sends none); another system is refused.
+- **Reveals every moon and belt.** Small bodies (planets too small to be seen on arrival, and comets) are each found with odds by Telemetry's level: 35% at level 1 to 75% at level 5 (`surveying.smallBodyOdds`, Q105).
+- **Deterministic:** small bodies are tried in an order seeded per Commander and system, and each sweep rolls from its own stream (the sweep's number). A sweep that would find none finds the next one in that order, so repeat sweeps always find more until none remain.
+- **Readout:** the system, every body found (designation and kind) and `moreMayRemain`.
+- The knowledge record counts sweeps per system.
+
+Walk (local API, `fresh-start`): the first sweep of PMG-5228 found 22 moons, a small planet and a comet, with nothing more to find; two more sweeps found nothing. The new Postman folder Galaxy / Surveying passed, and so did Departments.

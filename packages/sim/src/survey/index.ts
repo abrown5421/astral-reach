@@ -3,7 +3,9 @@ export {
   galaxyOf,
   isSystemId,
   surveyedSystem,
+  surveyRng,
   systemById,
+  toolsOf,
   type SurveyedSystem,
 } from './generation.js';
 export {
@@ -48,3 +50,12 @@ export {
   type KnownBody,
   type KnownSystem,
 } from './view.js';
+export {
+  isSmallBody,
+  smallBodyOdds,
+  SYSTEM_SWEEP,
+  sweepOrder,
+  sweepSystem,
+  systemSweepKind,
+  type SweepResult,
+} from './sweep.js';

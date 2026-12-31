@@ -9305,6 +9305,319 @@
           ]
         },
         {
+          "name": "Surveying",
+          "description": "E13: knowledge, the System Sweep and surveys, run against a fresh dev galaxy.",
+          "item": [
+            {
+              "name": "Load fresh-start",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const body = pm.response.json();",
+                      "  pm.environment.set('survGalaxyId', body.galaxyId);",
+                      "  pm.environment.set('survCommanderId', body.commanders[0].commanderId);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Requested-With",
+                    "value": "astral-reach"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "http://localhost:5173"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/scenarios/fresh-start/load",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "scenarios", "fresh-start", "load"]
+                },
+                "description": "Local and test only: a fresh galaxy with one Commander. Saves `{{survGalaxyId}}` and `{{survCommanderId}}`.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Knowledge on arrival",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: the star and the large planets, nothing more', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const k = pm.response.json().view.parts.knowledge;",
+                      "  pm.expect(k.systems[0].id).to.eql(k.currentSystemId);",
+                      "  pm.expect(k.systems[0].visited).to.eql(true);",
+                      "  pm.expect(k.systems[0].stars.length).to.be.above(0);",
+                      "  pm.expect(k.systems[0].bodies.every((b) => b.kind === 'planet' && b.level === 0)).to.eql(true);",
+                      "  pm.environment.set('survKnownCount', k.systems[0].bodies.length);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{survGalaxyId}}/view",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{survGalaxyId}}", "view"]
+                },
+                "description": "AR-0132: the arrival system with its star and large planets only, all at level 0 (0054 8a). Saves `{{survKnownCount}}`."
+              },
+              "response": []
+            },
+            {
+              "name": "Start a System Sweep",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: the sweep starts', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().events.map((e) => e.kind)).to.include('task-started');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{survGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{survGalaxyId}}", "commands"]
+                },
+                "description": "AR-0133: a Telemetry task of about an hour (0100 S2) in the system the vessel is in.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"system-sweep\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Skip 3 hours",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/clock/skip",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock", "skip"]
+                },
+                "description": "Local and test only.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"real\": {\n    \"hours\": 3\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "The sweep found moons, belts and small bodies",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: more bodies known after one sweep', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const s = pm.response.json().view.parts.knowledge.systems[0];",
+                      "  pm.expect(s.sweeps).to.eql(1);",
+                      "  pm.expect(s.bodies.length).to.be.above(Number(pm.environment.get('survKnownCount')));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{survGalaxyId}}/view",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{survGalaxyId}}", "view"]
+                },
+                "description": "AR-0133: every moon and belt and at least one small body are now known."
+              },
+              "response": []
+            },
+            {
+              "name": "Sweep a system the vessel isn’t in (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403', () => {",
+                      "  pm.response.to.have.status(403);",
+                      "  pm.expect(pm.response.json().error.message).to.include('vessel');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{survGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{survGalaxyId}}", "commands"]
+                },
+                "description": "AR-0133: sweeps run where the vessel is.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"system-sweep\",\n  \"params\": {\n    \"systemId\": \"s-0-0:0-0:0\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Reset the clock",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/clock/reset",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock", "reset"]
+                },
+                "description": "Local and test only.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
           "name": "Texts",
           "description": "Text (AR-0066), local only. Run in order: it loads the fresh-start scenario and signs in, so nothing needs filling in by hand. Short text arrives inline in `view.texts`; long text is fetched on open. Without AI every text is its template (`source: template`), and the first fetch records the first read, which never moves.",
           "item": [

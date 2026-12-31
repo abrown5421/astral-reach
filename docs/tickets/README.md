@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0133](AR-0133-system-sweep.md) — System Sweep (E13)
 
 ### In review
 *(none)*
@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0133](AR-0133-system-sweep.md) — System Sweep (E13)
 - [AR-0134](AR-0134-survey-levels.md) — Survey levels (E13)
 - [AR-0135](AR-0135-estimates-and-capability.md) — Estimates and survey capability (E13)
 - [AR-0136](AR-0136-survey-events.md) — Survey events (E13)

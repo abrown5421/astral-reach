@@ -64,7 +64,7 @@ import {
   type MeasureProviders,
 } from '../milestones/index.js';
 import { galaxyNameTexts } from '../space/galaxy-name.js';
-import { knowledgeViewPart, STAND_IN_LOCATION } from '../survey/index.js';
+import { knowledgeViewPart, STAND_IN_LOCATION, systemSweepKind } from '../survey/index.js';
 import { defineInlineTexts, type InlineTexts } from '../text/index.js';
 import { neglectTimerKinds, NO_HOLDINGS } from '../neglect/index.js';
 import { defineTimerKinds, type TimerKinds } from '../timers/index.js';
@@ -104,7 +104,12 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
   const location = STAND_IN_LOCATION;
   // Real task kinds arrive with their epics; the dev drills stand in until then (local and test).
   const tasks = defineTaskSystem({
-    kinds: [raiseLevelKind(levels), ...(dev ? DEV_TASK_KINDS : [])],
+    kinds: [
+      raiseLevelKind(levels),
+      // Surveying (E13): the System Sweep finds moons, belts and small bodies (AR-0133).
+      systemSweepKind(location),
+      ...(dev ? DEV_TASK_KINDS : []),
+    ],
   });
   // Systems that later epics build register their measure sources here; dev tools add stand-in
   // facts (AR-0117) so milestones can be earned before those systems exist.
