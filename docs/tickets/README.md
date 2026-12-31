@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0138](AR-0138-scan-point-puzzle.md) — Scan point puzzle (E13)
 
 ### In review
 *(none)*
@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0138](AR-0138-scan-point-puzzle.md) — Scan point puzzle (E13)
 - [AR-0139](AR-0139-core-samples-and-payoff.md) — Core Samples and payoff (E13)
 - [AR-0140](AR-0140-survey-charts-and-signature-profiles.md) — Survey Charts and Signature Profiles (E13)
 - [AR-0141](AR-0141-naming-bodies.md) — Naming bodies (E13)

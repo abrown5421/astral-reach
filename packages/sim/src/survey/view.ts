@@ -8,6 +8,7 @@ import { GameDurationSchema } from '../time/index.js';
 import { viewPart } from '../views/index.js';
 import { estimateAmount, placement } from './estimates.js';
 import { galaxyOf, surveyedSystem } from './generation.js';
+import { scanView, ScanViewSchema } from './scans.js';
 import { bodyKind, knownSystemIds, systemView } from './knowledge.js';
 import type { LocationProvider } from './location.js';
 import {
@@ -50,6 +51,8 @@ export const KnownBodySchema = z.strictObject({
   detailed: DetailedFactsSchema.nullable(),
   /** Level 3: what a ground survey finds (0054 8d). */
   ground: GroundFactsSchema.nullable(),
+  /** The scan-point puzzle's board, once a detailed or ground survey grants points (0078 98a). */
+  scan: ScanViewSchema.nullable(),
 });
 export type KnownBody = z.infer<typeof KnownBodySchema>;
 
@@ -146,6 +149,7 @@ export function knowledgePart(
             level: knowledge.level,
             capability: knowledge.capability,
             ...revealed(state, commanderId, system, body, knowledge),
+            scan: scanView(state, commanderId, system, body, knowledge.level, location),
           },
         ];
       }),

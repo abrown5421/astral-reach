@@ -162,6 +162,7 @@ describe('outside local and test', () => {
         'orbital-scan',
         'detailed-survey',
         'ground-survey',
+        'place-scan',
       ]);
       expect(Object.keys(rules.views.parts).sort()).toEqual([
         'artifacts',

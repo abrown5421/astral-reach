@@ -85,18 +85,18 @@ const SurveyParamsSchema = z.strictObject({
 });
 type SurveyParams = z.infer<typeof SurveyParamsSchema>;
 
-interface Target {
+export interface SurveyTarget {
   readonly system: SurveyedSystem;
   readonly body: Body;
 }
 
-/** The body a survey is aimed at, or why it can't be. */
-function target(
+/** The body a survey (or scan) is aimed at, or why it can't be. */
+export function surveyTarget(
   state: GalaxyState,
   commanderId: string,
   params: SurveyParams,
   location: LocationProvider,
-): Target | string {
+): SurveyTarget | string {
   const here = location.locate(state, commanderId).systemId;
   const systemId = params.systemId ?? here;
   if (systemId !== here) return 'The vessel must be in that system to survey it.';
@@ -124,12 +124,12 @@ export function surveyLevelKind(
     support,
     params: SurveyParamsSchema,
     baseDuration: (params, state, commanderId): GameDuration => {
-      const found = target(state, commanderId, params, location);
+      const found = surveyTarget(state, commanderId, params, location);
       const radius = typeof found === 'string' ? 1 : found.body.radius;
       return toGameDuration(surveyTime(level, radius));
     },
     check: (state, commanderId, params) => {
-      const found = target(state, commanderId, params, location);
+      const found = surveyTarget(state, commanderId, params, location);
       if (typeof found === 'string') return found;
       const designation = found.system.designations.bodies.get(found.body.id) ?? found.body.id;
       if (level >= 2) {
@@ -147,7 +147,7 @@ export function surveyLevelKind(
       return undefined;
     },
     complete: (state, commanderId, task, { now }) => {
-      const found = target(state, commanderId, task.params, location);
+      const found = surveyTarget(state, commanderId, task.params, location);
       if (typeof found === 'string') return { state, readouts: { problem: found } };
       const systemId = found.system.system.id;
       const capability = currentCapability(state, commanderId);
@@ -196,7 +196,7 @@ export function surveyLevelKinds(
  * an orbital scan, whether there are signals worth a closer look; after a detailed survey, whether
  * life or landing sites wait on the ground.
  */
-function surveyHint(found: Target, level: 1 | 2 | 3): { readonly hint: string | null } {
+function surveyHint(found: SurveyTarget, level: 1 | 2 | 3): { readonly hint: string | null } {
   if (level === 3) return { hint: null };
   const detail = found.system.bodyDetail(found.body.id);
   if (level === 1) {

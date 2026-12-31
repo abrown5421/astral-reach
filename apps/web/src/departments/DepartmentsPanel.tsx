@@ -28,14 +28,15 @@ import styles from './DepartmentsPanel.module.css';
 /** The task kind with its own control (the level-up section), not the task list. */
 const RAISE_LEVEL_TASK = 'raise-department-level';
 /**
- * Task kinds this panel doesn't start: raising a level has its own button, and surveys are aimed at
- * a body, so they start from the system map (AR-0143).
+ * Task kinds this panel doesn't start: raising a level has its own button, and surveys and scans
+ * are aimed at a body, so they start from the system map and the scan map (AR-0143, AR-0144).
  */
 const STARTED_ELSEWHERE: ReadonlySet<string> = new Set([
   RAISE_LEVEL_TASK,
   'orbital-scan',
   'detailed-survey',
   'ground-survey',
+  'place-scan',
 ]);
 
 function departmentsPart(loaded: LoadedView): DepartmentsPart | null {

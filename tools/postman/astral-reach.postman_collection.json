@@ -9743,6 +9743,229 @@
               "response": []
             },
             {
+              "name": "Place a scan before any survey (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403: no points yet', () => {",
+                      "  pm.response.to.have.status(403);",
+                      "  pm.expect(pm.response.json().error.message).to.include('grants scan points');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{survGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{survGalaxyId}}", "commands"]
+                },
+                "description": "AR-0138: scan points come with a detailed or ground survey.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"place-scan\",\n  \"params\": {\n    \"bodyId\": \"{{survBodyId}}\",\n    \"x\": 3,\n    \"y\": 2,\n    \"band\": \"volatiles\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Start a detailed survey",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: the survey starts', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(pm.response.json().events.map((e) => e.kind)).to.include('task-started');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{survGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{survGalaxyId}}", "commands"]
+                },
+                "description": "AR-0134: level 2, Science with Telemetry. AR-0138: starting it grants scan points on the body.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"detailed-survey\",\n  \"params\": {\n    \"bodyId\": \"{{survBodyId}}\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Place a scan point",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: the scan is queued or starts', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const kinds = pm.response.json().events.map((e) => e.kind);",
+                      "  pm.expect(kinds.includes('task-started') || kinds.includes('task-queued')).to.eql(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{survGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{survGalaxyId}}", "commands"]
+                },
+                "description": "AR-0138: a plot (x, y) on the body's board and a band (metals, volatiles, biological, exotic). Telemetry reads it, about 15–30 minutes; it waits behind the detailed survey, which holds Telemetry as support.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"place-scan\",\n  \"params\": {\n    \"bodyId\": \"{{survBodyId}}\",\n    \"x\": 3,\n    \"y\": 2,\n    \"band\": \"volatiles\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Skip 8 hours",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/clock/skip",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "dev", "clock", "skip"]
+                },
+                "description": "Local and test only: the detailed survey and the scan finish.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"real\": {\n    \"hours\": 8\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "The scan reading is on the board",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: one reading, one point spent', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const body = pm.response.json().view.parts.knowledge.systems[0].bodies.find((b) => b.id === pm.environment.get('survBodyId'));",
+                      "  pm.expect(body.level).to.eql(2);",
+                      "  pm.expect(body.scan.scans).to.have.length(1);",
+                      "  pm.expect(body.scan.scans[0]).to.include({ x: 3, y: 2, band: 'volatiles' });",
+                      "  pm.expect(body.scan.remaining).to.eql(body.scan.budget - 1);",
+                      "  pm.expect(body.scan.regions).to.have.length(body.scan.columns * body.scan.rows);",
+                      "  pm.expect(JSON.stringify(body.scan)).to.not.include('core');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{survCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{survGalaxyId}}/view",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{survGalaxyId}}", "view"]
+                },
+                "description": "AR-0138: the board shows the grid, the regions (mapped by the detailed survey), the points left and the readings; never what lies beneath."
+              },
+              "response": []
+            },
+            {
               "name": "Land on a giant (403)",
               "event": [
                 {
