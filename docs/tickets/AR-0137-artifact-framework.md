@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | feat |
 | Epic | E13 Exploring and surveying |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0007](done/AR-0007-galaxy-state-model.md) |
 | Canon | [0100](../lore/decisions/0100-surveying-details.md) (S6), [0067](../lore/decisions/0067-hands-on-play.md) (P2), [0078](../lore/decisions/0078-puzzle-layers.md) |
@@ -26,9 +26,9 @@ Every solved puzzle becomes a saved, tradeable artifact reused across holdings. 
 
 ## Acceptance criteria
 
-- [ ] Artifacts validate per kind.
-- [ ] Transfers copy.
-- [ ] Artifacts survive a succession.
+- [x] Artifacts validate per kind.
+- [x] Transfers copy.
+- [x] Artifacts survive a succession.
 
 ## Test plan
 
@@ -45,3 +45,15 @@ Every solved puzzle becomes a saved, tradeable artifact reused across holdings. 
 ## Notes
 
 Keep payloads small: store choices and results, not generated content.
+
+Built with: The artifact framework (`packages/sim/src/artifacts/`):
+
+- **Artifact:** `{id: artifact-N, kind, owner, payload, createdAt, source}`. Kinds are the glossary's: Survey Chart, Signature Profile, Process, Route, Genome Design, Ship Design, Pathogen Profile, Treatment Protocol. Source is `made` (with the activity) or `copied` (from which artifact and owner).
+- **Owner:** the civilization, by its Commander ID, which every succession keeps; nothing is tied to an individual, so artifacts survive succession.
+- **Per-kind payloads:** `ARTIFACT_PAYLOADS` (pure Zod) lists each kind's payload schema; the galaxy state checks stored payloads against it when read. A kind without an entry can't be made or stored yet (AR-0140 adds the first two).
+- **Registry:** `artifactKind({kind, payload, title, received?})`; `ARTIFACT_REGISTRY` is the game's (empty until AR-0140). `received` is what holding a copy does (a Survey Chart merges into knowledge).
+- **`makeArtifact`** validates the payload; **`copyArtifact`** copies to another owner (the original stays), runs `received`, and refuses a copy to its own holder. Trade (E28) will call it.
+- **View part `artifacts`:** the civilization's artifacts, oldest first, with titles.
+- Galaxy state v22 (`artifacts`, migration from v21: empty).
+
+Walk (local API): `fresh-start` saved at state version 22 with no artifacts, and the view's `artifacts` part was empty. Making and copying artifacts is covered by sim tests until AR-0140 adds a real kind.

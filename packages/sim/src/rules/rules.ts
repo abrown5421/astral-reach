@@ -64,6 +64,7 @@ import {
   type MeasureProviders,
 } from '../milestones/index.js';
 import { galaxyNameTexts } from '../space/galaxy-name.js';
+import { ARTIFACT_REGISTRY, artifactsViewPart } from '../artifacts/index.js';
 import {
   knowledgeViewPart,
   NO_SURVEY_HOOKS,
@@ -175,6 +176,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       civilizations: CIVILIZATIONS_PART,
       // What the Commander knows of the systems they've seen: only the facts they've found (AR-0132).
       knowledge: knowledgeViewPart(location),
+      // The civilization's artifacts: saved, tradeable knowledge (AR-0137).
+      artifacts: artifactsViewPart(ARTIFACT_REGISTRY),
       ...(dev ? DEV_VIEW_PARTS : {}),
     }),
     eventVisibility: defineEventVisibility({}),
