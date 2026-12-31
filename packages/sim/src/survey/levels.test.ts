@@ -81,7 +81,8 @@ describe('what each level reveals (0054 8b–8d)', () => {
     expect(three.detailed).toEqual(two.detailed);
     expect(three.ground?.landingSites).toEqual(landingSites(detail?.regions.regions ?? []));
     expect(three.ground?.landingSites.length).toBeGreaterThan(0);
-  });
+    // The first use generates the galaxy and its life, which is slow on CI runners.
+  }, 30_000);
 
   it('picks landing sites on land, away from volcanism, storms and floods', () => {
     const region = (id: string, terrain: string, hazards: string[]) =>
