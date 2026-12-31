@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0161](AR-0161-refinery-and-materials-ui.md) — Refinery and materials UI (E15)
+*(none)*
 
 ### In review
 *(none)*
@@ -304,6 +304,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0161](done/AR-0161-refinery-and-materials-ui.md) — Refinery and materials UI (E15)
 - [AR-0162](done/AR-0162-materials-tests-and-scenario.md) — Materials tests and scenario (E15)
 - [AR-0160](done/AR-0160-recipes-and-fabrication.md) — Recipes and fabrication (E15)
 - [AR-0159](done/AR-0159-processes-and-production.md) — Processes and production (E15)
