@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E13 Exploring and surveying |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0007](done/AR-0007-galaxy-state-model.md) |
-| Canon | [0100](../lore/decisions/0100-surveying-details.md) (S6), [0067](../lore/decisions/0067-hands-on-play.md) (P2), [0078](../lore/decisions/0078-puzzle-layers.md) |
+| Depends on | [AR-0007](AR-0007-galaxy-state-model.md) |
+| Canon | [0100](../../lore/decisions/0100-surveying-details.md) (S6), [0067](../../lore/decisions/0067-hands-on-play.md) (P2), [0078](../../lore/decisions/0078-puzzle-layers.md) |
 | Branch | `feat-ar-0137-artifact-framework` |
-| PR | |
+| PR | [#193](https://github.com/abrown5421/astral-reach/pull/193) |
 
 ## Context
 
@@ -22,7 +22,7 @@ Every solved puzzle becomes a saved, tradeable artifact reused across holdings. 
 3. A transfer function that **copies** the artifact to another owner (knowledge isn't lost by sharing); used by trade (E28).
 4. A registry so each kind declares its payload schema and how it applies.
 5. A view part listing the Commander's artifacts.
-6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 

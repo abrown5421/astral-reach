@@ -6,7 +6,7 @@
 | Epic | E20 Founding and the home world |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0206](AR-0206-terraforming-model.md), [AR-0137](AR-0137-artifact-framework.md) |
+| Depends on | [AR-0206](AR-0206-terraforming-model.md), [AR-0137](done/AR-0137-artifact-framework.md) |
 | Canon | [0078](../lore/decisions/0078-puzzle-layers.md) |
 | Branch | `feat-ar-0207-terraforming-plans` |
 | PR | |

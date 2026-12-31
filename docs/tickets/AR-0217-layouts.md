@@ -6,7 +6,7 @@
 | Epic | E21 Colonies and structures |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0214](AR-0214-build-grid-and-zoning.md), [AR-0137](AR-0137-artifact-framework.md) |
+| Depends on | [AR-0214](AR-0214-build-grid-and-zoning.md), [AR-0137](done/AR-0137-artifact-framework.md) |
 | Canon | [0069](../lore/decisions/0069-structures-and-colony-building.md) |
 | Branch | `feat-ar-0217-layouts` |
 | PR | |
