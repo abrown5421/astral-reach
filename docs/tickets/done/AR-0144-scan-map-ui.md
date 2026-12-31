@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E13 Exploring and surveying |
-| Status | In progress |
+| Status | Done |
 | Size | L |
-| Depends on | [AR-0138](done/AR-0138-scan-point-puzzle.md), [AR-0139](done/AR-0139-core-samples-and-payoff.md), [AR-0140](done/AR-0140-survey-charts-and-signature-profiles.md), [AR-0059](done/AR-0059-map-foundation.md) |
-| Canon | [0078](../lore/decisions/0078-puzzle-layers.md) (98a), [0100](../lore/decisions/0100-surveying-details.md) (S4, S5), [0092](../lore/decisions/0092-web-client-conventions.md) |
+| Depends on | [AR-0138](AR-0138-scan-point-puzzle.md), [AR-0139](AR-0139-core-samples-and-payoff.md), [AR-0140](AR-0140-survey-charts-and-signature-profiles.md), [AR-0059](AR-0059-map-foundation.md) |
+| Canon | [0078](../../lore/decisions/0078-puzzle-layers.md) (98a), [0100](../../lore/decisions/0100-surveying-details.md) (S4, S5), [0092](../../lore/decisions/0092-web-client-conventions.md) |
 | Branch | `feat-ar-0144-scan-map-ui` |
-| PR | |
+| PR | [#200](https://github.com/abrown5421/astral-reach/pull/200) |
 
 ## Context
 

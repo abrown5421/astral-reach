@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0144](AR-0144-scan-map-ui.md) — Scan map UI (E13)
+*(none)*
 
 ### In review
 *(none)*
@@ -322,6 +322,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0144](done/AR-0144-scan-map-ui.md) — Scan map UI (E13)
 - [AR-0143](done/AR-0143-system-map-and-body-panel.md) — System map and body panel (E13)
 - [AR-0142](done/AR-0142-local-star-chart.md) — Local star chart (E13)
 - [AR-0141](done/AR-0141-naming-bodies.md) — Naming bodies (E13)
