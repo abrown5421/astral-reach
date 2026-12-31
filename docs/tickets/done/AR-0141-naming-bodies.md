@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E13 Exploring and surveying |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0134](done/AR-0134-survey-levels.md), [AR-0034](done/AR-0034-name-filter.md), [AR-0075](done/AR-0075-names-and-designations.md) |
-| Canon | [0054](../lore/decisions/0054-exploring-a-system.md) (8f, designations), [0100](../lore/decisions/0100-surveying-details.md) (S7), [0035](../lore/decisions/0035-ai-characterization.md) |
+| Depends on | [AR-0134](AR-0134-survey-levels.md), [AR-0034](AR-0034-name-filter.md), [AR-0075](AR-0075-names-and-designations.md) |
+| Canon | [0054](../../lore/decisions/0054-exploring-a-system.md) (8f, designations), [0100](../../lore/decisions/0100-surveying-details.md) (S7), [0035](../../lore/decisions/0035-ai-characterization.md) |
 | Branch | `feat-ar-0141-naming-bodies` |
-| PR | |
+| PR | [#197](https://github.com/abrown5421/astral-reach/pull/197) |
 
 ## Context
 
@@ -21,7 +21,7 @@ The first Commander to survey a body may name it; names are public.
 2. A `NameBody` command: name filter (AR-0034), length limits; the name is stored as a galaxy change and shown to everyone, always alongside the designation.
 3. Bodies held or inhabited by an Enclave have a native name and can't be renamed; they show the designation until contact.
 4. Naming is optional and can be done any time after the right is earned; the right doesn't pass to others.
-5. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+5. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
