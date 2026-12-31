@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-- [AR-0142](AR-0142-local-star-chart.md) — Local star chart (E13)
+*(none)*
 
 ### In review
 *(none)*
@@ -324,6 +324,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0142](done/AR-0142-local-star-chart.md) — Local star chart (E13)
 - [AR-0141](done/AR-0141-naming-bodies.md) — Naming bodies (E13)
 - [AR-0140](done/AR-0140-survey-charts-and-signature-profiles.md) — Survey Charts and Signature Profiles (E13)
 - [AR-0139](done/AR-0139-core-samples-and-payoff.md) — Core Samples and payoff (E13)

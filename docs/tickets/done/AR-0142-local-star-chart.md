@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E13 Exploring and surveying |
-| Status | In progress |
+| Status | Done |
 | Size | S |
-| Depends on | [AR-0132](done/AR-0132-knowledge-model.md), [AR-0113](done/AR-0113-unlock-registry.md) |
-| Canon | [0100](../lore/decisions/0100-surveying-details.md) (S8), [0066](../lore/decisions/0066-milestones.md), [0045](../lore/decisions/0045-ship-to-civilization.md) |
+| Depends on | [AR-0132](AR-0132-knowledge-model.md), [AR-0113](AR-0113-unlock-registry.md) |
+| Canon | [0100](../../lore/decisions/0100-surveying-details.md) (S8), [0066](../../lore/decisions/0066-milestones.md), [0045](../../lore/decisions/0045-ship-to-civilization.md) |
 | Branch | `feat-ar-0142-local-star-chart` |
-| PR | |
+| PR | [#198](https://github.com/abrown5421/astral-reach/pull/198) |
 
 ## Context
 
@@ -20,7 +20,7 @@ From milestone 2 the Vessel stage has a local star chart, so the jump stages hav
 1. From milestone 2 (unlock registry), list stars within the current jump range with type and distance.
 2. Large planets of a system become known on arrival or from a traded chart.
 3. A view part for the chart.
-4. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+4. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
