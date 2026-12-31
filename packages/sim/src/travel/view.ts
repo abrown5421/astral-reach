@@ -25,6 +25,9 @@ import {
 } from './course.js';
 import { DriveSchema } from './schema.js';
 import { jumpRange } from './drive.js';
+import { residualOreAt } from './residual.js';
+import { StrandedSchema, strandedOf } from './stranding.js';
+import { tuning } from '../tuning/index.js';
 import { jumpProblem, JumpParamsSchema, jumpTo, NO_JUMP_HOOKS, type JumpHooks } from './jump.js';
 import { courseUnderWay, JUMP, underWay, VESSEL_LOCATION, vesselOf } from './vessel.js';
 
@@ -71,6 +74,10 @@ export const TravelPartSchema = z.strictObject({
   jumping: z.strictObject({ systemId: z.string(), endsAt: RealTimestampSchema }).nullable(),
   /** Every star within the drive's range that Telemetry can plot a jump to, nearest first. */
   jumps: z.array(JumpPreviewSchema),
+  /** The system's residual ore now (kg) and the floor it regrows to (AR-0151). */
+  residualOre: z.strictObject({ kg: z.number().min(0), floor: z.number().positive() }),
+  /** Stranded: too little NT-9 for the shortest jump out, with the ways out; null when not. */
+  stranded: StrandedSchema.nullable(),
 });
 export type TravelPart = z.infer<typeof TravelPartSchema>;
 
@@ -150,6 +157,11 @@ export function travelPart(
         ? null
         : { systemId: jumping.systemId, endsAt: jump.endsAt },
     jumps,
+    residualOre: {
+      kg: Math.round(residualOreAt(state, vessel.systemId, now) * 1000) / 1000,
+      floor: tuning.residualOre.floor.value,
+    },
+    stranded: strandedOf(state, commanderId, now),
   };
 }
 

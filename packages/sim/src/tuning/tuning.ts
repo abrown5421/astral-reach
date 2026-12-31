@@ -4,7 +4,14 @@
 // description, and the numbers question it belongs to until a decision settles it. Values that
 // change generation belong to the generator version (AR-0006).
 
-import { gameDays, gameHours, gameMinutes, gameYears, GameDurationSchema } from '../time/index.js';
+import {
+  gameDays,
+  gameHours,
+  gameMinutes,
+  gameMonths,
+  gameYears,
+  GameDurationSchema,
+} from '../time/index.js';
 import { z } from 'zod';
 import { ARCHETYPE_VALUES, ArchetypeTableSchema } from './archetypes.js';
 import { defineTuning, entry } from './define.js';
@@ -2739,6 +2746,44 @@ export const tuning = defineTuning({
       description:
         'How long a jump takes (0101): 1–3 real minutes (in real ms), rising with the log of the distance up to `farthest` light-years; the cost is NT-9, not waiting.',
       source: { question: 'Q97' },
+    }),
+  },
+  residualOre: {
+    floor: entry({
+      schema: z.number().positive(),
+      value: 200,
+      unit: 'amount',
+      description:
+        'The residual Nutrillium ore every system holds (0022, 0062 92d), in kg: enough for one 0.5 kg jump through A.R.I.’s crude protocol, with a margin. Taken ore regrows to it.',
+      source: { question: 'Q103' },
+    }),
+    regrowth: entry({
+      schema: GameDurationSchema,
+      value: gameMonths(18),
+      unit: 'gameDuration',
+      description:
+        'How long residual ore takes to regrow from nothing to its floor (0062 92d: about 1–2 real days); partial amounts regrow in proportion.',
+      source: { question: 'Q103' },
+    }),
+    crude: entry({
+      schema: z.strictObject({
+        orePerJump: z.number().positive(),
+        jumpNt9: z.number().positive(),
+        least: z.number().positive(),
+      }),
+      value: { orePerJump: 180, jumpNt9: 0.5, least: 1 },
+      unit: 'amount',
+      description:
+        'A.R.I.’s crude NT-9 protocol on residual-grade ore (0060, 0062 92d): a batch takes up to `orePerJump` kg of ore and yields NT-9 in proportion, `jumpNt9` kg for a full batch (one short jump). Less than `least` kg of ore left, and there is nothing to refine.',
+      source: { question: 'Q103' },
+    }),
+    batchTime: entry({
+      schema: GameDurationSchema,
+      value: gameYears(1),
+      unit: 'gameDuration',
+      description:
+        'How long one batch of residual ore takes through the crude protocol, before crew, heads and morale (about a real day: the cost of stranding is time, 0022).',
+      source: { question: 'Q103' },
     }),
   },
   favor: {

@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0151](AR-0151-stranding-and-residual-ore.md) — Stranding and residual ore (E14)
 
 ### In review
 *(none)*
@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0151](AR-0151-stranding-and-residual-ore.md) — Stranding and residual ore (E14)
 - [AR-0152](AR-0152-travel-ui.md) — Travel UI (E14)
 - [AR-0153](AR-0153-travel-tests-and-scenario.md) — Travel tests and scenario (E14)
 - [AR-0154](AR-0154-materials-catalog.md) — Materials catalog, cargo and storage (E15)

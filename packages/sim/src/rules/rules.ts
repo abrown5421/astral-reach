@@ -75,6 +75,9 @@ import {
 import {
   JUMP_DRIVE_RANGE,
   jumpKind,
+  refineResidualOreKind,
+  RESIDUAL_ORE_INPUT,
+  RESIDUAL_ORE_INPUT_KIND,
   jumpDriveViewPart,
   plotCourseKind,
   travelViewPart,
@@ -153,10 +156,15 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       upgradeJumpDriveKind(),
       // Jumps between systems on NT-9 (AR-0150).
       jumpKind(),
+      // The crude protocol on residual ore: the stranding way out until mining (AR-0151, E15).
+      refineResidualOreKind(),
       ...(dev ? DEV_TASK_KINDS : []),
     ],
-    // Tasks take NT by behavior (AR-0146).
-    inputs: { [NUTRILLIUM_INPUT_KIND]: NUTRILLIUM_INPUT },
+    // Tasks take NT by behavior (AR-0146) and a system's residual ore (AR-0151).
+    inputs: {
+      [NUTRILLIUM_INPUT_KIND]: NUTRILLIUM_INPUT,
+      [RESIDUAL_ORE_INPUT_KIND]: RESIDUAL_ORE_INPUT,
+    },
   });
   // Systems that later epics build register their measure sources here; dev tools add stand-in
   // facts (AR-0117) so milestones can be earned before those systems exist.

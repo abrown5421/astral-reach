@@ -13,6 +13,14 @@ import { DocumentValidationError } from '../database/collection.js';
 import { useTestApi } from '../testing/harness.js';
 import { createGalaxyStore, GALAXIES } from './galaxies.js';
 
+/**
+ * Promise.all without working out `Awaited` of the galaxy state's type, which is too deep for
+ * TypeScript (TS2589); the generic keeps it deferred.
+ */
+function all<R>(promises: readonly Promise<R>[]): Promise<R[]> {
+  return Promise.all(promises) as Promise<R[]>;
+}
+
 const api = useTestApi();
 const store = () => createGalaxyStore(api().database.collection(GALAXIES));
 const raw = () => api().database.db.collection('galaxies');
@@ -115,7 +123,7 @@ describe('galaxy store', () => {
     await store().create(galaxy);
     const a = advanced(galaxy, 1000);
     const b = advanced(galaxy, 2000);
-    const results = await Promise.all([store().save(a, 0), store().save(b, 0)]);
+    const results = await all([store().save(a, 0), store().save(b, 0)]);
     const winners = results.filter((r) => r.ok);
     const losers = results.filter((r) => !r.ok);
     expect(winners).toHaveLength(1);
@@ -128,7 +136,7 @@ describe('galaxy store', () => {
   it('lets exactly one of many concurrent saves win', async () => {
     const galaxy = newGalaxy();
     await store().create(galaxy);
-    const results = await Promise.all(
+    const results = await all(
       Array.from({ length: 10 }, (_, i) => store().save(advanced(galaxy, (i + 1) * 1000), 0)),
     );
     expect(results.filter((r) => r.ok)).toHaveLength(1);

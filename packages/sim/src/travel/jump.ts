@@ -27,6 +27,7 @@ import { jumpDriveOf, jumpRange, UPGRADE_JUMP_DRIVE } from './drive.js';
 import { cheapestJump, jumpTableCost, jumpTime } from './jump-table.js';
 
 export { cheapestJump, jumpTableCost, jumpTime } from './jump-table.js';
+import { STRANDED_EVENT, strandedOf } from './stranding.js';
 import { AT_BODY_TASK_KINDS, JUMP, underWay, vesselOf, withVessel } from './vessel.js';
 
 export const JumpParamsSchema = z.strictObject({ systemId: z.string().min(1) });
@@ -160,9 +161,16 @@ export function jumpKind(hooks: JumpHooks = NO_JUMP_HOOKS): TaskKind {
       const nt9 = task.inputs
         .filter((i) => i.kind === NUTRILLIUM_INPUT_KIND && i.id === 'nt-9')
         .reduce((sum, i) => sum + i.amount, 0);
-      const moved = withVessel(state, commanderId, { systemId, bodyId: null });
+      const moved = recordSystemVisit(
+        withVessel(state, commanderId, { systemId, bodyId: null }),
+        commanderId,
+        systemId,
+      );
+      // Arriving with too little NT-9 for any jump out: say so, with the ways out (AR-0151).
+      const stranded = strandedOf(moved, commanderId, now);
       return {
-        state: recordSystemVisit(moved, commanderId, systemId),
+        state: moved,
+        ...(stranded === null ? {} : { events: [{ kind: STRANDED_EVENT, data: stranded }] }),
         readouts: {
           arrived: systemId,
           code: there === undefined ? systemId : galaxy.designations(there).code,
