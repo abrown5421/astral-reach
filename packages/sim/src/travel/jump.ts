@@ -161,8 +161,10 @@ export function jumpKind(hooks: JumpHooks = NO_JUMP_HOOKS): TaskKind {
       const nt9 = task.inputs
         .filter((i) => i.kind === NUTRILLIUM_INPUT_KIND && i.id === 'nt-9')
         .reduce((sum, i) => sum + i.amount, 0);
+      // The system left behind stays visited: until now only the vessel's presence made it so.
+      const left = recordSystemVisit(state, commanderId, from);
       const moved = recordSystemVisit(
-        withVessel(state, commanderId, { systemId, bodyId: null }),
+        withVessel(left, commanderId, { systemId, bodyId: null }),
         commanderId,
         systemId,
       );

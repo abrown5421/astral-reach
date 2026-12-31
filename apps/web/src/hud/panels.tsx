@@ -13,6 +13,7 @@ import { InviteCodes } from '../galaxies/InviteCodes';
 import { DepartmentsPanel, departmentsOverview } from '../departments/DepartmentsPanel';
 import { FavorPanel, favorOverview } from '../favor/FavorPanel';
 import { MilestonesPanel, milestonesOverview } from '../milestones/MilestonesPanel';
+import { NutrilliumPanel, nutrilliumOverview } from '../nutrillium/NutrilliumPanel';
 import { StarChartView, SystemPanel, systemOverview } from '../system/SystemPanel';
 import { BridgePanel, bridgeOverview, GalaxyRecord } from './BridgePanel';
 
@@ -145,6 +146,16 @@ const GAME_PANELS: readonly PanelDefinition[] = [
       'Who your people are, how they feel about your rule and why, and what to do when trouble comes.',
     render: (context) => <FavorPanel {...context} />,
     overview: favorOverview,
+  },
+  {
+    id: 'nutrillium',
+    name: 'Nutrillium',
+    stage: 'vessel',
+    unlock: null,
+    intro:
+      'The Nutrillium aboard: each behavior, containment and what spills past it, venting, and the boosts.',
+    render: (context) => <NutrilliumPanel {...context} />,
+    overview: nutrilliumOverview,
   },
 ];
 

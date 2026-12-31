@@ -26,7 +26,9 @@ import { MapView, type DrawObject, type DrawUnderlay } from '../map';
 import { Button, Panel, Table, TextField } from '../ui';
 import { formatGameDuration } from '../widgets';
 import { bodyTitle, systemLayout, type SystemObject } from './layout';
+import { RangeRing } from './RangeRing';
 import { ScanBoard } from './ScanBoard';
+import { CourseActions, JumpCell, JumpStatus, travelOf, vesselText } from './travel';
 import { useSystemCommand } from './use-command';
 import styles from './SystemPanel.module.css';
 
@@ -183,7 +185,13 @@ export function SystemPanel({ galaxyId, loaded }: PanelContext) {
   const others = knowledge.systems.filter((s) => s.id !== system.id);
   return (
     <div className={styles.stack}>
-      <SystemView key={system.id} galaxyId={galaxyId} knowledge={knowledge} system={system} />
+      <SystemView
+        key={system.id}
+        galaxyId={galaxyId}
+        loaded={loaded}
+        knowledge={knowledge}
+        system={system}
+      />
       {others.length > 0 && (
         <Panel title="Other known systems">
           <ul className={styles.plainList}>
@@ -203,15 +211,22 @@ export function SystemPanel({ galaxyId, loaded }: PanelContext) {
 
 function SystemView({
   galaxyId,
+  loaded,
   knowledge,
   system,
 }: {
   readonly galaxyId: string;
+  readonly loaded: LoadedView;
   readonly knowledge: KnowledgePart;
   readonly system: KnownSystem;
 }) {
   const here = system.id === knowledge.currentSystemId;
-  const layout = useMemo(() => systemLayout(system, here), [system, here]);
+  const travel = useMemo(() => travelOf(loaded), [loaded]);
+  const vesselBody = here ? (travel?.bodyId ?? null) : undefined;
+  const layout = useMemo(
+    () => systemLayout(system, vesselBody === undefined ? null : { bodyId: vesselBody }),
+    [system, vesselBody],
+  );
   const drawing = useMemo(() => systemDrawing(), []);
   const underlay = useMemo(
     () => orbitsUnderlay(layout.objects, drawing.startFrame),
@@ -256,7 +271,13 @@ function SystemView({
         <LatestReadouts galaxyId={galaxyId} />
       </Panel>
       {body !== null && (
-        <BodyPanel key={body.id} galaxyId={galaxyId} systemId={system.id} body={body} />
+        <BodyPanel
+          key={body.id}
+          galaxyId={galaxyId}
+          loaded={here ? loaded : null}
+          systemId={system.id}
+          body={body}
+        />
       )}
       {selected?.kind === 'star' && star !== undefined && (
         <Panel title={star.designation}>
@@ -265,10 +286,7 @@ function SystemView({
       )}
       {selected?.kind === 'vessel' && (
         <Panel title="Your vessel">
-          <p>
-            The vessel holds station in this system. Detailed and Ground Surveys take it to the
-            body.
-          </p>
+          <p>{vesselText(travel, (id) => nameOf(system, id))}</p>
         </Panel>
       )}
     </>
@@ -330,12 +348,21 @@ function LatestReadouts({ galaxyId }: { galaxyId: string }) {
   );
 }
 
+/** A body's title by ID, or its ID when it isn't known. */
+function nameOf(system: KnownSystem, bodyId: string): string {
+  const known = system.bodies.find((b) => b.id === bodyId);
+  return known === undefined ? bodyId : bodyTitle(known);
+}
+
 function BodyPanel({
   galaxyId,
+  loaded,
   systemId,
   body,
 }: {
   galaxyId: string;
+  /** The view, when the vessel is in this body's system (travel needs it); otherwise null. */
+  loaded: LoadedView | null;
   systemId: string;
   body: KnownBody;
 }) {
@@ -431,6 +458,14 @@ function BodyPanel({
         <ScanBoard galaxyId={galaxyId} systemId={systemId} body={body} scan={body.scan} />
       )}
       <SurveyActions galaxyId={galaxyId} systemId={systemId} body={body} />
+      {loaded !== null && (
+        <CourseActions
+          galaxyId={galaxyId}
+          loaded={loaded}
+          bodyId={body.id}
+          designation={bodyTitle(body)}
+        />
+      )}
       {body.canName && <NameForm galaxyId={galaxyId} systemId={systemId} body={body} />}
     </Panel>
   );
@@ -520,9 +555,13 @@ function NameForm({
   );
 }
 
-/** The Local Star Chart (a Detail view): the stars within jump range, from milestone 2. */
-export function StarChartView({ loaded }: PanelContext) {
+/**
+ * The Local Star Chart (a Detail view): the stars within jump range, from milestone 2, with the
+ * jump drive's state, the range ring, and a jump to each star with its preview (AR-0152).
+ */
+export function StarChartView({ galaxyId, loaded }: PanelContext) {
   const chart = starChartOf(loaded);
+  const travel = travelOf(loaded);
   if (chart === null) {
     return (
       <Panel title="Local Star Chart">
@@ -535,6 +574,8 @@ export function StarChartView({ loaded }: PanelContext) {
       <p className={styles.summary}>
         {`Stars within jump range (${chart.range} light-years), nearest first.`}
       </p>
+      <JumpStatus galaxyId={galaxyId} loaded={loaded} />
+      <RangeRing chart={chart} jumpingTo={travel?.jumping?.systemId ?? null} />
       <Table
         caption="Stars in range"
         columns={[
@@ -555,6 +596,16 @@ export function StarChartView({ loaded }: PanelContext) {
             key: 'known',
             header: 'Known',
             cell: (s) => (s.visited ? 'Visited' : s.charted ? 'Charted' : 'Not yet'),
+          },
+          {
+            key: 'jump',
+            header: 'Jump',
+            cell: (s) => (
+              <JumpCell
+                galaxyId={galaxyId}
+                preview={travel?.jumps.find((j) => j.systemId === s.systemId)}
+              />
+            ),
           },
         ]}
         rows={chart.stars}

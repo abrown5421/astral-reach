@@ -40,6 +40,8 @@ export const ChartedStarSchema = z.strictObject({
   companions: z.number().int().min(0),
   /** Light-years from the vessel's system, to one decimal. */
   distance: z.number().nonnegative(),
+  /** Where it lies from the vessel's system, in light-years (for drawing the chart). */
+  offset: z.strictObject({ x: z.number(), y: z.number() }),
   visited: z.boolean(),
   charted: z.boolean(),
 });
@@ -88,6 +90,10 @@ export function localStarChart(
         color: primary.color,
         companions: companions.length,
         distance: round1(ly),
+        offset: {
+          x: round1(system.position.x - from.position.x),
+          y: round1(system.position.y - from.position.y),
+        },
         visited: stored.visited,
         charted: stored.charted,
       };

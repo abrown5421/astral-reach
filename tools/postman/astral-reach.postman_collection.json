@@ -10553,7 +10553,7 @@
                       "  pm.expect(chart.stars.every((s) => s.distance <= chart.range)).to.eql(true);",
                       "  const d = chart.stars.map((s) => s.distance);",
                       "  pm.expect(d).to.eql([...d].sort((a, b) => a - b));",
-                      "  pm.expect(chart.stars[0]).to.have.keys(['systemId', 'code', 'starClass', 'color', 'companions', 'distance', 'visited', 'charted']);",
+                      "  pm.expect(chart.stars[0]).to.have.keys(['systemId', 'code', 'starClass', 'color', 'companions', 'distance', 'offset', 'visited', 'charted']);",
                       "});"
                     ]
                   }
@@ -11646,6 +11646,7 @@
                       "  for (const j of jumps) {",
                       "    pm.expect(j.ly).to.be.at.most(15);",
                       "    pm.expect(j.risk).to.eql(0);",
+                      "    pm.expect(j.affordable).to.eql(true);",
                       "  }",
                       "  pm.environment.set('travStarId', jumps[0].systemId);",
                       "});"
@@ -11686,6 +11687,7 @@
                       "  pm.response.to.have.status(200);",
                       "  const t = pm.response.json().view.parts.travel;",
                       "  pm.expect(t.jumping.systemId).to.eql(pm.environment.get('travStarId'));",
+                      "  pm.expect(t.jumping.taskId).to.match(/^task-\\d+$/);",
                       "  pm.environment.set('travJumpTaskId', pm.response.json().events.find((e) => e.kind === 'task-started').data.taskId);",
                       "});"
                     ]
@@ -11709,7 +11711,7 @@
                   "host": ["{{baseUrl}}"],
                   "path": ["api", "galaxies", "{{travGalaxyId}}", "commands"]
                 },
-                "description": "AR-0150: Engineering executes, Telemetry plots; NT-9 is taken now and the jump fires in 1–3 real minutes.",
+                "description": "AR-0150: Engineering executes, Telemetry plots; NT-9 is taken now and the jump fires in 1–3 real minutes. The travel part names the task (AR-0152), so the web app can cancel it.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"jump\",\n  \"params\": {\n    \"systemId\": \"{{travStarId}}\"\n  }\n}",
@@ -11780,6 +11782,7 @@
                       "  pm.response.to.have.status(200);",
                       "  const t = pm.response.json().view.parts.travel;",
                       "  pm.expect(t.jumping.systemId).to.eql(pm.environment.get('travStarId'));",
+                      "  pm.expect(t.jumping.taskId).to.match(/^task-\\d+$/);",
                       "  pm.environment.set('travJumpTaskId', pm.response.json().events.find((e) => e.kind === 'task-started').data.taskId);",
                       "});"
                     ]
@@ -11803,7 +11806,7 @@
                   "host": ["{{baseUrl}}"],
                   "path": ["api", "galaxies", "{{travGalaxyId}}", "commands"]
                 },
-                "description": "AR-0150: Engineering executes, Telemetry plots; NT-9 is taken now and the jump fires in 1–3 real minutes.",
+                "description": "AR-0150: Engineering executes, Telemetry plots; NT-9 is taken now and the jump fires in 1–3 real minutes. The travel part names the task (AR-0152), so the web app can cancel it.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"jump\",\n  \"params\": {\n    \"systemId\": \"{{travStarId}}\"\n  }\n}",

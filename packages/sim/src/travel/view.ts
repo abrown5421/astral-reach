@@ -25,7 +25,7 @@ import {
 } from './course.js';
 import { DriveSchema } from './schema.js';
 import { jumpRange } from './drive.js';
-import { residualOreAt } from './residual.js';
+import { residualOreAt, residualProblem } from './residual.js';
 import { StrandedSchema, strandedOf } from './stranding.js';
 import { tuning } from '../tuning/index.js';
 import { jumpProblem, JumpParamsSchema, jumpTo, NO_JUMP_HOOKS, type JumpHooks } from './jump.js';
@@ -60,6 +60,8 @@ export const JumpPreviewSchema = z.strictObject({
   warning: z.string().nullable(),
   /** Why the jump can't start now, or null. */
   problem: z.string().nullable(),
+  /** Whether there's NT-9 enough for it. */
+  affordable: z.boolean(),
 });
 
 export const TravelPartSchema = z.strictObject({
@@ -67,15 +69,27 @@ export const TravelPartSchema = z.strictObject({
   /** The body the vessel orbits; null while under way or holding near the stars. */
   bodyId: z.string().nullable(),
   underWay: z
-    .strictObject({ bodyId: z.string(), drive: DriveSchema, endsAt: RealTimestampSchema })
+    .strictObject({
+      taskId: z.string(),
+      bodyId: z.string(),
+      drive: DriveSchema,
+      endsAt: RealTimestampSchema,
+    })
     .nullable(),
   destinations: z.array(DestinationSchema),
   /** The jump under way, cancellable until it fires. */
-  jumping: z.strictObject({ systemId: z.string(), endsAt: RealTimestampSchema }).nullable(),
+  jumping: z
+    .strictObject({ taskId: z.string(), systemId: z.string(), endsAt: RealTimestampSchema })
+    .nullable(),
   /** Every star within the drive's range that Telemetry can plot a jump to, nearest first. */
   jumps: z.array(JumpPreviewSchema),
   /** The system's residual ore now (kg) and the floor it regrows to (AR-0151). */
-  residualOre: z.strictObject({ kg: z.number().min(0), floor: z.number().positive() }),
+  residualOre: z.strictObject({
+    kg: z.number().min(0),
+    floor: z.number().positive(),
+    /** Why it can't be refined now, or null. */
+    problem: z.string().nullable(),
+  }),
   /** Stranded: too little NT-9 for the shortest jump out, with the ways out; null when not. */
   stranded: StrandedSchema.nullable(),
 });
@@ -97,6 +111,7 @@ export function travelPart(
   const system = surveyedSystem(galaxyOf(state), vessel.systemId);
   const known = system === undefined ? undefined : systemView(state, commanderId, system, location);
   const nt8 = availableNutrillium(state, commanderId, 'nt-8', now);
+  const nt9 = availableNutrillium(state, commanderId, 'nt-9', now);
   const destinations = (system?.bodies ?? [])
     .filter((b) => known?.bodies.has(b.id) === true && b.id !== vessel.bodyId)
     .flatMap((b) => {
@@ -141,6 +156,7 @@ export function travelPart(
                 risk: plan.risk,
                 warning: plan.warning,
                 problem: jumpProblem(state, commanderId, plan) ?? null,
+                affordable: nt9 >= plan.nt9,
               },
             ];
           });
@@ -150,16 +166,17 @@ export function travelPart(
     underWay:
       course === undefined || params === undefined
         ? null
-        : { bodyId: params.bodyId, drive: params.drive, endsAt: course.endsAt },
+        : { taskId: course.id, bodyId: params.bodyId, drive: params.drive, endsAt: course.endsAt },
     destinations,
     jumping:
       jump === undefined || jumping === undefined
         ? null
-        : { systemId: jumping.systemId, endsAt: jump.endsAt },
+        : { taskId: jump.id, systemId: jumping.systemId, endsAt: jump.endsAt },
     jumps,
     residualOre: {
       kg: Math.round(residualOreAt(state, vessel.systemId, now) * 1000) / 1000,
       floor: tuning.residualOre.floor.value,
+      problem: residualProblem(state, commanderId) ?? null,
     },
     stranded: strandedOf(state, commanderId, now),
   };

@@ -105,6 +105,8 @@ describe('jumping (0017, 0101, 0056 38g)', () => {
     const arrived = advance(world, started.state, T0 + FOUR_MINUTES);
     expect(vesselOf(arrived.state, 'a')).toEqual({ systemId: near.id, bodyId: null });
     expect(knowledgeOf(arrived.state, 'a').systems[near.id]?.visited).toBe(true);
+    // The system left behind (the arrival system, visited only by being there) stays visited.
+    expect(knowledgeOf(arrived.state, 'a').systems[home.id]?.visited).toBe(true);
     expect(arrived.events.find((e) => e.kind === 'task-completed')?.data).toMatchObject({
       kind: 'jump',
       readouts: { arrived: near.id, from: home.id, nt9: jumpTableCost(nearLy) },
