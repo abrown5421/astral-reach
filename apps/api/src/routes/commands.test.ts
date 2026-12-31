@@ -174,6 +174,7 @@ describe('outside local and test', () => {
         'upgrade-jump-drive',
         'jump',
         'refine-residual-ore',
+        'mine-deposit',
       ]);
       expect(Object.keys(rules.views.parts).sort()).toEqual([
         'artifacts',
@@ -188,6 +189,7 @@ describe('outside local and test', () => {
         'knownMilestones',
         'milestoneEvents',
         'milestones',
+        'mining',
         'nutrillium',
         'report',
         'self',

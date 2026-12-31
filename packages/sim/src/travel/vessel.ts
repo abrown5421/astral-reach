@@ -28,6 +28,8 @@ export const AT_BODY_TASK_KINDS: readonly string[] = [
   'ground-survey',
   PLACE_SCAN,
   CORE_SAMPLE,
+  // Mining a deposit from orbit (AR-0155).
+  'mine-deposit',
 ];
 
 /** Where a Commander's vessel is, as stored (not counting a course under way). */

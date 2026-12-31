@@ -6,7 +6,7 @@
 | Epic | E15 Mining, refining and materials |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0155](AR-0155-extraction.md), [AR-0156](AR-0156-regrowth.md), [AR-0157](AR-0157-refining-landscape.md), [AR-0158](AR-0158-test-batches.md), [AR-0159](AR-0159-processes-and-production.md), [AR-0160](AR-0160-recipes-and-fabrication.md) |
+| Depends on | [AR-0155](done/AR-0155-extraction.md), [AR-0156](AR-0156-regrowth.md), [AR-0157](AR-0157-refining-landscape.md), [AR-0158](AR-0158-test-batches.md), [AR-0159](AR-0159-processes-and-production.md), [AR-0160](AR-0160-recipes-and-fabrication.md) |
 | Canon | [0060](../lore/decisions/0060-refining.md), [0073](../lore/decisions/0073-regrowth.md), [0061](../lore/decisions/0061-no-unwinnable-states.md) |
 | Branch | `test-ar-0162-materials-tests-and-scenario` |
 | PR | |

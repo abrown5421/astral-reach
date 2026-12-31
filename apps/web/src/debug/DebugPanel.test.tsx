@@ -255,6 +255,7 @@ describe('the debug panel', () => {
       jumpDrives: {},
       residualOre: {},
       stockpiles: {},
+      faces: {},
     };
     const api = fakeFetch(
       routes({

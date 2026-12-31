@@ -40,3 +40,25 @@ export {
   type StockpileItemView,
   type StockpilesPart,
 } from './view.js';
+export { DepositFaceSchema, type DepositFace } from './face-schema.js';
+export { faceAt, faceKey, fullFace, takeFromFace, type DepositSite } from './faces.js';
+export {
+  batchYield,
+  EXTRACTION_POLICIES,
+  ExtractionPolicySchema,
+  MINE_DEPOSIT,
+  MineDepositParamsSchema,
+  mineDepositKind,
+  miningProblem,
+  workable,
+  type ExtractionPolicy,
+  type MineDepositParams,
+} from './mining.js';
+export {
+  MiningDepositViewSchema,
+  MiningOptionSchema,
+  miningPart,
+  MiningPartSchema,
+  miningViewPart,
+  type MiningPart,
+} from './mining-view.js';

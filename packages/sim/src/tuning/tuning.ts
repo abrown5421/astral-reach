@@ -2789,6 +2789,68 @@ export const tuning = defineTuning({
       source: { question: 'Q99' },
     }),
   },
+  mining: {
+    batch: entry({
+      schema: z.strictObject({
+        common: z.number().positive(),
+        uncommon: z.number().positive(),
+        rare: z.number().positive(),
+        'very-rare': z.number().positive(),
+      }),
+      value: { common: 120, uncommon: 60, rare: 20, 'very-rare': 6 },
+      unit: 'amount',
+      description:
+        "One mining batch's base yield in kg, by the material's rarity (Nutrillium ore and other varying materials mine like Uncommon ones), before Richness, the department's level, the best plot, a Blasting Charge and the extraction policy.",
+      source: { question: 'Q103' },
+    }),
+    batchTime: entry({
+      schema: GameDurationSchema,
+      value: gameDays(30),
+      unit: 'gameDuration',
+      description:
+        "A mining batch's base time, before crew, heads and morale (about 2 real hours).",
+      source: { question: 'Q103' },
+    }),
+    perLevel: entry({
+      schema: z.number().min(0),
+      value: 0.2,
+      unit: 'fraction',
+      description: 'Extra yield per Mining and Refining level above 1.',
+      source: { question: 'Q103' },
+    }),
+    bestPlot: entry({
+      schema: z.number().min(1),
+      value: 1.25,
+      unit: 'multiplier',
+      description:
+        "Yield once a Core Sample has struck the deposit's core and found its best plot (AR-0139, 0100 S4).",
+      source: { question: 'Q103' },
+    }),
+    blastingCharge: entry({
+      schema: z.strictObject({ nt1: z.number().positive(), bonus: z.number().min(1) }),
+      value: { nt1: 0.05, bonus: 1.25 },
+      unit: 'amount',
+      description:
+        'A Blasting Charge (Flash, AR-0147): the kg of NT-1 it uses and the yield it multiplies.',
+      source: { question: 'Q103' },
+    }),
+    strip: entry({
+      schema: z.number().min(1),
+      value: 1.5,
+      unit: 'multiplier',
+      description:
+        "Strip mining's yield per batch (0073 75c: more now, slower recovery). It works the face down to nothing.",
+      source: { question: 'Q103' },
+    }),
+    sustainableShare: entry({
+      schema: z.number().min(0).max(1),
+      value: 0.5,
+      unit: 'fraction',
+      description:
+        'The share of the accessible face sustainable mining leaves, so the deposit recovers fast (0073 75c).',
+      source: { question: 'Q103' },
+    }),
+  },
   favor: {
     restPoints: entry({
       schema: z.strictObject({
