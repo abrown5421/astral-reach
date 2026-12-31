@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E13 Exploring and surveying |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0134](done/AR-0134-survey-levels.md), [AR-0078](done/AR-0078-sites.md) |
-| Canon | [0054](../lore/decisions/0054-exploring-a-system.md) (8h), [0100](../lore/decisions/0100-surveying-details.md) (S9) |
+| Depends on | [AR-0134](AR-0134-survey-levels.md), [AR-0078](AR-0078-sites.md) |
+| Canon | [0054](../../lore/decisions/0054-exploring-a-system.md) (8h), [0100](../../lore/decisions/0100-surveying-details.md) (S9) |
 | Branch | `feat-ar-0136-survey-events` |
-| PR | |
+| PR | [#192](https://github.com/abrown5421/astral-reach/pull/192) |
 
 ## Context
 
@@ -21,7 +21,7 @@ Surveys can turn up seeded finds.
 2. Each find is an event with a hook: anomaly and salvage sites (AR-0078), Feral fights (E18), injury and disease exposure (E16), derelict signs (E19).
 3. Finds happen once per Commander per body and level.
 4. Numbers are provisional entries in the tuning module tagged **Q105** (AR-0004).
-5. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+5. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
