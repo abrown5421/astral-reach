@@ -64,6 +64,8 @@ describe('interface stages and unlocks', () => {
       'Nutrillium6',
       'Refinery7',
       'Cargo8',
+      'Manifest9',
+      'Medical',
     ]);
     expect(screen.getByText('Interface stage').nextSibling?.textContent).toBe('Vessel');
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -83,7 +85,9 @@ describe('interface stages and unlocks', () => {
       'Nutrillium6',
       'Refinery7',
       'Cargo8',
-      'Dev panel9',
+      'Manifest9',
+      'Medical',
+      'Dev panel',
     ]);
     await userEvent.click(within(dialog).getByRole('button', { name: 'Continue' }));
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -100,7 +104,9 @@ describe('interface stages and unlocks', () => {
       'Nutrillium6',
       'Refinery7',
       'Cargo8',
-      'Dev panel9',
+      'Manifest9',
+      'Medical',
+      'Dev panel',
     ]);
     expect(screen.queryByRole('dialog')).toBeNull();
   });
@@ -118,7 +124,9 @@ describe('interface stages and unlocks', () => {
       'Nutrillium6',
       'Refinery7',
       'Cargo8',
-      'Dev panel9',
+      'Manifest9',
+      'Medical',
+      'Dev panel',
     ]);
     expect(screen.getByText('Interface stage').nextSibling?.textContent).toBe('Home System');
     expect(screen.queryByRole('dialog')).toBeNull();

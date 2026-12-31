@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { eventCues, eventText, type DescribeEvent } from './event-text';
+import { eventCues, eventText, readoutLines, type DescribeEvent } from './event-text';
 
 const event = (kind: string, data: unknown = {}) => ({
   kind,
@@ -160,5 +160,23 @@ describe('favor events (AR-0118)', () => {
     expect(eventText(event('faction-emerged', { holderId: 'conquered-2' })).text).toBe(
       'A new faction formed among your people: a conquered people.',
     );
+  });
+});
+
+describe('hunting readouts (AR-0171)', () => {
+  it('says what a hunt took and what Science learned about a species', () => {
+    expect(
+      readoutLines({ kills: 3, foodKg: 1500.4, harvestKg: 300, poisoned: 2, wounded: 1 }),
+    ).toEqual([
+      '3 taken: 1500 kg of food, 300 kg of Fauna Harvest.',
+      '2 poisoned by the meat.',
+      '1 wounded by the prey.',
+    ]);
+    expect(readoutLines({ nutrition: 62, similarity: 0.62, edible: true, toxic: true })).toEqual([
+      'Nutrition 62, but toxic.',
+    ]);
+    expect(readoutLines({ nutrition: 0, similarity: 0.1, edible: false, toxic: false })).toEqual([
+      'Not edible: its chemistry is too far from ours.',
+    ]);
   });
 });

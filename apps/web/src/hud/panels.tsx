@@ -16,6 +16,8 @@ import { MilestonesPanel, milestonesOverview } from '../milestones/MilestonesPan
 import { NutrilliumPanel, nutrilliumOverview } from '../nutrillium/NutrilliumPanel';
 import { CargoPanel, cargoOverview } from '../refinery/CargoPanel';
 import { RefineryPanel, refineryOverview } from '../refinery/RefineryPanel';
+import { ManifestPanel, manifestOverview } from '../survival/ManifestPanel';
+import { MedicalPanel, medicalOverview } from '../survival/MedicalPanel';
 import { StarChartView, SystemPanel, systemOverview } from '../system/SystemPanel';
 import { BridgePanel, bridgeOverview, GalaxyRecord } from './BridgePanel';
 
@@ -178,6 +180,26 @@ const GAME_PANELS: readonly PanelDefinition[] = [
       'The cargo hold by category, and the recipes that refine materials and build components.',
     render: (context) => <CargoPanel {...context} />,
     overview: cargoOverview,
+  },
+  {
+    id: 'manifest',
+    name: 'Manifest',
+    stage: 'vessel',
+    unlock: null,
+    intro:
+      'The ship stores, the food and NT-7 clocks, the crew and passengers: wake them, return them to cryo, ration.',
+    render: (context) => <ManifestPanel {...context} />,
+    overview: manifestOverview,
+  },
+  {
+    id: 'medical',
+    name: 'Medical',
+    stage: 'vessel',
+    unlock: null,
+    intro:
+      'Injuries and outbreaks among the crew, treatment research, resistance, medical supplies and the Lab Board.',
+    render: (context) => <MedicalPanel {...context} />,
+    overview: medicalOverview,
   },
 ];
 
