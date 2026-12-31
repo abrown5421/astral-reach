@@ -2325,6 +2325,30 @@ export const tuning = defineTuning({
       source: { question: 'Q90' },
     }),
   },
+  surveying: {
+    sweepTime: entry({
+      schema: z.number().int().min(60_000),
+      value: 60 * 60_000,
+      unit: 'realDuration',
+      description:
+        "A System Sweep's base time (real milliseconds), before the department factors (0100 S2: about an hour).",
+      source: { question: 'Q105' },
+    }),
+    smallBodyOdds: entry({
+      schema: z.tuple([
+        z.number().min(0).max(1),
+        z.number().min(0).max(1),
+        z.number().min(0).max(1),
+        z.number().min(0).max(1),
+        z.number().min(0).max(1),
+      ]),
+      value: [0.35, 0.45, 0.55, 0.65, 0.75],
+      unit: 'fraction',
+      description:
+        'The chance a System Sweep finds each small body not yet found, at Telemetry levels 1 to 5 (0100 S2). A sweep that finds none finds the next one in its seeded order.',
+      source: { question: 'Q105' },
+    }),
+  },
   favor: {
     restPoints: entry({
       schema: z.strictObject({

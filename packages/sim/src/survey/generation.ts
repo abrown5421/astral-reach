@@ -7,12 +7,14 @@
 
 import type { GalaxyState } from '../galaxy/index.js';
 import { GENERATORS } from '../generators/index.js';
+import type { Rng } from '../rng/index.js';
 import { seedToHex } from '../seed/index.js';
 import {
   allBodies,
   type Body,
   type BodyDetail,
   type GalaxyGeneration,
+  type GenerationTools,
   type StarSystem,
   type SystemDetail,
 } from '../space/index.js';
@@ -92,4 +94,21 @@ export function bodyEntityPath(systemId: string, bodyId: string): string {
   const match = SYSTEM_ID.exec(systemId);
   if (match === null) throw new Error(`Not a system ID: ${systemId}`);
   return `sector:${match[1] as string}/system:${match[2] as string}-${match[3] as string}/body:${bodyId}`;
+}
+
+/** The generation tools (RNG and seed rules) of the galaxy's generator version. */
+export function toolsOf(state: Pick<GalaxyState, 'generatorVersion'>): GenerationTools {
+  const found = GENERATORS.generatorFor(state.generatorVersion);
+  if (!found.ok) throw new Error(found.error.message);
+  return { rng: found.generator.rng, seeds: found.generator.seeds };
+}
+
+/** A random stream for one surveying roll, from the galaxy seed (`kind` and `id` name it). */
+export function surveyRng(
+  state: Pick<GalaxyState, 'seed' | 'generatorVersion'>,
+  kind: string,
+  id: string,
+): Rng {
+  const tools = toolsOf(state);
+  return tools.rng(tools.seeds.stream(state.seed, kind, id));
 }

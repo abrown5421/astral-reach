@@ -156,7 +156,7 @@ describe('outside local and test', () => {
         'favor-year',
         'collapse-crisis',
       ]);
-      expect(Object.keys(rules.tasks.kinds)).toEqual(['raise-department-level']);
+      expect(Object.keys(rules.tasks.kinds)).toEqual(['raise-department-level', 'system-sweep']);
       expect(Object.keys(rules.views.parts).sort()).toEqual([
         'atrocities',
         'civilizations',
