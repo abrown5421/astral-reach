@@ -344,7 +344,8 @@ function rises(d: Record<string, unknown>): boolean {
 /** `dev-note-added` → "Dev note added". */
 /**
  * What a finished task's readouts say, in plain sentences: a System Sweep's finds, a survey's hint
- * for the next level, a Core Sample's line. Readouts of other kinds add nothing.
+ * for the next level, a Core Sample's line, a hunt's take and a Species Survey's findings (AR-0171).
+ * Readouts of other kinds add nothing.
  */
 export function readoutLines(readouts: unknown): string[] {
   if (typeof readouts !== 'object' || readouts === null) return [];
@@ -364,6 +365,25 @@ export function readoutLines(readouts: unknown): string[] {
   if (typeof r['hint'] === 'string') lines.push(r['hint']);
   if (typeof r['line'] === 'string') lines.push(r['line']);
   if (typeof r['problem'] === 'string') lines.push(r['problem']);
+  if (typeof r['kills'] === 'number' && typeof r['foodKg'] === 'number') {
+    const harvest = typeof r['harvestKg'] === 'number' && r['harvestKg'] > 0;
+    lines.push(
+      `${String(r['kills'])} taken: ${String(Math.round(r['foodKg']))} kg of food${harvest ? `, ${String(Math.round(r['harvestKg'] as number))} kg of Fauna Harvest` : ''}.`,
+    );
+    if (typeof r['poisoned'] === 'number' && r['poisoned'] > 0) {
+      lines.push(`${String(r['poisoned'])} poisoned by the meat.`);
+    }
+    if (typeof r['wounded'] === 'number' && r['wounded'] > 0) {
+      lines.push(`${String(r['wounded'])} wounded by the prey.`);
+    }
+  }
+  if (typeof r['nutrition'] === 'number' && typeof r['similarity'] === 'number') {
+    lines.push(
+      r['edible'] === true
+        ? `Nutrition ${String(r['nutrition'])}${r['toxic'] === true ? ', but toxic' : ', safe to eat'}.`
+        : 'Not edible: its chemistry is too far from ours.',
+    );
+  }
   return lines;
 }
 

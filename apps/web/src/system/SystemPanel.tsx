@@ -28,6 +28,7 @@ import { formatGameDuration } from '../widgets';
 import { bodyTitle, systemLayout, type SystemObject } from './layout';
 import { RangeRing } from './RangeRing';
 import { MiningActions } from '../refinery/MiningActions';
+import { HuntingActions } from '../survival/HuntingActions';
 import { ScanBoard } from './ScanBoard';
 import { CourseActions, JumpCell, JumpStatus, travelOf, vesselText } from './travel';
 import { useSystemCommand } from './use-command';
@@ -460,6 +461,7 @@ function BodyPanel({
       )}
       <SurveyActions galaxyId={galaxyId} systemId={systemId} body={body} />
       {loaded !== null && <MiningActions galaxyId={galaxyId} loaded={loaded} bodyId={body.id} />}
+      {loaded !== null && <HuntingActions galaxyId={galaxyId} body={body} />}
       {loaded !== null && (
         <CourseActions
           galaxyId={galaxyId}
