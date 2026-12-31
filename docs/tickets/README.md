@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0151](AR-0151-stranding-and-residual-ore.md) — Stranding and residual ore (E14)
 - [AR-0152](AR-0152-travel-ui.md) — Travel UI (E14)
 - [AR-0153](AR-0153-travel-tests-and-scenario.md) — Travel tests and scenario (E14)
 - [AR-0154](AR-0154-materials-catalog.md) — Materials catalog, cargo and storage (E15)
@@ -316,6 +315,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 - [AR-0390](AR-0390-insignia-for-other-commanders.md) — Insignias where other Commanders see you (E38)
 
 ### Done
+- [AR-0151](done/AR-0151-stranding-and-residual-ore.md) — Stranding and residual ore (E14)
 - [AR-0150](done/AR-0150-jumps.md) — Jumps (E14)
 - [AR-0149](done/AR-0149-jump-drive-stages.md) — Jump drive stages (E14)
 - [AR-0148](done/AR-0148-in-system-travel.md) — In-system travel (E14)

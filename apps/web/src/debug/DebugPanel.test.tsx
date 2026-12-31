@@ -253,6 +253,7 @@ describe('the debug panel', () => {
       nutrillium: {},
       vessels: {},
       jumpDrives: {},
+      residualOre: {},
     };
     const api = fakeFetch(
       routes({

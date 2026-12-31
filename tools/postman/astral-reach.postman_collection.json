@@ -11897,6 +11897,140 @@
               "response": []
             },
             {
+              "name": "Residual ore here, not stranded",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: residual ore at its floor', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const t = pm.response.json().view.parts.travel;",
+                      "  pm.expect(t.residualOre.kg).to.eql(t.residualOre.floor);",
+                      "  pm.expect(t.stranded).to.eql(null);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/view",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "view"]
+                },
+                "description": "AR-0151: every system holds residual ore at its floor; with NT-9 for the shortest jump the vessel is not stranded."
+              },
+              "response": []
+            },
+            {
+              "name": "Refine residual ore (crude protocol)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: the ore is taken', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const t = pm.response.json().view.parts.travel;",
+                      "  pm.expect(t.residualOre.kg).to.be.below(t.residualOre.floor);",
+                      "  pm.environment.set('travRefineTaskId', pm.response.json().events.find((e) => e.kind === 'task-started').data.taskId);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "commands"]
+                },
+                "description": "AR-0151: Mining and Refining runs A.R.I.’s crude NT-9 protocol: about 180 kg of residual ore for 0.5 kg NT-9, over a real day.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"refine-residual-ore\",\n  \"params\": {}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Cancel the refining: the ore goes back",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: residual ore back at its floor', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const t = pm.response.json().view.parts.travel;",
+                      "  pm.expect(t.residualOre.kg).to.eql(t.residualOre.floor);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{travCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{travGalaxyId}}/commands",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "galaxies", "{{travGalaxyId}}", "commands"]
+                },
+                "description": "AR-0151: a cancelled batch returns its residual ore to the system.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"cancel-task\",\n  \"taskId\": \"{{travRefineTaskId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
               "name": "Reset the clock",
               "event": [
                 {

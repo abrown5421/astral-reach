@@ -41,12 +41,13 @@ import {
   GalaxyStateV25Schema,
   GalaxyStateV26Schema,
   GalaxyStateV27Schema,
+  GalaxyStateV28Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 27,
+  currentVersion: 28,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -76,6 +77,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     25: GalaxyStateV25Schema,
     26: GalaxyStateV26Schema,
     27: GalaxyStateV27Schema,
+    28: GalaxyStateV28Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -313,6 +315,13 @@ export const GALAXY_DOCUMENT = defineDocumentType({
       ...doc,
       schemaVersion: 27 as const,
       jumpDrives: {},
+    })),
+    // 27 → 28 (AR-0151): galaxies gain residual ore taken from systems. None was taken before, so
+    // every system is at its floor, which is what no entry means.
+    27: migration(GalaxyStateV27Schema, GalaxyStateV28Schema, (doc) => ({
+      ...doc,
+      schemaVersion: 28 as const,
+      residualOre: {},
     })),
   },
 });

@@ -68,6 +68,28 @@ export {
   type JumpTrip,
 } from './jump.js';
 export {
+  crudeNt9,
+  REFINE_RESIDUAL_ORE,
+  refineResidualOreKind,
+  RESIDUAL_ORE_INPUT,
+  RESIDUAL_ORE_INPUT_KIND,
+  residualBatch,
+  residualOreAt,
+  residualProblem,
+} from './residual.js';
+export { ResidualOreSchema, type ResidualOre } from './residual-schema.js';
+export {
+  nearestStar,
+  NO_STRANDING_HOOKS,
+  STRANDED_EVENT,
+  StrandedSchema,
+  strandedOf,
+  WayOutSchema,
+  type Stranded,
+  type StrandingHooks,
+  type WayOut,
+} from './stranding.js';
+export {
   DestinationSchema,
   JumpPreviewSchema,
   travelPart,

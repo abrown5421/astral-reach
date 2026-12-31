@@ -173,6 +173,7 @@ describe('outside local and test', () => {
         'plot-course',
         'upgrade-jump-drive',
         'jump',
+        'refine-residual-ore',
       ]);
       expect(Object.keys(rules.views.parts).sort()).toEqual([
         'artifacts',

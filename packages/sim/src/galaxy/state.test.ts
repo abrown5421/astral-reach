@@ -57,6 +57,7 @@ describe('a new galaxy state', () => {
       nutrillium: {},
       vessels: {},
       jumpDrives: {},
+      residualOre: {},
     });
   });
 
@@ -118,6 +119,7 @@ describe('what is stored', () => {
         'nutrillium',
         'vessels',
         'jumpDrives',
+        'residualOre',
       ].sort(),
     );
   });
@@ -232,6 +234,16 @@ describe('the galaxy document type', () => {
       ok: true,
       fromVersion: 26,
       value: { ...v26, schemaVersion: GALAXY_DOCUMENT.currentVersion, jumpDrives: {} },
+    });
+  });
+
+  it('migrates a version 27 galaxy to version 28, every system at its residual ore floor (AR-0151)', () => {
+    const v27 = withoutKey(createGalaxyState(seed, 1, NOW), 'residualOre');
+    const migrated = migrate(GALAXY_DOCUMENT, { ...v27, schemaVersion: 27 });
+    expect(migrated).toEqual({
+      ok: true,
+      fromVersion: 27,
+      value: { ...v27, schemaVersion: GALAXY_DOCUMENT.currentVersion, residualOre: {} },
     });
   });
 
