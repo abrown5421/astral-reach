@@ -20,6 +20,7 @@ import type { Body } from '../space/index.js';
 import { toGameDuration, type GameDuration, MS_PER_HOUR } from '../time/index.js';
 import { tuning } from '../tuning/index.js';
 import { galaxyOf, surveyedSystem, type SurveyedSystem } from './generation.js';
+import { applyFinds, NO_FIND_HOOKS, surveyFinds, type FindHooks } from './finds.js';
 import { currentCapability, recordSurvey, systemView } from './knowledge.js';
 import type { LocationProvider } from './location.js';
 import type { SurveyLevel } from './schema.js';
@@ -54,11 +55,14 @@ export interface SurveyHooks {
     commanderId: string,
     landing: { readonly systemId: string; readonly bodyId: string; readonly now: number },
   ) => { readonly state: GalaxyState; readonly events: readonly EventInput[] };
+  /** What each survey find calls out to (AR-0136). */
+  readonly finds: FindHooks;
 }
 
 /** No hooks yet: landing parties come back unharmed until crew survival (E16). */
 export const NO_SURVEY_HOOKS: SurveyHooks = Object.freeze({
   landed: (state: GalaxyState) => ({ state, events: [] }),
+  finds: NO_FIND_HOOKS,
 });
 
 /** How far between the smallest and the largest body a radius sits (0 to 1, by its logarithm). */
@@ -147,6 +151,9 @@ export function surveyLevelKind(
       if (typeof found === 'string') return { state, readouts: { problem: found } };
       const systemId = found.system.system.id;
       const capability = currentCapability(state, commanderId);
+      const before =
+        systemView(state, commanderId, found.system, location).bodies.get(found.body.id)?.level ??
+        0;
       let next = recordSurvey(state, commanderId, systemId, found.body.id, level, capability);
       const events: EventInput[] = [];
       if (level === 3) {
@@ -154,6 +161,11 @@ export function surveyLevelKind(
         next = landed.state;
         events.push(...landed.events);
       }
+      // Finds roll once per level: only the levels this survey raises the body through (AR-0136).
+      const finds = surveyFinds(next, commanderId, found.system, found.body, before, level);
+      const outcome = applyFinds(next, commanderId, finds, hooks.finds, now);
+      next = outcome.state;
+      events.push(...outcome.events);
       return {
         state: next,
         readouts: {
@@ -163,6 +175,7 @@ export function surveyLevelKind(
           level: level as SurveyLevel,
           capability,
           ...surveyHint(found, level),
+          finds: finds.map((f) => ({ kind: f.kind, line: f.line })),
         },
         events,
       };

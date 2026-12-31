@@ -72,6 +72,19 @@ export {
   type SurveyLevelKind,
 } from './levels.js';
 export {
+  anomalyWitness,
+  applyFinds,
+  findsAt,
+  NO_FIND_HOOKS,
+  SURVEY_FIND_KINDS,
+  surveyFinds,
+  type FindHook,
+  type FindHooks,
+  type FindOutcome,
+  type SurveyFind,
+  type SurveyFindKind,
+} from './finds.js';
+export {
   estimateAmount,
   EstimateSchema,
   groupThousands,

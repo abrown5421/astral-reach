@@ -178,6 +178,7 @@ export {
 export {
   ANOMALY_KINDS,
   createSiteMap,
+  scatteredSites,
   RUIN_KINDS,
   SITE_KINDS,
   type Site,

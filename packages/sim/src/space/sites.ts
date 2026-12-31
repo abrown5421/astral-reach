@@ -80,7 +80,7 @@ export function createSiteMap(
 
   const inSystem = (system: StarSystem): Site[] => [
     ...(byId.get(system.id) ?? []),
-    ...scattered(galaxySeed, tools, shape, system),
+    ...scatteredSites(galaxySeed, tools, shape, system),
   ];
   return {
     stations,
@@ -90,8 +90,8 @@ export function createSiteMap(
   };
 }
 
-/** A system's ruin and anomaly, if it has them. */
-function scattered(
+/** A system's ruin and anomaly, if it has them. Cheap: it needs no starting regions. */
+export function scatteredSites(
   galaxySeed: Seed,
   tools: GenerationTools,
   shape: GalaxyShape,
