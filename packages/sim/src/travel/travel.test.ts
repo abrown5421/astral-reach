@@ -18,7 +18,14 @@ import {
   T0,
   type DepartmentsWorld,
 } from '../testing/departments-kit.js';
-import { gameDays, gameYears, MS_PER_DAY, MS_PER_HOUR, toRealMs } from '../time/index.js';
+import {
+  gameDays,
+  gameMinutes,
+  gameYears,
+  MS_PER_DAY,
+  MS_PER_HOUR,
+  toRealMs,
+} from '../time/index.js';
 import { courseTo, NO_COURSE_HOOKS } from './course.js';
 import { nt8Time, tableCost, thrusterTime, tripAu } from './distance.js';
 import { travelPart } from './view.js';
@@ -76,6 +83,10 @@ describe('trip distances and costs (travel.md)', () => {
     // A 100 AU trip on NT-8 is well under a game day (travel.md).
     expect(nt8Time(100)).toBeLessThan(gameDays(1));
     expect(toRealMs(nt8Time(30))).toBeLessThan(5 * 60_000);
+    // A median trip (2.8 AU) is under an hour: 15 minutes to get under way, then 11 a AU (AR-0404).
+    expect(nt8Time(0)).toBe(gameMinutes(15));
+    expect(nt8Time(2.8)).toBeCloseTo(gameMinutes(45.8));
+    expect(nt8Time(8.7)).toBeLessThan(gameMinutes(115));
     for (const au of [7, 15, 30]) {
       const real = toRealMs(thrusterTime(au));
       expect(real, String(au)).toBeGreaterThanOrEqual(MS_PER_DAY);

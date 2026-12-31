@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0404](AR-0404-shorter-nt8-under-way.md) — Shorter NT-8 time to get under way (E14)
 
 ### In review
 *(none)*
@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0404](AR-0404-shorter-nt8-under-way.md) — Shorter NT-8 time to get under way (E14)
 - [AR-0154](AR-0154-materials-catalog.md) — Materials catalog, cargo and storage (E15)
 - [AR-0155](AR-0155-extraction.md) — Extraction (E15)
 - [AR-0156](AR-0156-regrowth.md) — Regrowth (E15)

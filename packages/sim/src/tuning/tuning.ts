@@ -6,7 +6,6 @@
 
 import {
   gameDays,
-  gameHours,
   gameMinutes,
   gameMonths,
   gameYears,
@@ -2659,10 +2658,10 @@ export const tuning = defineTuning({
     }),
     nt8Speed: entry({
       schema: z.strictObject({ perAu: GameDurationSchema, underWay: GameDurationSchema }),
-      value: { perAu: gameMinutes(11), underWay: gameHours(1) },
+      value: { perAu: gameMinutes(11), underWay: gameMinutes(15) },
       unit: 'gameDuration',
       description:
-        'How long an NT-8 trip takes (travel.md): getting under way, then 1 AU every 11 game minutes (about 75% of light speed). A trip across a system is a minute or two of real time.',
+        'How long an NT-8 trip takes (travel.md): 15 game minutes getting under way (AR-0404), then 1 AU every 11 game minutes (about 75% of light speed). Most trips take 0.5–2 game hours; one across a system is a minute or two of real time.',
       source: { question: 'Q97' },
     }),
     thrusters: entry({
