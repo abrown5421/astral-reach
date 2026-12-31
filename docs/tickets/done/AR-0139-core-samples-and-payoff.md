@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E13 Exploring and surveying |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0138](done/AR-0138-scan-point-puzzle.md), [AR-0074](done/AR-0074-deposits.md) |
-| Canon | [0078](../lore/decisions/0078-puzzle-layers.md) (98a), [0100](../lore/decisions/0100-surveying-details.md) (S4), [0073](../lore/decisions/0073-regrowth.md) |
+| Depends on | [AR-0138](AR-0138-scan-point-puzzle.md), [AR-0074](AR-0074-deposits.md) |
+| Canon | [0078](../../lore/decisions/0078-puzzle-layers.md) (98a), [0100](../../lore/decisions/0100-surveying-details.md) (S4), [0073](../../lore/decisions/0073-regrowth.md) |
 | Branch | `feat-ar-0139-core-samples-and-payoff` |
-| PR | |
+| PR | [#195](https://github.com/abrown5421/astral-reach/pull/195) |
 
 ## Context
 
@@ -22,7 +22,7 @@ The puzzle ends with a Core Sample: a guess checked on the ground.
 3. Hidden seams and small rare deposits found this way are added to the Commander's knowledge.
 4. A **solvability check** in the generator tests: a well-placed set of scans can always locate each covered deposit's core within the minimum budget.
 5. Numbers are provisional entries in the tuning module tagged **Q105** (AR-0004).
-6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
