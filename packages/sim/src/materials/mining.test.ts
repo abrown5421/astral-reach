@@ -205,12 +205,12 @@ describe('mining a deposit (0038 67g)', () => {
     expect(full.ok || full.rejection.message).toBe('The cargo hold is full.');
   }, 60_000);
 
-  it('mines residual-grade Nutrillium ore from the system’s residual stock (AR-0151)', () => {
+  it('mines residual-grade Nutrillium ore from the system’s residual stock (AR-0151), kept by grade', () => {
     const { state, site } = atDeposit('mine-residual', (d) => d.grade === 'residual');
     const started = must(world, state, mine(site, 'strip'), T0);
     const end = started.state.tasks['a']?.running[0]?.endsAt ?? 0;
     const done = advance(world, started.state, end);
-    const ore = cargoAmount(done.state, 'a', 'nutrillium-ore');
+    const ore = cargoAmount(done.state, 'a', 'nutrillium-ore-residual');
     expect(ore).toBeGreaterThan(0);
     expect(residualOreAt(done.state, site.systemId, end)).toBeCloseTo(
       tuning.residualOre.floor.value - ore,

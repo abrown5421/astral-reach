@@ -256,6 +256,7 @@ describe('the debug panel', () => {
       residualOre: {},
       stockpiles: {},
       faces: {},
+      refinery: {},
     };
     const api = fakeFetch(
       routes({

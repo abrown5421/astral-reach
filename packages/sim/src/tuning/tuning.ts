@@ -2997,6 +2997,52 @@ export const tuning = defineTuning({
         'How much ore a grade needs compared with standard (0060 40c: residual is about 3×). Grade changes only how much ore is needed (R6).',
       source: { question: 'Q91' },
     }),
+    testBatch: entry({
+      schema: z.strictObject({
+        time: GameDurationSchema,
+        history: z.number().int().positive(),
+        trace: z.number().min(0).max(1),
+      }),
+      value: { time: gameDays(7.5), history: 20, trace: 0.04 },
+      unit: 'gameDuration',
+      description:
+        'A test batch (0060 R4, R5): how long one takes before department factors (7.5 game days, about 30 real minutes; canon says 20–40), how many recent batches the refinery keeps for the board and Science, and the share of the target behavior a level 2 readout calls a trace.',
+      source: { question: 'Q91' },
+    }),
+    incidents: entry({
+      schema: z.strictObject({
+        nt9: z.number().min(0).max(1),
+        unstable: z.number().min(0).max(1),
+        perEdge: z.number().min(0).max(1),
+        perLevel: z.number().min(0).max(0.25),
+        most: z.number().min(0).max(1),
+        injuryChance: z.number().min(0).max(1),
+      }),
+      value: {
+        nt9: 0.05,
+        unstable: 0.08,
+        perEdge: 0.04,
+        perLevel: 0.15,
+        most: 0.25,
+        injuryChance: 0.2,
+      },
+      unit: 'fraction',
+      description:
+        'Refining incidents (0060 40h): the chance a batch aimed at NT-9 or an unstable behavior flares, plus more for each setting at an edge, cut by 15% for each department level above 1 and never above 25%. A flare loses the batch; one in five also hurts one crew member (the injury hook, E16). Never anything worse.',
+      source: { question: 'Q91' },
+    }),
+    analysis: entry({
+      schema: z.strictObject({
+        time: GameDurationSchema,
+        minTests: z.number().int().positive(),
+        halfWidth: z.array(z.number().int().min(1).max(3)).length(5),
+      }),
+      value: { time: gameDays(10), minTests: 3, halfWidth: [2, 2, 1, 1, 1] },
+      unit: 'gameDuration',
+      description:
+        "Science's analyze results task (0060 R5): how long it takes (about 40 real minutes), how many test batches it needs, and by Science level how many steps either side of a peak its window reaches (5 steps wide at levels 1–2, 3 from level 3; never a single point, so it narrows the search without solving it).",
+      source: { question: 'Q91' },
+    }),
   },
   favor: {
     restPoints: entry({

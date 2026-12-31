@@ -1,6 +1,7 @@
 export {
   CATALOG_IDS,
   COLLECTED_RAW,
+  gradedOre,
   isMaterialId,
   material,
   MATERIAL_CATEGORIES,
