@@ -85,7 +85,7 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 ## Board
 
 ### In progress
-*(none)*
+- [AR-0144](AR-0144-scan-map-ui.md) — Scan map UI (E13)
 
 ### In review
 *(none)*
@@ -94,7 +94,6 @@ Settled during their epic: milestone numbers (Q96) in E11, favor numbers (Q57) i
 *(none)*
 
 ### Backlog
-- [AR-0144](AR-0144-scan-map-ui.md) — Scan map UI (E13)
 - [AR-0145](AR-0145-survey-tests-and-scenario.md) — Survey tests and scenario (E13)
 - [AR-0146](AR-0146-nutrillium-stock-and-containment.md) — Nutrillium stock and containment (E14)
 - [AR-0147](AR-0147-consumable-boosts.md) — Consumable boosts from the lower behaviors (E14)

@@ -6,7 +6,7 @@ import { ARTIFACT_REGISTRY } from '../artifacts/game.js';
 import type { SignatureProfilePayload, SurveyChartPayload } from '../artifacts/payloads.js';
 import type { GalaxyState } from '../galaxy/index.js';
 import { advance, departmentsGalaxy, must, standInWorld, T0 } from '../testing/departments-kit.js';
-import { MS_PER_HOUR } from '../time/index.js';
+import { MS_PER_HOUR, toGameDuration } from '../time/index.js';
 import { tuning } from '../tuning/index.js';
 import { bandOf, scanBoard } from './board.js';
 import {
@@ -21,7 +21,9 @@ import { galaxyOf, surveyedSystem, type SurveyedSystem } from './generation.js';
 import { knowledgeOf, recordSurvey } from './knowledge.js';
 import { NO_SURVEY_HOOKS, surveyLevelKinds } from './levels.js';
 import { arrivalSystemOf, STAND_IN_LOCATION } from './location.js';
-import { scanNoise } from './scans.js';
+import { sampleTime } from './samples.js';
+import { scanView } from './scan-view.js';
+import { scanNoise, scanTime } from './scans.js';
 import { knowledgePart } from './view.js';
 
 const L = STAND_IN_LOCATION;
@@ -178,5 +180,33 @@ describe('Signature Profiles (0100 S5)', () => {
     if (profile === undefined) throw new Error('no profile');
     const shared = copyArtifact(next, ARTIFACT_REGISTRY, profile.id, 'b', T0 + 100).state;
     expect(signatureNoiseFactor(shared, 'b', band, body)).toBe(capped);
+  }, 30_000);
+});
+
+describe('the scan view’s noise (AR-0144)', () => {
+  it('shows each band’s noise and where a profile reduces it', () => {
+    const state = galaxy();
+    const { system, body, board } = scannable(state);
+    const vein = board.veins[0];
+    if (vein === undefined || vein.material === null) throw new Error('no vein');
+    const band = bandOf(vein.material);
+    const surveyed = recordSurvey(state, 'a', system.system.id, body.id, 2, 1);
+    const before = scanView(surveyed, 'a', system, body, 2, L);
+    expect(before?.bands.map((b) => b.band)).toEqual([
+      'metals',
+      'volatiles',
+      'biological',
+      'exotic',
+    ]);
+    expect(before?.bands.every((b) => b.profileFactor === 1)).toBe(true);
+    expect(before?.scanDuration).toBe(toGameDuration(scanTime(body.radius)));
+    expect(before?.sampleDuration).toBe(toGameDuration(sampleTime(body.radius)));
+
+    const profiled = afterCoreHit(L)(surveyed, 'a', { system, body, source: vein, now: T0 });
+    const after = scanView(profiled, 'a', system, body, 2, L);
+    const was = before?.bands.find((b) => b.band === band);
+    const now = after?.bands.find((b) => b.band === band);
+    expect(now?.profileFactor).toBe(profileFactor(1));
+    expect(now?.noise).toBeLessThan(was?.noise ?? 0);
   }, 30_000);
 });

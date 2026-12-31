@@ -1,0 +1,134 @@
+/* The scan board (AR-0144): a grid of plots, readable without color (numbers on every reading). */
+.board {
+  margin-top: var(--space-4);
+}
+
+.subhead {
+  margin: var(--space-3) 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.meta {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.grid {
+  display: grid;
+  gap: 2px;
+  margin: var(--space-3) 0;
+  overflow-x: auto;
+}
+
+/* Rows only group cells for assistive technology; the grid lays out the cells. */
+.row {
+  display: contents;
+}
+
+.cell {
+  --strength: 0;
+  position: relative;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 2px;
+  border: 1px solid var(--color-border-subtle);
+  background: color-mix(
+    in srgb,
+    var(--color-accent-muted) calc(var(--strength) * 100%),
+    var(--color-bg-input)
+  );
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+}
+
+.cell:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.selected {
+  border-color: var(--color-focus);
+  box-shadow: inset 0 0 0 1px var(--color-focus);
+}
+
+.borderRight {
+  border-right: 2px solid var(--color-border-strong);
+}
+
+.borderBottom {
+  border-bottom: 2px solid var(--color-border-strong);
+}
+
+.reading {
+  font-weight: var(--font-weight-bold);
+}
+
+.band {
+  margin-left: 2px;
+  color: var(--color-text-muted);
+  font-weight: normal;
+}
+
+.more,
+.sample,
+.best {
+  color: var(--color-text-muted);
+  font-size: 0.65rem;
+}
+
+.best {
+  color: var(--color-text-accent);
+}
+
+.legend {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 36rem;
+}
+
+.controls p {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.noise {
+  margin-top: var(--space-3);
+}
+
+.noise p {
+  margin: var(--space-1) 0;
+}
+
+.list {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.error {
+  color: var(--color-danger);
+}
