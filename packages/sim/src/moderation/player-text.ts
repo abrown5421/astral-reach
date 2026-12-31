@@ -25,6 +25,7 @@ import {
 export const PLAYER_TEXT_LIMITS = {
   'display-name': tuning.engine.displayNameMaxLength.value,
   'dev-note': 200,
+  'body-name': 32,
 } as const satisfies Readonly<Record<string, number>>;
 export type PlayerTextKind = keyof typeof PLAYER_TEXT_LIMITS;
 

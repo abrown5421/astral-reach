@@ -23,6 +23,7 @@ import { galaxyOf, surveyedSystem, type SurveyedSystem } from './generation.js';
 import { applyFinds, NO_FIND_HOOKS, surveyFinds, type FindHooks } from './finds.js';
 import { currentCapability, recordSurvey, systemView } from './knowledge.js';
 import type { LocationProvider } from './location.js';
+import { grantNamingRight } from './naming.js';
 import type { SurveyLevel } from './schema.js';
 
 export const SURVEY_LEVEL_KINDS = ['orbital-scan', 'detailed-survey', 'ground-survey'] as const;
@@ -161,8 +162,18 @@ export function surveyLevelKind(
       const before =
         systemView(state, commanderId, found.system, location).bodies.get(found.body.id)?.level ??
         0;
+      const designation = found.system.designations.bodies.get(found.body.id) ?? found.body.id;
       let next = recordSurvey(state, commanderId, systemId, found.body.id, level, capability);
       const events: EventInput[] = [];
+      // The first Commander to complete any survey of the body may name it (AR-0141).
+      const right = grantNamingRight(
+        next,
+        commanderId,
+        { systemId, bodyId: found.body.id, designation },
+        now,
+      );
+      next = right.state;
+      events.push(...right.events);
       if (level === 3) {
         const landed = hooks.landed(next, commanderId, { systemId, bodyId: found.body.id, now });
         next = landed.state;
@@ -181,7 +192,7 @@ export function surveyLevelKind(
         readouts: {
           systemId,
           bodyId: found.body.id,
-          designation: found.system.designations.bodies.get(found.body.id) ?? found.body.id,
+          designation,
           level: level as SurveyLevel,
           capability,
           ...surveyHint(found, level),

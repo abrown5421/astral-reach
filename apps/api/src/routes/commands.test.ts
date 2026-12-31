@@ -145,6 +145,7 @@ describe('outside local and test', () => {
         'grant-amnesty',
         'send-relief',
         'abdicate',
+        'name-body',
         'retire-command',
       ]);
       expect(Object.keys(rules.timerKinds)).toEqual([
@@ -193,6 +194,7 @@ describe('outside local and test', () => {
         'dev-schedule',
         'grant-amnesty',
         'grant-concessions',
+        'name-body',
         'purge-underground',
         'raise-department-level',
         'remove-queued-task',

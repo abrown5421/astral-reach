@@ -67,6 +67,7 @@ import { galaxyNameTexts } from '../space/galaxy-name.js';
 import { ARTIFACT_REGISTRY, artifactsViewPart } from '../artifacts/index.js';
 import {
   knowledgeViewPart,
+  nameBody,
   NO_SURVEY_HOOKS,
   STAND_IN_LOCATION,
   afterCoreHit,
@@ -146,6 +147,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
           ...FAVOR_COMMANDS,
           // Relief hands out what the task system counts (materials, food, …: E15, E21).
           ...recoveryCommands(tasks.inputs),
+          // Surveying (E13): the first surveyor names a body (AR-0141).
+          nameBody,
           retireCommand,
           ...(dev ? DEV_COMMAND_DEFINITIONS : []),
         ]),
