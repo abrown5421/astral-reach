@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E15 Mining, refining and materials |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0155](done/AR-0155-extraction.md) |
-| Canon | [0073](../lore/decisions/0073-regrowth.md), [0062](../lore/decisions/0062-no-win-audit-floors.md) |
+| Depends on | [AR-0155](AR-0155-extraction.md) |
+| Canon | [0073](../../lore/decisions/0073-regrowth.md), [0062](../../lore/decisions/0062-no-win-audit-floors.md) |
 | Branch | `feat-ar-0156-regrowth` |
-| PR | |
+| PR | [#214](https://github.com/abrown5421/astral-reach/pull/214) |
 
 ## Context
 
@@ -21,7 +21,7 @@ Deposits regrow over time; rarer materials regrow more slowly; nothing regrows b
 2. Stripping speeds extraction but slows regrowth; regrowth floors always hold (rule 11).
 3. Stored state is only the last extraction and its time.
 4. Numbers are provisional entries in the tuning module tagged **Q103** (AR-0004).
-5. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+5. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
