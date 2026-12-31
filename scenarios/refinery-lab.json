@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "generatorVersion": 1,
+  "name": "refinery-lab",
+  "description": "Commander a with Nutrillium ore in the hold (400 kg standard, 60 rich, 120 residual), raw materials for the repair recipes and the vent order set to vent-all. One test batch at 4/4/4 looking for NT-9 has run, so the refinery board has a spectrum (AR-0157 to AR-0160). Open the Refinery to run test batches, save a Process and produce NT-9; the Cargo screen shows the hold by category and Fabrication runs recipes.",
+  "seed": "refinery-lab",
+  "steps": [
+    {
+      "step": "add-commander",
+      "label": "a"
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "grant-dev-materials",
+        "commanderId": "commander-a",
+        "material": "nutrillium-ore-standard",
+        "amount": 400
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "grant-dev-materials",
+        "commanderId": "commander-a",
+        "material": "nutrillium-ore-rich",
+        "amount": 60
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "grant-dev-materials",
+        "commanderId": "commander-a",
+        "material": "nutrillium-ore-residual",
+        "amount": 120
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "grant-dev-materials",
+        "commanderId": "commander-a",
+        "material": "iron-ore",
+        "amount": 160
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "grant-dev-materials",
+        "commanderId": "commander-a",
+        "material": "bauxite",
+        "amount": 60
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "grant-dev-materials",
+        "commanderId": "commander-a",
+        "material": "copper-ore",
+        "amount": 60
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "grant-dev-materials",
+        "commanderId": "commander-a",
+        "material": "silica-sand",
+        "amount": 40
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "grant-dev-materials",
+        "commanderId": "commander-a",
+        "material": "regolith",
+        "amount": 80
+      }
+    },
+    {
+      "step": "dev-action",
+      "as": "a",
+      "action": {
+        "type": "grant-dev-materials",
+        "commanderId": "commander-a",
+        "material": "water-ice",
+        "amount": 60
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "set-vent-order",
+        "order": "vent-all"
+      }
+    },
+    {
+      "step": "command",
+      "as": "a",
+      "command": {
+        "type": "start-task",
+        "kind": "test-batch",
+        "params": {
+          "settings": {
+            "temperature": 4,
+            "fieldStrength": 4,
+            "gravityGradient": 4
+          },
+          "ore": 4,
+          "grade": "standard",
+          "target": "nt-9"
+        }
+      }
+    },
+    {
+      "step": "skip",
+      "by": {
+        "real": {
+          "hours": 1
+        }
+      }
+    },
+    {
+      "step": "expect",
+      "as": "a",
+      "view": {
+        "parts": {
+          "refinery": {
+            "steps": 7,
+            "ore": [
+              {
+                "grade": "residual",
+                "kg": 120
+              },
+              {
+                "grade": "poor",
+                "kg": 0
+              },
+              {
+                "grade": "standard",
+                "kg": 396
+              },
+              {
+                "grade": "rich",
+                "kg": 60
+              }
+            ],
+            "tests": [
+              {
+                "settings": {
+                  "temperature": 4,
+                  "fieldStrength": 4,
+                  "gravityGradient": 4
+                },
+                "target": "nt-9"
+              }
+            ],
+            "processes": [
+              {
+                "id": "standard-nt-7"
+              },
+              {
+                "id": "standard-nt-8"
+              },
+              {
+                "id": "standard-nt-9"
+              }
+            ]
+          },
+          "nutrillium": {
+            "ventOrder": "vent-all"
+          },
+          "stockpiles": {
+            "vessel": {
+              "used": 1036
+            }
+          }
+        }
+      }
+    }
+  ]
+}

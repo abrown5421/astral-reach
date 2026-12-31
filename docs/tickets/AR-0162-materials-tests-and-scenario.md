@@ -4,7 +4,7 @@
 |-------|-------|
 | Type | test |
 | Epic | E15 Mining, refining and materials |
-| Status | Backlog |
+| Status | In progress |
 | Size | M |
 | Depends on | [AR-0155](done/AR-0155-extraction.md), [AR-0156](done/AR-0156-regrowth.md), [AR-0157](done/AR-0157-refining-landscape.md), [AR-0158](done/AR-0158-test-batches.md), [AR-0159](done/AR-0159-processes-and-production.md), [AR-0160](done/AR-0160-recipes-and-fabrication.md) |
 | Canon | [0060](../lore/decisions/0060-refining.md), [0073](../lore/decisions/0073-regrowth.md), [0061](../lore/decisions/0061-no-unwinnable-states.md) |
@@ -24,8 +24,8 @@ Refining and regrowth need determinism and solvability tests.
 
 ## Acceptance criteria
 
-- [ ] All listed tests pass.
-- [ ] The scenario loads in the library check.
+- [x] All listed tests pass.
+- [x] The scenario loads in the library check.
 
 ## Test plan
 
@@ -42,3 +42,11 @@ Refining and regrowth need determinism and solvability tests.
 ## Notes
 
 Follow canon terms exactly.
+
+Built with: `packages/sim/src/refining/guarantees.test.ts` and `scenarios/refinery-lab.json`.
+
+- **Landscape seed regression:** the `astral-reach` landscape's peaks, first peak and hash are pinned (as in the v1 fixture).
+- **The Standard Protocol always yields NT-9:** a run on 12 kg of each grade (residual, poor, standard, rich) makes the protocol's NT-9; a system's residual floor (200 kg) through it covers at least one short jump in at most 5 runs.
+- **Catch-up:** a standing order on 200 kg of ore runs all 5 batches over a week offline, the same in one catch-up as day by day.
+- **Regrowth floors and catch-up:** a stripped guaranteed deposit in an arrival system rises steadily past its floor within a day and back to full in weeks; a half-stripped face reads the same after three weeks whether the galaxy was advanced in one step or daily.
+- **`refinery-lab`:** Commander a with 400 kg standard, 60 kg rich and 120 kg residual Nutrillium ore, raw materials for the repair recipes (iron ore, bauxite, copper ore, silica sand, regolith, water ice), vent-all, and one 4/4/4 test batch for NT-9 already on the board. It loads in the library check and through the API.
