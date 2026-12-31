@@ -6,7 +6,7 @@
 | Epic | E34 Story content |
 | Status | Backlog |
 | Size | S |
-| Depends on | [AR-0327](AR-0327-story-beat-system.md), [AR-0158](AR-0158-test-batches.md) |
+| Depends on | [AR-0327](AR-0327-story-beat-system.md), [AR-0158](done/AR-0158-test-batches.md) |
 | Canon | [0060](../lore/decisions/0060-refining.md), [0102](../lore/decisions/0102-the-nutrillium-ladder.md) |
 | Branch | `feat-ar-0329-nutrillium-lore-hooks` |
 | PR | |

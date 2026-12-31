@@ -4,12 +4,12 @@
 |-------|-------|
 | Type | feat |
 | Epic | E15 Mining, refining and materials |
-| Status | In progress |
+| Status | Done |
 | Size | M |
-| Depends on | [AR-0157](done/AR-0157-refining-landscape.md), [AR-0146](done/AR-0146-nutrillium-stock-and-containment.md) |
-| Canon | [0060](../lore/decisions/0060-refining.md), [0067](../lore/decisions/0067-hands-on-play.md) |
+| Depends on | [AR-0157](AR-0157-refining-landscape.md), [AR-0146](AR-0146-nutrillium-stock-and-containment.md) |
+| Canon | [0060](../../lore/decisions/0060-refining.md), [0067](../../lore/decisions/0067-hands-on-play.md) |
 | Branch | `feat-ar-0158-test-batches` |
-| PR | |
+| PR | [#216](https://github.com/abrown5421/astral-reach/pull/216) |
 
 ## Context
 
@@ -22,7 +22,7 @@ Refining is experimentation: test batches return a spectrum readout that shapes 
 3. Incident odds at wild settings and on NT-9 runs, lowered by level (injuries or lost ore, never catastrophic).
 4. Byproducts go to containment or are vented.
 5. Numbers are provisional entries in the tuning module tagged **Q91** (AR-0004).
-6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../CLAUDE.md) architecture rules 1, 2).
+6. Rules live in `packages/sim` and stay pure ([CLAUDE.md](../../../CLAUDE.md) architecture rules 1, 2).
 
 ## Acceptance criteria
 
