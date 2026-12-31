@@ -164,6 +164,7 @@ describe('outside local and test', () => {
         'ground-survey',
       ]);
       expect(Object.keys(rules.views.parts).sort()).toEqual([
+        'artifacts',
         'atrocities',
         'civilizations',
         'departments',

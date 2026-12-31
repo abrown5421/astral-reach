@@ -6,7 +6,7 @@
 | Epic | E13 Exploring and surveying |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0137](AR-0137-artifact-framework.md), [AR-0139](AR-0139-core-samples-and-payoff.md) |
+| Depends on | [AR-0137](done/AR-0137-artifact-framework.md), [AR-0139](AR-0139-core-samples-and-payoff.md) |
 | Canon | [0078](../lore/decisions/0078-puzzle-layers.md) (98a), [0100](../lore/decisions/0100-surveying-details.md) (S5, S6), [0054](../lore/decisions/0054-exploring-a-system.md) (8e) |
 | Branch | `feat-ar-0140-survey-charts-and-signature-profiles` |
 | PR | |

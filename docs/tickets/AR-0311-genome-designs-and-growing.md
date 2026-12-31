@@ -6,7 +6,7 @@
 | Epic | E32 Genetics |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0310](AR-0310-trait-interactions-and-test-cultures.md), [AR-0137](AR-0137-artifact-framework.md) |
+| Depends on | [AR-0310](AR-0310-trait-interactions-and-test-cultures.md), [AR-0137](done/AR-0137-artifact-framework.md) |
 | Canon | [0063](../lore/decisions/0063-genetics.md), [0078](../lore/decisions/0078-puzzle-layers.md) |
 | Branch | `feat-ar-0311-genome-designs-and-growing` |
 | PR | |

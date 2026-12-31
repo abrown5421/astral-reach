@@ -6,7 +6,7 @@
 | Epic | E22 Logistics |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0224](AR-0224-current-landscape.md), [AR-0137](AR-0137-artifact-framework.md), [AR-0150](AR-0150-jumps.md) |
+| Depends on | [AR-0224](AR-0224-current-landscape.md), [AR-0137](done/AR-0137-artifact-framework.md), [AR-0150](AR-0150-jumps.md) |
 | Canon | [0068](../lore/decisions/0068-logistics.md), [0067](../lore/decisions/0067-hands-on-play.md) |
 | Branch | `feat-ar-0225-probes-and-route-puzzle` |
 | PR | |

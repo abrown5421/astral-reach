@@ -248,6 +248,7 @@ describe('the debug panel', () => {
       civilizations: {},
       history: [],
       knowledge: {},
+      artifacts: {},
     };
     const api = fakeFetch(
       routes({

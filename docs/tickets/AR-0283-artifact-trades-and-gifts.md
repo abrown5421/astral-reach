@@ -6,7 +6,7 @@
 | Epic | E28 Trade and currency |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0278](AR-0278-offers-and-counters.md), [AR-0137](AR-0137-artifact-framework.md) |
+| Depends on | [AR-0278](AR-0278-offers-and-counters.md), [AR-0137](done/AR-0137-artifact-framework.md) |
 | Canon | [0077](../lore/decisions/0077-trade.md) |
 | Branch | `feat-ar-0283-artifact-trades-and-gifts` |
 | PR | |

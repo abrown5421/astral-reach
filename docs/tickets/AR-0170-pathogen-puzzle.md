@@ -6,7 +6,7 @@
 | Epic | E16 Crew survival |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0168](AR-0168-disease-and-outbreaks.md), [AR-0137](AR-0137-artifact-framework.md) |
+| Depends on | [AR-0168](AR-0168-disease-and-outbreaks.md), [AR-0137](done/AR-0137-artifact-framework.md) |
 | Canon | [0078](../lore/decisions/0078-puzzle-layers.md), [0067](../lore/decisions/0067-hands-on-play.md) |
 | Branch | `feat-ar-0170-pathogen-puzzle` |
 | PR | |

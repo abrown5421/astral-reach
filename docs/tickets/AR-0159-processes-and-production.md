@@ -6,7 +6,7 @@
 | Epic | E15 Mining, refining and materials |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0158](AR-0158-test-batches.md), [AR-0137](AR-0137-artifact-framework.md) |
+| Depends on | [AR-0158](AR-0158-test-batches.md), [AR-0137](done/AR-0137-artifact-framework.md) |
 | Canon | [0060](../lore/decisions/0060-refining.md), [0067](../lore/decisions/0067-hands-on-play.md) |
 | Branch | `feat-ar-0159-processes-and-production` |
 | PR | |

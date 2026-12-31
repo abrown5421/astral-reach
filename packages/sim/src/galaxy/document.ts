@@ -35,12 +35,13 @@ import {
   GalaxyStateV19Schema,
   GalaxyStateV20Schema,
   GalaxyStateV21Schema,
+  GalaxyStateV22Schema,
 } from './state.js';
 
 /** The galaxy document type and its migrations. */
 export const GALAXY_DOCUMENT = defineDocumentType({
   name: 'galaxy',
-  currentVersion: 21,
+  currentVersion: 22,
   current: GalaxyStateSchema,
   versions: {
     1: GalaxyStateV1Schema,
@@ -64,6 +65,7 @@ export const GALAXY_DOCUMENT = defineDocumentType({
     19: GalaxyStateV19Schema,
     20: GalaxyStateV20Schema,
     21: GalaxyStateV21Schema,
+    22: GalaxyStateV22Schema,
   },
   migrations: {
     // 1 → 2 (AR-0037): Commanders gain an optional `ownerlessSince`; every existing one is owned.
@@ -255,6 +257,12 @@ export const GALAXY_DOCUMENT = defineDocumentType({
       ...doc,
       schemaVersion: 21 as const,
       knowledge: {},
+    })),
+    // 21 → 22 (AR-0137): galaxies gain artifacts. None has been made yet, so they start empty.
+    21: migration(GalaxyStateV21Schema, GalaxyStateV22Schema, (doc) => ({
+      ...doc,
+      schemaVersion: 22 as const,
+      artifacts: {},
     })),
   },
 });

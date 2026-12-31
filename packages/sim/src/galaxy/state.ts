@@ -7,6 +7,7 @@
 // The state is plain JSON data: no classes, functions or Dates. Times are integer epoch ms.
 
 import { z } from 'zod';
+import { ArtifactIdSchema, ArtifactSchema } from '../artifacts/schema.js';
 import { ChangeIndexSchema } from '../changes/schema.js';
 import { GameEventSchema } from '../commands/events.js';
 import { CommanderDepartmentsSchema, CommanderDepartmentsV1Schema } from '../departments/schema.js';
@@ -334,8 +335,18 @@ export const GalaxyStateV21Schema = GalaxyStateV20Schema.extend({
   knowledge: z.record(CommanderIdSchema, CommanderKnowledgeSchema),
 });
 
+/**
+ * Version 22 (AR-0137): artifacts, the saved and tradeable knowledge each civilization holds
+ * (0100 S6). Otherwise the same as version 21.
+ */
+export const GalaxyStateV22Schema = GalaxyStateV21Schema.extend({
+  schemaVersion: z.literal(22),
+  /** Every artifact, by ID; each belongs to a civilization (its Commander ID). */
+  artifacts: z.record(ArtifactIdSchema, ArtifactSchema),
+});
+
 /** The current galaxy state schema. */
-export const GalaxyStateSchema = GalaxyStateV21Schema;
+export const GalaxyStateSchema = GalaxyStateV22Schema;
 export type GalaxyState = z.infer<typeof GalaxyStateSchema>;
 
 /** The galaxy ID for a seed. */
@@ -372,7 +383,7 @@ export function createGalaxyState(
     enrollment = { status: 'closed', windowEndsAt: now, closedAt: now },
   } = options;
   return GalaxyStateSchema.parse({
-    schemaVersion: 21,
+    schemaVersion: 22,
     generatorVersion,
     templateVersion,
     galaxyId,
@@ -393,6 +404,7 @@ export function createGalaxyState(
     civilizations: {},
     history: [],
     knowledge: {},
+    artifacts: {},
   });
 }
 

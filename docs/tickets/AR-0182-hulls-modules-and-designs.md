@@ -6,7 +6,7 @@
 | Epic | E18 Combat |
 | Status | Backlog |
 | Size | L |
-| Depends on | [AR-0181](AR-0181-forces-model.md), [AR-0137](AR-0137-artifact-framework.md), [AR-0113](done/AR-0113-unlock-registry.md) |
+| Depends on | [AR-0181](AR-0181-forces-model.md), [AR-0137](done/AR-0137-artifact-framework.md), [AR-0113](done/AR-0113-unlock-registry.md) |
 | Canon | [0089](../lore/decisions/0089-forces-and-battle-log.md) |
 | Branch | `feat-ar-0182-hulls-modules-and-designs` |
 | PR | |
