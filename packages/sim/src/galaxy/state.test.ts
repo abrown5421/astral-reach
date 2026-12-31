@@ -56,6 +56,7 @@ describe('a new galaxy state', () => {
       scans: {},
       nutrillium: {},
       vessels: {},
+      jumpDrives: {},
     });
   });
 
@@ -116,6 +117,7 @@ describe('what is stored', () => {
         'scans',
         'nutrillium',
         'vessels',
+        'jumpDrives',
       ].sort(),
     );
   });
@@ -220,6 +222,16 @@ describe('the galaxy document type', () => {
       ok: true,
       fromVersion: 25,
       value: { ...v25, schemaVersion: GALAXY_DOCUMENT.currentVersion, vessels: {} },
+    });
+  });
+
+  it('migrates a version 26 galaxy to version 27, every drive as it arrived (AR-0149)', () => {
+    const v26 = withoutKey(createGalaxyState(seed, 1, NOW), 'jumpDrives');
+    const migrated = migrate(GALAXY_DOCUMENT, { ...v26, schemaVersion: 26 });
+    expect(migrated).toEqual({
+      ok: true,
+      fromVersion: 26,
+      value: { ...v26, schemaVersion: GALAXY_DOCUMENT.currentVersion, jumpDrives: {} },
     });
   });
 

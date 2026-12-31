@@ -72,7 +72,14 @@ import {
   nutrilliumTimerKinds,
   nutrilliumViewPart,
 } from '../nutrillium/index.js';
-import { plotCourseKind, travelViewPart, VESSEL_LOCATION } from '../travel/index.js';
+import {
+  JUMP_DRIVE_RANGE,
+  jumpDriveViewPart,
+  plotCourseKind,
+  travelViewPart,
+  upgradeJumpDriveKind,
+  VESSEL_LOCATION,
+} from '../travel/index.js';
 import { galaxyNameTexts } from '../space/galaxy-name.js';
 import { ARTIFACT_REGISTRY, artifactsViewPart } from '../artifacts/index.js';
 import {
@@ -141,6 +148,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       lineContainmentKind(),
       // Courses within a system, on NT-8 or the Conventional Thrusters (AR-0148).
       plotCourseKind(location),
+      // Jump drive stages (AR-0149); materials are taken from E15.
+      upgradeJumpDriveKind(),
       ...(dev ? DEV_TASK_KINDS : []),
     ],
     // Tasks take NT by behavior (AR-0146).
@@ -209,13 +218,15 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       // What the Commander knows of the systems they've seen: only the facts they've found (AR-0132).
       knowledge: knowledgeViewPart(location),
       // The local star chart from milestone 2 (AR-0142); jump range is a stand-in until E14.
-      starChart: starChartViewPart(location),
+      starChart: starChartViewPart(location, JUMP_DRIVE_RANGE),
       // The civilization's artifacts: saved, tradeable knowledge (AR-0137).
       artifacts: artifactsViewPart(ARTIFACT_REGISTRY),
       // Nutrillium stock, containment and the vent order (AR-0146).
       nutrillium: nutrilliumViewPart,
       // Where the vessel is and the trips it could make (AR-0148).
       travel: travelViewPart(location),
+      // The jump drive: stage, range, damaged parts, the next stage (AR-0149).
+      jumpDrive: jumpDriveViewPart,
       ...(dev ? DEV_VIEW_PARTS : {}),
     }),
     eventVisibility: defineEventVisibility({}),

@@ -23,6 +23,36 @@ export {
   type Trip,
 } from './course.js';
 export {
+  ALWAYS_DAMAGED,
+  JUMP_DRIVE_PART_NAMES,
+  JUMP_DRIVE_PARTS,
+  JUMP_DRIVE_RANGE,
+  JumpDrivePartSchema,
+  JumpDriveSchema,
+  JumpDriveStageSchema,
+  jumpDriveOf,
+  jumpDriveRepaired,
+  jumpRange,
+  NO_JUMP_DRIVE_HOOKS,
+  repairJumpDrivePart,
+  stageMilestone,
+  stageRange,
+  UPGRADE_JUMP_DRIVE,
+  upgradeJumpDriveKind,
+  upgradeNeeds,
+  upgradeProblem,
+  withJumpDrive,
+  type JumpDrive,
+  type JumpDriveHooks,
+  type JumpDrivePart,
+} from './drive.js';
+export {
+  jumpDriveView,
+  jumpDriveViewPart,
+  JumpDriveViewSchema,
+  type JumpDriveView,
+} from './drive-view.js';
+export {
   DestinationSchema,
   travelPart,
   TravelPartSchema,

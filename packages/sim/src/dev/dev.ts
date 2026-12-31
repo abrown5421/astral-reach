@@ -15,6 +15,7 @@
 // - The `set-dev-milestone-facts` dev action stands in for facts later epics will measure, so
 //   milestones can be earned by their criteria (AR-0117, dev-milestone-facts.ts).
 // - The `grant-dev-nutrillium` dev action adds Nutrillium to a Commander's stock (AR-0147).
+// - The `repair-dev-jump-drive` dev action repairs damaged jump drive parts (AR-0149).
 //
 // Notes live as changes on the Commander's own entity (`commander:<id>`), so they are private.
 
@@ -58,6 +59,7 @@ import {
 import { viewPart } from '../views/index.js';
 import { setDevMilestoneFacts } from './dev-milestone-facts.js';
 import { grantDevNutrillium } from './dev-nutrillium.js';
+import { repairDevJumpDrive } from './dev-travel.js';
 
 /** The entity that holds a Commander's dev notes. */
 export const devNotesEntity = (commanderId: string): string => `commander:${commanderId}`;
@@ -280,6 +282,7 @@ export const DEV_ACTIONS = defineActionRegistry('dev', [
   formDevBreakaway,
   fallDevCivilization,
   grantDevNutrillium,
+  repairDevJumpDrive,
 ]);
 
 export const DevNotesPartSchema = z.strictObject({

@@ -21,6 +21,13 @@ const boost = z.strictObject({
   risk: z.number().min(0).max(1),
 });
 
+/** What one jump drive stage needs (AR-0149). */
+const upgrade = z.strictObject({
+  engineeringLevel: z.number().int().min(1).max(5),
+  time: GameDurationSchema,
+  materials: z.record(z.string(), z.number().positive()),
+});
+
 /** Body-type odds in one orbit zone (AR-0071). */
 const BodyTypeWeightsSchema = z.strictObject({
   rocky: weight,
@@ -2662,6 +2669,45 @@ export const tuning = defineTuning({
       description:
         'How long a Conventional Thrusters trip takes, with no NT-8 (0062 92c): game days per AU (about 4 real hours per AU), at least about 2 real hours and at most 3 real days, so about 1–3 real days across a system.',
       source: { question: 'Q97' },
+    }),
+  },
+  jumpDrive: {
+    stageRanges: entry({
+      schema: z.tuple([
+        z.number().positive(),
+        z.number().positive(),
+        z.number().positive(),
+        z.number().positive(),
+      ]),
+      value: [15, 50, 250, 1000],
+      unit: 'distance',
+      description:
+        'The jump drive’s maximum jump at stages 1 to 4, in light-years (0056 38f). Stage 1 matches the generator’s stage-one range.',
+      source: { settled: '0056' },
+    }),
+    upgrades: entry({
+      schema: z.strictObject({ '2': upgrade, '3': upgrade, '4': upgrade }),
+      value: {
+        '2': {
+          engineeringLevel: 2,
+          time: gameYears(1),
+          materials: { 'cobalt-ore': 40, 'nickel-ore': 80 },
+        },
+        '3': {
+          engineeringLevel: 3,
+          time: gameYears(2),
+          materials: { 'platinum-group-ore': 30, 'rare-earth-ore': 50 },
+        },
+        '4': {
+          engineeringLevel: 4,
+          time: gameYears(3),
+          materials: { zephyrium: 20, hadalite: 20 },
+        },
+      },
+      unit: 'amount',
+      description:
+        'What each jump drive stage needs (0056 38f): the Engineering level, the upgrade’s base time (about 1, 2 and 3 real days) and the materials in kg, rarer at each stage and invented for stage 4 (Zephyrium, Hadalite; 0074). The milestones are in the ladder (5, 10, 15). The materials are taken once the materials catalog exists (AR-0154, E15).',
+      source: { question: 'Q99' },
     }),
   },
   favor: {
