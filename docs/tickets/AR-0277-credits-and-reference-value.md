@@ -6,7 +6,7 @@
 | Epic | E28 Trade and currency |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0154](AR-0154-materials-catalog.md) |
+| Depends on | [AR-0154](done/AR-0154-materials-catalog.md) |
 | Canon | [0039](../lore/decisions/0039-currency-and-trade-value.md), [0077](../lore/decisions/0077-trade.md) |
 | Branch | `feat-ar-0277-credits-and-reference-value` |
 | PR | |

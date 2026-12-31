@@ -6,7 +6,7 @@
 | Epic | E22 Logistics |
 | Status | Backlog |
 | Size | M |
-| Depends on | [AR-0154](AR-0154-materials-catalog.md), [AR-0210](AR-0210-holdings-and-hold-strength.md) |
+| Depends on | [AR-0154](done/AR-0154-materials-catalog.md), [AR-0210](AR-0210-holdings-and-hold-strength.md) |
 | Canon | [0068](../lore/decisions/0068-logistics.md) |
 | Branch | `feat-ar-0222-cargo-and-transfers` |
 | PR | |
