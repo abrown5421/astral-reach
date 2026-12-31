@@ -20,6 +20,7 @@ export {
   MapView,
   type DrawInfo,
   type DrawObject,
+  type DrawUnderlay,
   type MapColors,
   type MapViewProps,
 } from './MapView';

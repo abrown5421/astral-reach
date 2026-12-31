@@ -72,6 +72,17 @@ export type DrawObject<T extends MapObject> = (
   colors: MapColors,
 ) => void;
 
+/**
+ * Drawn under the objects each frame: orbits, routes, borders. `toScreen` maps a world point to
+ * the screen; `zoom` is screen pixels per world unit.
+ */
+export type DrawUnderlay = (
+  ctx: CanvasRenderingContext2D,
+  toScreen: (point: Point) => Point,
+  zoom: number,
+  colors: MapColors,
+) => void;
+
 export interface MapViewProps<T extends MapObject> {
   /** The map's accessible name: "Sector map". */
   readonly label: string;
@@ -87,6 +98,8 @@ export interface MapViewProps<T extends MapObject> {
   readonly onHover?: (object: T | null) => void;
   /** How to draw one object; a filled circle by default. */
   readonly draw?: DrawObject<T>;
+  /** What to draw under the objects (the system map's orbits, AR-0143). */
+  readonly underlay?: DrawUnderlay;
   /** The most objects the list alternative shows at once. */
   readonly listLimit?: number;
 }
@@ -127,6 +140,7 @@ export function MapView<T extends MapObject>({
   onSelect,
   onHover,
   draw = drawCircle as DrawObject<T>,
+  underlay,
   listLimit = 100,
 }: MapViewProps<T>) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -184,6 +198,7 @@ export function MapView<T extends MapObject>({
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.fillStyle = colors.background;
       ctx.fillRect(0, 0, viewport.width, viewport.height);
+      underlay?.(ctx, (point) => worldToScreen(view, viewport, point), view.zoom, colors);
       const margin = MIN_SCREEN_RADIUS / view.zoom;
       const drawOne = (object: T) =>
         draw(
@@ -206,7 +221,7 @@ export function MapView<T extends MapObject>({
       if (selected !== null) drawOne(selected);
     });
     return () => cancelAnimationFrame(frame);
-  }, [view, viewport, index, selectedId, hovered, draw]);
+  }, [view, viewport, index, selectedId, hovered, draw, underlay]);
 
   // Wheel and pinch zoom about the pointer. React's wheel handler is passive, so the page would
   // scroll too; this one isn't.

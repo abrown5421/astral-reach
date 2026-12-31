@@ -226,7 +226,7 @@ export function placeScanKind(
 ): TaskKind {
   return taskKind({
     id: PLACE_SCAN,
-    name: 'Scan point',
+    name: 'Scan Point',
     lead: 'telemetry',
     params: PlaceScanParamsSchema,
     baseDuration: (params, state, commanderId): GameDuration => {

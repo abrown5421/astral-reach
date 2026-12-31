@@ -294,8 +294,8 @@ describe('the dev task kinds and the view (AR-0102)', () => {
       expect.objectContaining({ role: 'support', partner: 'science' }),
     ]);
     expect(science?.taskKinds).toEqual([
-      { id: 'detailed-survey', name: 'Detailed survey', support: 'telemetry' },
-      { id: 'ground-survey', name: 'Ground survey', support: 'tactical' },
+      { id: 'detailed-survey', name: 'Detailed Survey', support: 'telemetry' },
+      { id: 'ground-survey', name: 'Ground Survey', support: 'tactical' },
       { id: 'core-sample', name: 'Core Sample', support: null },
       { id: 'dev-drill-science', name: 'Drill (dev)', support: null },
       { id: 'dev-joint-sweep', name: 'Joint sweep (dev)', support: 'tactical' },
