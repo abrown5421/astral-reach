@@ -14771,6 +14771,376 @@
               "response": []
             },
             {
+              "name": "Load fresh-start",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const body = pm.response.json();",
+                      "  pm.environment.set('matGalaxyId', body.galaxyId);",
+                      "  pm.environment.set('matCommanderId', body.commanders[0].commanderId);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Requested-With",
+                    "value": "astral-reach"
+                  },
+                  {
+                    "key": "Origin",
+                    "value": "http://localhost:5173"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/scenarios/fresh-start/load",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dev",
+                    "scenarios",
+                    "fresh-start",
+                    "load"
+                  ]
+                },
+                "description": "Local and test only: a fresh galaxy with one Commander. Saves `{{matGalaxyId}}` and `{{matCommanderId}}`.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Grant 20 kg Standard Nutrillium Ore (dev)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: aboard by grade', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const v = pm.response.json().view.parts.stockpiles.vessel;",
+                      "  pm.expect(v.items.map((i) => [i.id, i.name, i.kg])).to.eql([['nutrillium-ore-standard', 'Standard Nutrillium Ore', 20]]);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{matCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/galaxies/{{matGalaxyId}}/actions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dev",
+                    "galaxies",
+                    "{{matGalaxyId}}",
+                    "actions"
+                  ]
+                },
+                "description": "AR-0158: the hold keeps mined Nutrillium ore by grade; grade only changes how much ore refining needs.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"grant-dev-materials\",\n  \"commanderId\": \"{{matCommanderId}}\",\n  \"material\": \"nutrillium-ore-standard\",\n  \"amount\": 20\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "The refinery before any test batch",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: settings, ore, no batches', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const r = pm.response.json().view.parts.refinery;",
+                      "  pm.expect(r.settings.map((s) => s.name)).to.eql(['Temperature', 'Field Strength', 'Gravity Gradient']);",
+                      "  pm.expect(r.steps).to.eql(7);",
+                      "  pm.expect(r.ore.find((o) => o.grade === 'standard').kg).to.eql(20);",
+                      "  pm.expect(r.tests).to.eql([]);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{matCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{matGalaxyId}}/view",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{matGalaxyId}}",
+                    "view"
+                  ]
+                },
+                "description": "AR-0158: three settings of 7 steps, the ore aboard by grade, no test batches yet."
+              },
+              "response": []
+            },
+            {
+              "name": "Analyze Results before 3 batches (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403: needs batches', () => {",
+                      "  pm.response.to.have.status(403);",
+                      "  pm.expect(JSON.stringify(pm.response.json())).to.include('at least 3 test batches');",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{matCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{matGalaxyId}}/commands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{matGalaxyId}}",
+                    "commands"
+                  ]
+                },
+                "description": "AR-0158: Science needs a few test batches to analyze.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"analyze-results\",\n  \"params\": {\n    \"target\": \"nt-9\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Start a test batch: 4 kg at 4/4/4 for NT-7",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: 4 kg spent', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const items = pm.response.json().view.parts.stockpiles.vessel.items;",
+                      "  pm.expect(items.find((i) => i.id === 'nutrillium-ore-standard').kg).to.eql(16);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{matCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{matGalaxyId}}/commands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{matGalaxyId}}",
+                    "commands"
+                  ]
+                },
+                "description": "AR-0158: a test batch spends 2–5 kg of ore and about half an hour (0060 R4).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"start-task\",\n  \"kind\": \"test-batch\",\n  \"params\": {\n    \"settings\": {\n      \"temperature\": 4,\n      \"fieldStrength\": 4,\n      \"gravityGradient\": 4\n    },\n    \"ore\": 4,\n    \"grade\": \"standard\",\n    \"target\": \"nt-7\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Skip 1 real hour",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{matCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/dev/clock/skip",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dev",
+                    "clock",
+                    "skip"
+                  ]
+                },
+                "description": "Local and test only.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"real\": {\n    \"hours\": 1\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "The spectrum readout on the board",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200: one batch, a full spectrum', () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  const r = pm.response.json().view.parts.refinery;",
+                      "  pm.expect(r.tests.length).to.eql(1);",
+                      "  const t = r.tests[0];",
+                      "  pm.expect(t.target).to.eql('nt-7');",
+                      "  pm.expect(t.spectrum.map((l) => l.behavior)).to.eql(['nt-1', 'nt-2', 'nt-3', 'nt-4', 'nt-5', 'nt-6', 'nt-7', 'nt-8', 'nt-9']);",
+                      "  const sum = t.spectrum.reduce((a, l) => a + l.share, 0);",
+                      "  pm.expect(Math.abs(sum - 1)).to.be.below(0.001);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Dev-Commander",
+                    "value": "{{matCommanderId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/galaxies/{{matGalaxyId}}/view",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "galaxies",
+                    "{{matGalaxyId}}",
+                    "view"
+                  ]
+                },
+                "description": "AR-0158: the batch’s spectrum, each behavior’s share of the output, NT-1 to NT-9."
+              },
+              "response": []
+            },
+            {
               "name": "Reset the clock",
               "event": [
                 {

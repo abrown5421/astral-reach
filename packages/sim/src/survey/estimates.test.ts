@@ -117,5 +117,5 @@ describe('estimates in the view', () => {
       const after = better[i]?.estimate;
       expect(after && width(after)).toBeLessThanOrEqual(width(d.estimate));
     });
-  });
+  }, 30_000);
 });

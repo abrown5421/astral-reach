@@ -263,6 +263,8 @@ describe('the dev task kinds and the view (AR-0102)', () => {
       'jump',
       'refine-residual-ore',
       'mine-deposit',
+      'test-batch',
+      'analyze-results',
     ]);
     const dev = gameRules({ dev: true });
     expect(Object.keys(dev.tasks.kinds)).toContain('dev-drill-engineering');
@@ -305,6 +307,7 @@ describe('the dev task kinds and the view (AR-0102)', () => {
       { id: 'detailed-survey', name: 'Detailed Survey', support: 'telemetry' },
       { id: 'ground-survey', name: 'Ground Survey', support: 'tactical' },
       { id: 'core-sample', name: 'Core Sample', support: null },
+      { id: 'analyze-results', name: 'Analyze Results', support: null },
       { id: 'dev-drill-science', name: 'Drill (dev)', support: null },
       { id: 'dev-joint-sweep', name: 'Joint sweep (dev)', support: 'tactical' },
     ]);

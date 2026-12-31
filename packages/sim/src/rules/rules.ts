@@ -32,6 +32,7 @@ import {
   miningViewPart,
   stockpilesViewPart,
 } from '../materials/index.js';
+import { analyzeResultsKind, refineryViewPart, testBatchKind } from '../refining/index.js';
 import {
   CREW_COMMANDS,
   HEAD_COMMANDS,
@@ -175,6 +176,9 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       refineResidualOreKind(),
       // Mining known deposits from orbit into the cargo hold (AR-0155).
       mineDepositKind(location),
+      // Refining test batches and Science's analysis (AR-0158); injuries wait for E16.
+      testBatchKind(NO_NUTRILLIUM_HOOKS),
+      analyzeResultsKind(),
       ...(dev ? DEV_TASK_KINDS : []),
     ],
     // Tasks take NT by behavior (AR-0146), a system's residual ore (AR-0151) and materials from
@@ -261,6 +265,8 @@ export function gameRules(options: { readonly dev: boolean }): GameRules {
       stockpiles: stockpilesViewPart,
       // The deposits on the body the vessel orbits and what a batch would bring in (AR-0155).
       mining: miningViewPart(location),
+      // The refinery: settings, ore by grade, recent test batches (AR-0158).
+      refinery: refineryViewPart,
       ...(dev ? DEV_VIEW_PARTS : {}),
     }),
     eventVisibility: defineEventVisibility({}),

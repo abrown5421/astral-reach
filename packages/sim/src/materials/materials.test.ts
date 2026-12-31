@@ -5,7 +5,7 @@ import { DEV_ACTIONS } from '../dev/index.js';
 import type { GalaxyState } from '../galaxy/index.js';
 import { NUTRILLIUM_IDS } from '../nutrillium/index.js';
 import { gameRules } from '../rules/index.js';
-import { MATERIAL_RULES, NOT_GENERATED, NUTRILLIUM_ORE } from '../space/index.js';
+import { MATERIAL_RULES, NOT_GENERATED, NUTRILLIUM_ORE, ORE_GRADES } from '../space/index.js';
 import { departmentsGalaxy, must, T0, type DepartmentsWorld } from '../testing/departments-kit.js';
 import { withJumpDrive } from '../travel/index.js';
 import {
@@ -15,6 +15,7 @@ import {
   cargoOf,
   cargoUsed,
   COLLECTED_RAW,
+  gradedOre,
   isMaterialId,
   loadCargo,
   material,
@@ -45,7 +46,7 @@ describe('the master material list (0043, 0044, 0074)', () => {
   });
 
   it('has 43 raw materials, 35 real and 8 invented, plus Nutrillium ore', () => {
-    const raw = MATERIALS.filter((m) => m.tier === 'raw' && m.id !== NUTRILLIUM_ORE);
+    const raw = MATERIALS.filter((m) => m.tier === 'raw' && m.category !== 'nutrillium');
     expect(raw).toHaveLength(43);
     expect(raw.filter((m) => m.origin === 'real')).toHaveLength(35);
     expect(raw.filter((m) => m.origin === 'invented').map((m) => m.name)).toEqual([
@@ -59,6 +60,13 @@ describe('the master material list (0043, 0044, 0074)', () => {
       'Relic Alloy',
     ]);
     expect(material(NUTRILLIUM_ORE)).toMatchObject({ category: 'nutrillium', tier: 'raw' });
+    // The hold keeps mined Nutrillium ore by grade (AR-0158).
+    expect(ORE_GRADES.map((g) => material(gradedOre(g)).name)).toEqual([
+      'Residual Nutrillium Ore',
+      'Poor Nutrillium Ore',
+      'Standard Nutrillium Ore',
+      'Rich Nutrillium Ore',
+    ]);
   });
 
   it('lists every raw material the generator places or life and salvage give, with its rarity', () => {

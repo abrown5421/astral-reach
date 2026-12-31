@@ -1,6 +1,6 @@
 // The materials catalog (AR-0154; 0038, 0043, 0044, 0074, world/materials.md): every material a
 // Commander can collect, stockpile, trade or build with, as data. Raw materials are what's
-// collected (43, plus Nutrillium ore); refined materials and components are made from them. Each
+// collected (43, plus Nutrillium ore, which the hold keeps by grade); refined materials and components are made from them. Each
 // raw material's processing path lists what it refines into; each refined material lists what it
 // comes from (any of its routes). Recipes, with amounts, are AR-0160.
 //
@@ -9,7 +9,14 @@
 
 import { z } from 'zod';
 import { NUTRILLIUM_IDS } from '../nutrillium/behaviors.js';
-import { MATERIAL_RULES, RARITIES, NOT_GENERATED, NUTRILLIUM_ORE } from '../space/index.js';
+import {
+  MATERIAL_RULES,
+  NOT_GENERATED,
+  NUTRILLIUM_ORE,
+  ORE_GRADES,
+  RARITIES,
+  type OreGrade,
+} from '../space/index.js';
 
 export const MATERIAL_TIERS = ['raw', 'refined', 'component'] as const;
 export type MaterialTier = (typeof MATERIAL_TIERS)[number];
@@ -105,8 +112,28 @@ const component = (id: string, name: string): Material => ({
   from: [],
 });
 
+const GRADE_NAMES: Readonly<Record<OreGrade, string>> = {
+  residual: 'Residual',
+  poor: 'Poor',
+  standard: 'Standard',
+  rich: 'Rich',
+};
+
+/**
+ * Mined Nutrillium ore as the hold keeps it, by grade (AR-0158): grade only changes how much ore a
+ * refining run needs (0060 40c, R6), so ore of different grades doesn't mix.
+ */
+export function gradedOre(grade: OreGrade): string {
+  return `${NUTRILLIUM_ORE}-${grade}`;
+}
+
 const RAW: readonly Material[] = [
   raw(NUTRILLIUM_ORE, 'Nutrillium Ore', 'nutrillium', NUTRILLIUM_IDS, { rarity: 'varies' }),
+  ...ORE_GRADES.map((grade) =>
+    raw(gradedOre(grade), `${GRADE_NAMES[grade]} Nutrillium Ore`, 'nutrillium', NUTRILLIUM_IDS, {
+      rarity: 'varies',
+    }),
+  ),
   // Volatiles and gases (8).
   raw('water-ice', 'Water Ice', 'volatiles-and-gases', [
     'water',
@@ -295,6 +322,7 @@ export const MaterialIdSchema = KebabSchema.refine(isMaterialId, { message: 'No 
 // Raw materials the generator places, plus those from life and salvage, are all in the list.
 export const COLLECTED_RAW: readonly string[] = [
   NUTRILLIUM_ORE,
+  ...ORE_GRADES.map(gradedOre),
   ...MATERIAL_RULES.map((m) => m.id),
   ...NOT_GENERATED,
 ];

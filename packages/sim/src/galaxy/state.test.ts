@@ -60,6 +60,7 @@ describe('a new galaxy state', () => {
       residualOre: {},
       stockpiles: {},
       faces: {},
+      refinery: {},
     });
   });
 
@@ -124,6 +125,7 @@ describe('what is stored', () => {
         'residualOre',
         'stockpiles',
         'faces',
+        'refinery',
       ].sort(),
     );
   });
@@ -248,6 +250,16 @@ describe('the galaxy document type', () => {
       ok: true,
       fromVersion: 27,
       value: { ...v27, schemaVersion: GALAXY_DOCUMENT.currentVersion, residualOre: {} },
+    });
+  });
+
+  it('migrates a version 30 galaxy to version 31, with no refinery records (AR-0158)', () => {
+    const v30 = withoutKey(createGalaxyState(seed, 1, NOW), 'refinery');
+    const migrated = migrate(GALAXY_DOCUMENT, { ...v30, schemaVersion: 30 });
+    expect(migrated).toEqual({
+      ok: true,
+      fromVersion: 30,
+      value: { ...v30, schemaVersion: GALAXY_DOCUMENT.currentVersion, refinery: {} },
     });
   });
 

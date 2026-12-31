@@ -175,6 +175,8 @@ describe('outside local and test', () => {
         'jump',
         'refine-residual-ore',
         'mine-deposit',
+        'test-batch',
+        'analyze-results',
       ]);
       expect(Object.keys(rules.views.parts).sort()).toEqual([
         'artifacts',
@@ -191,6 +193,7 @@ describe('outside local and test', () => {
         'milestones',
         'mining',
         'nutrillium',
+        'refinery',
         'report',
         'self',
         'starChart',

@@ -24,26 +24,21 @@ import type { GenerationTools } from '../space/shape.js';
 import type { OreGrade } from '../space/index.js';
 import { fingerprintHash } from '../space/fingerprint.js';
 import { tuning } from '../tuning/index.js';
+import { STEPS, type RefinerySetting, type Settings } from './refinery-schema.js';
 
-export const REFINERY_SETTINGS = ['temperature', 'fieldStrength', 'gravityGradient'] as const;
-export type RefinerySetting = (typeof REFINERY_SETTINGS)[number];
+export {
+  REFINERY_SETTINGS,
+  SettingsSchema,
+  STEPS,
+  type RefinerySetting,
+  type Settings,
+} from './refinery-schema.js';
 
 export const SETTING_NAMES: Readonly<Record<RefinerySetting, string>> = {
   temperature: 'Temperature',
   fieldStrength: 'Field Strength',
   gravityGradient: 'Gravity Gradient',
 };
-
-/** Steps 1 to 7 on each setting. */
-export const STEPS = 7;
-const StepSchema = z.number().int().min(1).max(STEPS);
-
-export const SettingsSchema = z.strictObject({
-  temperature: StepSchema,
-  fieldStrength: StepSchema,
-  gravityGradient: StepSchema,
-});
-export type Settings = z.infer<typeof SettingsSchema>;
 
 export const PROCESS_VARIANTS = ['high-yield', 'fast', 'clean', 'dirty'] as const;
 export const ProcessVariantSchema = z.enum(PROCESS_VARIANTS);

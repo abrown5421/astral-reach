@@ -15,7 +15,7 @@ import { z } from 'zod';
 import { departmentsOf, taskKind, type TaskKind } from '../departments/index.js';
 import type { GalaxyState } from '../galaxy/index.js';
 import { NUTRILLIUM_INPUT_KIND } from '../nutrillium/index.js';
-import type { Body } from '../space/index.js';
+import { NUTRILLIUM_ORE, type Body } from '../space/index.js';
 import {
   bestPlotOf,
   galaxyOf,
@@ -25,7 +25,7 @@ import {
   type SurveyedSystem,
 } from '../survey/index.js';
 import { tuning } from '../tuning/index.js';
-import { material, materialName } from './catalog.js';
+import { gradedOre, material, materialName } from './catalog.js';
 import { faceAt, fullFace, takeFromFace, type DepositSite } from './faces.js';
 import { cargoFree, loadCargo } from './stockpile.js';
 
@@ -161,12 +161,17 @@ export function mineDepositKind(location: LocationProvider): TaskKind {
         ),
       );
       const deposit = found.site.deposit;
-      const loaded = loadCargo(state, commanderId, deposit.material, kg);
+      // The hold keeps Nutrillium ore by grade (AR-0158).
+      const stored =
+        deposit.material === NUTRILLIUM_ORE
+          ? gradedOre(deposit.grade ?? 'standard')
+          : deposit.material;
+      const loaded = loadCargo(state, commanderId, stored, kg);
       const after = takeFromFace(loaded.state, found.site, loaded.added, now);
       return {
         state: after,
         readouts: {
-          material: deposit.material,
+          material: stored,
           kg: loaded.added,
           policy: task.params.policy,
           /** The share of the accessible face left. */
